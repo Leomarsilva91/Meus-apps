@@ -957,14 +957,15 @@ function storesV(){
   if(mem.open){const s=sid(mem.open);return storeV(s)}
   const SL=S.filter(s=>!!s.real===!!real),enc=mem.pv==='enc';
   return viewTog()+pager('stores',SL,enc?6:30,enc?(s=>`<div class="card"><span class="tag" style="justify-self:start">${TN[s.t]}</span><b class="t">${esc(s.n)}</b><span class="m">${esc(s.end)}</span><span class="m">${km1(dist(hp(),s))} · ${esc(s.h)}</span>${dlTag(s)}<button class="btn ghost" data-store="${s.id}">Ver ofertas</button></div>`):(s=>`<button type="button" data-store="${s.id}" style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:${3+pzI()}px ${7+pzI()}px;background:var(--card);font-size:${(12.5*PZ[pzI()]).toFixed(1)}px;line-height:1.25"><b>${esc(s.n)}</b><br><span class="m" style="font-size:inherit">${TN[s.t]} · ${km1(dist(hp(),s))}${dlInfo(s)?' · entrega':''}</span></button>`),enc?(h=>`<div class="grid">${h}</div>`):CHW)}
+function stPromos(s,soUser){const nn=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim(),k=nn(s.n);return allPromos().filter(x=>(!soUser||x.user)&&x.s&&(x.s.id===s.id||(k&&nn(x.s.n)===k)))}
 function storeV(s){
   const back=`<div style="margin-bottom:12px"><button class="btn ghost" data-store="">‹ Comércios</button></div>`;
   let body='';
   if(s.t==='mercado'){
-    const low=I.filter(i=>{const c=cheapest(i.id);return c&&c.s.id===s.id}),pr=I.filter(i=>PRICE[s.id][i.id]&&PRICE[s.id][i.id].promo);
+    const low=I.filter(i=>{const c=cheapest(i.id);return c&&c.s.id===s.id}),pr=I.filter(i=>PRICE[s.id]&&PRICE[s.id][i.id]&&PRICE[s.id][i.id].promo),UP=stPromos(s,1);
     body=`<div class="box"><b>Produtos em que este mercado é o mais barato da cidade (${low.length})</b>${low.length?low.map(i=>{const x=PRICE[s.id][i.id];return `<div class="line"><span>${esc(i.n)} <span class="m">${esc(i.un)}</span>${x.promo?' <span class="tag off">Promoção</span>':''}</span><b>${brl(x.p)}</b></div>`}).join(''):'<span class="m">Nenhum produto da lista de exemplo.</span>'}</div>
-    <div class="box"><b>Promoções desta semana (${pr.length})</b>${pr.length?pr.map(i=>{const x=PRICE[s.id][i.id];return `<div class="line"><span>${esc(i.n)} <span class="m">${esc(i.un)} · até ${fd(x.ate)}</span></span><span>${x.old?`<span class="old">${brl(x.old)}</span> `:""}<b>${brl(x.p)}</b></span></div>`}).join(''):'<span class="m">Sem promoções agora.</span>'}</div>`}
-  else{const SP=allPromos().filter(x=>x.s.id===s.id);body=SP.length?viewTog()+promoList(SP):'<div class="box"><span class="m">Sem promoções agora.</span></div>'};
+    ${UP.length?'<div class="box"><b>Promoções enviadas para esta loja ('+UP.length+')</b></div>'+viewTog()+promoList(UP):''}<div class="box"><b>Promoções desta semana (${pr.length})</b>${pr.length?pr.map(i=>{const x=PRICE[s.id][i.id];return `<div class="line"><span>${esc(i.n)} <span class="m">${esc(i.un)} · até ${fd(x.ate)}</span></span><span>${x.old?`<span class="old">${brl(x.old)}</span> `:""}<b>${brl(x.p)}</b></span></div>`}).join(''):(UP.length?'<span class="m">As promoções enviadas estão logo acima.</span>':'<span class="m">Sem promoções agora.</span>')}</div>`}
+  else{const SP=stPromos(s);body=SP.length?viewTog()+promoList(SP):'<div class="box"><span class="m">Sem promoções agora.</span></div>'};
   return `${back}<div class="box" style="margin-bottom:12px"><h2 style="font-size:22px">${esc(s.n)}</h2><span class="m">${TN[s.t]} · ${esc(s.end)} · ${esc(s.h)} · ${km1(dist(hp(),s))} de você</span></div><div style="display:grid;gap:12px">${body}${tipsBox(s)}</div>`}
 /* ---- comerciante ---- */
 let FLK=LS.g('ab_flk',{});
