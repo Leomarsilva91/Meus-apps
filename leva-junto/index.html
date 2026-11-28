@@ -128,7 +128,7 @@ const VEIC=['Caminhão toco','Caminhão truck','Carreta','Caminhão 3/4','Caminh
 const MAQG={'Obra e construção':['Bobcat (minicarregadeira)','Retroescavadeira','Escavadeira','Betoneira','Caminhão caçamba','Caminhão munck','Caminhão prancha','Andaime','Compactador (sapo)','Martelete e furadeira','Cortadora de piso','Gerador'],'Rural e jardim':['Trator','Roçadeira','Pulverizador','Motosserra','Plantadeira','Carreta agrícola'],'Saúde e odontologia':['Cadeira odontológica','Autoclave','Equipamento de raio-x','Aparelho de fisioterapia','Cadeira de rodas','Cama hospitalar','Concentrador de oxigênio'],'Academia e esporte':['Esteira','Bicicleta ergométrica','Aparelho de musculação','Kit de pesos e halteres','Equipamento de pilates'],'Festa e eventos':['Som e caixa de som','Iluminação','Tenda','Mesas e cadeiras','Gerador para evento','Brinquedo inflável'],'Limpeza':['Lavadora de alta pressão','Extratora de estofado','Enceradeira','Aspirador industrial'],'Foto, vídeo e eletrônicos':['Câmera','Drone','Projetor','Notebook'],'Outros':['Outro equipamento']};
 const hoje=()=>new Date().toISOString().slice(0,10);
 const EX=[
-  {id:'ex1',tipo:'viagem',ex:1,de:'Patos de Minas',para:'Brasília',cid:'Presidente Olegário, João Pinheiro, Paracatu',data:'',veic:'Caminhão baú',esp:'Cerca de 1/3 do baú (uns 8 m³)',preco:'A partir de R$ 40 por volume',nome:'Exemplo — João',wa:'',obs:'Saio toda segunda de manhã e volto quarta.'},
+  {id:'ex1',tipo:'viagem',ex:1,de:'Patos de Minas',para:'Brasília',cid:'Presidente Olegário, João Pinheiro, Paracatu',data:'',veic:'Caminhão baú',esp:'Cerca de 1/3 do baú (uns 8 m³)',ent:'Ponto ou em casa',pto:'Rodoviária de Brasília',raio:'15',preco:'A partir de R$ 40 por volume',nome:'Exemplo — João',wa:'',obs:'Saio toda segunda de manhã e volto quarta.'},
   {id:'ex2',tipo:'livre',ex:1,cid1:'Patos de Minas',veic:'Caminhão 3/4',hor:'Seg a sáb, 7h às 17h',preco:'R$ 80 a 150 por entrega na cidade',nome:'Exemplo — Loja de materiais',wa:'',obs:'Caminhão da loja fica parado à tarde. Levo areia, tijolo, móveis.'},
   {id:'ex3',tipo:'maquina',ex:1,cid1:'Patos de Minas',maq:'Bobcat (minicarregadeira)',op:'Com operador',preco:'R$ 180 a hora',nome:'Exemplo — Carlos',wa:'',obs:'Limpeza de lote, terraplanagem pequena, retirada de entulho.'},
   {id:'ex5',tipo:'maquina',ex:1,cid1:'Brasília',maq:'Esteira',mqd:'Esteira dobrável, até 120 kg',op:'Com entrega e instalação',preco:'R$ 250 o mês',nome:'Exemplo — Academia em casa',wa:'',obs:'Aluguel mensal, entrego e monto.'},
@@ -194,6 +194,7 @@ function cardH(it){
   else h+='<span class="route">'+esc(it.veic||'Veículo')+' livre</span>';
   h+='<span class="meta">';
   if(it.tipo==='viagem'){if(it.data)h+='<span class="pill">📅 '+dataBR(it.data)+'</span>';if(it.veic)h+='<span class="pill">'+esc(it.veic)+'</span>';if(it.esp)h+='<span class="pill">📦 '+esc(it.esp)+'</span>'}
+  if((it.tipo==='viagem'||it.tipo==='envio')&&it.ent)h+='<span class="pill">'+(/ponto ou/i.test(it.ent)?'📍🏠 Ponto ou em casa':/casa/i.test(it.ent)?'🏠 Em casa':'📍 No ponto')+'</span>';
   if(it.tipo==='livre'){h+='<span class="pill">📍 '+esc(it.cid1)+'</span>';if(it.hor)h+='<span class="pill">🕒 '+esc(it.hor)+'</span>'}
   if(it.tipo==='maquina'){h+='<span class="pill">📍 '+esc(it.cid1)+'</span>';if(it.op)h+='<span class="pill">'+esc(it.op)+'</span>'}
   if(it.tipo==='envio'){if(it.oque)h+='<span class="pill">📦 '+esc(it.oque)+'</span>';if(it.data)h+='<span class="pill">até '+dataBR(it.data)+'</span>'}
@@ -290,6 +291,9 @@ function vPub(){
   if(t==='viagem'||t==='envio')h+=campo('f_data',t==='envio'?'Precisa chegar até (opcional)':'Data da viagem',p.data,'type="date" min="'+hoje()+'"');
   if(t==='viagem'||t==='livre')h+='<label class="f">Veículo<select id="f_veic">'+opts(VEIC,p.veic)+'</select></label>';
   if(t==='viagem')h+=campo('f_esp','Espaço sobrando',p.esp,'placeholder="Ex.: metade do baú, uns 500 kg"');
+  if(t==='viagem'||t==='envio'){h+='<label class="f">'+(t==='envio'?'Quero que entregue':'Como entrego')+'<select id="f_ent">'+opts(['Num ponto combinado','Em casa (endereço)','Ponto ou em casa'],p.ent)+'</select></label>';
+    h+=campo('f_pto',t==='envio'?'Endereço ou ponto (pode deixar para combinar)':'Ponto de entrega (opcional)',p.pto,'placeholder="'+(t==='envio'?'Ex.: bairro Centro, ou posto na entrada da cidade':'Ex.: posto Shell na entrada de Brasília')+'"');
+    if(t==='viagem')h+=campo('f_raio','Em casa até quantos km do ponto (opcional)',p.raio,'type="number" inputmode="numeric" min="0" placeholder="Ex.: 10"');}
   if(t==='livre')h+=campo('f_hor','Dias e horários livres',p.hor,'placeholder="Ex.: seg a sex, à tarde"');
   if(t==='maquina')h+='<label class="f">Máquina ou equipamento<select id="f_maq">'+optsG(MAQG,p.maq)+'</select></label>'+campo('f_mqd','Qual é (marca, modelo, tamanho)',p.mqd,'placeholder="Ex.: Bobcat S450, esteira Movement"')+'<label class="f">Como aluga<select id="f_op">'+opts(['Com operador','Só o equipamento','Com ou sem operador','Com entrega e instalação'],p.op)+'</select></label>';
   if(t==='envio')h+=campo('f_oque','O que vai enviar (tamanho e peso)',p.oque,'placeholder="Ex.: 3 caixas, uns 40 kg, ou um carro, uma moto"');
@@ -309,7 +313,7 @@ function sheetVer(it){
   const t=tipoDe(it),wa=String(it.wa||'').replace(/\D/g,'');
   const k=[];
   if(it.de)k.push(['Saindo de',it.de]);if(it.para)k.push(['Indo para',it.para]);if(it.cid)k.push(['Passa por',it.cid]);if(it.cid1)k.push(['Cidade',it.cid1]);
-  if(it.data)k.push([it.tipo==='envio'?'Até':'Data',dataBR(it.data)]);if(it.veic)k.push(['Veículo',it.veic]);if(it.esp)k.push(['Espaço',it.esp]);if(it.hor)k.push(['Horários',it.hor]);
+  if(it.data)k.push([it.tipo==='envio'?'Até':'Data',dataBR(it.data)]);if(it.veic)k.push(['Veículo',it.veic]);if(it.ent)k.push(['Entrega',it.ent+(it.raio&&/casa/i.test(it.ent)?' (até '+it.raio+' km)':'')]);if(it.pto)k.push([it.tipo==='envio'?'Local':'Ponto',it.pto]);if(it.esp)k.push(['Espaço',it.esp]);if(it.hor)k.push(['Horários',it.hor]);
   if(it.maq)k.push(['Equipamento',it.maq]);if(it.mqd)k.push(['Detalhes',it.mqd]);if(it.op)k.push(['Aluguel',it.op]);if(it.oque)k.push(['O que é',it.oque]);if(it.preco)k.push(['Preço',it.preco]);if(it.nome)k.push(['Quem',it.nome]);
   const msg=encodeURIComponent('Olá! Vi sua publicação no Leva Junto ('+t.n+(it.de?': '+it.de+' → '+it.para:'')+(it.maq?': '+it.maq:'')+'). Ainda está disponível?');
   let b='';
@@ -346,7 +350,7 @@ function render(){
   document.querySelectorAll('.srch .chips').forEach(c=>{const b=c.querySelector('[aria-pressed="true"]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-12});
 }
 function lerBusca(){const a=$('#qde'),b=$('#qpa');if(a)S.q.de=a.value.trim();if(b)S.q.para=b.value.trim()}
-function lerPub(){const p=S.pub;['de','para','cid1','data','veic','esp','hor','maq','mqd','op','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
+function lerPub(){const p=S.pub;['de','para','cid1','data','veic','esp','ent','pto','raio','hor','maq','mqd','op','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
 function salvar(){
   lerPub();const p=S.pub,t=p.tipo;
   const falta=[];
