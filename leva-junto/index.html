@@ -303,6 +303,7 @@ function vPub(){
   if(t==='viagem')h+=campo('f_esp','Espaço sobrando',p.esp,'placeholder="Ex.: metade do baú, uns 500 kg"');
   if(t==='viagem'||t==='envio'){h+='<label class="f">'+(t==='envio'?'Quero que entregue':'Como entrego')+'<select id="f_ent">'+opts(['Num ponto combinado','Em casa (endereço)','Ponto ou em casa'],p.ent)+'</select></label>';
     h+=campo('f_pto',t==='envio'?'Endereço ou ponto (pode deixar para combinar)':'Ponto de entrega (opcional)',p.pto,'placeholder="'+(t==='envio'?'Ex.: bairro Centro, ou posto na entrada da cidade':'Ex.: posto Shell na entrada de Brasília')+'"');
+    h+='<div class="row" style="align-items:center"><button type="button" class="btn bo" data-act="ptogps" style="flex:0 1 auto">📍 '+(p.ploc?'Atualizar minha localização':'Usar minha localização')+'</button>'+(p.ploc?'<span class="sm" style="color:var(--ok);font-weight:700">✔ Localização marcada</span><button type="button" class="chip" data-act="ptorm" style="flex:0 0 auto">Tirar</button>':'')+'</div><p class="sm muted">A localização aparece para quem abrir a publicação. Se preferir, marque um ponto público, como um posto ou a rodoviária.</p>';
     if(t==='viagem')h+=campo('f_raio','Em casa até quantos km do ponto (opcional)',p.raio,'type="number" inputmode="numeric" min="0" placeholder="Ex.: 10"');}
   if(t==='livre')h+=campo('f_hor','Dias e horários livres',p.hor,'placeholder="Ex.: seg a sex, à tarde"');
   if(t==='maquina')h+='<label class="f">Máquina ou equipamento<select id="f_maq">'+optsG(MAQG,p.maq)+'</select></label>'+campo('f_mqd','Qual é (marca, modelo, tamanho)',p.mqd,'placeholder="Ex.: Bobcat S450, esteira Movement"')+'<label class="f">Como aluga<select id="f_op">'+opts(['Com operador','Só o equipamento','Com ou sem operador','Com entrega e instalação'],p.op)+'</select></label>';
@@ -335,9 +336,11 @@ function sheetVer(it){
   return '<div class="sh"><span class="tag" style="--c:'+t.c+'">'+t.ic+' '+t.n+'</span><button class="btn bo" data-act="fechar">Fechar</button></div>'
    +'<h2>'+(it.de?esc(it.de)+' → '+esc(it.para):esc(it.tipo==='loja'?it.nome:(it.maq||((it.veic||'Veículo')+' livre'))))+'</h2>'
    +'<dl class="kv">'+k.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
-   +(it.obs?'<div class="box" style="box-shadow:none">'+esc(it.obs)+'</div>':'')+b
+   +(it.obs?'<div class="box" style="box-shadow:none">'+esc(it.obs)+'</div>':'')+locBtns(it)+b
    +(it.tipo==='loja'?'<div class="box" style="box-shadow:none;gap:8px"><b>Como funciona</b><ol class="sm" style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Combine os produtos e pague direto para a loja.</li><li>A loja entrega o volume a um motorista que vai para a sua cidade.</li><li>Você recebe no ponto ou em casa, com código de entrega.</li></ol><button class="btn bo full" data-frete="'+esc(it.cid1)+'">🚚 Ver motoristas saindo de '+esc(it.cid1)+'</button></div><p class="sm muted">O pagamento é feito direto com a loja, não pelo Leva Junto.</p>':'<p class="sm muted">Dica: combine o preço e o código de entrega antes. Tire foto na coleta.</p>')+xlinks(it.tipo==='loja'?'envio':it.tipo);
 }
+function locBtns(it){let g='',w='';if(it.ploc&&isFinite(it.ploc.lat)){g='https://www.google.com/maps/dir/?api=1&destination='+it.ploc.lat+','+it.ploc.lng;w='https://waze.com/ul?ll='+it.ploc.lat+','+it.ploc.lng+'&navigate=yes'}else if(it.pto&&it.pto!=='Minha localização'){g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.pto+', '+(it.tipo==='envio'?it.de:it.para||''))}else if(it.tipo==='loja'||it.tipo==='livre'||it.tipo==='maquina'){if(it.cid1)g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.cid1)}
+  if(!g)return '';return '<div class="row"><a class="btn bo" href="'+g+'" target="_blank" rel="noopener">🧭 '+(it.ploc?'Como chegar':'Ver no mapa')+'</a>'+(w?'<a class="btn bo" href="'+w+'" target="_blank" rel="noopener">🚗 Waze</a>':'')+'</div>'}
 function sheetConta(){
   if(window.IA_AUTH&&IA_AUTH.logado())return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Olá, <b>'+esc(IA_AUTH.nome()||'você')+'</b>.</p><p class="okn">Você pode publicar viagens, veículos, máquinas e equipamentos.</p><button class="btn bo full" data-act="sair">Sair da conta</button>';
   return '<div class="sh"><h2>Conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Entre para publicar. Para procurar e chamar no WhatsApp não precisa de conta.</p><button class="btn bp full" data-act="entrar">Entrar ou criar conta</button>';
@@ -408,6 +411,8 @@ document.addEventListener('click',e=>{
   if(a==='publicar'){S.pub=null;go('pub');return}
   if(a==='pubenvio'){lerBusca();S.pub={tipo:'envio',de:S.q.de,para:S.q.para};go('pub');return}
   if(a==='salvar')return salvar();
+  if(a==='ptogps'){lerPub();if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}toast('Pegando sua localização…');navigator.geolocation.getCurrentPosition(ps=>{S.pub.ploc={lat:+ps.coords.latitude.toFixed(5),lng:+ps.coords.longitude.toFixed(5)};if(!S.pub.pto)S.pub.pto='Minha localização';render();toast('Localização marcada.')},()=>toast('Não consegui sua localização. Libere o GPS.'),{enableHighAccuracy:true,timeout:15000});return}
+  if(a==='ptorm'){lerPub();delete S.pub.ploc;if(S.pub.pto==='Minha localização')S.pub.pto='';render();return}
   if(a==='autorota'){lerPub();return autoRota()}
   if(a==='addc'){const i=$('#f_addc');if(i)escolheu(i);return}
   if(a==='conta'){S.sh=sheetConta;render();return}
