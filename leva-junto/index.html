@@ -117,7 +117,7 @@ const TIPOS={
   envio:{n:'Preciso enviar',ic:'📦',d:'Pedidos de quem quer mandar algo',c:'var(--t-envio)'}
 };
 const CIDADES=['Patos de Minas','Brasília','Belo Horizonte','Uberlândia','Uberaba','Patrocínio','Carmo do Paranaíba','Presidente Olegário','Lagoa Formosa','São Gotardo','Rio Paranaíba','João Pinheiro','Paracatu','Unaí','Araxá','Varjão de Minas','Guimarânia','Coromandel','Vazante','Goiânia','Anápolis','Formosa','Luziânia','Valparaíso de Goiás','Águas Lindas de Goiás','Cristalina','Montes Claros','Sete Lagoas','Divinópolis','São Paulo','Campinas','Ribeirão Preto','Rio de Janeiro','Vitória','Salvador','Taguatinga','Ceilândia','Gama','Sobradinho','Planaltina'];
-const VEIC=['Caminhão toco','Caminhão truck','Carreta','Caminhão 3/4','Caminhão baú','Caminhonete','Van','Utilitário (Fiorino, Strada…)','Carro com reboque','Moto'];
+const VEIC=['Caminhão toco','Caminhão truck','Carreta','Caminhão 3/4','Caminhão baú','Caminhonete','Van','Utilitário (Fiorino, Strada…)','Carro com reboque','Moto','Cegonha (transporte de carros)','Guincho / plataforma','Caminhão prancha'];
 const MAQG={'Obra e construção':['Bobcat (minicarregadeira)','Retroescavadeira','Escavadeira','Betoneira','Caminhão caçamba','Caminhão munck','Caminhão prancha','Andaime','Compactador (sapo)','Martelete e furadeira','Cortadora de piso','Gerador'],'Rural e jardim':['Trator','Roçadeira','Pulverizador','Motosserra','Plantadeira','Carreta agrícola'],'Saúde e odontologia':['Cadeira odontológica','Autoclave','Equipamento de raio-x','Aparelho de fisioterapia','Cadeira de rodas','Cama hospitalar','Concentrador de oxigênio'],'Academia e esporte':['Esteira','Bicicleta ergométrica','Aparelho de musculação','Kit de pesos e halteres','Equipamento de pilates'],'Festa e eventos':['Som e caixa de som','Iluminação','Tenda','Mesas e cadeiras','Gerador para evento','Brinquedo inflável'],'Limpeza':['Lavadora de alta pressão','Extratora de estofado','Enceradeira','Aspirador industrial'],'Foto, vídeo e eletrônicos':['Câmera','Drone','Projetor','Notebook'],'Outros':['Outro equipamento']};
 const hoje=()=>new Date().toISOString().slice(0,10);
 const EX=[
@@ -126,6 +126,7 @@ const EX=[
   {id:'ex3',tipo:'maquina',ex:1,cid1:'Patos de Minas',maq:'Bobcat (minicarregadeira)',op:'Com operador',preco:'R$ 180 a hora',nome:'Exemplo — Carlos',wa:'',obs:'Limpeza de lote, terraplanagem pequena, retirada de entulho.'},
   {id:'ex5',tipo:'maquina',ex:1,cid1:'Brasília',maq:'Esteira',mqd:'Esteira dobrável, até 120 kg',op:'Com entrega e instalação',preco:'R$ 250 o mês',nome:'Exemplo — Academia em casa',wa:'',obs:'Aluguel mensal, entrego e monto.'},
   {id:'ex6',tipo:'maquina',ex:1,cid1:'Patos de Minas',maq:'Autoclave',mqd:'Autoclave 21 litros',op:'Só o equipamento',preco:'R$ 120 a semana',nome:'Exemplo — Clínica',wa:'',obs:'Para dentista ou estúdio, com nota de manutenção em dia.'},
+  {id:'ex7',tipo:'viagem',ex:1,de:'São Paulo',para:'Patos de Minas',cid:'Campinas, Ribeirão Preto, Uberaba, Araxá',data:'',veic:'Cegonha (transporte de carros)',esp:'2 vagas para carro na volta',preco:'A combinar por carro',nome:'Exemplo — Cegonheiro',wa:'',obs:'Volto com vagas livres. Levo carro comprado em outra cidade.'},
   {id:'ex4',tipo:'envio',ex:1,de:'Brasília',para:'Patos de Minas',oque:'2 caixas de roupas (uns 30 kg)',data:'',preco:'Pago até R$ 70',nome:'Exemplo — Ana',wa:'',obs:'Posso levar até a saída da cidade.'}
 ];
 let S={v:'ini',stack:[],q:{de:'',para:'',tipo:'todos'},pub:null,sh:null};
@@ -238,7 +239,7 @@ function vPub(){
   if(t==='viagem')h+=campo('f_esp','Espaço sobrando',p.esp,'placeholder="Ex.: metade do baú, uns 500 kg"');
   if(t==='livre')h+=campo('f_hor','Dias e horários livres',p.hor,'placeholder="Ex.: seg a sex, à tarde"');
   if(t==='maquina')h+='<label class="f">Máquina ou equipamento<select id="f_maq">'+optsG(MAQG,p.maq)+'</select></label>'+campo('f_mqd','Qual é (marca, modelo, tamanho)',p.mqd,'placeholder="Ex.: Bobcat S450, esteira Movement"')+'<label class="f">Como aluga<select id="f_op">'+opts(['Com operador','Só o equipamento','Com ou sem operador','Com entrega e instalação'],p.op)+'</select></label>';
-  if(t==='envio')h+=campo('f_oque','O que vai enviar (tamanho e peso)',p.oque,'placeholder="Ex.: 3 caixas, uns 40 kg"');
+  if(t==='envio')h+=campo('f_oque','O que vai enviar (tamanho e peso)',p.oque,'placeholder="Ex.: 3 caixas, uns 40 kg, ou um carro, uma moto"');
   h+=campo('f_preco',t==='envio'?'Quanto pode pagar':'Preço',p.preco,'placeholder="'+(t==='maquina'?'Ex.: R$ 150 a hora, R$ 300 a diária ou R$ 600 o mês':t==='envio'?'Ex.: até R$ 60':'Ex.: a partir de R$ 40 por volume')+'"');
   if(t==='viagem'||t==='envio')h+=calcH();
   h+='<label class="f">Observações<textarea id="f_obs" placeholder="Algo mais que ajuda a combinar">'+esc(p.obs||'')+'</textarea></label>';
