@@ -188,8 +188,9 @@ async function carregar(){
   let L=[];
   if(DB){try{const sn=await DB.collection('vg').get();sn.forEach(d=>{const x=d.data()||{};(x.itens||[]).forEach(it=>{if(it&&it.id)L.push(Object.assign({},it,{dono:d.id}))})})}catch(e){}}
   const ids=new Set(L.map(x=>x.id));MEUS.forEach(m=>{if(!ids.has(m.id))L.push(m)});
+  await repLoad();await verLoad();
   DENC={};if(DB){try{const sd=await DB.collection('denlj').get();sd.forEach(d=>{((d.data()||{}).itens||[]).forEach(x=>{if(x&&x.id)DENC[x.id]=(DENC[x.id]||0)+1})})}catch(e){}}
-  ALL=L.filter(valido).filter(x=>!DEN.includes(x.id)&&(DENC[x.id]||0)<3&&!proibido(x)).sort((a,b)=>(b.at||0)-(a.at||0));
+  ALL=L.filter(valido).filter(x=>!DEN.includes(x.id)&&(DENC[x.id]||0)<3&&!proibido(x)&&!repBloq(x.dono)).sort((a,b)=>(b.at||0)-(a.at||0));
   CARREGOU=true;render();
 }
 let DEN=lsg('lj_den',[]),DENC={};
@@ -222,6 +223,8 @@ function cardH(it){
   if(it.tipo==='loja'){h+='<span class="pill">📍 '+esc(it.cid1)+'</span>';if(it.ramo)h+='<span class="pill">'+esc(it.ramo)+'</span>';if(it.atende)h+='<span class="pill acc">🚚 Vende para: '+esc(it.atende)+'</span>'}
   if(it.tipo==='envio'){if(it.oque)h+='<span class="pill">📦 '+esc(it.oque)+'</span>';if(it.data)h+='<span class="pill">até '+dataBR(it.data)+'</span>'}
   if(it.preco)h+='<span class="pill acc">💰 '+esc(it.preco)+'</span>';
+  if(repTxt(it.dono))h+='<span class="pill">'+repTxt(it.dono)+'</span>';
+  if(verSt(it.dono)==='ok')h+='<span class="pill" style="color:var(--ok)">✔ Verificado</span>';
   return h+'</span></button>';
 }
 function busca(){
@@ -250,7 +253,7 @@ function vLista(){
   return '<h1>Procurar</h1>'+busca().replace('class="srch"','class="srch box"')+'<div class="sec"><h2>'+lista().length+' encontrado(s)</h2></div>'+resH(itensMostrar(lista()));
 }
 function regras(){
-  return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>Quem leva <b>sempre</b> pode abrir e conferir o volume e recusar. Nunca leve pacote fechado sem saber o que tem dentro.</li><li>Publicações com termos proibidos são bloqueadas. Publicações com 3 denúncias saem do ar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>Acompanhar o trajeto só acontece se os dois combinarem: quem leva decide ligar e pode parar quando quiser.</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
+  return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>Quem leva <b>sempre</b> pode abrir e conferir o volume e recusar. Nunca leve pacote fechado sem saber o que tem dentro.</li><li>Publicações com termos proibidos são bloqueadas. Publicações com 3 denúncias saem do ar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>O pagamento é combinado entre vocês (por exemplo, Pix depois da entrega). Quem não paga ou recebe avaliações muito ruins fica bloqueado para publicar e some da busca.</li><li>Acompanhar o trajeto só acontece se os dois combinarem: quem leva decide ligar e pode parar quando quiser.</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
 }
 const TK='https://leomarsilva91.github.io/Meus-apps/tasko/?origem=levajunto',AB='https://leomarsilva91.github.io/Meus-apps/achei-barato/?origem=levajunto';
 function xlinks(t){
@@ -331,7 +334,7 @@ async function chListen(){if(CH.sub||!myUid())return;const db=await chDb();if(!d
 async function chOpen(it){if(!logado()){toast('Para conversar pelo app, entre pelo 👤 no topo.');return}const db=await chDb(),me=myUid();if(!db||!me){toast('Não consegui conectar agora. Tente de novo.');return}
   const p=[it.dono,me].sort(),cid=String(it.id).replace(/[^A-Za-z0-9_-]/g,'')+'_'+p.join('_'),ref=db.collection('ljchat').doc(cid);
   const nm=(window.IA_AUTH&&IA_AUTH.nome())||lsg('lj_eu',{}).nome||'Você';
-  try{await ref.set({p,it:it.id,tt:cardTit(it).slice(0,80),nomes:{[me]:nm,[it.dono]:it.nome||''}},{merge:true})}catch(e){toast('O bate-papo pelo app ainda não está ativo. Use o WhatsApp por enquanto.');return}
+  try{await ref.set({p,it:it.id,car:it.tipo==='envio'?me:it.dono,tt:cardTit(it).slice(0,80),nomes:{[me]:nm,[it.dono]:it.nome||''}},{merge:true})}catch(e){toast('O bate-papo pelo app ainda não está ativo. Use o WhatsApp por enquanto.');return}
   chGo(cid,cardTit(it))}
 function cardTit(it){return it.de?it.de+' → '+it.para:it.maq||it.nome||'Conversa'}
 async function chGo(cid,tt){const db=await chDb();if(!db)return;if(CH.msub){try{CH.msub()}catch(e){}}CH.cur={id:cid,tt};CH.msgs=[];S.sh=null;go('chat');
@@ -342,16 +345,29 @@ async function chSend(t){t=String(t||'').trim().slice(0,1000);if(!t||!CH.cur)ret
 function vChat(){const c=CH.cur;if(!c)return '<h1>Conversas</h1>'+chListH();const me=myUid(),hr=x=>new Date(x).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   return '<h1 style="font-size:22px">💬 '+esc(c.tt||'Conversa')+'</h1><div id="chbox" class="box" style="max-height:52vh;overflow:auto;gap:8px">'+(CH.msgs.length?CH.msgs.map(m=>'<div style="justify-self:'+(m.by===me?'end':'start')+';max-width:82%;background:'+(m.by===me?'var(--pri)':'var(--soft)')+';color:'+(m.by===me?'var(--pri-ink)':'var(--ink)')+';padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere">'+linkify(esc(m.t))+'<div style="font-size:11px;opacity:.7;text-align:right">'+hr(m.at)+'</div></div>').join(''):'<p class="sm muted">Combine aqui o ponto de pegar, o de entregar, o preço e o código de entrega.</p>')+'</div>'
    +chOkH()
-   +'<div class="chips" style="flex-wrap:wrap"><button class="chip" data-act="chloc">📍 Mandar minha localização</button><button class="chip" data-act="chcod">🔢 Mandar código de entrega</button><button class="chip" data-act="chpix">🔑 Mandar minha chave Pix</button>'+(chDoc()&&chDoc().ok?'':'<button class="chip" data-act="chok" style="border-color:var(--ok);color:var(--ok)">✅ Recebi a encomenda</button>')+'</div>'
+   +'<div class="chips" style="flex-wrap:wrap"><button class="chip" data-act="chloc">📍 Mandar minha localização</button><button class="chip" data-act="chcod">🔢 Mandar código de entrega</button>'+chBtns()+'</div>'
    +'<div class="row" style="flex-wrap:nowrap"><textarea id="chtx" style="min-height:48px;flex:1" placeholder="Escreva sua mensagem"></textarea><button class="btn bp" data-act="chsend" style="flex:0 0 auto">Enviar</button></div>'
    +'<p class="sm muted">A conversa fica só entre vocês dois. Mensagens com termos proibidos são bloqueadas.</p>'}
+function chRole(){const c=chDoc();if(!c||!c.car)return 'ambos';return c.car===myUid()?'leva':'envia'}
+function chBtns(){const c=chDoc()||{},r=chRole(),B=(a,t,st)=>'<button class="chip" data-act="'+a+'"'+(st?' style="'+st+'"':'')+'>'+t+'</button>',g='border-color:var(--ok);color:var(--ok)';let s='';
+  if(r!=='envia')s+=B('chpix','🔑 Mandar minha chave Pix');
+  if(r!=='leva'&&!c.ok)s+=B('chok','✅ Recebi a encomenda',g);
+  if(r!=='leva'&&c.ok&&!c.pago)s+=B('chpago','💸 Já paguei',g);
+  if(r!=='envia'&&c.ok&&!c.pgok)s+=B('chpgok','👍 Recebi o pagamento',g)+B('chnp','⚠️ Não recebi o pagamento','border-color:var(--bad);color:var(--bad)');
+  return s}
 function chDoc(){return CH.cur&&CH.list.find(c=>c.id===CH.cur.id)}
 function chOkH(){const c=chDoc();if(!c||!c.ok)return '';const me=myUid(),nt=(c.nota||{})[me];
-  return '<div class="okn" style="display:grid;gap:8px">✅ Entrega confirmada em '+new Date(c.ok.at).toLocaleDateString('pt-BR')+'. Agora é só fazer o pagamento combinado (por exemplo, Pix direto para quem levou).'
+  return '<div class="okn" style="display:grid;gap:8px">✅ Entrega confirmada em '+new Date(c.ok.at).toLocaleDateString('pt-BR')+'.'+(c.pgok?' 👍 Pagamento recebido. Tudo certo!':c.pago?' 💸 Quem enviou disse que já pagou. Falta quem levou confirmar.':' Agora é só fazer o pagamento combinado, por Pix direto para quem levou.')+(c.np?'<b style="color:var(--bad)">⚠️ Quem levou informou que não recebeu o pagamento.</b>':'')
    +'<span style="color:var(--ink)">'+(nt?'Sua avaliação: '+'★'.repeat(nt)+'☆'.repeat(5-nt):'Como foi? Avalie:')+'</span>'+(nt?'':'<div class="chips">'+[1,2,3,4,5].map(n=>'<button class="chip" data-nota="'+n+'">'+'★'.repeat(n)+'</button>').join('')+'</div>')+'</div>'}
 function linkify(s){return s.replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">abrir no mapa</a>')}
 function chListH(){if(!logado())return '<p class="note">Entre pelo 👤 no topo para ver suas conversas.</p>';chListen();if(!CH.list.length)return '<div class="empty">Nenhuma conversa ainda. Abra uma publicação e toque em "💬 Conversar pelo app".</div>';
   const me=myUid();return '<div class="list" style="grid-template-columns:1fr">'+CH.list.map(c=>{const o=(c.p||[]).find(x=>x!==me),nm=(c.nomes||{})[o]||'';return '<button class="card" data-chat="'+esc(c.id)+'" data-chtt="'+esc(c.tt||'')+'" style="--c:var(--t-carona)"><span class="route" style="font-size:16px">'+(chUnread(c)?'🟢 ':'')+esc(c.tt||'Conversa')+'</span><span class="sm muted">'+(nm?esc(nm)+' · ':'')+esc((c.last||{}).t||'Sem mensagens')+'</span></button>'}).join('')+'</div>'}
+/* ---- reputação: avaliações e quem não pagou ---- */
+let REP={};
+async function repSet(target,v){const db=await chDb(),me=myUid();if(!db||!me||!target)return;const ref=db.collection('ljrep').doc(me);let r={};try{const d=await ref.get();r=(d.exists&&d.data().r)||{}}catch(e){}const k=target+'__'+(v.ch||'');r[k]=Object.assign({},r[k]||{},{t:target,n:v.n,np:v.np?1:(r[k]||{}).np||0,at:Date.now()});await ref.set({r})}
+async function repLoad(){REP={};if(!DB)return;try{const sn=await DB.collection('ljrep').get();sn.forEach(d=>{const r=(d.data()||{}).r||{};Object.values(r).forEach(x=>{if(!x||!x.t)return;const o=REP[x.t]||(REP[x.t]={s:0,n:0,np:0});if(+x.n>=1&&+x.n<=5){o.s+=+x.n;o.n++}if(x.np)o.np++})})}catch(e){}}
+function repBloq(uid){const o=REP[uid];return !!o&&(o.np>=2||(o.n>=3&&o.s/o.n<2.5))}
+function repTxt(uid){const o=REP[uid];if(!o||!o.n)return '';return '★ '+(o.s/o.n).toFixed(1).replace('.',',')+' ('+o.n+')'}
 function vMeus(){
   return vMeusX()+(logado()?'<h2 style="margin-top:8px">💬 Conversas</h2>'+chListH():'')}
 function vMeusX(){
@@ -368,6 +384,7 @@ function vPub(){
   const p=S.pub;
   if(!logado())return '<h1>Publicar</h1><p class="note">Para publicar, entre pelo 👤 no topo da tela. Procurar e chamar no WhatsApp é livre.</p>';
   if(!p||!p.tipo)return '<h1>O que você quer publicar?</h1><div class="tiles">'+Object.keys(TIPOS).map(k=>'<button class="tile" data-novo="'+k+'" style="--c:'+TIPOS[k].c+'"><i>'+TIPOS[k].ic+'</i><b>'+({viagem:'Vou viajar e tenho espaço',livre:'Meu veículo está livre',maquina:'Tenho máquina ou equipamento para alugar',envio:'Preciso enviar algo',loja:'Tenho loja e vendo para outras cidades',carona:'Vou passar por um lugar e posso levar'})[k]+'</b><span>'+TIPOS[k].d+'</span></button>').join('')+'</div>';
+  if(LEVA.includes(p.tipo)&&!cadOk())return '<h1>'+TIPOS[p.tipo].ic+' Publicar</h1>'+cadGate();
   const t=p.tipo;let h='<h1>'+TIPOS[t].ic+' '+({viagem:'Viagem com espaço',livre:'Veículo livre na cidade',maquina:'Máquina ou equipamento para alugar',envio:'Pedido de envio',loja:'Loja que vende para outras cidades',carona:'Vou passar por aí e posso levar'})[t]+'</h1><div class="box">';
   if(t==='carona')h+=campo('f_cid1','Cidade',p.cid1||lsg('lj_cid',''),'data-ac="1" autocomplete="off"')+'<div class="grid2">'+campo('f_de','Saindo de (bairro ou rua)',p.de,'placeholder="Ex.: Centro"')+campo('f_para','Indo para (bairro ou rua)',p.para,'placeholder="Ex.: Lagoa Grande"')+'</div>'+diasH(p)+'<div class="grid2">'+((p.dias&&p.dias.length)?'':campo('f_data','Dia',p.data||hoje(),'type="date" min="'+hoje()+'"'))+campo('f_hor','Horário',p.hor,'placeholder="Ex.: 17h30"')+'</div><label class="f">Vou de<select id="f_meio">'+opts(['Carro','Moto','Bicicleta','A pé','Ônibus','Caminhonete'],p.meio)+'</select></label>'+campo('f_pto','Onde pego a encomenda (ponto de partida)',p.pto,'placeholder="Ex.: ponto de ônibus da QNA 20, ou portaria do prédio"')+gpsB(p,'')+campo('f_raio','Busco até que distância desse ponto (opcional)',p.raio,'placeholder="Ex.: 300 m, 2 quadras"')+campo('f_pto2','Onde entrego (ponto de chegada)',p.pto2,'placeholder="Ex.: parada da W3 Sul, ou na portaria do trabalho"')+gpsB(p,'2')+campo('f_raio2','Entrego até que distância desse ponto (opcional)',p.raio2,'placeholder="Ex.: 500 m, 1 km"')+'<p class="sm muted">A localização aparece para quem abrir a publicação. Prefira pontos públicos, como paradas de ônibus ou portarias.</p>'+campo('f_esp','O que dá para levar',p.esp,'placeholder="Ex.: sacola ou caixa pequena, até 5 kg"')+'<p class="sm muted">Só volumes pequenos. Confira o que tem dentro, combine o código de entrega e não leve nada proibido.</p>';
   if(t==='viagem'||t==='envio')h+='<div class="grid2">'+campo('f_de','Saindo de',p.de||lsg('lj_cid',''),'data-ac="1" autocomplete="off"')+campo('f_para','Indo para',p.para,'data-ac="1" autocomplete="off"')+'</div>';
@@ -402,7 +419,7 @@ function sheetVer(it){
   const k=[];
   if(it.de)k.push(['Saindo de',it.de]);if(it.para)k.push(['Indo para',it.para]);if(it.cid)k.push(['Passa por',it.cid]);if(it.cid1)k.push(['Cidade',it.cid1]);
   if(it.data)k.push([it.tipo==='envio'?'Até':'Data',dataBR(it.data)]);if(it.veic)k.push(['Veículo',it.veic]);if(it.meio)k.push(['Vai de',it.meio]);if(it.dias&&it.dias.length)k.push(['Repete',diasTxt(it.dias)+(it.hor?' · '+it.hor:'')]);if(it.ent)k.push(['Entrega',it.ent+(it.raio&&/casa/i.test(it.ent)?' (até '+it.raio+(/^\s*\d+([.,]\d+)?\s*$/.test(it.raio)?' km':'')+')':'')]);if(it.pto)k.push([it.tipo==='envio'?'Pegar em':it.tipo==='carona'?'Pego em':'Ponto',it.pto+(it.tipo==='carona'&&it.raio?' (busco até '+it.raio+(/^\s*\d+([.,]\d+)?\s*$/.test(it.raio)?' m':'')+')':'')]);if(it.pto2)k.push([it.tipo==='envio'?'Entregar em':'Entrego em',it.pto2+(it.raio2?' (até '+it.raio2+(/^\s*\d+([.,]\d+)?\s*$/.test(it.raio2)?' m':'')+')':'')]);if(it.esp)k.push(['Espaço',it.esp]);if(it.hor&&it.tipo==='livre')k.push(['Horários',it.hor]);
-  if(it.ramo)k.push(['Ramo',it.ramo]);if(it.atende)k.push(['Vende para',it.atende]);if(it.pag)k.push(['Pagamento',it.pag]);if(it.maq)k.push(['Equipamento',it.maq]);if(it.mqd)k.push(['Detalhes',it.mqd]);if(it.op)k.push(['Aluguel',it.op]);if(it.oque)k.push(['O que é',it.oque]);if(it.preco)k.push(['Preço',it.preco]);if(it.nome&&it.tipo!=='loja')k.push(['Quem',it.nome]);
+  if(it.ramo)k.push(['Ramo',it.ramo]);if(it.atende)k.push(['Vende para',it.atende]);if(it.pag)k.push(['Pagamento',it.pag]);if(it.maq)k.push(['Equipamento',it.maq]);if(it.mqd)k.push(['Detalhes',it.mqd]);if(it.op)k.push(['Aluguel',it.op]);if(it.oque)k.push(['O que é',it.oque]);if(it.preco)k.push(['Preço',it.preco]);if(it.nome&&it.tipo!=='loja')k.push(['Quem',it.nome+(verSt(it.dono)==='ok'?'  ✔ Verificado':'')+(repTxt(it.dono)?'  '+repTxt(it.dono):'  (ainda sem avaliações)')]);
   const minha=lsg('lj_cid','');
   if(it.tipo==='loja'){const m=encodeURIComponent('Olá! Vi sua loja no Leva Junto. Quero comprar e receber em '+(minha||'minha cidade')+'. Pode me passar os produtos e o preço?');if(!it.ex&&wa){const n=wa.length<=11?'55'+wa:wa;var lojaB='<div class="row"><a class="btn bw" href="https://wa.me/'+n+'?text='+m+'" target="_blank" rel="noopener">💬 Comprar pelo WhatsApp</a><a class="btn bo" href="tel:+'+n+'">📞 Ligar</a></div>'}}
   const cod=String(1000+Math.floor(Math.random()*9000));
@@ -424,8 +441,49 @@ function sheetVer(it){
 function locBtns(it){let g='',w='';if(it.ploc&&isFinite(it.ploc.lat)){g='https://www.google.com/maps/dir/?api=1&destination='+it.ploc.lat+','+it.ploc.lng;w='https://waze.com/ul?ll='+it.ploc.lat+','+it.ploc.lng+'&navigate=yes'}else if(it.pto&&it.pto!=='Minha localização'){g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.pto+', '+(it.tipo==='carona'?it.cid1:it.tipo==='envio'?it.de:it.para||''))}else if(it.tipo==='loja'||it.tipo==='livre'||it.tipo==='maquina'){if(it.cid1)g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.cid1)}
   let r2='';if(it.ploc2&&isFinite(it.ploc2.lat))r2='<a class="btn bo" href="https://www.google.com/maps/search/?api=1&query='+it.ploc2.lat+','+it.ploc2.lng+'" target="_blank" rel="noopener">🏁 Ponto de entrega no mapa</a>';else if(it.pto2)r2='<a class="btn bo" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.pto2+', '+(it.cid1||''))+'" target="_blank" rel="noopener">🏁 Ponto de entrega no mapa</a>';
   if(!g&&!r2)return '';return '<div class="row">'+(g?'<a class="btn bo" href="'+g+'" target="_blank" rel="noopener">🧭 '+(it.tipo==='carona'?(it.ploc?'Ir ao ponto de partida':'Partida no mapa'):(it.ploc?'Como chegar':'Ver no mapa'))+'</a>':'')+(w?'<a class="btn bo" href="'+w+'" target="_blank" rel="noopener">🚗 Waze</a>':'')+r2+'</div>'}
+/* ---- cadastro verificado de quem leva ---- */
+let CAD=null,CADL=0,VER={},ISADM=false,CADF={},ADML=null;
+async function verLoad(){if(DB){try{const d=await DB.doc('config/ljver').get();VER=(d.exists&&d.data().v)||{}}catch(e){}}try{const u=window.claude&&await claude.use('user');ISADM=!!(u&&await u.canEdit())}catch(e){}}
+async function cadLoad(force){if(CADL&&!force)return;CADL=1;const db=await chDb(),me=myUid();if(!db||!me)return;try{const d=await db.collection('ljcad').doc(me).get();CAD=d.exists?d.data():null}catch(e){}render()}
+const verSt=uid=>(uid&&VER[uid]&&VER[uid].st)||'';
+const cadOk=()=>!DB||ISADM||verSt(myUid())==='ok';
+const LEVA=['carona','viagem','livre'];
+function cpfOk(s){const d=String(s||'').replace(/\D/g,'');if(d.length!==11||/^(\d)\1+$/.test(d))return false;let a=0;for(let i=0;i<9;i++)a+=+d[i]*(10-i);let r=a*10%11%10;if(r!==+d[9])return false;a=0;for(let i=0;i<10;i++)a+=+d[i]*(11-i);r=a*10%11%10;return r===+d[10]}
+function idade(n){if(!n)return 0;const b=new Date(n+'T12:00:00'),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+function cadStatusH(){const st=verSt(myUid()),v=VER[myUid()]||{};
+  if(st==='ok')return '<p class="okn">✔ Cadastro de entregador verificado. Você pode levar encomendas.</p>';
+  if(st==='no')return '<p class="note">Cadastro recusado'+(v.mo?': '+esc(v.mo):'')+'. Corrija e envie de novo.</p><button class="btn bp full" data-act="cadir">Corrigir meu cadastro</button>';
+  if(CAD)return '<p class="note">📨 Cadastro enviado. A equipe está conferindo os documentos.</p><button class="btn bo full" data-act="cadir">Ver ou corrigir meu cadastro</button>';
+  return '<p class="sm muted">Para levar encomendas (viagem, veículo livre ou "Vou passar por aí"), é preciso um cadastro verificado.</p><button class="btn bp full" data-act="cadir">📝 Fazer cadastro de entregador</button>'}
+function cadGate(){if(!logado())return '<p class="note">Para publicar, entre pelo 👤 no topo da tela.</p>';cadLoad();return '<div class="box" style="border:2px solid var(--acc)"><b>🛡️ Cadastro verificado obrigatório</b><span class="sm muted">Para levar encomendas de outras pessoas, você precisa ter um cadastro conferido pela equipe: dados pessoais, endereço, foto do documento, selfie e comprovante de residência. Isso protege todo mundo.</span>'+cadStatusH()+'</div>'}
+const fv=k=>esc((CAD||{})[k]||'');
+function vCad(){const c=CAD||{},f=(id,l,ex)=>'<label class="f">'+l+'<input id="c_'+id+'" value="'+fv(id)+'" '+(ex||'')+'></label>';
+  const ph=(k,l,cap)=>'<label class="f">'+l+'<input type="file" accept="image/*" '+(cap?'capture="'+cap+'" ':'')+'id="cf_'+k+'"></label>'+((CADF[k]||c[k])?'<img src="'+(CADF[k]||c[k])+'" alt="" style="max-width:140px;border-radius:12px">':'');
+  return '<h1>Cadastro de entregador</h1><p class="sm muted">Seus dados e documentos ficam guardados só para a equipe do app conferir. Para os outros usuários aparecem apenas o seu primeiro nome, a avaliação e o selo ✔ Verificado.</p>'
+  +'<div class="box">'+f('nome','Nome completo','autocomplete="name"')+'<div class="grid2">'+f('cpf','CPF','inputmode="numeric" placeholder="000.000.000-00"')+f('nasc','Data de nascimento','type="date"')+'</div>'+f('tel','Celular com DDD','type="tel" inputmode="tel"')
+  +'<div class="grid2">'+f('cep','CEP','inputmode="numeric"')+f('uf','UF','maxlength="2" style="text-transform:uppercase"')+'</div>'+f('rua','Rua ou quadra')+'<div class="grid2">'+f('num','Número / casa / lote')+f('bai','Bairro')+'</div>'+f('cid','Cidade')
+  +'<div class="grid2">'+f('veic','Como faz as entregas','placeholder="Ex.: moto, carro, ônibus, a pé"')+f('placa','Placa (se tiver veículo)')+'</div></div>'
+  +'<div class="box"><b>📸 Documentos</b>'+ph('doc','Foto do documento com foto (RG ou CNH)','environment')+ph('self','Selfie segurando o documento','user')+ph('res','Comprovante de residência (até 3 meses)','environment')+'<p class="sm muted">As fotos são reduzidas para ocupar pouco espaço.</p></div>'
+  +'<label class="f" style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:600"><input type="checkbox" id="c_ok" style="width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)"> <span>Declaro que as informações são verdadeiras e autorizo o Leva Junto a guardar estes dados e documentos só para conferir o meu cadastro, conforme os Termos de uso e privacidade.</span></label>'
+  +'<button class="btn bp full" data-act="cadsave">Enviar cadastro para conferência</button>'}
+function foto(file){return new Promise(ok=>{if(!file)return ok('');const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let q=.7,m=1000,d='';for(let i=0;i<5;i++){const k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);d=cv.toDataURL('image/jpeg',q);if(d.length<260000)break;m*=.8;q-=.1}URL.revokeObjectURL(u);ok(d)};im.onerror=()=>ok('');im.src=u})}
+function cadRead(){const c=CAD=Object.assign({},CAD||{});['nome','cpf','nasc','tel','cep','uf','rua','num','bai','cid','veic','placa'].forEach(k=>{const e=$('#c_'+k);if(e)c[k]=e.value.trim()});return c}
+async function cadSave(){const c=cadRead(),F=Object.assign({},CAD,CADF),err=[];
+  if(c.nome.split(/\s+/).length<2)err.push('nome completo');if(!cpfOk(c.cpf))err.push('CPF válido');if(idade(c.nasc)<18)err.push('ter 18 anos ou mais');if(String(c.tel).replace(/\D/g,'').length<10)err.push('celular com DDD');
+  if(!c.rua||!c.bai||!c.cid||!/^[A-Za-z]{2}$/.test(c.uf||''))err.push('endereço completo (rua, bairro, cidade e UF)');if(!F.doc)err.push('foto do documento');if(!F.self)err.push('selfie com documento');if(!F.res)err.push('comprovante de residência');
+  if(err.length){toast('Falta: '+err.join(', '));return}if(!$('#c_ok').checked){toast('Marque a declaração para enviar.');return}
+  const db=await chDb(),me=myUid();if(!db||!me){toast('Entre pela sua conta para enviar.');return}
+  const d=Object.assign({},c,{uf:c.uf.toUpperCase(),doc:F.doc,self:F.self,res:F.res,at:Date.now(),ok:1});
+  try{await db.collection('ljcad').doc(me).set(d);CAD=d;CADF={};if(VER[me]&&VER[me].st==='no'){}toast('Cadastro enviado! A equipe vai conferir.');S.v='meus';S.stack=['ini'];render()}catch(e){toast('Não consegui enviar agora. Tente de novo.')}}
+async function admLoad(){const db=await chDb();if(!db)return;try{const sn=await db.collection('ljcad').get();ADML=sn.docs.map(d=>Object.assign({uid:d.id},d.data())).sort((a,b)=>(verSt(a.uid)?1:0)-(verSt(b.uid)?1:0)||(b.at||0)-(a.at||0))}catch(e){ADML=[];toast('Este aparelho ainda não é administrador no servidor.')}render()}
+function vAdm(){if(!ISADM)return '<p class="note">Área só da equipe.</p>';if(ADML===null){admLoad();return '<h1>Conferir cadastros</h1><div class="empty">Carregando…</div>'}
+  if(!ADML.length)return '<h1>Conferir cadastros</h1><div class="empty">Nenhum cadastro enviado ainda.</div>';
+  return '<h1>Conferir cadastros</h1>'+ADML.map(c=>{const st=verSt(c.uid);return '<details class="box"><summary>'+(st==='ok'?'✔ ':st==='no'?'✖ ':'🟡 ')+esc(c.nome||'Sem nome')+' · '+esc(c.cid||'')+'</summary><dl class="kv"><dt>CPF</dt><dd>'+esc(c.cpf)+'</dd><dt>Nascimento</dt><dd>'+esc(c.nasc)+' ('+idade(c.nasc)+' anos)</dd><dt>Celular</dt><dd>'+esc(c.tel)+'</dd><dt>Endereço</dt><dd>'+esc([c.rua,c.num,c.bai,c.cid,c.uf,c.cep].filter(Boolean).join(', '))+'</dd><dt>Entrega de</dt><dd>'+esc(c.veic||'')+(c.placa?' · '+esc(c.placa):'')+'</dd><dt>Enviado</dt><dd>'+new Date(c.at||0).toLocaleString('pt-BR')+'</dd></dl>'
+   +'<div class="row">'+['doc','self','res'].map(k=>c[k]?'<a href="'+c[k]+'" target="_blank"><img src="'+c[k]+'" alt="" style="width:100px;border-radius:10px"></a>':'').join('')+'</div>'
+   +'<div class="row"><button class="btn bp" data-vu="'+esc(c.uid)+'" data-vst="ok">✔ Aprovar</button><button class="btn bo" data-vu="'+esc(c.uid)+'" data-vst="no">✖ Recusar</button></div></details>'}).join('')}
+async function verSet(uid,st){let mo='';if(st==='no'){mo=prompt('Motivo da recusa (a pessoa vai ver):')||'';if(!mo.trim())return}const db=await chDb();if(!db)return;const v=Object.assign({},VER,{[uid]:{st,mo:mo.trim().slice(0,120),at:Date.now()}});try{await db.doc('config/ljver').set({v});VER=v;toast(st==='ok'?'Cadastro aprovado.':'Cadastro recusado.');render()}catch(e){toast('Este aparelho ainda não é administrador no servidor.')}}
 function sheetConta(){
-  if(window.IA_AUTH&&IA_AUTH.logado())return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Olá, <b>'+esc(IA_AUTH.nome()||'você')+'</b>.</p><p class="okn">Você pode publicar viagens, veículos, máquinas e equipamentos.</p><button class="btn bo full" data-act="sair">Sair da conta</button>';
+  if(window.IA_AUTH&&IA_AUTH.logado())return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Olá, <b>'+esc(IA_AUTH.nome()||'você')+'</b>.</p>'+cadStatusH()+(ISADM?'<button class="btn bd full" data-act="admir">🛡️ Conferir cadastros de entregadores</button>':'')+'<button class="btn bo full" data-act="sair">Sair da conta</button>';
   return '<div class="sh"><h2>Conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Entre para publicar. Para procurar e chamar no WhatsApp não precisa de conta.</p><button class="btn bp full" data-act="entrar">Entrar ou criar conta</button>';
 }
 function sheetCfg(){
@@ -440,7 +498,7 @@ function navH(){
   return it.map(x=>'<button class="nb'+(x[0]==='pub'?' plus':'')+'" data-nav="'+x[0]+'"'+(S.v===x[0]?' aria-current="page"':'')+'><i>'+x[1]+'</i>'+x[2]+(x[0]==='meus'&&CH.list.some(chUnread)?' 🟢':'')+'</button>').join('');
 }
 function render(){
-  const V={ini:vIni,lista:vLista,pub:vPub,meus:vMeus,trk:vTrk,chat:vChat,regras:()=>'<h1>Regras e segurança</h1>'+regras().replace('<details class="box">','<details class="box" open>')}[S.v]||vIni;
+  const V={ini:vIni,lista:vLista,pub:vPub,meus:vMeus,trk:vTrk,chat:vChat,cad:vCad,adm:vAdm,regras:()=>'<h1>Regras e segurança</h1>'+regras().replace('<details class="box">','<details class="box" open>')}[S.v]||vIni;
   $('#app').innerHTML=(TRK.on&&S.v!=='meus'?trkBar():'')+V()+'<p class="foot">Leva Junto · versão de teste</p>';
   $('#nav').innerHTML=navH();
   $('[data-act="back"]').disabled=!S.stack.length&&!S.sh;
@@ -469,6 +527,8 @@ function salvar(){
   if(!p.nome)falta.push('seu nome');
   {const w=String(p.wa||'').replace(/\D/g,'');if(w&&w.length<10)falta.push('WhatsApp com DDD completo');if(!w&&!(window.IA_NUVEM_UID&&DB))falta.push('WhatsApp com DDD');}
   if(falta.length){toast('Falta: '+falta.join(', '));return}
+  if(LEVA.includes(t)&&!cadOk()){toast('Para levar encomendas, faça o cadastro de entregador verificado.');return}
+  if(repBloq(myUid())){toast('Sua conta está bloqueada para publicar por avaliações ruins ou pagamento não feito. Fale com a equipe.');return}
   {const pw=proibido(p);if(pw){toast('Não é permitido publicar isso ("'+pw+'"). Veja as regras.');return}}
   if(t==='envio'&&!$('#f_dec').checked){toast('Marque que o volume pode ser aberto e conferido.');return}
   if(!$('#f_ok').checked){toast('Marque que leu as regras.');return}
@@ -481,8 +541,9 @@ function salvar(){
   salvarMeus();S.pub=null;S.stack=['ini'];S.v='meus';scrollTo(0,0);render();toast('Publicado! Já aparece na busca.');
 }
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-nota],[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
+  const el=e.target.closest('[data-vst],[data-nota],[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
   const d=el.dataset;
+  if(d.vst){verSet(d.vu,d.vst);return}
   if(d.nav){S.sh=null;if(d.nav==='pub')S.pub=null;if(d.nav===S.v){render();return}go(d.nav);return}
   if(d.tp){lerBusca();S.q.tipo=d.tp;render();return}
   if(d.ir){S.q.tipo=d.ir;lerBusca();go('lista');return}
@@ -490,7 +551,7 @@ document.addEventListener('click',e=>{
   if(d.novo){S.pub={tipo:d.novo};render();scrollTo(0,0);return}
   if(d.edt){const it=MEUS.find(x=>x.id===d.edt);if(it){S.pub=Object.assign({},it);go('pub')}return}
   if(d.del){if(!confirm('Tirar esta publicação do ar?'))return;MEUS=MEUS.filter(x=>x.id!==d.del);ALL=ALL.filter(x=>x.id!==d.del);salvarMeus();render();toast('Tirada do ar.');return}
-  if(d.nota){(async()=>{const db=await chDb();if(!db||!CH.cur)return;try{await db.collection('ljchat').doc(CH.cur.id).set({nota:{[myUid()]:+d.nota}},{merge:true});toast('Obrigado pela avaliação!')}catch(e){}})();return}
+  if(d.nota){(async()=>{const db=await chDb();if(!db||!CH.cur)return;try{await db.collection('ljchat').doc(CH.cur.id).set({nota:{[myUid()]:+d.nota}},{merge:true});{const c=chDoc(),ot=c&&(c.p||[]).find(x=>x!==myUid());if(ot)await repSet(ot,{n:+d.nota,ch:CH.cur.id})}toast('Obrigado pela avaliação!')}catch(e){}})();return}
   if(d.chit){const it=ALL.find(x=>x.id===d.chit);if(it)chOpen(it);return}
   if(d.chat){chGo(d.chat,d.chtt||'');return}
   if(d.trk){const it=MEUS.find(x=>x.id===d.trk);if(it)trkStart(it);return}
@@ -512,8 +573,13 @@ document.addEventListener('click',e=>{
   if(a==='pubenvio'){lerBusca();S.pub={tipo:'envio',de:S.q.de,para:S.q.para};go('pub');return}
   if(a==='salvar')return salvar();
   if(a==='trkstop')return trkStop();
+  if(a==='cadir'){S.sh=null;cadLoad();go('cad');return}
+  if(a==='cadsave')return cadSave();
+  if(a==='admir'){S.sh=null;ADML=null;go('adm');return}
   if(a==='chsend'){const x=$('#chtx');if(x&&x.value.trim()){const v=x.value;x.value='';chSend(v)}return}
   if(a==='chok'){if(!confirm('Confirmar que a encomenda chegou certinho?'))return;(async()=>{const db=await chDb();if(!db||!CH.cur)return;try{await db.collection('ljchat').doc(CH.cur.id).set({ok:{by:myUid(),at:Date.now()}},{merge:true});await chSend('✅ Encomenda recebida! Entrega confirmada.')}catch(e){toast('Não consegui confirmar agora.')}})();return}
+  if(a==='chpago'||a==='chpgok'){(async()=>{const db=await chDb();if(!db||!CH.cur)return;const k=a==='chpago'?'pago':'pgok';try{await db.collection('ljchat').doc(CH.cur.id).set({[k]:{by:myUid(),at:Date.now()}},{merge:true});await chSend(k==='pago'?'💸 Já fiz o pagamento.':'👍 Recebi o pagamento. Obrigado!')}catch(e){toast('Não consegui salvar agora.')}})();return}
+  if(a==='chnp'){if(!confirm('Informar que não recebeu o pagamento? Isso conta contra a reputação de quem enviou.'))return;(async()=>{const db=await chDb(),c=chDoc();if(!db||!c)return;const o=(c.p||[]).find(x=>x!==myUid());try{await db.collection('ljchat').doc(c.id).set({np:{by:myUid(),at:Date.now()}},{merge:true});await repSet(o,{n:1,np:1,ch:c.id});await chSend('⚠️ Não recebi o pagamento combinado.')}catch(e){toast('Não consegui salvar agora.')}})();return}
   if(a==='chpix'){const k=prompt('Qual é a sua chave Pix? (CPF, celular, e-mail ou chave aleatória)');if(k&&k.trim())chSend('🔑 Minha chave Pix para o pagamento: '+k.trim().slice(0,80));return}
   if(a==='chcod'){chSend('Código de entrega: '+(1000+Math.floor(Math.random()*9000))+'. Só passe para quem entregar quando receber a encomenda.');return}
   if(a==='chloc'){if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}navigator.geolocation.getCurrentPosition(ps=>chSend('Minha localização: https://www.google.com/maps/search/?api=1&query='+ps.coords.latitude.toFixed(5)+','+ps.coords.longitude.toFixed(5)),()=>toast('Não consegui sua localização.'),{enableHighAccuracy:true,timeout:15000});return}
@@ -527,6 +593,7 @@ document.addEventListener('click',e=>{
   if(a==='sair'){S.sh=null;render();if(window.IA_AUTH)IA_AUTH.sair();return}
   if(a==='gcfg'){const c=$('#g_cid').value.trim();lss('lj_cid',c);const b=document.querySelector('[data-th][aria-pressed="true"]'),th=b?b.dataset.th:'auto';lss('lj_th',th);tema();if(c&&!S.q.de)S.q.de=c;S.sh=null;render();toast('Salvo.');return}
 });
+document.addEventListener('change',async e=>{const t=e.target;if(t.id&&t.id.startsWith('cf_')&&t.files&&t.files[0]){const k=t.id.slice(3);cadRead();toast('Preparando a foto…');CADF[k]=await foto(t.files[0]);render()}});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.ac)abreAc(e.target);if(e.target.id==='c_km'||e.target.id==='c_kg')sugere()});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.ac)setTimeout(()=>{if(document.activeElement!==t&&t.parentNode)t.parentNode.querySelectorAll('.acl').forEach(x=>x.remove())},150)});
 document.addEventListener('change',e=>{const t=e.target;if((t.id==='f_de'||t.id==='f_para')&&S.pub&&S.pub.tipo==='viagem'){lerPub();if(S.pub.de&&S.pub.para&&achaCid(S.pub.de)&&achaCid(S.pub.para)&&!(S.pub.cids||[]).length)autoRota()}});
