@@ -341,9 +341,14 @@ async function chSend(t){t=String(t||'').trim().slice(0,1000);if(!t||!CH.cur)ret
   const at=Date.now();try{await db.collection('ljchat').doc(CH.cur.id).collection('msgs').add({by:me,t,at});await db.collection('ljchat').doc(CH.cur.id).set({last:{t:t.slice(0,80),by:me,at}},{merge:true})}catch(e){toast('Não consegui enviar. Tente de novo.')}}
 function vChat(){const c=CH.cur;if(!c)return '<h1>Conversas</h1>'+chListH();const me=myUid(),hr=x=>new Date(x).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   return '<h1 style="font-size:22px">💬 '+esc(c.tt||'Conversa')+'</h1><div id="chbox" class="box" style="max-height:52vh;overflow:auto;gap:8px">'+(CH.msgs.length?CH.msgs.map(m=>'<div style="justify-self:'+(m.by===me?'end':'start')+';max-width:82%;background:'+(m.by===me?'var(--pri)':'var(--soft)')+';color:'+(m.by===me?'var(--pri-ink)':'var(--ink)')+';padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere">'+linkify(esc(m.t))+'<div style="font-size:11px;opacity:.7;text-align:right">'+hr(m.at)+'</div></div>').join(''):'<p class="sm muted">Combine aqui o ponto de pegar, o de entregar, o preço e o código de entrega.</p>')+'</div>'
-   +'<div class="chips"><button class="chip" data-act="chloc">📍 Mandar minha localização</button><button class="chip" data-act="chcod">🔢 Mandar código de entrega</button></div>'
+   +chOkH()
+   +'<div class="chips" style="flex-wrap:wrap"><button class="chip" data-act="chloc">📍 Mandar minha localização</button><button class="chip" data-act="chcod">🔢 Mandar código de entrega</button><button class="chip" data-act="chpix">🔑 Mandar minha chave Pix</button>'+(chDoc()&&chDoc().ok?'':'<button class="chip" data-act="chok" style="border-color:var(--ok);color:var(--ok)">✅ Recebi a encomenda</button>')+'</div>'
    +'<div class="row" style="flex-wrap:nowrap"><textarea id="chtx" style="min-height:48px;flex:1" placeholder="Escreva sua mensagem"></textarea><button class="btn bp" data-act="chsend" style="flex:0 0 auto">Enviar</button></div>'
    +'<p class="sm muted">A conversa fica só entre vocês dois. Mensagens com termos proibidos são bloqueadas.</p>'}
+function chDoc(){return CH.cur&&CH.list.find(c=>c.id===CH.cur.id)}
+function chOkH(){const c=chDoc();if(!c||!c.ok)return '';const me=myUid(),nt=(c.nota||{})[me];
+  return '<div class="okn" style="display:grid;gap:8px">✅ Entrega confirmada em '+new Date(c.ok.at).toLocaleDateString('pt-BR')+'. Agora é só fazer o pagamento combinado (por exemplo, Pix direto para quem levou).'
+   +'<span style="color:var(--ink)">'+(nt?'Sua avaliação: '+'★'.repeat(nt)+'☆'.repeat(5-nt):'Como foi? Avalie:')+'</span>'+(nt?'':'<div class="chips">'+[1,2,3,4,5].map(n=>'<button class="chip" data-nota="'+n+'">'+'★'.repeat(n)+'</button>').join('')+'</div>')+'</div>'}
 function linkify(s){return s.replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">abrir no mapa</a>')}
 function chListH(){if(!logado())return '<p class="note">Entre pelo 👤 no topo para ver suas conversas.</p>';chListen();if(!CH.list.length)return '<div class="empty">Nenhuma conversa ainda. Abra uma publicação e toque em "💬 Conversar pelo app".</div>';
   const me=myUid();return '<div class="list" style="grid-template-columns:1fr">'+CH.list.map(c=>{const o=(c.p||[]).find(x=>x!==me),nm=(c.nomes||{})[o]||'';return '<button class="card" data-chat="'+esc(c.id)+'" data-chtt="'+esc(c.tt||'')+'" style="--c:var(--t-carona)"><span class="route" style="font-size:16px">'+(chUnread(c)?'🟢 ':'')+esc(c.tt||'Conversa')+'</span><span class="sm muted">'+(nm?esc(nm)+' · ':'')+esc((c.last||{}).t||'Sem mensagens')+'</span></button>'}).join('')+'</div>'}
@@ -476,7 +481,7 @@ function salvar(){
   salvarMeus();S.pub=null;S.stack=['ini'];S.v='meus';scrollTo(0,0);render();toast('Publicado! Já aparece na busca.');
 }
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
+  const el=e.target.closest('[data-nota],[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
   const d=el.dataset;
   if(d.nav){S.sh=null;if(d.nav==='pub')S.pub=null;if(d.nav===S.v){render();return}go(d.nav);return}
   if(d.tp){lerBusca();S.q.tipo=d.tp;render();return}
@@ -485,6 +490,7 @@ document.addEventListener('click',e=>{
   if(d.novo){S.pub={tipo:d.novo};render();scrollTo(0,0);return}
   if(d.edt){const it=MEUS.find(x=>x.id===d.edt);if(it){S.pub=Object.assign({},it);go('pub')}return}
   if(d.del){if(!confirm('Tirar esta publicação do ar?'))return;MEUS=MEUS.filter(x=>x.id!==d.del);ALL=ALL.filter(x=>x.id!==d.del);salvarMeus();render();toast('Tirada do ar.');return}
+  if(d.nota){(async()=>{const db=await chDb();if(!db||!CH.cur)return;try{await db.collection('ljchat').doc(CH.cur.id).set({nota:{[myUid()]:+d.nota}},{merge:true});toast('Obrigado pela avaliação!')}catch(e){}})();return}
   if(d.chit){const it=ALL.find(x=>x.id===d.chit);if(it)chOpen(it);return}
   if(d.chat){chGo(d.chat,d.chtt||'');return}
   if(d.trk){const it=MEUS.find(x=>x.id===d.trk);if(it)trkStart(it);return}
@@ -507,6 +513,8 @@ document.addEventListener('click',e=>{
   if(a==='salvar')return salvar();
   if(a==='trkstop')return trkStop();
   if(a==='chsend'){const x=$('#chtx');if(x&&x.value.trim()){const v=x.value;x.value='';chSend(v)}return}
+  if(a==='chok'){if(!confirm('Confirmar que a encomenda chegou certinho?'))return;(async()=>{const db=await chDb();if(!db||!CH.cur)return;try{await db.collection('ljchat').doc(CH.cur.id).set({ok:{by:myUid(),at:Date.now()}},{merge:true});await chSend('✅ Encomenda recebida! Entrega confirmada.')}catch(e){toast('Não consegui confirmar agora.')}})();return}
+  if(a==='chpix'){const k=prompt('Qual é a sua chave Pix? (CPF, celular, e-mail ou chave aleatória)');if(k&&k.trim())chSend('🔑 Minha chave Pix para o pagamento: '+k.trim().slice(0,80));return}
   if(a==='chcod'){chSend('Código de entrega: '+(1000+Math.floor(Math.random()*9000))+'. Só passe para quem entregar quando receber a encomenda.');return}
   if(a==='chloc'){if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}navigator.geolocation.getCurrentPosition(ps=>chSend('Minha localização: https://www.google.com/maps/search/?api=1&query='+ps.coords.latitude.toFixed(5)+','+ps.coords.longitude.toFixed(5)),()=>toast('Não consegui sua localização.'),{enableHighAccuracy:true,timeout:15000});return}
   if(a==='ptogps'){lerPub();const k=el.dataset.k||'';if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}toast('Pegando sua localização…');navigator.geolocation.getCurrentPosition(ps=>{S.pub['ploc'+k]={lat:+ps.coords.latitude.toFixed(5),lng:+ps.coords.longitude.toFixed(5)};if(!S.pub['pto'+k])S.pub['pto'+k]='Minha localização';render();toast('Localização marcada.')},()=>toast('Não consegui sua localização. Libere o GPS.'),{enableHighAccuracy:true,timeout:15000});return}
