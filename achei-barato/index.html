@@ -838,7 +838,8 @@ function gdModal(){const k=mem.gdk,d=k&&DET[k];if(!d)return '';
 function pageRows(id,rows,per){mem.pg=mem.pg||{};const sg='r'+rows.length,P=mem.pg[id]||(mem.pg[id]={g:sg,o:0});if(P.g!==sg){P.g=sg;P.o=0}per=per||6;
   if(rows.length<=per)return rows.join('');const n=Math.ceil(rows.length/per);if(!(P.o>=0)||P.o>=n)P.o=0;PGREG.push({id,n,o:P.o});
   return `<div class="pgtop" id="pg-${esc(id)}"></div>`+rows.slice(P.o*per,P.o*per+per).join('')}
-function promoList(L){const enc=mem.pv==='enc'||!!mem.fback,vb=mem.fback?`<div style="margin-bottom:10px"><button class="btn ghost" data-fvolta="1" type="button">‹ Voltar a todas as promoções</button></div>`:'';return vb+pager('promo',L,enc?4:30,enc?promoCard:promoRow,enc?(h=>`<div class="grid">${h}</div>`):CHW)}
+function mixLojas(L){if(mem.grp||L.length<3)return L;const R=[],P=L.slice();while(P.length){const last=R.length?R[R.length-1].s&&R[R.length-1].s.n:null;let i=P.findIndex((x,j)=>j<8&&(x.s&&x.s.n)!==last);if(i<0)i=0;R.push(P.splice(i,1)[0])}return R}
+function promoList(L){L=mixLojas(L);const enc=mem.pv==='enc'||!!mem.fback,vb=mem.fback?`<div style="margin-bottom:10px"><button class="btn ghost" data-fvolta="1" type="button">‹ Voltar a todas as promoções</button></div>`:'';return vb+pager('promo',L,enc?4:30,enc?promoCard:promoRow,enc?(h=>`<div class="grid">${h}</div>`):CHW)}
 function groupedV(L){
   const g={};L.forEach(x=>{const k=x.s.id==='u'?'n:'+nz(x.s.n):x.s.id;(g[k]=g[k]||{s:x.s,L:[]}).L.push(x)});
   const offOf=x=>x.old?1-x.p/x.old:0,G=Object.values(g).map(e=>({...e,n:e.L.length,best:Math.max(...e.L.map(offOf)),d:known({s:e.s,user:e.s.id==='u'})?dist(hp(),e.s):1e9}));
@@ -1234,6 +1235,31 @@ async function nfProc(){if(!adm||!DB||!window.IA_URL)return;for(const d of subAl
     await setSub(d.uid,it.id,{st:'Aprovado',ni:n,loja:loja.slice(0,80),dt:dia})}catch(e){await setSub(d.uid,it.id,{st:'Recusado',ob:String(e&&e.message||'Não consegui ler a nota.').slice(0,120)}).catch(()=>{})}}}}
 setInterval(()=>{nfProc().catch(()=>{})},20000);setTimeout(()=>{nfProc().catch(()=>{})},6000);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgman]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const l=document.getElementById('tl');if(l)mem.tgPlace=l.value;mem.tag={n:'',p:'',old:null,ate:todayS(),man:1};render();setTimeout(()=>{const n=document.getElementById('tn');if(n){n.scrollIntoView({block:'center'});n.focus()}},80)},true);
+/* várias promoções da mesma loja num lançamento só */
+function mRead(){const L=mem.multi||[];L.forEach((r,k)=>{const g=id=>{const e=document.getElementById(id+k);return e?e.value:null};const a=g('mu_n'),b=g('mu_p'),c=g('mu_o');if(a!=null)r.n=a;if(b!=null)r.p=b;if(c!=null)r.o=c});const d=document.getElementById('mu_a');if(d)mem.muAte=d.value;const t=document.getElementById('tl');if(t&&t.value.trim())mem.tgPlace=t.value.trim()}
+function multiBox(){const L=mem.multi;
+  if(!L)return `<button class="btn ghost" type="button" data-muon="1">🛍️ Lançar várias promoções desta loja de uma vez</button>`;
+  const ate=mem.muAte||new Date(NOW.getTime()+6*864e5).toISOString().slice(0,10),inp='border:1px solid var(--line);border-radius:12px;padding:9px;background:var(--card);min-width:0';
+  return `<div class="box" id="mubox" style="gap:10px;border:2px solid var(--acc)"><div class="row sp"><b>🛍️ Várias promoções de ${esc(mem.tgPlace||'uma loja')}</b><button class="chip" type="button" data-muoff="1">Fechar</button></div><span class="m">Digite uma linha por produto. Todas entram na mesma loja e aparecem misturadas com as de outras lojas.</span>
+  ${L.map((r,k)=>`<div style="display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:12px"><div class="row" style="flex-wrap:nowrap;gap:6px"><input id="mu_n${k}" placeholder="Produto ${k+1} (nome, marca, peso)" value="${esc(r.n||'')}" style="${inp};flex:1"><button class="chip" type="button" data-murm="${k}" aria-label="Tirar a linha ${k+1}">✕</button></div><div class="row" style="flex-wrap:nowrap;gap:6px"><input id="mu_p${k}" inputmode="decimal" placeholder="Preço" value="${esc(r.p||'')}" style="${inp};flex:1"><input id="mu_o${k}" inputmode="decimal" placeholder="Preço normal (se souber)" value="${esc(r.o||'')}" style="${inp};flex:1.4"></div></div>`).join('')}
+  <button class="btn ghost" type="button" data-muadd="1">＋ Outra promoção</button>
+  <label for="mu_a">Válidas até<input id="mu_a" type="date" value="${esc(ate)}"></label>
+  <label style="display:flex;gap:8px;align-items:center"><input id="mu_c" type="checkbox" style="width:auto"> Confirmo que vi estes preços hoje</label>
+  <div class="err" id="mu_e" role="alert">${esc(mem.muErr||'')}</div>
+  <button class="btn acc" type="button" data-mugo="1">Publicar ${L.length} promoç${L.length>1?'ões':'ão'}</button></div>`}
+async function multiGo(){mRead();const err=t=>{mem.muErr=t;const e=document.getElementById('mu_e');if(e)e.textContent=t};const loja=String(mem.tgPlace||'').trim().slice(0,60);
+  if(loja.length<2)return err('Escolha a loja acima (em "Em qual loja você está?" ou "Onde você viu?").');
+  const num=x=>Number(String(x||'').replace(/\s|R\$/g,'').replace(/\./g,'').replace(',','.')),ate=mem.muAte||new Date(NOW.getTime()+6*864e5).toISOString().slice(0,10);
+  if(new Date(ate+'T23:59:59')<NOW)return err('A validade precisa ser a partir de hoje.');
+  const ok=[],bad=[];(mem.multi||[]).forEach((r,k)=>{const n=String(r.n||'').trim(),p=num(r.p),o=String(r.o||'').trim()?num(r.o):null;if(!n&&!r.p)return;if(n.length<3||!(p>0)||(o!==null&&!(o>p)))bad.push(k+1);else ok.push({n:n.slice(0,170),p,old:o,ate})});
+  if(bad.length)return err('Confira a linha '+bad.join(', ')+': precisa de produto e preço (o preço normal, se tiver, maior que o atual).');
+  if(!ok.length)return err('Digite pelo menos uma promoção.');
+  if(!(document.getElementById('mu_c')||{}).checked)return err('Marque a confirmação para publicar.');
+  if(DB&&UID){const its=ok.map((o,i)=>({id:'u'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),loja,...o,tc:'mercado',t:today(),crowd:1}));
+    try{await ownSet(w=>{w.items=[...(w.items||[]),...its].slice(-150);return w})}catch(_){return err('Não foi possível publicar agora. Tente de novo.')}
+    for(const it of its){try{await submitPub({src:'tag',loja,n:it.n,p:it.p,old:it.old,ate,id:it.id,live:1})}catch(_){}}}
+  else{ok.forEach(o=>mine.unshift({src:'tag',reg:today(),loja,...o,crowd:1}));save()}
+  attach(loja,ok);mem.multi=null;mem.muErr='';boom(null,null,1);toast(ok.length+' promoç'+(ok.length>1?'ões publicadas':'ão publicada')+' em '+loja+'.');render()}
 function tagV(){
   const t=mem.tag,pl=mem.tgPlace||'';
   return `<div style="display:grid;gap:12px">${hereBox()}${repBox()}${nfBox()}<div class="box"><b>Achou um preço bom? Compartilhe</b><span class="m">Fotografe a etiqueta ou a placa de preço. A IA lê o produto e o valor, você confere e envia para outras pessoas verem.</span></div>
@@ -1242,6 +1268,7 @@ function tagV(){
   <button class="btn acc" data-tgread="1" type="button">Ler a foto</button>
   ${t?'':'<button class="btn ghost" data-tgman="1" type="button">✍️ Digitar o preço sem foto</button>'}
   ${mem.tgBusy?'<span class="m">Lendo a foto…</span>':''}<div class="err" id="te" role="alert">${esc(mem.tgErr||'')}</div></div>
+  ${multiBox()}
   ${t?`<form class="f box" id="tgf" novalidate><b>Confira os dados lidos</b><label for="tn">Produto<input id="tn" value="${esc(t.n)}"></label>${verFields('tv')}<div class="row"><label for="tp" style="flex:1">Preço (R$)<input id="tp" inputmode="decimal" value="${String(t.p||'').replace('.',',')}"></label><label for="to" style="flex:1">Preço normal, se souber (R$)<input id="to" inputmode="decimal" value="${t.old?String(t.old).replace('.',','):''}"></label></div><label for="ta">Visto até (validade da etiqueta)<input id="ta" type="date" value="${esc(t.ate)}"></label><label style="display:flex;gap:8px;align-items:center"><input id="tc" type="checkbox" style="width:auto"> ${t.man?'Confirmo que vi este preço hoje':'Confirmo que fotografei este preço hoje'}</label><div class="err" id="tg" role="alert">${esc(mem.tgErr2||'')}</div><button class="btn acc" type="submit">Enviar para o público</button></form>`:''}
   ${ptsBox()}${myRevBox()}${mySubBox()}${DB?'':tagMine()}
   <span class="m">${DB?'Os preços que você envia aparecem para todos na hora. A equipe confere depois e, se estiver tudo certo, você ganha os pontos.':'Neste momento o envio compartilhado não está ativo: o que você envia fica só neste aparelho.'}</span></div>`}
@@ -1945,6 +1972,11 @@ document.addEventListener('click',e=>{
   if(D.locme){getPos((lat,lng)=>{osmLoad(1,{lat,lng})},()=>{mem.osmMsg='Não consegui sua localização. Libere o GPS ou digite a cidade.';render()});mem.osmMsg='Pegando sua localização…';mem.locOpen=1;return render()}
   if(D.locq){const v=(document.getElementById('locq')||{}).value||'';if(v.trim().length<3){mem.osmMsg='Digite a cidade ou o bairro.';return render()}mem.locOpen=1;mem.osmMsg='Procurando o lugar…';render();geoBusca(v.trim()+', Brasil').then(c=>{if(!c){mem.osmMsg='Não achei esse lugar. Confira o nome.';return render()}osmLoad(1,c)}).catch(()=>{mem.osmMsg='Não consegui buscar agora.';render()});return}
   if(D.flweb){const s=sid(D.flweb);if(!s||!s.web)return;const k=norm(s.n);FLK[k]={n:s.n,u:s.web,d:(FLK[k]||{}).d||''};mem.flStore=s.id;return readFlyerLink(k)}
+  if(D.muon){mRead();mem.multi=[{},{},{}];mem.muErr='';render();setTimeout(()=>{const e=document.getElementById('mubox');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},60);return}
+  if(D.muoff){mem.multi=null;return render()}
+  if(D.muadd){mRead();mem.multi.push({});render();setTimeout(()=>{const e=document.getElementById('mu_n'+(mem.multi.length-1));if(e)e.focus()},60);return}
+  if(D.murm!==undefined){mRead();mem.multi.splice(+D.murm,1);if(!mem.multi.length)mem.multi.push({});return render()}
+  if(D.mugo){return multiGo()}
   if(D.tgset!==undefined){mem.tgPlace=D.tgset;mem.tgAuto=0;render();const e=document.getElementById('tl');if(e)setTimeout(()=>e.scrollIntoView({block:'center',behavior:'smooth'}),60);return}
   if(D.nearre){NEAR=null;mem.nearErr=0;nearLoad();return}
   if(D.tagloja!==undefined){mem.open=null;mem.tab='tag';mem.tgPlace=D.tagloja;window.scrollTo(0,0);return render()}
