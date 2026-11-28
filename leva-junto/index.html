@@ -243,7 +243,7 @@ function vLista(){
   return '<h1>Procurar</h1>'+busca().replace('class="srch"','class="srch box"')+'<div class="sec"><h2>'+lista().length+' encontrado(s)</h2></div>'+resH(itensMostrar(lista()));
 }
 function regras(){
-  return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>Quem leva <b>sempre</b> pode abrir e conferir o volume e recusar. Nunca leve pacote fechado sem saber o que tem dentro.</li><li>Publicações com termos proibidos são bloqueadas. Publicações com 3 denúncias saem do ar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
+  return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>Quem leva <b>sempre</b> pode abrir e conferir o volume e recusar. Nunca leve pacote fechado sem saber o que tem dentro.</li><li>Publicações com termos proibidos são bloqueadas. Publicações com 3 denúncias saem do ar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>Acompanhar o trajeto só acontece se os dois combinarem: quem leva decide ligar e pode parar quando quiser.</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
 }
 const TK='https://leomarsilva91.github.io/Meus-apps/tasko/?origem=levajunto',AB='https://leomarsilva91.github.io/Meus-apps/achei-barato/?origem=levajunto';
 function xlinks(t){
@@ -293,9 +293,33 @@ async function autoRota(){
 const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function diasTxt(d){if(!d||!d.length)return '';const s=d.slice().sort().join('');return s==='0123456'?'Todo dia':s==='12345'?'Seg a sex':s==='06'?'Fins de semana':d.slice().sort().map(i=>DN[i]).join(', ')}
 function diasH(p){const d=p.dias||[];return '<div class="f" style="display:grid;gap:6px"><span style="font-size:13px;font-weight:700;color:var(--muted)">🔁 Trajeto fixo? Marque os dias que repete (opcional)</span><div class="chips" style="flex-wrap:wrap">'+DN.map((n,i)=>'<button type="button" class="chip" data-dia="'+i+'" aria-pressed="'+d.includes(i)+'">'+n+'</button>').join('')+'<button type="button" class="chip" data-dia="u">Seg a sex</button></div>'+(d.length?'<p class="sm" style="color:var(--ok);font-weight:700">Fica no ar: '+esc(diasTxt(d))+', até você tirar.</p>':'<p class="sm muted">Sem dias marcados, vale só para o dia escolhido.</p>')+'</div>'}
+function gpsB(p,k){const on=p['ploc'+k];return '<div class="row" style="align-items:center"><button type="button" class="btn bo" data-act="ptogps" data-k="'+k+'" style="flex:0 1 auto">📍 '+(on?'Atualizar localização':'Usar minha localização')+'</button>'+(on?'<span class="sm" style="color:var(--ok);font-weight:700">✔ Marcada</span><button type="button" class="chip" data-act="ptorm" data-k="'+k+'" style="flex:0 0 auto">Tirar</button>':'')+'</div>'}
+/* ---- acompanhar o trajeto ---- */
+let TRK={on:0,w:null,last:0,pos:null};
+const trkLink=()=>'https://leomarsilva91.github.io/Meus-apps/leva-junto/?rastrear='+encodeURIComponent(window.IA_NUVEM_UID||'');
+async function trkSend(force){if(TRK.on&&Date.now()-TRK.ini>4*36e5){trkStop();return}if(!TRK.pos)return;if(!force&&Date.now()-TRK.last<20000)return;TRK.last=Date.now();try{const db=await claude.use('db'),uid=window.IA_NUVEM_UID;if(db&&uid)await db.collection('trk').doc(uid).set({lat:TRK.pos.lat,lng:TRK.pos.lng,at:Date.now(),on:TRK.on?1:0,nome:String(TRK.nome||'').slice(0,40),rota:String(TRK.rota||'').slice(0,80)})}catch(e){}}
+function trkStart(it){if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}if(!window.claude||!DB||!window.IA_NUVEM_UID){toast('Para compartilhar o trajeto, entre na conta pelo 👤.');return}
+  if(!confirm('Compartilhar sua localização com quem enviou a encomenda?\n\nSó vale durante esta entrega, depois que vocês dois combinarem. Para automaticamente em 4 horas ou quando você tocar em Parar.'))return;
+  TRK.on=1;TRK.ini=Date.now();TRK.nome=it.nome||'';TRK.rota=(it.de||'')+' → '+(it.para||'');TRK.last=0;
+  TRK.w=navigator.geolocation.watchPosition(ps=>{TRK.pos={lat:+ps.coords.latitude.toFixed(5),lng:+ps.coords.longitude.toFixed(5)};trkSend()},()=>toast('Não consegui sua localização. Libere o GPS.'),{enableHighAccuracy:true,maximumAge:10000});
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>TRK.lock=l).catch(()=>{})}catch(e){}
+  render();toast('Trajeto sendo compartilhado. Mantenha o app aberto.')}
+function trkStop(){TRK.on=0;if(TRK.w!=null)navigator.geolocation.clearWatch(TRK.w);TRK.w=null;try{TRK.lock&&TRK.lock.release()}catch(e){}trkSend(1);render();toast('Compartilhamento encerrado.')}
+function trkBar(){if(!TRK.on)return '';const msg=encodeURIComponent('Acompanhe sua encomenda pelo Leva Junto: '+trkLink());
+  return '<div class="box" style="border:2px solid var(--ok);gap:8px"><b>🛰️ Compartilhando seu trajeto</b><span class="sm muted">Só envie o link se quem mandou a encomenda concordou em acompanhar. Deixe o app aberto na tela; a posição atualiza a cada 20 segundos e para sozinha em 4 horas.</span><div class="row"><a class="btn bw" href="https://wa.me/?text='+msg+'" target="_blank" rel="noopener">💬 Enviar link para quem mandou</a><button class="btn bo" data-act="trkstop">⏹️ Parar</button></div></div>'}
+let TRKV=null,TRKU=null;
+function vTrk(){const t=TRKV;if(!t)return '<h1>Acompanhar encomenda</h1><div class="empty">Carregando a posição…</div>';
+  const age=Math.round((Date.now()-t.at)/60000),d=0.004,bb=[t.lng-d,t.lat-d,t.lng+d,t.lat+d].join(',');
+  return '<h1>Acompanhar encomenda</h1><div class="box"><b>'+esc(t.rota||'Entrega')+'</b><span class="sm muted">'+(t.nome?'Levando: '+esc(t.nome)+' · ':'')+(t.on?'🟢 Em andamento':'⚪ Encerrado')+' · atualizado '+(age<1?'agora':'há '+age+' min')+'</span>'
+   +'<iframe title="Mapa" style="width:100%;height:320px;border:0;border-radius:14px" src="https://www.openstreetmap.org/export/embed.html?bbox='+bb+'&layer=mapnik&marker='+t.lat+','+t.lng+'"></iframe>'
+   +'<a class="btn bo full" href="https://www.google.com/maps/search/?api=1&query='+t.lat+','+t.lng+'" target="_blank" rel="noopener">🗺️ Abrir no Google Maps</a><p class="sm muted">A posição muda sozinha enquanto quem leva estiver com o app aberto.</p></div>'}
+async function trkWatch(uid){TRKU=uid;try{const db=window.claude&&await claude.use('dbany');if(!db){TRKV=null;return}db.doc('trk/'+uid).onSnapshot(s=>{const x=s.data();if(x&&isFinite(x.lat)){TRKV=x;if(S.v==='trk')render()}},()=>{})}catch(e){}}
 function vMeus(){
+  if(TRK.on&&MEUS.length)return '<h1>Minhas publicações</h1>'+trkBar()+vMeus0().replace('<h1>Minhas publicações</h1>','');
+  return vMeus0()}
+function vMeus0(){
   if(!MEUS.length)return '<h1>Minhas publicações</h1><div class="empty"><b>Você ainda não publicou nada.</b><button class="btn bp" data-act="publicar">＋ Publicar</button></div>';
-  return '<h1>Minhas publicações</h1><div class="list">'+MEUS.map(it=>'<div class="box" style="gap:10px">'+cardH(it).replace('<button class="card"','<button class="card" style="box-shadow:none"')+'<div class="mine"><button class="btn bo" data-edt="'+esc(it.id)+'">✏️ Editar</button><button class="btn bo" data-del="'+esc(it.id)+'">🗑️ Tirar do ar</button></div></div>').join('')+'</div>';
+  return '<h1>Minhas publicações</h1><div class="list">'+MEUS.map(it=>'<div class="box" style="gap:10px">'+cardH(it).replace('<button class="card"','<button class="card" style="box-shadow:none"')+'<div class="mine">'+((it.tipo==='carona'||it.tipo==='viagem'||it.tipo==='livre')&&!TRK.on?'<button class="btn bp" data-trk="'+esc(it.id)+'">🛰️ Iniciar entrega e compartilhar trajeto</button>':'')+'<button class="btn bo" data-edt="'+esc(it.id)+'">✏️ Editar</button><button class="btn bo" data-del="'+esc(it.id)+'">🗑️ Tirar do ar</button></div></div>').join('')+'</div>';
 }
 function campo(id,rot,val,extra){return '<label class="f">'+rot+'<input id="'+id+'" value="'+esc(val||'')+'" '+(extra||'')+'></label>'}
 function optsG(G,v){return '<option value="">Escolha…</option>'+Object.keys(G).map(g=>'<optgroup label="'+esc(g)+'">'+G[g].map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</optgroup>').join('')}
@@ -305,7 +329,7 @@ function vPub(){
   if(!logado())return '<h1>Publicar</h1><p class="note">Para publicar, entre pelo 👤 no topo da tela. Procurar e chamar no WhatsApp é livre.</p>';
   if(!p||!p.tipo)return '<h1>O que você quer publicar?</h1><div class="tiles">'+Object.keys(TIPOS).map(k=>'<button class="tile" data-novo="'+k+'" style="--c:'+TIPOS[k].c+'"><i>'+TIPOS[k].ic+'</i><b>'+({viagem:'Vou viajar e tenho espaço',livre:'Meu veículo está livre',maquina:'Tenho máquina ou equipamento para alugar',envio:'Preciso enviar algo',loja:'Tenho loja e vendo para outras cidades',carona:'Vou passar por um lugar e posso levar'})[k]+'</b><span>'+TIPOS[k].d+'</span></button>').join('')+'</div>';
   const t=p.tipo;let h='<h1>'+TIPOS[t].ic+' '+({viagem:'Viagem com espaço',livre:'Veículo livre na cidade',maquina:'Máquina ou equipamento para alugar',envio:'Pedido de envio',loja:'Loja que vende para outras cidades',carona:'Vou passar por aí e posso levar'})[t]+'</h1><div class="box">';
-  if(t==='carona')h+=campo('f_cid1','Cidade',p.cid1||lsg('lj_cid',''),'data-ac="1" autocomplete="off"')+'<div class="grid2">'+campo('f_de','Saindo de (bairro ou rua)',p.de,'placeholder="Ex.: Centro"')+campo('f_para','Indo para (bairro ou rua)',p.para,'placeholder="Ex.: Lagoa Grande"')+'</div>'+diasH(p)+'<div class="grid2">'+((p.dias&&p.dias.length)?'':campo('f_data','Dia',p.data||hoje(),'type="date" min="'+hoje()+'"'))+campo('f_hor','Horário',p.hor,'placeholder="Ex.: 17h30"')+'</div><label class="f">Vou de<select id="f_meio">'+opts(['Carro','Moto','Bicicleta','A pé','Ônibus','Caminhonete'],p.meio)+'</select></label>'+campo('f_esp','O que dá para levar',p.esp,'placeholder="Ex.: sacola ou caixa pequena, até 5 kg"')+'<p class="sm muted">Só volumes pequenos. Confira o que tem dentro, combine o código de entrega e não leve nada proibido.</p>';
+  if(t==='carona')h+=campo('f_cid1','Cidade',p.cid1||lsg('lj_cid',''),'data-ac="1" autocomplete="off"')+'<div class="grid2">'+campo('f_de','Saindo de (bairro ou rua)',p.de,'placeholder="Ex.: Centro"')+campo('f_para','Indo para (bairro ou rua)',p.para,'placeholder="Ex.: Lagoa Grande"')+'</div>'+diasH(p)+'<div class="grid2">'+((p.dias&&p.dias.length)?'':campo('f_data','Dia',p.data||hoje(),'type="date" min="'+hoje()+'"'))+campo('f_hor','Horário',p.hor,'placeholder="Ex.: 17h30"')+'</div><label class="f">Vou de<select id="f_meio">'+opts(['Carro','Moto','Bicicleta','A pé','Ônibus','Caminhonete'],p.meio)+'</select></label>'+campo('f_pto','Onde pego a encomenda (ponto de partida)',p.pto,'placeholder="Ex.: ponto de ônibus da QNA 20, ou portaria do prédio"')+gpsB(p,'')+campo('f_raio','Busco até quantos metros desse ponto (opcional)',p.raio,'type="number" inputmode="numeric" min="0" placeholder="Ex.: 300"')+campo('f_pto2','Onde entrego (ponto de chegada)',p.pto2,'placeholder="Ex.: parada da W3 Sul, ou na portaria do trabalho"')+gpsB(p,'2')+'<p class="sm muted">A localização aparece para quem abrir a publicação. Prefira pontos públicos, como paradas de ônibus ou portarias.</p>'+campo('f_esp','O que dá para levar',p.esp,'placeholder="Ex.: sacola ou caixa pequena, até 5 kg"')+'<p class="sm muted">Só volumes pequenos. Confira o que tem dentro, combine o código de entrega e não leve nada proibido.</p>';
   if(t==='viagem'||t==='envio')h+='<div class="grid2">'+campo('f_de','Saindo de',p.de||lsg('lj_cid',''),'data-ac="1" autocomplete="off"')+campo('f_para','Indo para',p.para,'data-ac="1" autocomplete="off"')+'</div>';
   if(t==='viagem')h+=rotaH(p);
   if(t==='loja')h+='<label class="f">Ramo da loja<select id="f_ramo">'+opts(RAMOS,p.ramo)+'</select></label>'+campo('f_atende','Para quais cidades vende',p.atende,'placeholder="Ex.: Presidente Olegário, Lagoa Formosa, ou toda a região"')+campo('f_pag','Formas de pagamento',p.pag,'placeholder="Ex.: Pix, cartão por link"');
@@ -337,15 +361,17 @@ function sheetVer(it){
   const t=tipoDe(it),wa=String(it.wa||'').replace(/\D/g,'');
   const k=[];
   if(it.de)k.push(['Saindo de',it.de]);if(it.para)k.push(['Indo para',it.para]);if(it.cid)k.push(['Passa por',it.cid]);if(it.cid1)k.push(['Cidade',it.cid1]);
-  if(it.data)k.push([it.tipo==='envio'?'Até':'Data',dataBR(it.data)]);if(it.veic)k.push(['Veículo',it.veic]);if(it.meio)k.push(['Vai de',it.meio]);if(it.dias&&it.dias.length)k.push(['Repete',diasTxt(it.dias)+(it.hor?' · '+it.hor:'')]);if(it.ent)k.push(['Entrega',it.ent+(it.raio&&/casa/i.test(it.ent)?' (até '+it.raio+' km)':'')]);if(it.pto)k.push([it.tipo==='envio'?'Local':'Ponto',it.pto]);if(it.esp)k.push(['Espaço',it.esp]);if(it.hor)k.push(['Horários',it.hor]);
+  if(it.data)k.push([it.tipo==='envio'?'Até':'Data',dataBR(it.data)]);if(it.veic)k.push(['Veículo',it.veic]);if(it.meio)k.push(['Vai de',it.meio]);if(it.dias&&it.dias.length)k.push(['Repete',diasTxt(it.dias)+(it.hor?' · '+it.hor:'')]);if(it.ent)k.push(['Entrega',it.ent+(it.raio&&/casa/i.test(it.ent)?' (até '+it.raio+' km)':'')]);if(it.pto)k.push([it.tipo==='envio'?'Local':it.tipo==='carona'?'Pego em':'Ponto',it.pto+(it.tipo==='carona'&&it.raio?' (busco até '+it.raio+' m)':'')]);if(it.pto2)k.push(['Entrego em',it.pto2]);if(it.esp)k.push(['Espaço',it.esp]);if(it.hor&&it.tipo==='livre')k.push(['Horários',it.hor]);
   if(it.ramo)k.push(['Ramo',it.ramo]);if(it.atende)k.push(['Vende para',it.atende]);if(it.pag)k.push(['Pagamento',it.pag]);if(it.maq)k.push(['Equipamento',it.maq]);if(it.mqd)k.push(['Detalhes',it.mqd]);if(it.op)k.push(['Aluguel',it.op]);if(it.oque)k.push(['O que é',it.oque]);if(it.preco)k.push(['Preço',it.preco]);if(it.nome&&it.tipo!=='loja')k.push(['Quem',it.nome]);
   const minha=lsg('lj_cid','');
   if(it.tipo==='loja'){const m=encodeURIComponent('Olá! Vi sua loja no Leva Junto. Quero comprar e receber em '+(minha||'minha cidade')+'. Pode me passar os produtos e o preço?');if(!it.ex&&wa){const n=wa.length<=11?'55'+wa:wa;var lojaB='<div class="row"><a class="btn bw" href="https://wa.me/'+n+'?text='+m+'" target="_blank" rel="noopener">💬 Comprar pelo WhatsApp</a><a class="btn bo" href="tel:+'+n+'">📞 Ligar</a></div>'}}
+  const cod=String(1000+Math.floor(Math.random()*9000));
+  if(it.tipo==='carona'){var cmsg=encodeURIComponent('Olá! Vi no Leva Junto que você vai de '+it.de+' para '+it.para+(it.hor?' às '+it.hor:'')+'. Pode levar uma encomenda pequena? Combinamos o ponto de pegar e de entregar. Código de entrega: '+cod+' (só passo para quem receber).')}
   const msg=encodeURIComponent('Olá! Vi sua publicação no Leva Junto ('+t.n+(it.de?': '+it.de+' → '+it.para:'')+(it.maq?': '+it.maq:'')+'). Ainda está disponível?');
   let b='';
   if(it.ex)b='<p class="note">Este é só um exemplo. Quando tiver publicações reais, aqui aparecem os botões de WhatsApp e Ligar.</p>';
   else if(it.tipo==='loja'&&typeof lojaB!=='undefined')b=lojaB;
-  else if(wa){const n=wa.length<=11?'55'+wa:wa;b='<div class="row"><a class="btn bw" href="https://wa.me/'+n+'?text='+msg+'" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn bo" href="tel:+'+n+'">📞 Ligar</a></div>'}
+  else if(wa){const n=wa.length<=11?'55'+wa:wa;b='<div class="row"><a class="btn bw" href="https://wa.me/'+n+'?text='+(typeof cmsg!=='undefined'?cmsg:msg)+'" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn bo" href="tel:+'+n+'">📞 Ligar</a></div>'}
   return '<div class="sh"><span class="tag" style="--c:'+t.c+'">'+t.ic+' '+t.n+'</span><button class="btn bo" data-act="fechar">Fechar</button></div>'
    +'<h2>'+(it.de?esc(it.de)+' → '+esc(it.para):esc(it.tipo==='loja'?it.nome:(it.maq||((it.veic||'Veículo')+' livre'))))+'</h2>'
    +'<dl class="kv">'+k.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
@@ -354,8 +380,9 @@ function sheetVer(it){
    +(it.ex?'':'<button class="btn bo full" data-den="'+esc(it.id)+'">🚩 Denunciar esta publicação</button>')
    +(it.tipo==='loja'?'<div class="box" style="box-shadow:none;gap:8px"><b>Como funciona</b><ol class="sm" style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Combine os produtos e pague direto para a loja.</li><li>A loja entrega o volume a um motorista que vai para a sua cidade.</li><li>Você recebe no ponto ou em casa, com código de entrega.</li></ol><button class="btn bo full" data-frete="'+esc(it.cid1)+'">🚚 Ver motoristas saindo de '+esc(it.cid1)+'</button></div><p class="sm muted">O pagamento é feito direto com a loja, não pelo Leva Junto.</p>':'<p class="sm muted">Dica: combine o preço e o código de entrega antes. Tire foto na coleta.</p>')+xlinks(it.tipo==='loja'?'envio':it.tipo);
 }
-function locBtns(it){let g='',w='';if(it.ploc&&isFinite(it.ploc.lat)){g='https://www.google.com/maps/dir/?api=1&destination='+it.ploc.lat+','+it.ploc.lng;w='https://waze.com/ul?ll='+it.ploc.lat+','+it.ploc.lng+'&navigate=yes'}else if(it.pto&&it.pto!=='Minha localização'){g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.pto+', '+(it.tipo==='envio'?it.de:it.para||''))}else if(it.tipo==='loja'||it.tipo==='livre'||it.tipo==='maquina'){if(it.cid1)g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.cid1)}
-  if(!g)return '';return '<div class="row"><a class="btn bo" href="'+g+'" target="_blank" rel="noopener">🧭 '+(it.ploc?'Como chegar':'Ver no mapa')+'</a>'+(w?'<a class="btn bo" href="'+w+'" target="_blank" rel="noopener">🚗 Waze</a>':'')+'</div>'}
+function locBtns(it){let g='',w='';if(it.ploc&&isFinite(it.ploc.lat)){g='https://www.google.com/maps/dir/?api=1&destination='+it.ploc.lat+','+it.ploc.lng;w='https://waze.com/ul?ll='+it.ploc.lat+','+it.ploc.lng+'&navigate=yes'}else if(it.pto&&it.pto!=='Minha localização'){g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.pto+', '+(it.tipo==='carona'?it.cid1:it.tipo==='envio'?it.de:it.para||''))}else if(it.tipo==='loja'||it.tipo==='livre'||it.tipo==='maquina'){if(it.cid1)g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.cid1)}
+  let r2='';if(it.ploc2&&isFinite(it.ploc2.lat))r2='<a class="btn bo" href="https://www.google.com/maps/search/?api=1&query='+it.ploc2.lat+','+it.ploc2.lng+'" target="_blank" rel="noopener">🏁 Ponto de entrega no mapa</a>';else if(it.pto2)r2='<a class="btn bo" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.pto2+', '+(it.cid1||''))+'" target="_blank" rel="noopener">🏁 Ponto de entrega no mapa</a>';
+  if(!g&&!r2)return '';return '<div class="row">'+(g?'<a class="btn bo" href="'+g+'" target="_blank" rel="noopener">🧭 '+(it.tipo==='carona'?(it.ploc?'Ir ao ponto de partida':'Partida no mapa'):(it.ploc?'Como chegar':'Ver no mapa'))+'</a>':'')+(w?'<a class="btn bo" href="'+w+'" target="_blank" rel="noopener">🚗 Waze</a>':'')+r2+'</div>'}
 function sheetConta(){
   if(window.IA_AUTH&&IA_AUTH.logado())return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Olá, <b>'+esc(IA_AUTH.nome()||'você')+'</b>.</p><p class="okn">Você pode publicar viagens, veículos, máquinas e equipamentos.</p><button class="btn bo full" data-act="sair">Sair da conta</button>';
   return '<div class="sh"><h2>Conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Entre para publicar. Para procurar e chamar no WhatsApp não precisa de conta.</p><button class="btn bp full" data-act="entrar">Entrar ou criar conta</button>';
@@ -372,8 +399,8 @@ function navH(){
   return it.map(x=>'<button class="nb'+(x[0]==='pub'?' plus':'')+'" data-nav="'+x[0]+'"'+(S.v===x[0]?' aria-current="page"':'')+'><i>'+x[1]+'</i>'+x[2]+'</button>').join('');
 }
 function render(){
-  const V={ini:vIni,lista:vLista,pub:vPub,meus:vMeus,regras:()=>'<h1>Regras e segurança</h1>'+regras().replace('<details class="box">','<details class="box" open>')}[S.v]||vIni;
-  $('#app').innerHTML=V()+'<p class="foot">Leva Junto · versão de teste</p>';
+  const V={ini:vIni,lista:vLista,pub:vPub,meus:vMeus,trk:vTrk,regras:()=>'<h1>Regras e segurança</h1>'+regras().replace('<details class="box">','<details class="box" open>')}[S.v]||vIni;
+  $('#app').innerHTML=(TRK.on&&S.v!=='meus'?trkBar():'')+V()+'<p class="foot">Leva Junto · versão de teste</p>';
   $('#nav').innerHTML=navH();
   $('[data-act="back"]').disabled=!S.stack.length&&!S.sh;
   $('#ovl').innerHTML=S.sh?'<div class="ov" data-act="fecharfora"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>'+S.sh()+'</div></div>':'';
@@ -381,7 +408,7 @@ function render(){
   document.querySelectorAll('.srch .chips').forEach(c=>{const b=c.querySelector('[aria-pressed="true"]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-12});
 }
 function lerBusca(){const a=$('#qde'),b=$('#qpa');if(a)S.q.de=a.value.trim();if(b)S.q.para=b.value.trim()}
-function lerPub(){const p=S.pub;['de','para','cid1','data','veic','meio','esp','ent','pto','raio','hor','maq','mqd','op','ramo','atende','pag','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
+function lerPub(){const p=S.pub;['de','para','cid1','data','veic','meio','esp','ent','pto','pto2','raio','hor','maq','mqd','op','ramo','atende','pag','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
 /* filtro de segurança: termos proibidos */
 const PROIB=/\b(droga|drogas|maconha|cocaina|crack|skunk|haxixe|lsd|ecstasy|bala de festa|lanca perfume|loló|lolo|arma|armas|municao|municoes|pistola|revolver|fuzil|espingarda|polvora|explosivo|dinamite|celular roubado|roubado|furtado|contrabando|sem nota|nao pode abrir|nao abrir|nao abra|sigilo|sigiloso|discreto|discrição|discricao|dinheiro vivo|remedio controlado|anabolizante|cigarro paraguaio|animal silvestre)\b/;
 function proibido(p){const t=norm([p.oque,p.obs,p.esp,p.mqd,p.maq,p.nome,p.preco,p.atende].join(' '));const m=t.match(PROIB);return m?m[1]:''}
@@ -408,7 +435,7 @@ function salvar(){
   salvarMeus();S.pub=null;S.stack=['ini'];S.v='meus';scrollTo(0,0);render();toast('Publicado! Já aparece na busca.');
 }
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
+  const el=e.target.closest('[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
   const d=el.dataset;
   if(d.nav){S.sh=null;if(d.nav==='pub')S.pub=null;if(d.nav===S.v){render();return}go(d.nav);return}
   if(d.tp){lerBusca();S.q.tipo=d.tp;render();return}
@@ -417,6 +444,7 @@ document.addEventListener('click',e=>{
   if(d.novo){S.pub={tipo:d.novo};render();scrollTo(0,0);return}
   if(d.edt){const it=MEUS.find(x=>x.id===d.edt);if(it){S.pub=Object.assign({},it);go('pub')}return}
   if(d.del){if(!confirm('Tirar esta publicação do ar?'))return;MEUS=MEUS.filter(x=>x.id!==d.del);ALL=ALL.filter(x=>x.id!==d.del);salvarMeus();render();toast('Tirada do ar.');return}
+  if(d.trk){const it=MEUS.find(x=>x.id===d.trk);if(it)trkStart(it);return}
   if(d.dia!=null){lerPub();let L=(S.pub.dias||[]).slice();if(d.dia==='u'){L=[1,2,3,4,5]}else{const i=+d.dia;L=L.includes(i)?L.filter(x=>x!==i):L.concat([i])}S.pub.dias=L;if(L.length)S.pub.data='';render();return}
   if(d.den){const m=prompt('Por que você está denunciando? (ex.: produto proibido, golpe, perfil falso)');if(m===null)return;denunciar(d.den,m);S.sh=null;render();toast('Denúncia enviada. A publicação foi escondida para você.');return}
   if(d.frete!=null){S.sh=null;S.q={de:d.frete||'',para:lsg('lj_cid','')===d.frete?'':lsg('lj_cid',''),tipo:'viagem',txt:''};go('lista');return}
@@ -434,8 +462,9 @@ document.addEventListener('click',e=>{
   if(a==='publicar'){S.pub=null;go('pub');return}
   if(a==='pubenvio'){lerBusca();S.pub={tipo:'envio',de:S.q.de,para:S.q.para};go('pub');return}
   if(a==='salvar')return salvar();
-  if(a==='ptogps'){lerPub();if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}toast('Pegando sua localização…');navigator.geolocation.getCurrentPosition(ps=>{S.pub.ploc={lat:+ps.coords.latitude.toFixed(5),lng:+ps.coords.longitude.toFixed(5)};if(!S.pub.pto)S.pub.pto='Minha localização';render();toast('Localização marcada.')},()=>toast('Não consegui sua localização. Libere o GPS.'),{enableHighAccuracy:true,timeout:15000});return}
-  if(a==='ptorm'){lerPub();delete S.pub.ploc;if(S.pub.pto==='Minha localização')S.pub.pto='';render();return}
+  if(a==='trkstop')return trkStop();
+  if(a==='ptogps'){lerPub();const k=el.dataset.k||'';if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}toast('Pegando sua localização…');navigator.geolocation.getCurrentPosition(ps=>{S.pub['ploc'+k]={lat:+ps.coords.latitude.toFixed(5),lng:+ps.coords.longitude.toFixed(5)};if(!S.pub['pto'+k])S.pub['pto'+k]='Minha localização';render();toast('Localização marcada.')},()=>toast('Não consegui sua localização. Libere o GPS.'),{enableHighAccuracy:true,timeout:15000});return}
+  if(a==='ptorm'){lerPub();const k=el.dataset.k||'';delete S.pub['ploc'+k];if(S.pub['pto'+k]==='Minha localização')S.pub['pto'+k]='';render();return}
   if(a==='autorota'){lerPub();return autoRota()}
   if(a==='addc'){const i=$('#f_addc');if(i)escolheu(i);return}
   if(a==='conta'){S.sh=sheetConta;render();return}
@@ -450,6 +479,7 @@ document.addEventListener('change',e=>{const t=e.target;if((t.id==='f_de'||t.id=
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f_addc'){e.preventDefault();escolheu(e.target);return}if(e.key==='Enter'&&(e.target.id==='qde'||e.target.id==='qpa')){lerBusca();if(S.v!=='lista')go('lista');else render()}if(e.key==='Escape'&&S.sh){S.sh=null;render()}});
 function tema(){const t=lsg('lj_th','auto');if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 tema();S.q.de=lsg('lj_cid','');cids();
+(function(){try{const u=new URLSearchParams(location.search),rr=u.get('rastrear');if(rr&&/^[A-Za-z0-9_-]{6,64}$/.test(rr)){S.v='trk';S.stack=['ini'];setTimeout(()=>trkWatch(rr),300)}}catch(e){}})();
 (function(){try{const u=new URLSearchParams(location.search),t=u.get('tipo'),q=u.get('q');if(t&&TIPOS[t]){S.q.tipo=t;S.v='lista';S.stack=['ini']}if(q)S.q.txt=q.slice(0,40);if(t==='maquina'||t==='livre')S.q.para=''}catch(e){}})();
 render();nuvem();
 </script>
