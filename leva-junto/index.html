@@ -181,9 +181,13 @@ async function carregar(){
   let L=[];
   if(DB){try{const sn=await DB.collection('vg').get();sn.forEach(d=>{const x=d.data()||{};(x.itens||[]).forEach(it=>{if(it&&it.id)L.push(Object.assign({},it,{dono:d.id}))})})}catch(e){}}
   const ids=new Set(L.map(x=>x.id));MEUS.forEach(m=>{if(!ids.has(m.id))L.push(m)});
-  ALL=L.filter(valido).sort((a,b)=>(b.at||0)-(a.at||0));
+  DENC={};if(DB){try{const sd=await DB.collection('denlj').get();sd.forEach(d=>{((d.data()||{}).itens||[]).forEach(x=>{if(x&&x.id)DENC[x.id]=(DENC[x.id]||0)+1})})}catch(e){}}
+  ALL=L.filter(valido).filter(x=>!DEN.includes(x.id)&&(DENC[x.id]||0)<3&&!proibido(x)).sort((a,b)=>(b.at||0)-(a.at||0));
   CARREGOU=true;render();
 }
+let DEN=lsg('lj_den',[]),DENC={};
+async function denunciar(id,mot){if(!DEN.includes(id)){DEN.push(id);lss('lj_den',DEN)}ALL=ALL.filter(x=>x.id!==id);
+  try{const db=DB&&logado()?await claude.use('db'):null,uid=window.IA_NUVEM_UID;if(db&&uid){const ref=db.collection('denlj').doc(uid);let L=[];try{const d=await ref.get();L=(d.exists&&d.data().itens)||[]}catch(_){}L=L.filter(x=>x.id!==id).concat([{id,mot:String(mot||'').slice(0,120),at:Date.now()}]).slice(-50);await ref.set({itens:L,at:Date.now()})}}catch(e){}}
 async function salvarMeus(){
   lss('lj_meus',MEUS);
   if(!DB||!logado())return;
@@ -239,7 +243,7 @@ function vLista(){
   return '<h1>Procurar</h1>'+busca().replace('class="srch"','class="srch box"')+'<div class="sec"><h2>'+lista().length+' encontrado(s)</h2></div>'+resH(itensMostrar(lista()));
 }
 function regras(){
-  return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>O motorista pode conferir o volume e recusar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
+  return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>Quem leva <b>sempre</b> pode abrir e conferir o volume e recusar. Nunca leve pacote fechado sem saber o que tem dentro.</li><li>Publicações com termos proibidos são bloqueadas. Publicações com 3 denúncias saem do ar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
 }
 const TK='https://leomarsilva91.github.io/Meus-apps/tasko/?origem=levajunto',AB='https://leomarsilva91.github.io/Meus-apps/achei-barato/?origem=levajunto';
 function xlinks(t){
@@ -319,6 +323,7 @@ function vPub(){
   const me=lsg('lj_eu',{});
   h+='<div class="grid2">'+campo('f_nome',t==='loja'?'Nome da loja':'Seu nome',p.nome||me.nome||(window.IA_AUTH?IA_AUTH.nome():''),'autocomplete="name"')+campo('f_wa','WhatsApp com DDD',p.wa||me.wa,'type="tel" inputmode="tel" placeholder="(34) 9 9999-9999"')+'</div>';
   h+='<p class="sm muted">Seu nome e WhatsApp aparecem para quem procurar, para poderem chamar você.</p>';
+  if(t==='envio')h+='<label class="f" style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:600"><input type="checkbox" id="f_dec" style="width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)"> <span>Declaro o que vai dentro e aceito que o motorista abra e confira o volume antes de levar.</span></label>';
   h+='<label class="f" style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:600"><input type="checkbox" id="f_ok" style="width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)"> <span>Li as regras e não vou levar nem enviar itens proibidos.</span></label>';
   h+='<button class="btn bp full" data-act="salvar">'+(p.id?'Salvar alterações':'Publicar')+'</button></div>'+regras();
   return h;
@@ -342,6 +347,8 @@ function sheetVer(it){
    +'<h2>'+(it.de?esc(it.de)+' → '+esc(it.para):esc(it.tipo==='loja'?it.nome:(it.maq||((it.veic||'Veículo')+' livre'))))+'</h2>'
    +'<dl class="kv">'+k.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
    +(it.obs?'<div class="box" style="box-shadow:none">'+esc(it.obs)+'</div>':'')+locBtns(it)+b
+   +((it.tipo==='carona'||it.tipo==='viagem'||it.tipo==='livre')?'<p class="note">🛡️ Nunca leve volume fechado sem ver o que tem dentro. Se desconfiar, recuse e denuncie.</p>':it.tipo==='envio'?'<p class="note">🛡️ Quem leva tem o direito de abrir e conferir o volume antes de aceitar.</p>':'')
+   +(it.ex?'':'<button class="btn bo full" data-den="'+esc(it.id)+'">🚩 Denunciar esta publicação</button>')
    +(it.tipo==='loja'?'<div class="box" style="box-shadow:none;gap:8px"><b>Como funciona</b><ol class="sm" style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Combine os produtos e pague direto para a loja.</li><li>A loja entrega o volume a um motorista que vai para a sua cidade.</li><li>Você recebe no ponto ou em casa, com código de entrega.</li></ol><button class="btn bo full" data-frete="'+esc(it.cid1)+'">🚚 Ver motoristas saindo de '+esc(it.cid1)+'</button></div><p class="sm muted">O pagamento é feito direto com a loja, não pelo Leva Junto.</p>':'<p class="sm muted">Dica: combine o preço e o código de entrega antes. Tire foto na coleta.</p>')+xlinks(it.tipo==='loja'?'envio':it.tipo);
 }
 function locBtns(it){let g='',w='';if(it.ploc&&isFinite(it.ploc.lat)){g='https://www.google.com/maps/dir/?api=1&destination='+it.ploc.lat+','+it.ploc.lng;w='https://waze.com/ul?ll='+it.ploc.lat+','+it.ploc.lng+'&navigate=yes'}else if(it.pto&&it.pto!=='Minha localização'){g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.pto+', '+(it.tipo==='envio'?it.de:it.para||''))}else if(it.tipo==='loja'||it.tipo==='livre'||it.tipo==='maquina'){if(it.cid1)g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.cid1)}
@@ -372,6 +379,9 @@ function render(){
 }
 function lerBusca(){const a=$('#qde'),b=$('#qpa');if(a)S.q.de=a.value.trim();if(b)S.q.para=b.value.trim()}
 function lerPub(){const p=S.pub;['de','para','cid1','data','veic','meio','esp','ent','pto','raio','hor','maq','mqd','op','ramo','atende','pag','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
+/* filtro de segurança: termos proibidos */
+const PROIB=/\b(droga|drogas|maconha|cocaina|crack|skunk|haxixe|lsd|ecstasy|bala de festa|lanca perfume|loló|lolo|arma|armas|municao|municoes|pistola|revolver|fuzil|espingarda|polvora|explosivo|dinamite|celular roubado|roubado|furtado|contrabando|sem nota|nao pode abrir|nao abrir|nao abra|sigilo|sigiloso|discreto|discrição|discricao|dinheiro vivo|remedio controlado|anabolizante|cigarro paraguaio|animal silvestre)\b/;
+function proibido(p){const t=norm([p.oque,p.obs,p.esp,p.mqd,p.maq,p.nome,p.preco,p.atende].join(' '));const m=t.match(PROIB);return m?m[1]:''}
 function salvar(){
   lerPub();const p=S.pub,t=p.tipo;
   const falta=[];
@@ -384,6 +394,8 @@ function salvar(){
   if(!p.nome)falta.push('seu nome');
   if(String(p.wa||'').replace(/\D/g,'').length<10)falta.push('WhatsApp com DDD');
   if(falta.length){toast('Falta: '+falta.join(', '));return}
+  {const pw=proibido(p);if(pw){toast('Não é permitido publicar isso ("'+pw+'"). Veja as regras.');return}}
+  if(t==='envio'&&!$('#f_dec').checked){toast('Marque que o volume pode ser aberto e conferido.');return}
   if(!$('#f_ok').checked){toast('Marque que leu as regras.');return}
   lss('lj_eu',{nome:p.nome,wa:p.wa});
   if(p.cids)p.cid=p.cids.join(', ');
@@ -393,7 +405,7 @@ function salvar(){
   salvarMeus();S.pub=null;S.stack=['ini'];S.v='meus';scrollTo(0,0);render();toast('Publicado! Já aparece na busca.');
 }
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
+  const el=e.target.closest('[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
   const d=el.dataset;
   if(d.nav){S.sh=null;if(d.nav==='pub')S.pub=null;if(d.nav===S.v){render();return}go(d.nav);return}
   if(d.tp){lerBusca();S.q.tipo=d.tp;render();return}
@@ -402,6 +414,7 @@ document.addEventListener('click',e=>{
   if(d.novo){S.pub={tipo:d.novo};render();scrollTo(0,0);return}
   if(d.edt){const it=MEUS.find(x=>x.id===d.edt);if(it){S.pub=Object.assign({},it);go('pub')}return}
   if(d.del){if(!confirm('Tirar esta publicação do ar?'))return;MEUS=MEUS.filter(x=>x.id!==d.del);ALL=ALL.filter(x=>x.id!==d.del);salvarMeus();render();toast('Tirada do ar.');return}
+  if(d.den){const m=prompt('Por que você está denunciando? (ex.: produto proibido, golpe, perfil falso)');if(m===null)return;denunciar(d.den,m);S.sh=null;render();toast('Denúncia enviada. A publicação foi escondida para você.');return}
   if(d.frete!=null){S.sh=null;S.q={de:d.frete||'',para:lsg('lj_cid','')===d.frete?'':lsg('lj_cid',''),tipo:'viagem',txt:''};go('lista');return}
   if(d.rmc!=null){lerPub();S.pub.cids.splice(+d.rmc,1);render();return}
   if(d.th){document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b===el));return}
