@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#F5F2EC;--card:#FFFFFF;--ink:#1B1F24;--muted:#5E6670;--line:#E4DED3;--pri:#12343B;--pri2:#1E5560;--pri-ink:#FFFFFF;--acc:#F28C28;--acc-ink:#2B1600;--accs:#FDEBD8;--soft:#E8EFEE;--ok:#1B7345;--okbg:#DDF1E4;--warn:#8A5A00;--warnbg:#FFF0CC;--bad:#B3261E;
---t-viagem:#1E6F8C;--t-livre:#2E7D4F;--t-maquina:#B2621A;--t-envio:#7A4FB0;--t-loja:#B23A5B;
+--t-viagem:#1E6F8C;--t-livre:#2E7D4F;--t-maquina:#B2621A;--t-envio:#7A4FB0;--t-loja:#B23A5B;--t-carona:#0E8A7A;
 --shadow:0 1px 2px rgba(18,52,59,.06),0 10px 28px rgba(18,52,59,.09);--fd:'Sora',system-ui,sans-serif;--fb:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1B1E;--card:#152A2E;--ink:#E8F0EF;--muted:#9FB3B2;--line:#24403F;--pri:#7FC8CF;--pri2:#5FAFB7;--pri-ink:#062226;--acc:#F7A54E;--acc-ink:#2B1600;--accs:#3A2814;--soft:#183236;--ok:#6EDCA0;--okbg:#123828;--warn:#F2C260;--warnbg:#3A2E10;--bad:#FF8A80;--t-viagem:#5EB8D6;--t-livre:#64C98C;--t-maquina:#F0A35E;--t-envio:#B794E8;--t-loja:#EE7C9C;--shadow:none;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0D1B1E;--card:#152A2E;--ink:#E8F0EF;--muted:#9FB3B2;--line:#24403F;--pri:#7FC8CF;--pri2:#5FAFB7;--pri-ink:#062226;--acc:#F7A54E;--acc-ink:#2B1600;--accs:#3A2814;--soft:#183236;--ok:#6EDCA0;--okbg:#123828;--warn:#F2C260;--warnbg:#3A2E10;--bad:#FF8A80;--t-viagem:#5EB8D6;--t-livre:#64C98C;--t-maquina:#F0A35E;--t-envio:#B794E8;--t-loja:#EE7C9C;--shadow:none;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1B1E;--card:#152A2E;--ink:#E8F0EF;--muted:#9FB3B2;--line:#24403F;--pri:#7FC8CF;--pri2:#5FAFB7;--pri-ink:#062226;--acc:#F7A54E;--acc-ink:#2B1600;--accs:#3A2814;--soft:#183236;--ok:#6EDCA0;--okbg:#123828;--warn:#F2C260;--warnbg:#3A2E10;--bad:#FF8A80;--t-viagem:#5EB8D6;--t-livre:#64C98C;--t-maquina:#F0A35E;--t-envio:#B794E8;--t-loja:#EE7C9C;--t-carona:#4FD1BF;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D1B1E;--card:#152A2E;--ink:#E8F0EF;--muted:#9FB3B2;--line:#24403F;--pri:#7FC8CF;--pri2:#5FAFB7;--pri-ink:#062226;--acc:#F7A54E;--acc-ink:#2B1600;--accs:#3A2814;--soft:#183236;--ok:#6EDCA0;--okbg:#123828;--warn:#F2C260;--warnbg:#3A2E10;--bad:#FF8A80;--t-viagem:#5EB8D6;--t-livre:#64C98C;--t-maquina:#F0A35E;--t-envio:#B794E8;--t-loja:#EE7C9C;--t-carona:#4FD1BF;--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.45;padding:calc(70px + env(safe-area-inset-top,0px)) 14px calc(96px + env(safe-area-inset-bottom,0px))}
@@ -124,6 +124,7 @@ const TIPOS={
   livre:{n:'Na cidade',ic:'📍',d:'Caminhão ou van livre para entregas',c:'var(--t-livre)'},
   maquina:{n:'Máquinas e equipamentos',ic:'🛠️',d:'Aluguel de tudo: obra, saúde, academia, festa e mais',c:'var(--t-maquina)'},
   envio:{n:'Preciso enviar',ic:'📦',d:'Pedidos de quem quer mandar algo',c:'var(--t-envio)'},
+  carona:{n:'Vou passar por aí',ic:'🛵',d:'Quem já vai a um lugar da cidade leva uma encomenda e ganha um troco',c:'var(--t-carona)'},
   loja:{n:'Lojas para sua cidade',ic:'🏬',d:'Compre numa loja de outra cidade e receba pelo Leva Junto',c:'var(--t-loja)'}
 };
 const RAMOS=['Material de construção','Móveis e eletrodomésticos','Mercado e atacado','Agropecuária','Autopeças','Roupas e calçados','Farmácia e saúde','Eletrônicos','Ferramentas e máquinas','Outro'];
@@ -139,6 +140,7 @@ const EX=[
   {id:'ex6',tipo:'maquina',ex:1,cid1:'Patos de Minas',maq:'Autoclave',mqd:'Autoclave 21 litros',op:'Só o equipamento',preco:'R$ 120 a semana',nome:'Exemplo — Clínica',wa:'',obs:'Para dentista ou estúdio, com nota de manutenção em dia.'},
   {id:'ex7',tipo:'viagem',ex:1,de:'São Paulo',para:'Patos de Minas',cid:'Campinas, Ribeirão Preto, Uberaba, Araxá',data:'',veic:'Cegonha (transporte de carros)',esp:'2 vagas para carro na volta',preco:'A combinar por carro',nome:'Exemplo — Cegonheiro',wa:'',obs:'Volto com vagas livres. Levo carro comprado em outra cidade.'},
   {id:'ex8',tipo:'loja',ex:1,cid1:'Patos de Minas',nome:'Exemplo — Casa das Tintas',ramo:'Material de construção',atende:'Toda a região de Patos de Minas',pag:'Pix ou cartão por link',wa:'',obs:'Separamos o pedido e entregamos ao motorista que vai para sua cidade.'},
+  {id:'ex9',tipo:'carona',ex:1,cid1:'Patos de Minas',de:'Centro',para:'Bairro Caiçaras',data:'',hor:'Hoje, 18h',meio:'Moto',esp:'Sacola ou caixa pequena, até 5 kg',preco:'R$ 10',nome:'Exemplo — Pedro',wa:'',obs:'Volto do trabalho todo dia nesse horário.'},
   {id:'ex4',tipo:'envio',ex:1,de:'Brasília',para:'Patos de Minas',oque:'2 caixas de roupas (uns 30 kg)',data:'',preco:'Pago até R$ 70',nome:'Exemplo — Ana',wa:'',obs:'Posso levar até a saída da cidade.'}
 ];
 let S={v:'ini',stack:[],q:{de:'',para:'',tipo:'todos',txt:''},pub:null,sh:null};
@@ -159,6 +161,7 @@ function bate(it,q){
   if(q.txt){const t=norm(q.txt),b=norm([it.maq,it.mqd,it.obs,it.oque,it.veic,it.esp,it.nome,it.ramo,it.atende].join(' '));if(!b.includes(t))return false}
   const de=norm(q.de),pa=norm(q.para);
   if(!de&&!pa)return true;
+  if(it.tipo==='carona'){const c=norm([it.cid1,it.de,it.para,it.cid].join(' '));return (!de||c.includes(de))&&(!pa||c.includes(pa))}
   if(it.tipo==='loja'){const c=norm(it.cid1),at=norm(it.atende),ok=t=>!t||at.includes(t)||/regiao|todas|qualquer/.test(at);return (!de||c.includes(de)||de.includes(c))&&(!pa||ok(pa)||c.includes(pa))}
   if(it.tipo==='livre'||it.tipo==='maquina'){const c=norm(it.cid1);return (!de||c.includes(de)||de.includes(c))&&(!pa||c.includes(pa)||pa.includes(c))}
   const r=rota(it),ix=t=>r.findIndex(x=>x&&(x.includes(t)||t.includes(x)));
@@ -195,7 +198,7 @@ function itensMostrar(arr){return arr.length?arr:(CARREGOU?EX.filter(it=>bate(it
 /* ---- telas ---- */
 function cardH(it){
   const t=tipoDe(it);let h='<button class="card" data-ver="'+esc(it.id)+'" style="--c:'+t.c+'">'+(it.ex?'<span class="ex">Exemplo</span>':'')+'<span class="tag">'+t.ic+' '+t.n+'</span>';
-  if(it.tipo==='viagem'||it.tipo==='envio'){h+='<span class="route">'+esc(it.de)+' <span class="ar">→</span> '+esc(it.para)+'</span>';}
+  if(it.tipo==='viagem'||it.tipo==='envio'||it.tipo==='carona'){h+='<span class="route">'+esc(it.de)+' <span class="ar">→</span> '+esc(it.para)+'</span>';}
   else if(it.tipo==='maquina'){h+='<span class="route">'+esc(it.maq)+'</span>'}
   else if(it.tipo==='loja'){h+='<span class="route">'+esc(it.nome)+'</span>'}
   else h+='<span class="route">'+esc(it.veic||'Veículo')+' livre</span>';
@@ -204,6 +207,7 @@ function cardH(it){
   if((it.tipo==='viagem'||it.tipo==='envio')&&it.ent)h+='<span class="pill">'+(/ponto ou/i.test(it.ent)?'📍🏠 Ponto ou em casa':/casa/i.test(it.ent)?'🏠 Em casa':'📍 No ponto')+'</span>';
   if(it.tipo==='livre'){h+='<span class="pill">📍 '+esc(it.cid1)+'</span>';if(it.hor)h+='<span class="pill">🕒 '+esc(it.hor)+'</span>'}
   if(it.tipo==='maquina'){h+='<span class="pill">📍 '+esc(it.cid1)+'</span>';if(it.op)h+='<span class="pill">'+esc(it.op)+'</span>'}
+  if(it.tipo==='carona'){h+='<span class="pill">📍 '+esc(it.cid1)+'</span>';if(it.data||it.hor)h+='<span class="pill">🕒 '+(it.data?dataBR(it.data)+' ':'')+esc(it.hor||'')+'</span>';if(it.meio)h+='<span class="pill">'+esc(it.meio)+'</span>';if(it.esp)h+='<span class="pill">📦 '+esc(it.esp)+'</span>'}
   if(it.tipo==='loja'){h+='<span class="pill">📍 '+esc(it.cid1)+'</span>';if(it.ramo)h+='<span class="pill">'+esc(it.ramo)+'</span>';if(it.atende)h+='<span class="pill acc">🚚 Vende para: '+esc(it.atende)+'</span>'}
   if(it.tipo==='envio'){if(it.oque)h+='<span class="pill">📦 '+esc(it.oque)+'</span>';if(it.data)h+='<span class="pill">até '+dataBR(it.data)+'</span>'}
   if(it.preco)h+='<span class="pill acc">💰 '+esc(it.preco)+'</span>';
@@ -292,8 +296,9 @@ function opts(arr,v){return '<option value="">Escolha…</option>'+arr.map(x=>'<
 function vPub(){
   const p=S.pub;
   if(!logado())return '<h1>Publicar</h1><p class="note">Para publicar, entre pelo 👤 no topo da tela. Procurar e chamar no WhatsApp é livre.</p>';
-  if(!p||!p.tipo)return '<h1>O que você quer publicar?</h1><div class="tiles">'+Object.keys(TIPOS).map(k=>'<button class="tile" data-novo="'+k+'" style="--c:'+TIPOS[k].c+'"><i>'+TIPOS[k].ic+'</i><b>'+({viagem:'Vou viajar e tenho espaço',livre:'Meu veículo está livre',maquina:'Tenho máquina ou equipamento para alugar',envio:'Preciso enviar algo',loja:'Tenho loja e vendo para outras cidades'})[k]+'</b><span>'+TIPOS[k].d+'</span></button>').join('')+'</div>';
-  const t=p.tipo;let h='<h1>'+TIPOS[t].ic+' '+({viagem:'Viagem com espaço',livre:'Veículo livre na cidade',maquina:'Máquina ou equipamento para alugar',envio:'Pedido de envio',loja:'Loja que vende para outras cidades'})[t]+'</h1><div class="box">';
+  if(!p||!p.tipo)return '<h1>O que você quer publicar?</h1><div class="tiles">'+Object.keys(TIPOS).map(k=>'<button class="tile" data-novo="'+k+'" style="--c:'+TIPOS[k].c+'"><i>'+TIPOS[k].ic+'</i><b>'+({viagem:'Vou viajar e tenho espaço',livre:'Meu veículo está livre',maquina:'Tenho máquina ou equipamento para alugar',envio:'Preciso enviar algo',loja:'Tenho loja e vendo para outras cidades',carona:'Vou passar por um lugar e posso levar'})[k]+'</b><span>'+TIPOS[k].d+'</span></button>').join('')+'</div>';
+  const t=p.tipo;let h='<h1>'+TIPOS[t].ic+' '+({viagem:'Viagem com espaço',livre:'Veículo livre na cidade',maquina:'Máquina ou equipamento para alugar',envio:'Pedido de envio',loja:'Loja que vende para outras cidades',carona:'Vou passar por aí e posso levar'})[t]+'</h1><div class="box">';
+  if(t==='carona')h+=campo('f_cid1','Cidade',p.cid1||lsg('lj_cid',''),'data-ac="1" autocomplete="off"')+'<div class="grid2">'+campo('f_de','Saindo de (bairro ou rua)',p.de,'placeholder="Ex.: Centro"')+campo('f_para','Indo para (bairro ou rua)',p.para,'placeholder="Ex.: Lagoa Grande"')+'</div><div class="grid2">'+campo('f_data','Dia',p.data||hoje(),'type="date" min="'+hoje()+'"')+campo('f_hor','Horário',p.hor,'placeholder="Ex.: 17h30"')+'</div><label class="f">Vou de<select id="f_meio">'+opts(['Carro','Moto','Bicicleta','A pé','Ônibus','Caminhonete'],p.meio)+'</select></label>'+campo('f_esp','O que dá para levar',p.esp,'placeholder="Ex.: sacola ou caixa pequena, até 5 kg"')+'<p class="sm muted">Só volumes pequenos e fechados. Combine o código de entrega e não leve nada proibido.</p>';
   if(t==='viagem'||t==='envio')h+='<div class="grid2">'+campo('f_de','Saindo de',p.de||lsg('lj_cid',''),'data-ac="1" autocomplete="off"')+campo('f_para','Indo para',p.para,'data-ac="1" autocomplete="off"')+'</div>';
   if(t==='viagem')h+=rotaH(p);
   if(t==='loja')h+='<label class="f">Ramo da loja<select id="f_ramo">'+opts(RAMOS,p.ramo)+'</select></label>'+campo('f_atende','Para quais cidades vende',p.atende,'placeholder="Ex.: Presidente Olegário, Lagoa Formosa, ou toda a região"')+campo('f_pag','Formas de pagamento',p.pag,'placeholder="Ex.: Pix, cartão por link"');
@@ -308,7 +313,7 @@ function vPub(){
   if(t==='livre')h+=campo('f_hor','Dias e horários livres',p.hor,'placeholder="Ex.: seg a sex, à tarde"');
   if(t==='maquina')h+='<label class="f">Máquina ou equipamento<select id="f_maq">'+optsG(MAQG,p.maq)+'</select></label>'+campo('f_mqd','Qual é (marca, modelo, tamanho)',p.mqd,'placeholder="Ex.: Bobcat S450, esteira Movement"')+'<label class="f">Como aluga<select id="f_op">'+opts(['Com operador','Só o equipamento','Com ou sem operador','Com entrega e instalação'],p.op)+'</select></label>';
   if(t==='envio')h+=campo('f_oque','O que vai enviar (tamanho e peso)',p.oque,'placeholder="Ex.: 3 caixas, uns 40 kg, ou um carro, uma moto"');
-  h+=campo('f_preco',t==='envio'?'Quanto pode pagar':'Preço',p.preco,'placeholder="'+(t==='maquina'?'Ex.: R$ 150 a hora, R$ 300 a diária ou R$ 600 o mês':t==='envio'?'Ex.: até R$ 60':'Ex.: a partir de R$ 40 por volume')+'"');
+  h+=campo('f_preco',t==='envio'?'Quanto pode pagar':'Preço',p.preco,'placeholder="'+(t==='maquina'?'Ex.: R$ 150 a hora, R$ 300 a diária ou R$ 600 o mês':t==='envio'?'Ex.: até R$ 60':t==='carona'?'Ex.: R$ 10 por entrega':'Ex.: a partir de R$ 40 por volume')+'"');
   if(t==='viagem'||t==='envio')h+=calcH();
   h+='<label class="f">Observações<textarea id="f_obs" placeholder="Algo mais que ajuda a combinar">'+esc(p.obs||'')+'</textarea></label>';
   const me=lsg('lj_eu',{});
@@ -324,7 +329,7 @@ function sheetVer(it){
   const t=tipoDe(it),wa=String(it.wa||'').replace(/\D/g,'');
   const k=[];
   if(it.de)k.push(['Saindo de',it.de]);if(it.para)k.push(['Indo para',it.para]);if(it.cid)k.push(['Passa por',it.cid]);if(it.cid1)k.push(['Cidade',it.cid1]);
-  if(it.data)k.push([it.tipo==='envio'?'Até':'Data',dataBR(it.data)]);if(it.veic)k.push(['Veículo',it.veic]);if(it.ent)k.push(['Entrega',it.ent+(it.raio&&/casa/i.test(it.ent)?' (até '+it.raio+' km)':'')]);if(it.pto)k.push([it.tipo==='envio'?'Local':'Ponto',it.pto]);if(it.esp)k.push(['Espaço',it.esp]);if(it.hor)k.push(['Horários',it.hor]);
+  if(it.data)k.push([it.tipo==='envio'?'Até':'Data',dataBR(it.data)]);if(it.veic)k.push(['Veículo',it.veic]);if(it.meio)k.push(['Vai de',it.meio]);if(it.ent)k.push(['Entrega',it.ent+(it.raio&&/casa/i.test(it.ent)?' (até '+it.raio+' km)':'')]);if(it.pto)k.push([it.tipo==='envio'?'Local':'Ponto',it.pto]);if(it.esp)k.push(['Espaço',it.esp]);if(it.hor)k.push(['Horários',it.hor]);
   if(it.ramo)k.push(['Ramo',it.ramo]);if(it.atende)k.push(['Vende para',it.atende]);if(it.pag)k.push(['Pagamento',it.pag]);if(it.maq)k.push(['Equipamento',it.maq]);if(it.mqd)k.push(['Detalhes',it.mqd]);if(it.op)k.push(['Aluguel',it.op]);if(it.oque)k.push(['O que é',it.oque]);if(it.preco)k.push(['Preço',it.preco]);if(it.nome&&it.tipo!=='loja')k.push(['Quem',it.nome]);
   const minha=lsg('lj_cid','');
   if(it.tipo==='loja'){const m=encodeURIComponent('Olá! Vi sua loja no Leva Junto. Quero comprar e receber em '+(minha||'minha cidade')+'. Pode me passar os produtos e o preço?');if(!it.ex&&wa){const n=wa.length<=11?'55'+wa:wa;var lojaB='<div class="row"><a class="btn bw" href="https://wa.me/'+n+'?text='+m+'" target="_blank" rel="noopener">💬 Comprar pelo WhatsApp</a><a class="btn bo" href="tel:+'+n+'">📞 Ligar</a></div>'}}
@@ -366,11 +371,12 @@ function render(){
   document.querySelectorAll('.srch .chips').forEach(c=>{const b=c.querySelector('[aria-pressed="true"]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-12});
 }
 function lerBusca(){const a=$('#qde'),b=$('#qpa');if(a)S.q.de=a.value.trim();if(b)S.q.para=b.value.trim()}
-function lerPub(){const p=S.pub;['de','para','cid1','data','veic','esp','ent','pto','raio','hor','maq','mqd','op','ramo','atende','pag','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
+function lerPub(){const p=S.pub;['de','para','cid1','data','veic','meio','esp','ent','pto','raio','hor','maq','mqd','op','ramo','atende','pag','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
 function salvar(){
   lerPub();const p=S.pub,t=p.tipo;
   const falta=[];
-  if((t==='viagem'||t==='envio')&&(!p.de||!p.para))falta.push('saída e destino');
+  if((t==='viagem'||t==='envio'||t==='carona')&&(!p.de||!p.para))falta.push('saída e destino');
+  if(t==='carona'&&!p.cid1)falta.push('cidade');
   if((t==='livre'||t==='maquina'||t==='loja')&&!p.cid1)falta.push('cidade');
   if(t==='loja'&&!p.atende)falta.push('para quais cidades vende');
   if(t==='maquina'&&!p.maq)falta.push('máquina ou equipamento');
