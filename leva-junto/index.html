@@ -129,7 +129,7 @@ const EX=[
   {id:'ex7',tipo:'viagem',ex:1,de:'São Paulo',para:'Patos de Minas',cid:'Campinas, Ribeirão Preto, Uberaba, Araxá',data:'',veic:'Cegonha (transporte de carros)',esp:'2 vagas para carro na volta',preco:'A combinar por carro',nome:'Exemplo — Cegonheiro',wa:'',obs:'Volto com vagas livres. Levo carro comprado em outra cidade.'},
   {id:'ex4',tipo:'envio',ex:1,de:'Brasília',para:'Patos de Minas',oque:'2 caixas de roupas (uns 30 kg)',data:'',preco:'Pago até R$ 70',nome:'Exemplo — Ana',wa:'',obs:'Posso levar até a saída da cidade.'}
 ];
-let S={v:'ini',stack:[],q:{de:'',para:'',tipo:'todos'},pub:null,sh:null};
+let S={v:'ini',stack:[],q:{de:'',para:'',tipo:'todos',txt:''},pub:null,sh:null};
 let ALL=[],MEUS=[],DB=null,UID=null,CARREGOU=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -144,6 +144,7 @@ function tipoDe(it){return TIPOS[it.tipo]||TIPOS.viagem}
 function rota(it){return [it.de].concat(String(it.cid||'').split(/[,;]/)).concat([it.para]).map(norm).filter(Boolean)}
 function bate(it,q){
   if(q.tipo!=='todos'&&it.tipo!==q.tipo)return false;
+  if(q.txt){const t=norm(q.txt),b=norm([it.maq,it.mqd,it.obs,it.oque,it.veic,it.esp].join(' '));if(!b.includes(t))return false}
   const de=norm(q.de),pa=norm(q.para);
   if(!de&&!pa)return true;
   if(it.tipo==='livre'||it.tipo==='maquina'){const c=norm(it.cid1);return (!de||c.includes(de)||de.includes(c))&&(!pa||c.includes(pa)||pa.includes(c))}
@@ -196,7 +197,7 @@ function busca(){
   const q=S.q;
   return '<div class="srch"><div class="two"><label class="f">De onde<input list="dlc" id="qde" value="'+esc(q.de)+'" placeholder="Cidade" autocomplete="off"></label><button class="swap" data-act="swap" aria-label="Trocar origem e destino">⇄</button><label class="f">Para onde<input list="dlc" id="qpa" value="'+esc(q.para)+'" placeholder="Cidade" autocomplete="off"></label></div>'
   +'<div class="chips">'+['todos'].concat(Object.keys(TIPOS)).map(k=>'<button class="chip" data-tp="'+k+'" aria-pressed="'+(q.tipo===k)+'">'+(k==='todos'?'Tudo':TIPOS[k].ic+' '+TIPOS[k].n)+'</button>').join('')+'</div>'
-  +'<button class="btn bp full" data-act="buscar">Procurar</button></div>';
+  +(q.txt?'<div class="chips"><button class="chip" data-act="limtxt" aria-pressed="true">Procurando: '+esc(q.txt)+' ✕</button></div>':'')+'<button class="btn bp full" data-act="buscar">Procurar</button></div>';
 }
 function vIni(){
   const res=itensMostrar(lista()).slice(0,6);
@@ -205,7 +206,7 @@ function vIni(){
   +'<div class="sec"><h2>'+(S.q.de||S.q.para?'Resultado da busca':'Novidades')+'</h2><button class="chip" data-act="vertudo">Ver tudo</button></div>'
   +resH(res)
   +'<button class="btn bd full" data-act="publicar">＋ Publicar viagem, veículo ou equipamento</button>'
-  +regras();
+  +regras()+xlinks('');
 }
 function resH(res){
   if(!CARREGOU)return '<div class="empty">Carregando…</div>';
@@ -218,6 +219,13 @@ function vLista(){
 }
 function regras(){
   return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>O motorista pode conferir o volume e recusar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
+}
+const TK='https://leomarsilva91.github.io/Meus-apps/tasko/?origem=levajunto',AB='https://leomarsilva91.github.io/Meus-apps/achei-barato/?origem=levajunto';
+function xlinks(t){
+  const l=(u,ic,b,s)=>'<a class="tile" style="--c:var(--pri2);text-decoration:none;color:inherit;min-height:0" href="'+u+'" target="_blank" rel="noopener"><i>'+ic+'</i><b>'+b+'</b><span>'+s+'</span></a>';
+  const tk=t==='maquina'?l(TK,'🧰','Precisa de quem faça o serviço?','Pedreiro, operador, montador e mais no Tasko'):t==='envio'?'':l(TK,'🧰',t?'Precisa de ajudante?':'Precisa de alguém para o serviço?',t?'Ajudante para carregar e descarregar no Tasko':'Pedreiro, eletricista, montador e mais no Tasko');
+  const ab=t===''||t==='livre'?l(AB+'&cat=construcao','🏷️','Material mais barato','Promoções de lojas perto de você no Achei Barato'):'';
+  return tk||ab?'<div class="tiles" style="grid-template-columns:1fr">'+tk+ab+'</div>':'';
 }
 function vMeus(){
   if(!MEUS.length)return '<h1>Minhas publicações</h1><div class="empty"><b>Você ainda não publicou nada.</b><button class="btn bp" data-act="publicar">＋ Publicar</button></div>';
@@ -266,7 +274,7 @@ function sheetVer(it){
    +'<h2>'+(it.de?esc(it.de)+' → '+esc(it.para):esc(it.maq||((it.veic||'Veículo')+' livre')))+'</h2>'
    +'<dl class="kv">'+k.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
    +(it.obs?'<div class="box" style="box-shadow:none">'+esc(it.obs)+'</div>':'')+b
-   +'<p class="sm muted">Dica: combine o preço e o código de entrega antes. Tire foto na coleta.</p>';
+   +'<p class="sm muted">Dica: combine o preço e o código de entrega antes. Tire foto na coleta.</p>'+xlinks(it.tipo);
 }
 function sheetConta(){
   if(window.IA_AUTH&&IA_AUTH.logado())return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Olá, <b>'+esc(IA_AUTH.nome()||'você')+'</b>.</p><p class="okn">Você pode publicar viagens, veículos, máquinas e equipamentos.</p><button class="btn bo full" data-act="sair">Sair da conta</button>';
@@ -327,6 +335,7 @@ document.addEventListener('click',e=>{
   if(a==='back')return back();
   if(a==='home'){S.sh=null;S.stack=[];S.v='ini';scrollTo(0,0);render();return}
   if(a==='fechar'){S.sh=null;render();return}
+  if(a==='limtxt'){lerBusca();S.q.txt='';render();return}
   if(a==='swap'){lerBusca();const x=S.q.de;S.q.de=S.q.para;S.q.para=x;render();return}
   if(a==='buscar'){lerBusca();if(S.v!=='lista')go('lista');else render();return}
   if(a==='vertudo'){lerBusca();go('lista');return}
@@ -342,7 +351,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='c_km'||e.target.id==='c_kg')sugere()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='qde'||e.target.id==='qpa')){lerBusca();if(S.v!=='lista')go('lista');else render()}if(e.key==='Escape'&&S.sh){S.sh=null;render()}});
 function tema(){const t=lsg('lj_th','auto');if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
-tema();S.q.de=lsg('lj_cid','');render();nuvem();
+tema();S.q.de=lsg('lj_cid','');
+(function(){try{const u=new URLSearchParams(location.search),t=u.get('tipo'),q=u.get('q');if(t&&TIPOS[t]){S.q.tipo=t;S.v='lista';S.stack=['ini']}if(q)S.q.txt=q.slice(0,40);if(t==='maquina'||t==='livre')S.q.para=''}catch(e){}})();
+render();nuvem();
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </body></html>
