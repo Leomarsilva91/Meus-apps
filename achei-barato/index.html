@@ -509,11 +509,25 @@ const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 const sameN=(a,b)=>nz(a)===nz(b);
 const sharedUst=()=>shStores.map(st=>{const pr={},raw=[];pubL.filter(o=>sameN(o.loja,st.n)&&new Date(o.ate+'T23:59:59')>=NOW).forEach(o=>{raw.push({n:o.n,p:o.p,old:o.old||null,ate:o.ate});const id=matchItem(o.n);if(!id)return;const c=pr[id];if(!c||o.p<c.p)pr[id]={p:o.p,old:o.old||null,ate:o.ate}});return{id:'sh_'+st.id,n:st.n,lat:st.lat,lng:st.lng,t:st.t,pr,raw,sh:1}}).filter(u=>Object.keys(u.pr).length||u.raw.length);
 const ustAll=()=>[...ust,...sharedUst()];
+/* ---- lojas reais do mapa (OpenStreetMap), sem custo ---- */
+let OSM=LS.g('ab_osm',null),osmBusy=0;
+const OSMT={supermarket:'mercado',convenience:'mercado',greengrocer:'mercado',butcher:'mercado',wholesale:'mercado',bakery:'mercado',hardware:'construcao',doityourself:'construcao',trade:'construcao',paint:'construcao',pet:'pet',chemist:'farmacia',pharmacy:'farmacia',fuel:'posto'};
+function osmKey(){const p=hp();return p&&isFinite(p.lat)?(Math.round(p.lat*20)/20)+','+(Math.round(p.lng*20)/20):''}
+async function osmLoad(force){const p=hp(),k=osmKey();if(!k||osmBusy)return;if(!force&&OSM&&OSM.k===k&&Date.now()-OSM.t<7*864e5)return;osmBusy=1;
+  const R=8000,a=`(around:${R},${p.lat},${p.lng})`,q=`[out:json][timeout:25];(nwr["shop"~"^(supermarket|convenience|greengrocer|butcher|wholesale|bakery|hardware|doityourself|trade|paint|pet|chemist)$"]["name"]${a};nwr["amenity"~"^(pharmacy|fuel)$"]["name"]${a};);out center tags 500;`;
+  try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw 0;const j=await r.json();
+    const L=(j.elements||[]).map(e=>{const g=e.tags||{},t=OSMT[g.shop]||OSMT[g.amenity],la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon;if(!t||!g.name||la==null)return null;
+      const end=[g['addr:street'],g['addr:housenumber']].filter(Boolean).join(', ')+(g['addr:suburb']?' · '+g['addr:suburb']:'');return {id:e.type[0]+e.id,n:String(g.name).slice(0,60),t,lat:la,lng:lo,end:end||'',h:g.opening_hours?String(g.opening_hours).slice(0,40):'',tel:String(g.phone||g['contact:phone']||'').replace(/[^\d+]/g,'').slice(0,16)}}).filter(Boolean);
+    OSM={k,t:Date.now(),L};LS.s('ab_osm',OSM);syncUst();render()}catch(e){}finally{osmBusy=0}}
+function osmSync(){for(let k=S.length-1;k>=0;k--){if(String(S[k].id).startsWith('osm_')){delete PRICE[S[k].id];S.splice(k,1)}}
+  if(!OSM||!OSM.L)return;const have=new Set(S.filter(s=>s.real).map(s=>nz(s.n)));
+  OSM.L.forEach(o=>{const kk=nz(o.n);if(have.has(kk))return;have.add(kk);const id='osm_'+o.id;S.push({id,t:o.t,n:o.n,lat:o.lat,lng:o.lng,end:o.end||'Encontrado no mapa',h:o.h||'confira no local',b:1,real:1,osm:1,tel:o.tel});PRICE[id]={}})}
 function syncUst(){
   const ua=ustAll();for(let k=S.length-1;k>=0;k--){if(String(S[k].id).startsWith('sh_')&&!ua.some(u=>u.id===S[k].id)){delete PRICE[S[k].id];S.splice(k,1)}}
   ua.forEach(u=>{let s=S.find(x=>x.id===u.id);if(!s){s={id:u.id,t:u.t||'mercado',end:u.sh?'Comércio cadastrado':'Local marcado por você',h:'confira no local',b:1,real:1};S.push(s)}s.t=u.t||'mercado';s.n=u.n;s.lat=u.lat;s.lng=u.lng;s.dl=u.dl||null;
     PRICE[u.id]={};Object.keys(u.pr).forEach(k=>{const x=u.pr[k];PRICE[u.id][k]={p:x.p,old:x.old,promo:true,ate:new Date(x.ate)}});
     W.forEach(w=>{let b=null;(u.raw||[]).forEach(r=>{if(new Date(r.ate+'T23:59:59')<NOW)return;const nn=norm(r.n)+' '+szTok(r.n).join(' ');if(w.k.every(t=>nn.includes(t))&&(!b||r.p<b.p))b=r});if(b)PRICE[u.id][w.id]={p:b.p,old:b.old||null,promo:true,ate:new Date(b.ate),via:b.n}})});
+  osmSync();
   MER=S.filter(s=>s.t==='mercado'&&(real?s.real:!s.real))}
 syncUst();
 /* menor preço da cidade por produto */
@@ -954,6 +968,7 @@ function planV(){
   return rtShow({rot:rotH,val:good?costBox(P):'',lis:lbox+items,sai:saiSel,des:confirmV()+set})}
 /* ---- comércios ---- */
 function storesV(){
+  setTimeout(()=>osmLoad(),50);
   if(mem.open){const s=sid(mem.open);return storeV(s)}
   const SL=S.filter(s=>!!s.real===!!real),enc=mem.pv==='enc';
   return viewTog()+pager('stores',SL,enc?6:30,enc?(s=>`<div class="card"><span class="tag" style="justify-self:start">${TN[s.t]}</span><b class="t">${esc(s.n)}</b><span class="m">${esc(s.end)}</span><span class="m">${km1(dist(hp(),s))} · ${esc(s.h)}</span>${dlTag(s)}<button class="btn ghost" data-store="${s.id}">Ver ofertas</button></div>`):(s=>`<button type="button" data-store="${s.id}" style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:${3+pzI()}px ${7+pzI()}px;background:var(--card);font-size:${(12.5*PZ[pzI()]).toFixed(1)}px;line-height:1.25"><b>${esc(s.n)}</b><br><span class="m" style="font-size:inherit">${TN[s.t]} · ${km1(dist(hp(),s))}${dlInfo(s)?' · entrega':''}</span></button>`),enc?(h=>`<div class="grid">${h}</div>`):CHW)}
@@ -966,8 +981,9 @@ function storeV(s){
     body=`<div class="box"><b>Produtos em que este mercado é o mais barato da cidade (${low.length})</b>${low.length?low.map(i=>{const x=PRICE[s.id][i.id];return `<div class="line"><span>${esc(i.n)} <span class="m">${esc(i.un)}</span>${x.promo?' <span class="tag off">Promoção</span>':''}</span><b>${brl(x.p)}</b></div>`}).join(''):'<span class="m">Nenhum produto da lista de exemplo.</span>'}</div>
     ${UP.length?'<div class="box"><b>Promoções enviadas para esta loja ('+UP.length+')</b></div>'+viewTog()+promoList(UP):''}<div class="box"><b>Promoções desta semana (${pr.length})</b>${pr.length?pr.map(i=>{const x=PRICE[s.id][i.id];return `<div class="line"><span>${esc(i.n)} <span class="m">${esc(i.un)} · até ${fd(x.ate)}</span></span><span>${x.old?`<span class="old">${brl(x.old)}</span> `:""}<b>${brl(x.p)}</b></span></div>`}).join(''):(UP.length?'<span class="m">As promoções enviadas estão logo acima.</span>':'<span class="m">Sem promoções agora.</span>')}</div>`}
   else{const SP=stPromos(s);body=SP.length?viewTog()+promoList(SP):'<div class="box"><span class="m">Sem promoções agora.</span></div>'};
+  const osmB=`<div class="box"><b>🏷️ Viu uma oferta nesta loja?</b><span class="m">${s.osm?'Esta loja foi encontrada no mapa e ainda não tem ofertas. ':''}Envie a foto da etiqueta, do encarte ou digite o preço.</span><button class="btn acc" type="button" data-tagloja="${esc(s.n)}">Enviar oferta desta loja</button>${s.osm?`<button class="btn ghost" type="button" data-tab="merch">É o dono? Cadastre a loja e publique ofertas</button>`:''}${s.tel?`<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px" href="tel:${esc(s.tel)}">📞 Ligar para a loja</a>`:''}</div>`;
   const lj=`<div class="box"><b>🚚 Mora em outra cidade?</b><span class="m">Combine a compra direto com a loja e receba pelo Leva Junto, com motoristas que já vão para a sua cidade.</span><a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px" href="https://leomarsilva91.github.io/Meus-apps/leva-junto/?origem=achei&tipo=loja&q=${encodeURIComponent(s.n)}" target="_blank" rel="noopener">Comprar e receber pelo Leva Junto</a></div>`;
-  return `${back}<div class="box" style="margin-bottom:12px"><h2 style="font-size:22px">${esc(s.n)}</h2><span class="m">${TN[s.t]} · ${esc(s.end)} · ${esc(s.h)} · ${km1(dist(hp(),s))} de você</span></div><div style="display:grid;gap:12px">${body}${lj}${tipsBox(s)}</div>`}
+  return `${back}<div class="box" style="margin-bottom:12px"><h2 style="font-size:22px">${esc(s.n)}</h2><span class="m">${TN[s.t]} · ${esc(s.end)} · ${esc(s.h)} · ${km1(dist(hp(),s))} de você</span></div><div style="display:grid;gap:12px">${body}${osmB}${lj}${tipsBox(s)}</div>`}
 /* ---- comerciante ---- */
 let FLK=LS.g('ab_flk',{});
 async function readFlyerLink(key){
@@ -1904,6 +1920,7 @@ document.addEventListener('click',e=>{
   if(D.inc){list[D.inc]=(list[D.inc]||0)+1;save();return render()}
   if(D.dec){list[D.dec]=(list[D.dec]||0)-1;if(list[D.dec]<=0)delete list[D.dec];save();return render()}
   if(D.basket){list={i1:1,i2:2,i3:2,i4:2,i5:1,i6:6,i7:2,i8:2,i10:1,i14:3,i15:1,i16:1};save();toast('Cesta de exemplo adicionada.');return render()}
+  if(D.tagloja!==undefined){mem.open=null;mem.tab='tag';mem.tgPlace=D.tagloja;window.scrollTo(0,0);return render()}
   if(D.store!==undefined){mem.open=D.store||null;window.scrollTo(0,0);return render()}
   if(D.fconf){const v=Number(String($('#fcp').value).replace(',','.'));if(!(v>0&&v<30)){$('#fce').textContent='Informe um valor entre R$ 0,01 e R$ 29,99.';return}fuel.px=v;fuel.conf=today();save();toast('Preço do litro confirmado.');return render()}
   if(D.rt){mem.rt=D.rt;return render()}
