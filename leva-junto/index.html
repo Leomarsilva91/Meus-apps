@@ -321,7 +321,35 @@ function vTrk(){const t=TRKV;if(!t)return '<h1>Acompanhar encomenda</h1><div cla
    +'<iframe title="Mapa" style="width:100%;height:320px;border:0;border-radius:14px" src="https://www.openstreetmap.org/export/embed.html?bbox='+bb+'&layer=mapnik&marker='+t.lat+','+t.lng+'"></iframe>'
    +'<a class="btn bo full" href="https://www.google.com/maps/search/?api=1&query='+t.lat+','+t.lng+'" target="_blank" rel="noopener">🗺️ Abrir no Google Maps</a><p class="sm muted">A posição muda sozinha enquanto quem leva estiver com o app aberto.</p></div>'}
 async function trkWatch(uid){TRKU=uid;try{const db=window.claude&&await claude.use('dbany');if(!db){TRKV=null;return}db.doc('trk/'+uid).onSnapshot(s=>{const x=s.data();if(x&&isFinite(x.lat)){TRKV=x;if(S.v==='trk')render()}},()=>{})}catch(e){}}
+/* ---- bate-papo dentro do app ---- */
+let CH={list:[],sub:null,cur:null,msgs:[],msub:null,err:''};
+const myUid=()=>window.IA_NUVEM_UID||'';
+const chSeen=()=>lsg('lj_seen',{});
+const chUnread=c=>c.last&&c.last.by!==myUid()&&(c.last.at||0)>(chSeen()[c.id]||0);
+async function chDb(){if(!window.claude||!logado())return null;try{return await claude.use('db')}catch(e){return null}}
+async function chListen(){if(CH.sub||!myUid())return;const db=await chDb();if(!db)return;try{CH.sub=db.collection('ljchat').where('p','array-contains',myUid()).onSnapshot(sn=>{CH.list=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.last||{}).at||0)-((a.last||{}).at||0));const a=document.activeElement;if(!(a&&a.id==='chtx'))render()},()=>{CH.sub=null})}catch(e){}}
+async function chOpen(it){if(!logado()){toast('Para conversar pelo app, entre pelo 👤 no topo.');return}const db=await chDb(),me=myUid();if(!db||!me){toast('Não consegui conectar agora. Tente de novo.');return}
+  const p=[it.dono,me].sort(),cid=String(it.id).replace(/[^A-Za-z0-9_-]/g,'')+'_'+p.join('_'),ref=db.collection('ljchat').doc(cid);
+  const nm=(window.IA_AUTH&&IA_AUTH.nome())||lsg('lj_eu',{}).nome||'Você';
+  try{await ref.set({p,it:it.id,tt:cardTit(it).slice(0,80),nomes:{[me]:nm,[it.dono]:it.nome||''}},{merge:true})}catch(e){toast('O bate-papo pelo app ainda não está ativo. Use o WhatsApp por enquanto.');return}
+  chGo(cid,cardTit(it))}
+function cardTit(it){return it.de?it.de+' → '+it.para:it.maq||it.nome||'Conversa'}
+async function chGo(cid,tt){const db=await chDb();if(!db)return;if(CH.msub){try{CH.msub()}catch(e){}}CH.cur={id:cid,tt};CH.msgs=[];S.sh=null;go('chat');
+  CH.msub=db.collection('ljchat').doc(cid).collection('msgs').orderBy('at').limitToLast(200).onSnapshot(sn=>{CH.msgs=sn.docs.map(d=>d.data());const s=chSeen();s[cid]=Date.now();lss('lj_seen',s);if(S.v==='chat'){render();const b=$('#chbox');if(b)b.scrollTop=b.scrollHeight}},()=>{CH.err='Não consegui abrir a conversa.';render()})}
+async function chSend(t){t=String(t||'').trim().slice(0,1000);if(!t||!CH.cur)return;const db=await chDb(),me=myUid();if(!db)return;
+  if(proibido({obs:t})){toast('Mensagem bloqueada: tem termo proibido. Veja as regras.');return}
+  const at=Date.now();try{await db.collection('ljchat').doc(CH.cur.id).collection('msgs').add({by:me,t,at});await db.collection('ljchat').doc(CH.cur.id).set({last:{t:t.slice(0,80),by:me,at}},{merge:true})}catch(e){toast('Não consegui enviar. Tente de novo.')}}
+function vChat(){const c=CH.cur;if(!c)return '<h1>Conversas</h1>'+chListH();const me=myUid(),hr=x=>new Date(x).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  return '<h1 style="font-size:22px">💬 '+esc(c.tt||'Conversa')+'</h1><div id="chbox" class="box" style="max-height:52vh;overflow:auto;gap:8px">'+(CH.msgs.length?CH.msgs.map(m=>'<div style="justify-self:'+(m.by===me?'end':'start')+';max-width:82%;background:'+(m.by===me?'var(--pri)':'var(--soft)')+';color:'+(m.by===me?'var(--pri-ink)':'var(--ink)')+';padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere">'+linkify(esc(m.t))+'<div style="font-size:11px;opacity:.7;text-align:right">'+hr(m.at)+'</div></div>').join(''):'<p class="sm muted">Combine aqui o ponto de pegar, o de entregar, o preço e o código de entrega.</p>')+'</div>'
+   +'<div class="chips"><button class="chip" data-act="chloc">📍 Mandar minha localização</button><button class="chip" data-act="chcod">🔢 Mandar código de entrega</button></div>'
+   +'<div class="row" style="flex-wrap:nowrap"><textarea id="chtx" style="min-height:48px;flex:1" placeholder="Escreva sua mensagem"></textarea><button class="btn bp" data-act="chsend" style="flex:0 0 auto">Enviar</button></div>'
+   +'<p class="sm muted">A conversa fica só entre vocês dois. Mensagens com termos proibidos são bloqueadas.</p>'}
+function linkify(s){return s.replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">abrir no mapa</a>')}
+function chListH(){if(!logado())return '<p class="note">Entre pelo 👤 no topo para ver suas conversas.</p>';chListen();if(!CH.list.length)return '<div class="empty">Nenhuma conversa ainda. Abra uma publicação e toque em "💬 Conversar pelo app".</div>';
+  const me=myUid();return '<div class="list" style="grid-template-columns:1fr">'+CH.list.map(c=>{const o=(c.p||[]).find(x=>x!==me),nm=(c.nomes||{})[o]||'';return '<button class="card" data-chat="'+esc(c.id)+'" data-chtt="'+esc(c.tt||'')+'" style="--c:var(--t-carona)"><span class="route" style="font-size:16px">'+(chUnread(c)?'🟢 ':'')+esc(c.tt||'Conversa')+'</span><span class="sm muted">'+(nm?esc(nm)+' · ':'')+esc((c.last||{}).t||'Sem mensagens')+'</span></button>'}).join('')+'</div>'}
 function vMeus(){
+  return vMeusX()+(logado()?'<h2 style="margin-top:8px">💬 Conversas</h2>'+chListH():'')}
+function vMeusX(){
   if(TRK.on&&MEUS.length)return '<h1>Minhas publicações</h1>'+trkBar()+vMeus0().replace('<h1>Minhas publicações</h1>','');
   return vMeus0()}
 function vMeus0(){
@@ -355,8 +383,8 @@ function vPub(){
   if(t==='viagem'||t==='envio')h+=calcH();
   h+='<label class="f">Observações<textarea id="f_obs" placeholder="Algo mais que ajuda a combinar">'+esc(p.obs||'')+'</textarea></label>';
   const me=lsg('lj_eu',{});
-  h+='<div class="grid2">'+campo('f_nome',t==='loja'?'Nome da loja':'Seu nome',p.nome||me.nome||(window.IA_AUTH?IA_AUTH.nome():''),'autocomplete="name"')+campo('f_wa','WhatsApp com DDD',p.wa||me.wa,'type="tel" inputmode="tel" placeholder="(34) 9 9999-9999"')+'</div>';
-  h+='<p class="sm muted">Seu nome e WhatsApp aparecem para quem procurar, para poderem chamar você.</p>';
+  h+='<div class="grid2">'+campo('f_nome',t==='loja'?'Nome da loja':'Seu nome',p.nome||me.nome||(window.IA_AUTH?IA_AUTH.nome():''),'autocomplete="name"')+campo('f_wa','WhatsApp com DDD (opcional)',p.wa||me.wa,'type="tel" inputmode="tel" placeholder="(34) 9 9999-9999"')+'</div>';
+  h+='<p class="sm muted">Seu nome aparece para quem procurar. As pessoas podem conversar com você pelo app; o WhatsApp só aparece se você preencher.</p>';
   if(t==='envio')h+='<label class="f" style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:600"><input type="checkbox" id="f_dec" style="width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)"> <span>Declaro o que vai dentro e aceito que o motorista abra e confira o volume antes de levar.</span></label>';
   h+='<label class="f" style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:600"><input type="checkbox" id="f_ok" style="width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)"> <span>Li as regras e não vou levar nem enviar itens proibidos.</span></label>';
   h+='<button class="btn bp full" data-act="salvar">'+(p.id?'Salvar alterações':'Publicar')+'</button></div>'+regras();
@@ -376,13 +404,14 @@ function sheetVer(it){
   if(it.tipo==='carona'){var cmsg=encodeURIComponent('Olá! Vi no Leva Junto que você vai de '+it.de+' para '+it.para+(it.hor?' às '+it.hor:'')+'. Pode levar uma encomenda pequena? Combinamos o ponto de pegar e de entregar. Código de entrega: '+cod+' (só passo para quem receber).')}
   const msg=encodeURIComponent('Olá! Vi sua publicação no Leva Junto ('+t.n+(it.de?': '+it.de+' → '+it.para:'')+(it.maq?': '+it.maq:'')+'). Ainda está disponível?');
   let b='';
+  const chB=(!it.ex&&it.dono&&it.dono!==myUid())?'<button class="btn bp full" data-chit="'+esc(it.id)+'">💬 Conversar pelo app</button>':'';
   if(it.ex)b='<p class="note">Este é só um exemplo. Quando tiver publicações reais, aqui aparecem os botões de WhatsApp e Ligar.</p>';
   else if(it.tipo==='loja'&&typeof lojaB!=='undefined')b=lojaB;
   else if(wa){const n=wa.length<=11?'55'+wa:wa;b='<div class="row"><a class="btn bw" href="https://wa.me/'+n+'?text='+(typeof cmsg!=='undefined'?cmsg:msg)+'" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn bo" href="tel:+'+n+'">📞 Ligar</a></div>'}
   return '<div class="sh"><span class="tag" style="--c:'+t.c+'">'+t.ic+' '+t.n+'</span><button class="btn bo" data-act="fechar">Fechar</button></div>'
    +'<h2>'+(it.de?esc(it.de)+' → '+esc(it.para):esc(it.tipo==='loja'?it.nome:(it.maq||((it.veic||'Veículo')+' livre'))))+'</h2>'
    +'<dl class="kv">'+k.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
-   +(it.obs?'<div class="box" style="box-shadow:none">'+esc(it.obs)+'</div>':'')+locBtns(it)+b
+   +(it.obs?'<div class="box" style="box-shadow:none">'+esc(it.obs)+'</div>':'')+locBtns(it)+chB+b
    +((it.tipo==='carona'||it.tipo==='viagem'||it.tipo==='livre')?'<p class="note">🛡️ Nunca leve volume fechado sem ver o que tem dentro. Se desconfiar, recuse e denuncie.</p>':it.tipo==='envio'?'<p class="note">🛡️ Quem leva tem o direito de abrir e conferir o volume antes de aceitar.</p>':'')
    +(it.ex?'':'<button class="btn bo full" data-den="'+esc(it.id)+'">🚩 Denunciar esta publicação</button>')
    +(it.tipo==='loja'?'<div class="box" style="box-shadow:none;gap:8px"><b>Como funciona</b><ol class="sm" style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Combine os produtos e pague direto para a loja.</li><li>A loja entrega o volume a um motorista que vai para a sua cidade.</li><li>Você recebe no ponto ou em casa, com código de entrega.</li></ol><button class="btn bo full" data-frete="'+esc(it.cid1)+'">🚚 Ver motoristas saindo de '+esc(it.cid1)+'</button></div><p class="sm muted">O pagamento é feito direto com a loja, não pelo Leva Junto.</p>':'<p class="sm muted">Dica: combine o preço e o código de entrega antes. Tire foto na coleta.</p>')+xlinks(it.tipo==='loja'?'envio':it.tipo);
@@ -403,10 +432,10 @@ function sheetCfg(){
 }
 function navH(){
   const it=[['ini','⌂','Início'],['lista','🔎','Procurar'],['pub','＋','Publicar'],['meus','🗂️','Minhas'],['regras','🛡️','Regras']];
-  return it.map(x=>'<button class="nb'+(x[0]==='pub'?' plus':'')+'" data-nav="'+x[0]+'"'+(S.v===x[0]?' aria-current="page"':'')+'><i>'+x[1]+'</i>'+x[2]+'</button>').join('');
+  return it.map(x=>'<button class="nb'+(x[0]==='pub'?' plus':'')+'" data-nav="'+x[0]+'"'+(S.v===x[0]?' aria-current="page"':'')+'><i>'+x[1]+'</i>'+x[2]+(x[0]==='meus'&&CH.list.some(chUnread)?' 🟢':'')+'</button>').join('');
 }
 function render(){
-  const V={ini:vIni,lista:vLista,pub:vPub,meus:vMeus,trk:vTrk,regras:()=>'<h1>Regras e segurança</h1>'+regras().replace('<details class="box">','<details class="box" open>')}[S.v]||vIni;
+  const V={ini:vIni,lista:vLista,pub:vPub,meus:vMeus,trk:vTrk,chat:vChat,regras:()=>'<h1>Regras e segurança</h1>'+regras().replace('<details class="box">','<details class="box" open>')}[S.v]||vIni;
   $('#app').innerHTML=(TRK.on&&S.v!=='meus'?trkBar():'')+V()+'<p class="foot">Leva Junto · versão de teste</p>';
   $('#nav').innerHTML=navH();
   $('[data-act="back"]').disabled=!S.stack.length&&!S.sh;
@@ -433,7 +462,7 @@ function salvar(){
   if(t==='maquina'&&!p.maq)falta.push('máquina ou equipamento');
   if(t==='envio'&&!p.oque)falta.push('o que vai enviar');
   if(!p.nome)falta.push('seu nome');
-  if(String(p.wa||'').replace(/\D/g,'').length<10)falta.push('WhatsApp com DDD');
+  {const w=String(p.wa||'').replace(/\D/g,'');if(w&&w.length<10)falta.push('WhatsApp com DDD completo');if(!w&&!(window.IA_NUVEM_UID&&DB))falta.push('WhatsApp com DDD');}
   if(falta.length){toast('Falta: '+falta.join(', '));return}
   {const pw=proibido(p);if(pw){toast('Não é permitido publicar isso ("'+pw+'"). Veja as regras.');return}}
   if(t==='envio'&&!$('#f_dec').checked){toast('Marque que o volume pode ser aberto e conferido.');return}
@@ -447,7 +476,7 @@ function salvar(){
   salvarMeus();S.pub=null;S.stack=['ini'];S.v='meus';scrollTo(0,0);render();toast('Publicado! Já aparece na busca.');
 }
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
+  const el=e.target.closest('[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
   const d=el.dataset;
   if(d.nav){S.sh=null;if(d.nav==='pub')S.pub=null;if(d.nav===S.v){render();return}go(d.nav);return}
   if(d.tp){lerBusca();S.q.tipo=d.tp;render();return}
@@ -456,6 +485,8 @@ document.addEventListener('click',e=>{
   if(d.novo){S.pub={tipo:d.novo};render();scrollTo(0,0);return}
   if(d.edt){const it=MEUS.find(x=>x.id===d.edt);if(it){S.pub=Object.assign({},it);go('pub')}return}
   if(d.del){if(!confirm('Tirar esta publicação do ar?'))return;MEUS=MEUS.filter(x=>x.id!==d.del);ALL=ALL.filter(x=>x.id!==d.del);salvarMeus();render();toast('Tirada do ar.');return}
+  if(d.chit){const it=ALL.find(x=>x.id===d.chit);if(it)chOpen(it);return}
+  if(d.chat){chGo(d.chat,d.chtt||'');return}
   if(d.trk){const it=MEUS.find(x=>x.id===d.trk);if(it)trkStart(it);return}
   if(d.dia!=null){lerPub();let L=(S.pub.dias||[]).slice();if(d.dia==='u'){L=[1,2,3,4,5]}else{const i=+d.dia;L=L.includes(i)?L.filter(x=>x!==i):L.concat([i])}S.pub.dias=L;if(L.length)S.pub.data='';render();return}
   if(d.den){const m=prompt('Por que você está denunciando? (ex.: produto proibido, golpe, perfil falso)');if(m===null)return;denunciar(d.den,m);S.sh=null;render();toast('Denúncia enviada. A publicação foi escondida para você.');return}
@@ -475,6 +506,9 @@ document.addEventListener('click',e=>{
   if(a==='pubenvio'){lerBusca();S.pub={tipo:'envio',de:S.q.de,para:S.q.para};go('pub');return}
   if(a==='salvar')return salvar();
   if(a==='trkstop')return trkStop();
+  if(a==='chsend'){const x=$('#chtx');if(x&&x.value.trim()){const v=x.value;x.value='';chSend(v)}return}
+  if(a==='chcod'){chSend('Código de entrega: '+(1000+Math.floor(Math.random()*9000))+'. Só passe para quem entregar quando receber a encomenda.');return}
+  if(a==='chloc'){if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}navigator.geolocation.getCurrentPosition(ps=>chSend('Minha localização: https://www.google.com/maps/search/?api=1&query='+ps.coords.latitude.toFixed(5)+','+ps.coords.longitude.toFixed(5)),()=>toast('Não consegui sua localização.'),{enableHighAccuracy:true,timeout:15000});return}
   if(a==='ptogps'){lerPub();const k=el.dataset.k||'';if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}toast('Pegando sua localização…');navigator.geolocation.getCurrentPosition(ps=>{S.pub['ploc'+k]={lat:+ps.coords.latitude.toFixed(5),lng:+ps.coords.longitude.toFixed(5)};if(!S.pub['pto'+k])S.pub['pto'+k]='Minha localização';render();toast('Localização marcada.')},()=>toast('Não consegui sua localização. Libere o GPS.'),{enableHighAccuracy:true,timeout:15000});return}
   if(a==='ptorm'){lerPub();const k=el.dataset.k||'';delete S.pub['ploc'+k];if(S.pub['pto'+k]==='Minha localização')S.pub['pto'+k]='';render();return}
   if(a==='autorota'){lerPub();return autoRota()}
@@ -493,7 +527,7 @@ function tema(){const t=lsg('lj_th','auto');if(t==='auto')delete document.docume
 tema();S.q.de=lsg('lj_cid','');cids();
 (function(){try{const u=new URLSearchParams(location.search),rr=u.get('rastrear');if(rr&&/^[A-Za-z0-9_-]{6,64}$/.test(rr)){S.v='trk';S.stack=['ini'];setTimeout(()=>trkWatch(rr),300)}}catch(e){}})();
 (function(){try{const u=new URLSearchParams(location.search),t=u.get('tipo'),q=u.get('q');if(t&&TIPOS[t]){S.q.tipo=t;S.v='lista';S.stack=['ini']}if(q)S.q.txt=q.slice(0,40);if(t==='maquina'||t==='livre')S.q.para=''}catch(e){}})();
-render();nuvem();
+render();nuvem().then(()=>chListen());
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </body></html>

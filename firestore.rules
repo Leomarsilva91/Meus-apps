@@ -92,10 +92,23 @@ service cloud.firestore {
         && tkLivre(col, id)));
       allow delete: if entrou() && col.matches('sync_ms_.*') && (tkAdm() || resource.data.o == request.auth.uid);
     }
+    // Bate-papo do Leva Junto: só as duas pessoas da conversa leem e escrevem.
+    match /apps/{app}/ljchat/{cid} {
+      allow read: if entrou() && request.auth.uid in resource.data.p;
+      allow create: if entrou() && request.resource.data.p is list && request.resource.data.p.size() == 2
+        && request.auth.uid in request.resource.data.p;
+      allow update: if entrou() && request.auth.uid in resource.data.p && request.resource.data.p == resource.data.p;
+      match /msgs/{mid} {
+        allow read: if entrou() && request.auth.uid in get(/databases/$(database)/documents/apps/$(app)/ljchat/$(cid)).data.p;
+        allow create: if entrou() && request.resource.data.by == request.auth.uid
+          && request.resource.data.t is string && request.resource.data.t.size() <= 1000
+          && request.auth.uid in get(/databases/$(database)/documents/apps/$(app)/ljchat/$(cid)).data.p;
+      }
+    }
     // Áreas que só o administrador lê por inteiro (cada pessoa vê só o seu).
     match /apps/{app}/{col}/{uid} {
       allow read: if entrou() && !col.matches('sync_ms_.*') && (
-        !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct']) || request.auth.uid == uid || adm());
+        !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct', 'ljchat']) || request.auth.uid == uid || adm());
       allow write: if entrou() && !col.matches('sync_ms_.*') && (
         (!(col in ['config', 'comx', 'pts', 'offers', 'pub', 'news', 'stores', 'ph', 'tips', 'ads', 'radok']) && request.auth.uid == uid) || adm());
     }
