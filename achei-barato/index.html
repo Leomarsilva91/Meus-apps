@@ -518,7 +518,7 @@ async function osmLoad(force,ctr){const p=ctr||hp(),k=ctr?'':osmKey();if(!p||!is
   let nov=-1;
   try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw 0;const j=await r.json();
     const L=(j.elements||[]).map(e=>{const g=e.tags||{},t=OSMT[g.shop]||OSMT[g.amenity],la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon;if(!t||!g.name||la==null)return null;
-      const end=[g['addr:street'],g['addr:housenumber']].filter(Boolean).join(', ')+(g['addr:suburb']?' · '+g['addr:suburb']:'')+(g['addr:city']?' · '+g['addr:city']:'');return {id:e.type[0]+e.id,n:String(g.name).slice(0,60),t,lat:la,lng:lo,end:end||'',h:g.opening_hours?String(g.opening_hours).slice(0,40):'',tel:String(g.phone||g['contact:phone']||'').replace(/[^\d+]/g,'').slice(0,16)}}).filter(Boolean);
+      const end=[g['addr:street'],g['addr:housenumber']].filter(Boolean).join(', ')+(g['addr:suburb']?' · '+g['addr:suburb']:'')+(g['addr:city']?' · '+g['addr:city']:'');return {id:e.type[0]+e.id,n:String(g.name).slice(0,60),t,lat:la,lng:lo,end:end||'',h:g.opening_hours?String(g.opening_hours).slice(0,40):'',tel:String(g.phone||g['contact:phone']||'').replace(/[^\d+]/g,'').slice(0,16),web:(w=>/^https?:\/\//i.test(w)?w.replace(/^http:/i,'https:').slice(0,200):'')(String(g.website||g['contact:website']||g['brand:website']||''))}}).filter(Boolean);
     const old=(OSM&&OSM.L)||[],ids=new Set(old.map(o=>o.id));nov=0;L.forEach(o=>{if(!ids.has(o.id)){old.push(o);ids.add(o.id);nov++}});
     OSM={k:ctr?(OSM&&OSM.k)||'':k,t:ctr?(OSM&&OSM.t)||0:Date.now(),L:old.slice(-3000)};LS.s('ab_osm',OSM);syncUst()}catch(e){nov=-1}finally{osmBusy=0}
   if(ctr)mem.osmMsg=nov<0?'Não consegui buscar agora. Tente de novo em instantes.':nov?nov+' loja'+(nov>1?'s novas guardadas':' nova guardada')+'. Já pode lançar ofertas nelas.':'Nenhuma loja nova nesse lugar. As que já existiam continuam guardadas.';
@@ -527,7 +527,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='locx'){mem
 function locBox(){const n=OSM&&OSM.L?OSM.L.length:0;return `<details class="box" id="locx"${mem.locOpen?' open':''}><summary style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none"><b>📍 Localizar lojas</b><span style="font-size:22px;color:var(--pri)">${mem.locOpen?'−':'+'}</span></summary><div style="display:grid;gap:10px;margin-top:10px"><span class="m">As lojas encontradas ficam guardadas no app${n?' ('+n+' até agora)':''} para você lançar ofertas em cada uma.</span><button class="btn acc" type="button" data-locme="1">📍 Buscar lojas perto de mim</button><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="locq" placeholder="Cidade ou bairro, ex.: Patos de Minas" style="flex:1;min-width:0"><button class="btn ghost" type="button" data-locq="1">Buscar</button></div>${mem.osmMsg?`<span class="m" style="font-weight:600">${esc(mem.osmMsg)}</span>`:''}<span class="m" style="font-size:12px">Fonte: mapa público OpenStreetMap. Pode faltar loja; se faltar, cadastre em "Enviar preço".</span></div></details>`}
 function osmSync(){for(let k=S.length-1;k>=0;k--){if(String(S[k].id).startsWith('osm_')){delete PRICE[S[k].id];S.splice(k,1)}}
   if(!OSM||!OSM.L)return;const have=new Set(S.filter(s=>s.real).map(s=>nz(s.n)));
-  OSM.L.forEach(o=>{const kk=nz(o.n);if(have.has(kk))return;have.add(kk);const id='osm_'+o.id;S.push({id,t:o.t,n:o.n,lat:o.lat,lng:o.lng,end:o.end||'Encontrado no mapa',h:o.h||'confira no local',b:1,real:1,osm:1,tel:o.tel});PRICE[id]={}})}
+  OSM.L.forEach(o=>{const kk=nz(o.n);if(have.has(kk))return;have.add(kk);const id='osm_'+o.id;S.push({id,t:o.t,n:o.n,lat:o.lat,lng:o.lng,end:o.end||'Encontrado no mapa',h:o.h||'confira no local',b:1,real:1,osm:1,tel:o.tel,web:o.web||''});PRICE[id]={}})}
 function syncUst(){
   const ua=ustAll();for(let k=S.length-1;k>=0;k--){if(String(S[k].id).startsWith('sh_')&&!ua.some(u=>u.id===S[k].id)){delete PRICE[S[k].id];S.splice(k,1)}}
   ua.forEach(u=>{let s=S.find(x=>x.id===u.id);if(!s){s={id:u.id,t:u.t||'mercado',end:u.sh?'Comércio cadastrado':'Local marcado por você',h:'confira no local',b:1,real:1};S.push(s)}s.t=u.t||'mercado';s.n=u.n;s.lat=u.lat;s.lng=u.lng;s.dl=u.dl||null;
@@ -987,12 +987,18 @@ function storeV(s){
     body=`<div class="box"><b>Produtos em que este mercado é o mais barato da cidade (${low.length})</b>${low.length?low.map(i=>{const x=PRICE[s.id][i.id];return `<div class="line"><span>${esc(i.n)} <span class="m">${esc(i.un)}</span>${x.promo?' <span class="tag off">Promoção</span>':''}</span><b>${brl(x.p)}</b></div>`}).join(''):'<span class="m">Nenhum produto da lista de exemplo.</span>'}</div>
     ${UP.length?'<div class="box"><b>Promoções enviadas para esta loja ('+UP.length+')</b></div>'+viewTog()+promoList(UP):''}<div class="box"><b>Promoções desta semana (${pr.length})</b>${pr.length?pr.map(i=>{const x=PRICE[s.id][i.id];return `<div class="line"><span>${esc(i.n)} <span class="m">${esc(i.un)} · até ${fd(x.ate)}</span></span><span>${x.old?`<span class="old">${brl(x.old)}</span> `:""}<b>${brl(x.p)}</b></span></div>`}).join(''):(UP.length?'<span class="m">As promoções enviadas estão logo acima.</span>':'<span class="m">Sem promoções agora.</span>')}</div>`}
   else{const SP=stPromos(s);body=SP.length?viewTog()+promoList(SP):'<div class="box"><span class="m">Sem promoções agora.</span></div>'};
+  const meu=(()=>{try{const p=mPf();return !!p&&nk(p.nome||'')===nk(s.n)&&mSt(mMe())==='ok'}catch(_){return false}})(),pode=adm||meu;
+  const webB=s.web?`<div class="box"><b>📰 Encarte do site da loja</b><span class="m" style="overflow-wrap:anywhere">${esc(s.web)}</span>${pode?`<button class="btn acc" type="button" data-flweb="${esc(s.id)}">Ler encarte do site com IA</button><span class="m">Limite de ${adm?10:3} leituras por hora. Você confere os preços antes de publicar.</span>`:'<span class="m">A leitura automática do encarte é feita pela equipe ou pela loja cadastrada.</span>'}</div>${mem.flStore===s.id?flyBox():''}`:'';
   const osmB=`<div class="box"><b>🏷️ Viu uma oferta nesta loja?</b><span class="m">${s.osm?'Esta loja foi encontrada no mapa e ainda não tem ofertas. ':''}Envie a foto da etiqueta, do encarte ou digite o preço.</span><button class="btn acc" type="button" data-tagloja="${esc(s.n)}">Enviar oferta desta loja</button>${s.osm?`<button class="btn ghost" type="button" data-tab="merch">É o dono? Cadastre a loja e publique ofertas</button>`:''}${s.tel?`<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px" href="tel:${esc(s.tel)}">📞 Ligar para a loja</a>`:''}</div>`;
   const lj=`<div class="box"><b>🚚 Mora em outra cidade?</b><span class="m">Combine a compra direto com a loja e receba pelo Leva Junto, com motoristas que já vão para a sua cidade.</span><a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px" href="https://leomarsilva91.github.io/Meus-apps/leva-junto/?origem=achei&tipo=loja&q=${encodeURIComponent(s.n)}" target="_blank" rel="noopener">Comprar e receber pelo Leva Junto</a></div>`;
-  return `${back}<div class="box" style="margin-bottom:12px"><h2 style="font-size:22px">${esc(s.n)}</h2><span class="m">${TN[s.t]} · ${esc(s.end)} · ${esc(s.h)} · ${km1(dist(hp(),s))} de você</span></div><div style="display:grid;gap:12px">${body}${osmB}${lj}${tipsBox(s)}</div>`}
+  return `${back}<div class="box" style="margin-bottom:12px"><h2 style="font-size:22px">${esc(s.n)}</h2><span class="m">${TN[s.t]} · ${esc(s.end)} · ${esc(s.h)} · ${km1(dist(hp(),s))} de você</span></div><div style="display:grid;gap:12px">${body}${osmB}${webB}${lj}${tipsBox(s)}</div>`}
 /* ---- comerciante ---- */
 let FLK=LS.g('ab_flk',{});
+/* IA controlada por hora: limite de leituras por aparelho */
+function iaHora(){const L=(LS.g('ab_iah',[])||[]).filter(t=>Date.now()-t<36e5),max=adm?10:3;if(L.length>=max){const m=Math.ceil((36e5-(Date.now()-L[0]))/6e4);return 'Limite de '+max+' leituras com IA por hora. Tente de novo em '+m+' min.'}return ''}
+function iaUsou(){const L=(LS.g('ab_iah',[])||[]).filter(t=>Date.now()-t<36e5);L.push(Date.now());LS.s('ab_iah',L)}
 async function readFlyerLink(key){
+  {const q=iaHora();if(q){mem.flErr=q;mem.flBusy=0;render();return}}
   const loja=(key?FLK[key].n:($('#fl')||{}).value||'').trim(),u=(key?FLK[key].u:($('#fl_u')||{}).value||'').trim();
   mem.flLoja=loja;mem.flU=key?'':u;mem.flErr='';
   const err=t=>{mem.flErr=t;mem.flBusy=0;render()};
@@ -1000,7 +1006,7 @@ async function readFlyerLink(key){
   if(!/^https:\/\/[^\s]+$/i.test(u))return err('Cole um link que comece com https://');
   let sample=null;try{sample=await claude.use('sample')}catch(_){}
   if(!sample)return err(IAOFF);
-  mem.flBusy='Buscando a página…';render();
+  iaUsou();mem.flBusy='Buscando a página…';render();
   let txt='';
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);const res=await fetch('https://r.jina.ai/'+u,{signal:ac.signal,headers:{'Accept':'text/plain'}});clearTimeout(tm);if(!res.ok)throw 0;txt=(await res.text()).trim();if(txt.length<120)throw 0}
   catch(_){return err('Não consegui ler esse link (a loja pode bloquear leitura automática, ou o encarte é só imagem). Use a foto ou o PDF do encarte.')}
@@ -1928,6 +1934,7 @@ document.addEventListener('click',e=>{
   if(D.basket){list={i1:1,i2:2,i3:2,i4:2,i5:1,i6:6,i7:2,i8:2,i10:1,i14:3,i15:1,i16:1};save();toast('Cesta de exemplo adicionada.');return render()}
   if(D.locme){getPos((lat,lng)=>{osmLoad(1,{lat,lng})},()=>{mem.osmMsg='Não consegui sua localização. Libere o GPS ou digite a cidade.';render()});mem.osmMsg='Pegando sua localização…';mem.locOpen=1;return render()}
   if(D.locq){const v=(document.getElementById('locq')||{}).value||'';if(v.trim().length<3){mem.osmMsg='Digite a cidade ou o bairro.';return render()}mem.locOpen=1;mem.osmMsg='Procurando o lugar…';render();geoBusca(v.trim()+', Brasil').then(c=>{if(!c){mem.osmMsg='Não achei esse lugar. Confira o nome.';return render()}osmLoad(1,c)}).catch(()=>{mem.osmMsg='Não consegui buscar agora.';render()});return}
+  if(D.flweb){const s=sid(D.flweb);if(!s||!s.web)return;const k=norm(s.n);FLK[k]={n:s.n,u:s.web,d:(FLK[k]||{}).d||''};mem.flStore=s.id;return readFlyerLink(k)}
   if(D.tagloja!==undefined){mem.open=null;mem.tab='tag';mem.tgPlace=D.tagloja;window.scrollTo(0,0);return render()}
   if(D.store!==undefined){mem.open=D.store||null;window.scrollTo(0,0);return render()}
   if(D.fconf){const v=Number(String($('#fcp').value).replace(',','.'));if(!(v>0&&v<30)){$('#fce').textContent='Informe um valor entre R$ 0,01 e R$ 29,99.';return}fuel.px=v;fuel.conf=today();save();toast('Preço do litro confirmado.');return render()}
@@ -1992,7 +1999,7 @@ document.addEventListener('click',e=>{
   if(D.flkgo){if(FLK[D.flkgo])return readFlyerLink(D.flkgo);return}
   if(D.flkdel){delete FLK[D.flkdel];LS.s('ab_flk',FLK);return render()}
   if(D.pubclean){if(!adm||!DB)return;const old=pubL.filter(o=>o.ate&&new Date(o.ate+'T23:59:59')<NOW);return Promise.all(old.map(o=>DB.collection('pub').doc(o.id).delete())).then(()=>toast(old.length+' promoções vencidas apagadas.')).catch(()=>toast('Não consegui apagar tudo agora.'))}
-  if(D.fly){return readFlyer()}
+  if(D.fly){{const q=iaHora();if(q){mem.flErr=q;return render()}}iaUsou();return readFlyer()}
   if(D.spmodel){spModel();return}
   if(D.spconn){const t=($('#cn_t')||{}).value||'Outro',n=(($('#cn_n')||{}).value||'').trim().slice(0,60);mem.spSys=t;try{localStorage.setItem('ab_conn',JSON.stringify({t,n,d:today()}))}catch(_){}toast('Pedido anotado.');return render(true)}
   if(D.flydel!==undefined){flyRead();mem.fly.splice(+D.flydel,1);return render()}
