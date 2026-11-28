@@ -231,7 +231,7 @@ function busca(){
   const q=S.q;
   return '<div class="srch"><div class="two"><label class="f">De onde<input data-ac="1" id="qde" value="'+esc(q.de)+'" placeholder="Cidade" autocomplete="off"></label><button class="swap" data-act="swap" aria-label="Trocar origem e destino">⇄</button><label class="f">Para onde<input data-ac="1" id="qpa" value="'+esc(q.para)+'" placeholder="Cidade" autocomplete="off"></label></div>'
   +'<div class="chips">'+['todos'].concat(Object.keys(TIPOS)).map(k=>'<button class="chip" data-tp="'+k+'" aria-pressed="'+(q.tipo===k)+'">'+(k==='todos'?'Tudo':TIPOS[k].ic+' '+TIPOS[k].n)+'</button>').join('')+'</div>'
-  +(q.txt?'<div class="chips"><button class="chip" data-act="limtxt" aria-pressed="true">Procurando: '+esc(q.txt)+' ✕</button></div>':'')+'<button class="btn bp full" data-act="buscar">Procurar</button></div>';
+  +(q.tipo==='loja'?'<label class="f">Procurar uma loja pelo nome (opcional)<input id="qloja" value="'+esc(q.loja||'')+'" placeholder="Ex.: Cauane" autocomplete="off"></label><p class="sm muted" style="margin-top:-4px">Use "De onde" para a cidade da loja, por exemplo Goiânia.</p>':'')+(q.txt?'<div class="chips"><button class="chip" data-act="limtxt" aria-pressed="true">Procurando: '+esc(q.txt)+' ✕</button></div>':'')+'<button class="btn bp full" data-act="buscar">Procurar</button></div>';
 }
 function vIni(){
   const res=itensMostrar(lista()).slice(0,6);
@@ -250,8 +250,24 @@ function resH(res){
   return (ex?'<p class="note">Ainda não há publicações reais aqui. Estes são exemplos de como fica.</p>':'')+'<div class="list">'+res.map(cardH).join('')+'</div>';
 }
 function vLista(){
-  return '<h1>Procurar</h1>'+busca().replace('class="srch"','class="srch box"')+'<div class="sec"><h2>'+lista().length+' encontrado(s)</h2></div>'+resH(itensMostrar(lista()));
+  return '<h1>Procurar</h1>'+busca().replace('class="srch"','class="srch box"')+(S.q.tipo==='loja'?lojaMapaH():'')+'<div class="sec"><h2>'+lista().length+' encontrado(s)</h2></div>'+resH(itensMostrar(lista()));
 }
+let LJR={k:'',busy:0,L:null};
+async function buscaLoja(){const q=S.q,nm=(q.loja||'').trim(),cid=(q.de||lsg('lj_cid','')).trim();if(!nm){LJR={k:'',busy:0,L:null};return}const k=nm+'|'+cid;if(LJR.k===k&&LJR.L)return;LJR={k,busy:1,L:null};render();
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&extratags=1&addressdetails=1&countrycodes=br&accept-language=pt-BR&q='+encodeURIComponent(nm+(cid?', '+cid:'')),{headers:{'Accept':'application/json'}});const j=await r.json();
+    LJR.L=(j||[]).map(x=>{const a=x.address||{},e=x.extratags||{};return {n:x.name||String(x.display_name||'').split(',')[0],end:[a.road,a.house_number,a.suburb,a.city||a.town||a.village,a.state].filter(Boolean).join(', '),lat:+x.lat,lng:+x.lon,web:(w=>/^https?:\/\//.test(w)?w:'')(e.website||e['contact:website']||''),tel:String(e.phone||e['contact:phone']||'').replace(/[^\d+]/g,'')}})}catch(e){LJR.L=[]}
+  if(LJR.k===k){LJR.busy=0;render()}}
+function lojaMapaH(){const q=S.q,cid=(q.de||lsg('lj_cid','')).trim(),nm=(q.loja||'').trim(),AB='https://leomarsilva91.github.io/Meus-apps/achei-barato/?origem=levajunto&onde='+encodeURIComponent(cid||'');
+  let h='';
+  if(nm){if(LJR.k!==nm+'|'+cid&&!LJR.busy)setTimeout(buscaLoja,30);
+    h+='<div class="box"><b>🔎 '+esc(nm)+(cid?' em '+esc(cid):'')+'</b>';
+    if(LJR.busy||!LJR.L)h+='<span class="sm muted">Procurando no mapa…</span>';
+    else if(!LJR.L.length)h+='<span class="sm muted">Não achei no mapa. Tente outro nome, ou procure no Google:</span><a class="btn bo" href="https://www.google.com/search?q='+encodeURIComponent(nm+' '+cid)+'" target="_blank" rel="noopener">🔎 Procurar no Google</a>';
+    else h+=LJR.L.map((l,i)=>'<div class="box" style="box-shadow:none;gap:8px"><b>🏬 '+esc(l.n)+'</b><span class="sm muted">'+esc(l.end)+'</span><div class="row">'+(l.web?'<a class="btn bo" href="'+esc(l.web)+'" target="_blank" rel="noopener">🌐 Site e ofertas</a>':'<a class="btn bo" href="https://www.google.com/search?q='+encodeURIComponent(l.n+' '+cid)+'" target="_blank" rel="noopener">🌐 Procurar o site</a>')+'<a class="btn bo" href="https://www.google.com/maps/search/?api=1&query='+l.lat+','+l.lng+'" target="_blank" rel="noopener">🧭 Ver no mapa</a>'+(l.tel?'<a class="btn bo" href="tel:'+esc(l.tel)+'">📞 Ligar</a>':'')+'</div><button class="btn bp full" data-trazer="'+i+'">📦 Comprei aqui: quero que tragam pelo Leva Junto</button></div>').join('');
+    h+='</div>'}
+  h+='<div class="box" style="gap:8px"><b>🏷️ Quer ver várias lojas e promoções'+(cid?' em '+esc(cid):'')+'?</b><span class="sm muted">No Achei Barato você vê as lojas da cidade e as promoções de cada uma.</span><div class="chips" style="flex-wrap:wrap">'+[['','Todas as lojas'],['roupas','👕 Roupas e calçados'],['loja','🏬 Lojas em geral'],['construcao','🧱 Construção'],['mercado','🛒 Mercados']].map(x=>'<a class="chip" style="text-decoration:none;color:inherit" href="'+AB+(x[0]?'&tipo='+x[0]:'')+'" target="_blank" rel="noopener">'+x[1]+'</a>').join('')+'</div></div>';
+  return h}
+
 function regras(){
   return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>Quem leva <b>sempre</b> pode abrir e conferir o volume e recusar. Nunca leve pacote fechado sem saber o que tem dentro.</li><li>Publicações com termos proibidos são bloqueadas. Publicações com 3 denúncias saem do ar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>O pagamento é combinado entre vocês (por exemplo, Pix depois da entrega). Quem não paga ou recebe avaliações muito ruins fica bloqueado para publicar e some da busca.</li><li>Acompanhar o trajeto só acontece se os dois combinarem: quem leva decide ligar e pode parar quando quiser.</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
 }
@@ -506,7 +522,7 @@ function render(){
   document.body.style.overflow=S.sh?'hidden':'';
   document.querySelectorAll('.srch .chips').forEach(c=>{const b=c.querySelector('[aria-pressed="true"]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-12});
 }
-function lerBusca(){const a=$('#qde'),b=$('#qpa');if(a)S.q.de=a.value.trim();if(b)S.q.para=b.value.trim()}
+function lerBusca(){const a=$('#qde'),b=$('#qpa'),c=$('#qloja');if(a)S.q.de=a.value.trim();if(b)S.q.para=b.value.trim();if(c)S.q.loja=c.value.trim()}
 function lerPub(){const p=S.pub;['de','para','cid1','data','veic','meio','esp','ent','pto','pto2','raio','raio2','hor','maq','mqd','op','ramo','atende','pag','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
 /* filtro de segurança: termos proibidos */
 const PROIB=/\b(droga|drogas|maconha|cocaina|crack|skunk|haxixe|lsd|ecstasy|bala de festa|lanca perfume|loló|lolo|arma|armas|municao|municoes|pistola|revolver|fuzil|espingarda|polvora|explosivo|dinamite|celular roubado|roubado|furtado|contrabando|sem nota|nao pode abrir|nao abrir|nao abra|sigilo|sigiloso|discreto|discrição|discricao|dinheiro vivo|remedio controlado|anabolizante|cigarro paraguaio|animal silvestre)\b/;
@@ -541,8 +557,9 @@ function salvar(){
   salvarMeus();S.pub=null;S.stack=['ini'];S.v='meus';scrollTo(0,0);render();toast('Publicado! Já aparece na busca.');
 }
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-vst],[data-nota],[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
+  const el=e.target.closest('[data-trazer],[data-vst],[data-nota],[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
   const d=el.dataset;
+  if(d.trazer!=null){const l=(LJR.L||[])[+d.trazer];if(!l)return;S.pub={tipo:'envio',de:(S.q.de||'').trim(),para:lsg('lj_cid',''),oque:'Compra na loja '+l.n,pto:l.n+(l.end?', '+l.end:''),ploc:{lat:l.lat,lng:l.lng}};go('pub');return}
   if(d.vst){verSet(d.vu,d.vst);return}
   if(d.nav){S.sh=null;if(d.nav==='pub')S.pub=null;if(d.nav===S.v){render();return}go(d.nav);return}
   if(d.tp){lerBusca();S.q.tipo=d.tp;render();return}
@@ -567,7 +584,7 @@ document.addEventListener('click',e=>{
   if(a==='fechar'){S.sh=null;render();return}
   if(a==='limtxt'){lerBusca();S.q.txt='';render();return}
   if(a==='swap'){lerBusca();const x=S.q.de;S.q.de=S.q.para;S.q.para=x;render();return}
-  if(a==='buscar'){lerBusca();buscaGeo();if(S.v!=='lista')go('lista');else render();return}
+  if(a==='buscar'){lerBusca();buscaGeo();if(S.q.tipo==='loja')buscaLoja();if(S.v!=='lista')go('lista');else render();return}
   if(a==='vertudo'){lerBusca();go('lista');return}
   if(a==='publicar'){S.pub=null;go('pub');return}
   if(a==='pubenvio'){lerBusca();S.pub={tipo:'envio',de:S.q.de,para:S.q.para};go('pub');return}
