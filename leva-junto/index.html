@@ -106,12 +106,14 @@ label.f{position:relative}
 .rc{display:flex;flex-wrap:wrap;gap:6px}
 .rc .chip{min-height:36px;padding:0 10px;font-size:14px}
 .rc .chip b{color:var(--muted);margin-left:2px}
+.bdg{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;border-radius:9px;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg)}
+.ini{font-family:var(--fd);font-weight:800;font-size:18px;color:var(--pri)}
 </style></head><body>
 <header class="top">
   <button class="ib" data-act="back" aria-label="Voltar">←</button>
   <button class="ib" data-act="home" aria-label="Início">⌂</button>
   <div class="brand"><img src="logo.svg" alt=""><b>Leva Junto</b></div>
-  <button class="ib" data-act="conta" aria-label="Conta">👤</button>
+  <button class="ib" data-act="conta" aria-label="Conta" id="contaB" style="position:relative">👤</button>
   <button class="ib" data-act="cfg" aria-label="Configurações">⚙️</button>
 </header>
 <main class="wrap" id="app"></main>
@@ -387,6 +389,9 @@ function repTxt(uid){const o=REP[uid];if(!o||!o.n)return '';return '★ '+(o.s/o
 function vMeus(){
   return vMeusX()+(logado()?'<h2 style="margin-top:8px">💬 Conversas</h2>'+chListH():'')}
 function vMeusX(){
+  const perf=logado()&&window.IA_AUTH&&IA_AUTH.logado()?'<div class="box" style="gap:4px"><span class="sm muted">Conta</span><b>'+esc(IA_AUTH.nome()||'')+'</b><span>'+papelTxt()+'</span>'+(verSt(myUid())!=='ok'&&!ISADM?'<button class="btn bo" data-act="cadir" style="justify-self:start">'+(CAD?'Ver meu cadastro de entregador':'📝 Quero ser entregador')+'</button>':'')+'</div>':'<p class="note">Você ainda não entrou. Toque no 👤 no topo.</p>';
+  return perf+vMeusY()}
+function vMeusY(){
   if(TRK.on&&MEUS.length)return '<h1>Minhas publicações</h1>'+trkBar()+vMeus0().replace('<h1>Minhas publicações</h1>','');
   return vMeus0()}
 function vMeus0(){
@@ -498,9 +503,13 @@ function vAdm(){if(!ISADM)return '<p class="note">Área só da equipe.</p>';if(A
    +'<div class="row">'+['doc','self','res'].map(k=>c[k]?'<a href="'+c[k]+'" target="_blank"><img src="'+c[k]+'" alt="" style="width:100px;border-radius:10px"></a>':'').join('')+'</div>'
    +'<div class="row"><button class="btn bp" data-vu="'+esc(c.uid)+'" data-vst="ok">✔ Aprovar</button><button class="btn bo" data-vu="'+esc(c.uid)+'" data-vst="no">✖ Recusar</button></div></details>'}).join('')}
 async function verSet(uid,st){let mo='';if(st==='no'){mo=prompt('Motivo da recusa (a pessoa vai ver):')||'';if(!mo.trim())return}const db=await chDb();if(!db)return;const v=Object.assign({},VER,{[uid]:{st,mo:mo.trim().slice(0,120),at:Date.now()}});try{await db.doc('config/ljver').set({v});VER=v;toast(st==='ok'?'Cadastro aprovado.':'Cadastro recusado.');render()}catch(e){toast('Este aparelho ainda não é administrador no servidor.')}}
+function papelTxt(){const st=verSt(myUid());if(ISADM)return '🛡️ Administrador';if(st==='ok')return '<b style="color:var(--ok)">✔ Entregador verificado</b>';if(st==='no')return '<b style="color:var(--bad)">✖ Cadastro de entregador recusado</b>';if(CAD)return '<b style="color:var(--warn)">🟡 Cadastro de entregador em análise</b>';return '📦 Usuário (ainda não é entregador)'}
+function topUpd(){const b=$('#contaB');if(!b)return;const on=window.IA_AUTH&&IA_AUTH.logado();if(!on){b.innerHTML='👤';b.title='Entrar';return}if(!CADL)cadLoad();const n=(IA_AUTH.nome()||IA_AUTH.email&&IA_AUTH.email()||'?').trim().charAt(0).toUpperCase(),st=verSt(myUid());
+  const bd=ISADM?'<span class="bdg" style="background:var(--pri);color:var(--pri-ink)">🛡</span>':st==='ok'?'<span class="bdg" style="background:var(--ok);color:#fff">✔</span>':CAD&&st!=='no'?'<span class="bdg" style="background:#F2C260;color:#2B1600">…</span>':'';
+  b.innerHTML='<span class="ini">'+esc(n)+'</span>'+bd;b.title='Sua conta'}
 function sheetConta(){
-  if(window.IA_AUTH&&IA_AUTH.logado())return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Olá, <b>'+esc(IA_AUTH.nome()||'você')+'</b>.</p>'+cadStatusH()+(ISADM?'<button class="btn bd full" data-act="admir">🛡️ Conferir cadastros de entregadores</button>':'')+'<button class="btn bo full" data-act="sair">Sair da conta</button>';
-  return '<div class="sh"><h2>Conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p>Entre para publicar. Para procurar e chamar no WhatsApp não precisa de conta.</p><button class="btn bp full" data-act="entrar">Entrar ou criar conta</button>';
+  if(window.IA_AUTH&&IA_AUTH.logado()){cadLoad();return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><div class="box" style="gap:6px"><span class="sm muted">Você entrou como</span><b style="font-size:18px">'+esc(IA_AUTH.nome()||'Sem nome')+'</b><span class="sm muted">'+esc((IA_AUTH.email&&IA_AUTH.email())||'')+'</span><span>'+papelTxt()+'</span></div><p class="sm muted">É a mesma conta dos outros apps (Tasko, Achei Barato, Prumo). Para usar outra conta, toque em Sair e entre com o outro e-mail.</p>'+cadStatusH()}+(ISADM?'<button class="btn bd full" data-act="admir">🛡️ Conferir cadastros de entregadores</button>':'')+'<button class="btn bo full" data-act="sair">Sair da conta</button>';
+  return '<div class="sh"><h2>Conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p class="note">Você ainda não entrou.</p><p>Entre ou crie sua conta para publicar, conversar pelo app e fazer o cadastro de entregador. Para procurar não precisa de conta.</p><button class="btn bp full" data-act="entrar">Entrar ou criar conta</button>';
 }
 function sheetCfg(){
   const th=document.documentElement.dataset.theme||'auto',c=lsg('lj_cid','');
@@ -520,6 +529,7 @@ function render(){
   $('[data-act="back"]').disabled=!S.stack.length&&!S.sh;
   $('#ovl').innerHTML=S.sh?'<div class="ov" data-act="fecharfora"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>'+S.sh()+'</div></div>':'';
   document.body.style.overflow=S.sh?'hidden':'';
+  try{topUpd()}catch(e){}
   document.querySelectorAll('.srch .chips').forEach(c=>{const b=c.querySelector('[aria-pressed="true"]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-12});
 }
 function lerBusca(){const a=$('#qde'),b=$('#qpa'),c=$('#qloja');if(a)S.q.de=a.value.trim();if(b)S.q.para=b.value.trim();if(c)S.q.loja=c.value.trim()}
