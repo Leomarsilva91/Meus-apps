@@ -27,6 +27,7 @@ p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
 .brand{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
 .brand img{width:30px;height:30px;border-radius:9px}
 .brand b{font-family:var(--fd);font-size:18px;font-weight:800;white-space:nowrap}
+@media(max-width:430px){.brand b{font-size:15px}.brand img{width:26px;height:26px}.brand{gap:5px}}
 /* hero */
 .hero{border-radius:26px;padding:22px 18px 18px;background:radial-gradient(120% 140% at 100% 0%,#2A6B75 0%,transparent 55%),linear-gradient(150deg,#12343B,#0B2226);color:#F5F2EC;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .hero h1{color:#fff;font-size:27px}
@@ -113,6 +114,7 @@ label.f{position:relative}
   <button class="ib" data-act="back" aria-label="Voltar">←</button>
   <button class="ib" data-act="home" aria-label="Início">⌂</button>
   <div class="brand"><img src="logo.svg" alt=""><b>Leva Junto</b></div>
+  <button class="ib" data-act="chats" aria-label="Conversas" id="chatB" style="position:relative;display:none">💬</button>
   <button class="ib" data-act="conta" aria-label="Conta" id="contaB" style="position:relative">👤</button>
   <button class="ib" data-act="cfg" aria-label="Configurações">⚙️</button>
 </header>
@@ -510,11 +512,11 @@ function vAdm(){if(!ISADM)return '<p class="note">Área só da equipe.</p>';if(A
    +'<div class="row"><button class="btn bp" data-vu="'+esc(c.uid)+'" data-vst="ok">✔ Aprovar</button><button class="btn bo" data-vu="'+esc(c.uid)+'" data-vst="no">✖ Recusar</button></div></details>'}).join('')}
 async function verSet(uid,st){let mo='';if(st==='no'){mo=prompt('Motivo da recusa (a pessoa vai ver):')||'';if(!mo.trim())return}const db=await chDb();if(!db)return;const v=Object.assign({},VER,{[uid]:{st,mo:mo.trim().slice(0,120),at:Date.now()}});try{await db.doc('config/ljver').set({v});VER=v;toast(st==='ok'?'Cadastro aprovado.':'Cadastro recusado.');render()}catch(e){toast('Este aparelho ainda não é administrador no servidor.')}}
 function papelTxt(){const st=verSt(myUid());if(ISADM)return '🛡️ Administrador';if(st==='ok')return '<b style="color:var(--ok)">✔ Entregador verificado</b>';if(st==='no')return '<b style="color:var(--bad)">✖ Cadastro de entregador recusado</b>';if(CAD)return '<b style="color:var(--warn)">🟡 Cadastro de entregador em análise</b>';return '📦 Usuário (ainda não é entregador)'}
-function topUpd(){const b=$('#contaB');if(!b)return;const on=window.IA_AUTH&&IA_AUTH.logado();if(!on){b.innerHTML='👤';b.title='Entrar';return}if(!CADL)cadLoad();const n=(IA_AUTH.nome()||IA_AUTH.email&&IA_AUTH.email()||'?').trim().charAt(0).toUpperCase(),st=verSt(myUid());
+function topUpd(){const b=$('#contaB');if(!b)return;const on=window.IA_AUTH&&IA_AUTH.logado();{const cb=$('#chatB');if(cb){if(on){chListen();const n=CH.list.filter(chUnread).length;cb.style.display='';cb.innerHTML='💬'+(n?'<span class="bdg" style="background:var(--bad);color:#fff">'+n+'</span>':'');cb.title=n?n+' conversa(s) com mensagem nova':'Conversas'}else cb.style.display='none'}}if(!on){b.innerHTML='👤';b.title='Entrar';return}if(!CADL)cadLoad();const n=(IA_AUTH.nome()||IA_AUTH.email&&IA_AUTH.email()||'?').trim().charAt(0).toUpperCase(),st=verSt(myUid());
   const bd=ISADM?'<span class="bdg" style="background:var(--pri);color:var(--pri-ink)">🛡</span>':st==='ok'?'<span class="bdg" style="background:var(--ok);color:#fff">✔</span>':CAD&&st!=='no'?'<span class="bdg" style="background:#F2C260;color:#2B1600">…</span>':'';
   b.innerHTML='<span class="ini">'+esc(n)+'</span>'+bd;b.title='Sua conta'}
 function sheetConta(){
-  if(window.IA_AUTH&&IA_AUTH.logado()){cadLoad();return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><div class="box" style="gap:6px"><span class="sm muted">Você entrou como</span><b style="font-size:18px">'+esc(IA_AUTH.nome()||'Sem nome')+'</b><span class="sm muted">'+esc((IA_AUTH.email&&IA_AUTH.email())||'')+'</span><span>'+papelTxt()+'</span></div><p class="sm muted">É a mesma conta dos outros apps (Tasko, Achei Barato, Prumo). Para usar outra conta, toque em Sair e entre com o outro e-mail.</p>'+cadStatusH()}+(ISADM?'<button class="btn bd full" data-act="admir">🛡️ Conferir cadastros de entregadores</button>':'')+'<button class="btn bo full" data-act="sair">Sair da conta</button>';
+  if(window.IA_AUTH&&IA_AUTH.logado()){cadLoad();return '<div class="sh"><h2>Sua conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><div class="box" style="gap:6px"><span class="sm muted">Você entrou como</span><b style="font-size:18px">'+esc(IA_AUTH.nome()||'Sem nome')+'</b><span class="sm muted">'+esc((IA_AUTH.email&&IA_AUTH.email())||'')+'</span><span>'+papelTxt()+'</span></div><p class="sm muted">É a mesma conta dos outros apps (Tasko, Achei Barato, Prumo). Para usar outra conta, toque em Sair e entre com o outro e-mail.</p>'+cadStatusH()}+(ISADM?'<button class="btn bd full" data-act="admir">🛡️ Conferir cadastros de entregadores</button>':'<details class="box"><summary style="cursor:pointer;display:flex;justify-content:space-between"><b>🔑 Sou administrador</b></summary><div style="display:grid;gap:8px;margin-top:8px"><span class="sm muted">Digite a chave de administrador para liberar esta conta em todos os apps. A chave é a mesma que você guardou no Firebase.</span><input id="admk" type="password" autocomplete="off" placeholder="Chave de administrador"><button class="btn bp" data-act="admreg">Liberar esta conta</button><span class="sm muted">Ou cadastre no Firebase (coleção admins) o código desta conta:</span><input readonly id="admuid" value="'+esc((()=>{try{return firebase.auth().currentUser.uid}catch(e){return ''}})())+'" style="font-family:monospace;font-size:13px"><button class="btn bo" data-act="admcp">Copiar código</button><button class="btn bo" data-act="admchk">Já cadastrei: conferir de novo</button></div></details>')+'<button class="btn bo full" data-act="sair">Sair da conta</button>';
   return '<div class="sh"><h2>Conta</h2><button class="btn bo" data-act="fechar">Fechar</button></div><p class="note">Você ainda não entrou.</p><p>Entre ou crie sua conta para publicar, conversar pelo app e fazer o cadastro de entregador. Para procurar não precisa de conta.</p><button class="btn bp full" data-act="entrar">Entrar ou criar conta</button>';
 }
 function sheetCfg(){
@@ -621,6 +623,10 @@ document.addEventListener('click',e=>{
   if(a==='ptorm'){lerPub();const k=el.dataset.k||'';delete S.pub['ploc'+k];if(S.pub['pto'+k]==='Minha localização')S.pub['pto'+k]='';render();return}
   if(a==='autorota'){lerPub();return autoRota()}
   if(a==='addc'){const i=$('#f_addc');if(i)escolheu(i);return}
+  if(a==='chats'){if(CH.msub){try{CH.msub()}catch(e){}CH.msub=null}CH.cur=null;S.sh=null;go('chat');return}
+  if(a==='admcp'){const v=($('#admuid')||{}).value||'';try{navigator.clipboard.writeText(v);toast('Código copiado.')}catch(e){}return}
+  if(a==='admchk'){toast('Conferindo…');verLoad().then(()=>{toast(ISADM?'Administrador reconhecido ✔':'Ainda não reconhecido. Confira se o ID do documento é este código.');render()});return}
+  if(a==='admreg'){const k=(($('#admk')||{}).value||'').trim();if(!k)return toast('Digite a chave.');(async()=>{try{const u=firebase.auth().currentUser;if(!u)throw {code:'sem-login'};await firebase.firestore().collection('admins').doc(u.uid).set({k,at:new Date().toISOString()});ISADM=true;toast('✔ Conta liberada como administrador.');render()}catch(e){toast(/permission/.test(String(e&&e.code||''))?'Chave errada.':'Não consegui agora. Veja a internet.')}})();return}
   if(a==='conta'){S.sh=sheetConta;render();verLoad().then(()=>{if(S.sh===sheetConta)render()});return}
   if(a==='cfg'){S.sh=sheetCfg;render();return}
   if(a==='entrar'){S.sh=null;render();if(window.IA_AUTH)IA_AUTH.entrar();return}
