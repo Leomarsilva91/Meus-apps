@@ -464,7 +464,8 @@ function locBtns(it){let g='',w='';if(it.ploc&&isFinite(it.ploc.lat)){g='https:/
   if(!g&&!r2)return '';return '<div class="row">'+(g?'<a class="btn bo" href="'+g+'" target="_blank" rel="noopener">🧭 '+(it.tipo==='carona'?(it.ploc?'Ir ao ponto de partida':'Partida no mapa'):(it.ploc?'Como chegar':'Ver no mapa'))+'</a>':'')+(w?'<a class="btn bo" href="'+w+'" target="_blank" rel="noopener">🚗 Waze</a>':'')+r2+'</div>'}
 /* ---- cadastro verificado de quem leva ---- */
 let CAD=null,CADL=0,VER={},ISADM=false,CADF={},ADML=null;
-async function verLoad(){if(DB){try{const d=await DB.doc('config/ljver').get();VER=(d.exists&&d.data().v)||{}}catch(e){}}try{const u=window.claude&&await claude.use('user');ISADM=!!(u&&await u.canEdit())}catch(e){}}
+async function verLoad(){if(DB){try{const d=await DB.doc('config/ljver').get();VER=(d.exists&&d.data().v)||{}}catch(e){}}try{const u=window.claude&&await claude.use('user');ISADM=!!(u&&await u.canEdit())}catch(e){}
+  if(!ISADM){try{const fa=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(fa){const d=await firebase.firestore().collection('admins').doc(fa.uid).get();if(d.exists)ISADM=true}}catch(e){}}}
 async function cadLoad(force){if(CADL&&!force)return;CADL=1;const db=await chDb(),me=myUid();if(!db||!me)return;try{const d=await db.collection('ljcad').doc(me).get();CAD=d.exists?d.data():null}catch(e){}render()}
 const verSt=uid=>(uid&&VER[uid]&&VER[uid].st)||'';
 const cadOk=()=>!DB||ISADM||verSt(myUid())==='ok';
@@ -620,7 +621,7 @@ document.addEventListener('click',e=>{
   if(a==='ptorm'){lerPub();const k=el.dataset.k||'';delete S.pub['ploc'+k];if(S.pub['pto'+k]==='Minha localização')S.pub['pto'+k]='';render();return}
   if(a==='autorota'){lerPub();return autoRota()}
   if(a==='addc'){const i=$('#f_addc');if(i)escolheu(i);return}
-  if(a==='conta'){S.sh=sheetConta;render();return}
+  if(a==='conta'){S.sh=sheetConta;render();verLoad().then(()=>{if(S.sh===sheetConta)render()});return}
   if(a==='cfg'){S.sh=sheetCfg;render();return}
   if(a==='entrar'){S.sh=null;render();if(window.IA_AUTH)IA_AUTH.entrar();return}
   if(a==='sair'){S.sh=null;render();if(window.IA_AUTH)IA_AUTH.sair();return}
