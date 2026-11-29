@@ -216,6 +216,33 @@ async function gplaces(req, o, env) {
 }
 
 
+// Procurar comércio pelo nome no Google (Text Search), perto de um ponto. Só nome, posição, endereço e link do Maps.
+// Limites: 300 buscas por dia no total e 20 por aparelho (IP), para não passar da cota gratuita do Google.
+async function gtext(req, o, env) {
+  if (!ORIGENS.includes(o)) return resp({ erro: 'origem' }, 403, o);
+  if (!env.GOOGLE_PLACES_KEY) return resp({ erro: 'sem_chave' }, 503, o);
+  const ip = req.headers.get('CF-Connecting-IP') || 'x';
+  if (!(await contar(env, 'gt:geral', 300))) return resp({ erro: 'limite_geral' }, 429, o);
+  if (!(await contar(env, 'gt:' + ip, 20))) return resp({ erro: 'limite' }, 429, o);
+  const u = new URL(req.url), q = String(u.searchParams.get('q') || '').replace(/[<>"`]/g, '').trim().slice(0, 80), lat = +u.searchParams.get('lat'), lon = +u.searchParams.get('lon');
+  if (q.length < 2) return resp({ erro: 'q' }, 400, o);
+  const corpo = { textQuery: q, maxResultCount: 10, languageCode: 'pt-BR', regionCode: 'BR' };
+  if (lat >= -34 && lat <= 6 && lon >= -74 && lon <= -34) corpo.locationBias = { circle: { center: { latitude: lat, longitude: lon }, radius: 30000 } };
+  let r;
+  try {
+    r = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY, 'X-Goog-FieldMask': 'places.id,places.displayName,places.location,places.formattedAddress,places.primaryType,places.googleMapsUri' },
+      body: JSON.stringify(corpo),
+    });
+  } catch (_) { return resp({ erro: 'rede' }, 502, o); }
+  if (!r.ok) return resp({ erro: 'google', status: r.status }, 502, o);
+  const j = await r.json();
+  const L = (j.places || []).map((p) => ({ id: p.id, n: (p.displayName && p.displayName.text) || '', lat: p.location && p.location.latitude, lon: p.location && p.location.longitude, end: p.formattedAddress || '', ty: p.primaryType || '', url: p.googleMapsUri || '' })).filter((p) => p.n && isFinite(p.lat) && isFinite(p.lon));
+  return resp({ L }, 200, o);
+}
+
+
 // Pagamento Pix pelo Mercado Pago. O token fica só aqui: variável secreta MP_TOKEN.
 // Em teste, use o "Access Token" de TESTE (Suas integrações > sua aplicação > Credenciais de teste).
 // Com o comprador de teste "APRO", o Mercado Pago aprova o Pix sozinho, sem dinheiro de verdade.
@@ -319,6 +346,9 @@ export default {
     }
     if (req.method === 'GET' && new URL(req.url).pathname === '/gplaces') {
       try { return await gplaces(req, o, env); } catch (_) { return resp({ erro: 'google' }, 502, o); }
+    }
+    if (req.method === 'GET' && new URL(req.url).pathname === '/gtext') {
+      try { return await gtext(req, o, env); } catch (_) { return resp({ erro: 'google' }, 502, o); }
     }
     if (req.method === 'GET' && new URL(req.url).pathname === '/osm') {
       try { return await osm(req, o, ctx); } catch (_) { return resp({ erro: 'osm' }, 502, o); }
