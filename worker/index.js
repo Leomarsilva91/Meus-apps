@@ -1,6 +1,6 @@
 // Servidor pequeno (Cloudflare Worker) que guarda a chave da IA em segredo.
 // Recebe pedidos dos apps, limita uso e repassa para a API da Anthropic.
-const ORIGENS = ['https://leomarsilva91.github.io'];          // só estes sites podem chamar
+const ORIGENS = ['https://leomarsilva91.github.io', 'https://prumo91.com.br', 'https://www.prumo91.com.br'];          // só estes sites podem chamar
 const MODELO = 'claude-haiku-5-5';                            // modelo barato
 const MAX_SAIDA = 1500;                                       // teto de tokens de resposta
 const MAX_TEXTO = 60000;                                      // teto de letras enviadas
