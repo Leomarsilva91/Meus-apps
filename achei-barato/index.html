@@ -2,6 +2,7 @@
 #v>div,#v .box,#v details>div{grid-template-columns:minmax(0,1fr)}#v .box,#v details,#v form{min-width:0;max-width:100%}#v input,#v select,#v textarea{max-width:100%;min-width:0;box-sizing:border-box}#v .row>*{min-width:0}#v .line>span{min-width:0;overflow-wrap:anywhere}
 details[data-stenc]>summary{cursor:pointer}
 #navsub .nb-sub{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important;justify-content:flex-start!important}#navsub .nb-sub::-webkit-scrollbar{display:none}#navsub .nb-sub>button{flex:none;white-space:nowrap;padding:6px 12px!important;min-height:38px}#navsub .nb-sub select{flex:none;max-width:170px}
+header.top{padding:12px 16px!important;min-height:0!important;gap:6px!important}header.top .brand{font-size:24px!important;line-height:1.1}header.top .tagline{display:none!important}header.top .pill{font-size:12px!important;padding:3px 10px!important}#rtbtop:empty{display:none}#rtbtop{margin:10px 0 4px}#rtbtop nav.rtb{margin:0}
 </style><link rel="manifest" href="manifest.webmanifest?v=2"><meta name="theme-color" content="#E8590C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Achei Barato"><link rel="apple-touch-icon" href="icon2-192.png"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="icon" href="icon2-192.png"><script src="../xads.js?v=6"></script>
 <script src="../avisos.js?v=1"></script>
 <script src="../mover.js?v=5"></script>
@@ -205,7 +206,8 @@ header.top>*{position:relative;z-index:1}
 </style>
 
 <div class="wrap">
-<header class="top"><div class="brand"><img src="logo.svg" width="26" height="26" alt="" aria-hidden="true" style="border-radius:7px;flex:none;vertical-align:middle">Achei Barato</div><span class="pill">Protótipo · comércios e preços fictícios</span><button type="button" class="fbhb" data-fbx="open" aria-label="Teve dificuldade ou sentiu falta de algo?">💬 Sugestão</button><p class="tagline">Ache o menor preço, monte o roteiro e economize de verdade.</p></header>
+<header class="top"><div class="brand"><img src="logo.svg" width="26" height="26" alt="" aria-hidden="true" style="border-radius:7px;flex:none;vertical-align:middle">Achei Barato</div><span class="pill">Protótipo · comércios e preços fictícios</span><p class="tagline">Ache o menor preço, monte o roteiro e economize de verdade.</p></header>
+<div id="rtbtop"></div>
 <div id="gst"></div>
 <div id="pfb"></div>
 <nav class="tabs" id="tabs" aria-label="Seções"></nav>
@@ -1901,6 +1903,7 @@ function collapseBoxes(){const v=$('#v');if(!v)return;mem.bxo=mem.bxo||{};
     bt.style.cssText='background:none;border:0;padding:0;text-align:left;width:100%;cursor:pointer;color:inherit;min-height:40px;font:inherit';
     const sg=document.createElement('span');sg.setAttribute('aria-hidden','true');sg.textContent=open?'−':'+';sg.style.cssText='font-weight:800;font-size:1.3em;line-height:1;padding:0 6px';
     bt.appendChild(h);bt.appendChild(sg);bx.insertBefore(bt,bx.firstChild);bx.appendChild(body)})}
+function rtbMove(){try{const top=document.getElementById('rtbtop');if(!top)return;const n=document.querySelector('#v nav.rtb');if(mem.tab==='plan'&&n){top.innerHTML='';top.appendChild(n)}else if(mem.tab!=='plan')top.innerHTML=''}catch(_){}}
 function render(){
   if(mem.tab!=='com'){const pb=document.getElementById('cm_pend');if(pb)pb.remove()}
   const IC={com:'<path d="M4 4.5h10a2 2 0 0 1 2 2V12a2 2 0 0 1-2 2H9.500L6 17.500V14H4a2 2 0 0 1-2-2V6.500a2 2 0 0 1 2-2z"/><path d="M16 9.500h4a2 2 0 0 1 2 2v5.500a2 2 0 0 1-2 2h-1.500v3L15 19h-3.500a2 2 0 0 1-1.800-1.100"/><circle cx="6.500" cy="9.300" r=".7" fill="currentColor"/><circle cx="9" cy="9.300" r=".7" fill="currentColor"/><circle cx="11.500" cy="9.300" r=".7" fill="currentColor"/>',promo:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',plan:'<circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="6" r="2"/><path d="M7.5 18H14a3 3 0 000-6h-4a3 3 0 010-6h6"/>',stores:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6M9 20v-5h6v5"/>',online:'<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>',tag:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13.5" r="3"/>',merch:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
@@ -3621,4 +3624,5 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   try{toast(add.length>1?add.length+' produtos foram para a sua lista.':'"'+add[0]+'" foi para a sua lista.')}catch(_){}render()},true);
 })();
 </script>
+<script>(function(){var r0=window.render;window.render=function(){var x=r0.apply(this,arguments);try{rtbMove()}catch(_){}return x};try{rtbMove()}catch(_){}})();</script>
 </body></html>
