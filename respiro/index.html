@@ -869,7 +869,7 @@ function umaConsulta(qq){var S2=servs(),ctls=S2.map(function(){return new AbortC
  var ps=S2.map(function(u,i){return new Promise(function(ok,no){setTimeout(function(){if(ctls[i].signal.aborted)return no(new Error('cancelado'));umServ(u,qq,ctls[i]).then(ok,no)},i*2000)})});
  return Promise.any(ps).then(function(L){clearTimeout(tm);ctls.forEach(function(x){try{x.abort()}catch(_){}});return L},function(er){clearTimeout(tm);var ms=(er&&er.errors||[]).map(function(x){return x&&x.name==='AbortError'?'demorou demais':(x&&x.message)||'?'}).filter(function(m){return m!=='cancelado'});throw new Error(ms.join(', ')||'sem resposta')})}
 async function busca(c,km){var ck='rs_osm2_'+c.lat.toFixed(2)+','+c.lon.toFixed(2)+'|'+km;
- try{var m=JSON.parse(localStorage.getItem(ck)||'null');if(m&&Date.now()-m.t<864e5&&Array.isArray(m.L))return m.L}catch(_){}
+ try{var m=JSON.parse(localStorage.getItem(ck)||'null');if(m&&Date.now()-m.t<7*864e5&&Array.isArray(m.L))return m.L}catch(_){}
  var R=await Promise.allSettled(qs(c,km).map(umaConsulta)),L=[],falhas=[];
  R.forEach(function(r){if(r.status==='fulfilled')L=L.concat(r.value);else falhas.push(r.reason&&r.reason.message)});
  if(falhas.length===R.length){OS.why=falhas[0]||'sem resposta';throw new Error('osm')}
@@ -889,7 +889,12 @@ async function buscaG(){if(GS.st==='load')return;var c=cLL(),km=Math.min(S.rad,M
    P0.push({id:'g'+String(x.id).replace(/[^\w-]/g,'').slice(0,60),osm:1,gp:1,n:nm.slice(0,80),t:T[0],sub:T[1],lat:+x.lat,lon:+x.lon,x:0,y:0,du:0,dias:TODOS,hor:'Não informado',pr:[0,0],prx:1,k:1,pet:0,pis:0,tri:0,est:0,ob:'',tel:'',site:'',ou:/^https:\/\//.test(x.url)?x.url:'https://www.google.com/maps/search/?api=1&query='+(+x.lat).toFixed(5)+','+(+x.lon).toFixed(5)});n++});
   GS.st='ok';GS.n=n}catch(_){GS.st='err';GS.why='sem internet ou servidor fora do ar'}rr()}
 function tipo(t){if(t.natural==='waterfall')return 'waterfall';if(t.tourism==='viewpoint')return 'viewpoint';if(t.tourism==='camp_site')return 'camp_site';if(t.boundary==='national_park')return 'national_park';if(t.leisure==='nature_reserve')return 'nature_reserve';return 'park'}
-function aplica(L,c){for(var i=P0.length-1;i>=0;i--)if(P0[i]&&P0[i].osm&&!P0[i].keep)P0.splice(i,1);
+/* lugares já encontrados ficam guardados no aparelho: aparecem na hora nas próximas buscas */
+var LUG=(function(){try{return JSON.parse(localStorage.getItem('rs_lug')||'{}')||{}}catch(_){return {}}})();
+function lugSave(){try{var ks=Object.keys(LUG);if(ks.length>4000){ks.sort(function(a,b){return (LUG[a]._t||0)-(LUG[b]._t||0)});ks.slice(0,ks.length-4000).forEach(function(k){delete LUG[k]})}localStorage.setItem('rs_lug',JSON.stringify(LUG))}catch(_){}}
+function lugLoad(){Object.keys(LUG).forEach(function(k){var p=LUG[k];if(p&&p.id&&!P0.some(function(q){return q.id===p.id}))P0.push(Object.assign({},p))})}
+try{lugLoad()}catch(_){}
+function aplica(L,c){
  var vis={},out=[];
  L.forEach(function(x){var t=x.tags||{},n=String(t.name||'').trim(),la=x.lat!=null?x.lat:x.center&&x.center.lat,lo=x.lon!=null?x.lon:x.center&&x.center.lon;
   if(!n||la==null||lo==null||NAO.test(n))return;var k=n.toLowerCase()+'|'+(+la).toFixed(2)+'|'+(+lo).toFixed(2);if(vis[k])return;vis[k]=1;
@@ -897,7 +902,7 @@ function aplica(L,c){for(var i=P0.length-1;i>=0;i--)if(P0[i]&&P0[i].osm&&!P0[i].
   out.push({id:'o'+x.type.charAt(0)+x.id,osm:1,n:n.slice(0,80),t:S2[0],sub:S2[1],lat:+la,lon:+lo,x:0,y:0,du:0,dias:TODOS,hor:String(t.opening_hours||'').slice(0,80)||'Não informado',pr:[0,0],prx:fee==='no'?0:1,
    k:1,pet:t.dog==='yes'||t.dog==='leashed'?1:0,pis:0,tri:0,est:0,ob:String(t.description||'').slice(0,240),tel:String(t.phone||t['contact:phone']||'').slice(0,40),site:url(t.website||t['contact:website']),ou:'https://www.openstreetmap.org/'+x.type+'/'+x.id})});
  out.sort(function(a,b){return hav(c,a)-hav(c,b)});out=out.slice(0,MAXN);
- out.forEach(function(p){if(!P0.some(function(q){return q.id===p.id}))P0.push(p)});OS.n=out.length}
+ out.forEach(function(p){var i=-1;P0.forEach(function(q,j){if(q.id===p.id)i=j});if(i>=0)P0[i]=Object.assign({},P0[i],p);else P0.push(p);LUG[p.id]=Object.assign({},p,{_t:Date.now()})});lugSave();OS.n=out.length}
 function quieto(){var a=document.activeElement;return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
 function rr(){try{if((S.v==='ex'||S.v==='fav')&&quieto())render()}catch(_){}}
 function check(){try{if(S.v!=='ex'||S.br)return;var c=cLL();if(!c||!isFinite(c.lat)||!isFinite(c.lon))return;var km=Math.min(S.rad,MAXKM),key=c.lat.toFixed(2)+','+c.lon.toFixed(2)+'|'+km;
