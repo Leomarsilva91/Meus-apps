@@ -481,7 +481,7 @@ const fv=k=>esc((CAD||{})[k]||'');
 function vCad(){const c=CAD||{},f=(id,l,ex)=>'<label class="f">'+l+'<input id="c_'+id+'" value="'+fv(id)+'" '+(ex||'')+'></label>';
   const ph=(k,l,cap)=>'<label class="f">'+l+'<input type="file" accept="image/*" '+(cap?'capture="'+cap+'" ':'')+'id="cf_'+k+'"></label>'+((CADF[k]||c[k])?'<img src="'+(CADF[k]||c[k])+'" alt="" style="max-width:140px;border-radius:12px">':'');
   return '<h1>Cadastro de entregador</h1><p class="sm muted">Seus dados e documentos ficam guardados só para a equipe do app conferir. Para os outros usuários aparecem apenas o seu primeiro nome, a avaliação e o selo ✔ Verificado.</p>'
-  +'<div class="box">'+f('nome','Nome completo','autocomplete="name"')+'<div class="grid2">'+f('cpf','CPF','inputmode="numeric" placeholder="000.000.000-00"')+f('nasc','Data de nascimento','type="date"')+'</div>'+f('tel','Celular com DDD','type="tel" inputmode="tel"')
+  +'<div class="box">'+f('nome','Nome completo (como no documento)','autocomplete="name"')+'<div class="grid2">'+f('cpf','CPF','inputmode="numeric" placeholder="000.000.000-00"')+f('nasc','Data de nascimento','type="date"')+'</div>'+f('tel','Celular com DDD','type="tel" inputmode="tel"')
   +'<div class="grid2">'+f('cep','CEP','inputmode="numeric"')+f('uf','UF','maxlength="2" style="text-transform:uppercase"')+'</div>'+f('rua','Rua ou quadra')+'<div class="grid2">'+f('num','Número / casa / lote')+f('bai','Bairro')+'</div>'+f('cid','Cidade')
   +'<div class="grid2">'+f('veic','Como faz as entregas','placeholder="Ex.: moto, carro, ônibus, a pé"')+f('placa','Placa (se tiver veículo)')+'</div></div>'
   +'<div class="box"><b>📸 Documentos</b>'+ph('doc','Foto do documento com foto (RG ou CNH)','environment')+ph('self','Selfie segurando o documento','user')+ph('res','Comprovante de residência (até 3 meses)','environment')+'<p class="sm muted">As fotos são reduzidas para ocupar pouco espaço.</p></div>'
@@ -490,7 +490,7 @@ function vCad(){const c=CAD||{},f=(id,l,ex)=>'<label class="f">'+l+'<input id="c
 function foto(file){return new Promise(ok=>{if(!file)return ok('');const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let q=.7,m=1000,d='';for(let i=0;i<5;i++){const k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);d=cv.toDataURL('image/jpeg',q);if(d.length<260000)break;m*=.8;q-=.1}URL.revokeObjectURL(u);ok(d)};im.onerror=()=>ok('');im.src=u})}
 function cadRead(){const c=CAD=Object.assign({},CAD||{});['nome','cpf','nasc','tel','cep','uf','rua','num','bai','cid','veic','placa'].forEach(k=>{const e=$('#c_'+k);if(e)c[k]=e.value.trim()});return c}
 async function cadSave(){const c=cadRead(),F=Object.assign({},CAD,CADF),err=[];
-  if(c.nome.split(/\s+/).length<2)err.push('nome completo');if(!cpfOk(c.cpf))err.push('CPF válido');if(idade(c.nasc)<18)err.push('ter 18 anos ou mais');if(String(c.tel).replace(/\D/g,'').length<10)err.push('celular com DDD');
+  if(String(c.nome||'').trim().length<2)err.push('nome');if(!cpfOk(c.cpf))err.push('CPF válido');if(idade(c.nasc)<18)err.push('ter 18 anos ou mais');if(String(c.tel).replace(/\D/g,'').length<10)err.push('celular com DDD');
   if(!c.rua||!c.bai||!c.cid||!/^[A-Za-z]{2}$/.test(c.uf||''))err.push('endereço completo (rua, bairro, cidade e UF)');if(!F.doc)err.push('foto do documento');if(!F.self)err.push('selfie com documento');if(!F.res)err.push('comprovante de residência');
   if(err.length){toast('Falta: '+err.join(', '));return}if(!$('#c_ok').checked){toast('Marque a declaração para enviar.');return}
   const db=await chDb(),me=myUid();if(!db||!me){toast('Entre pela sua conta para enviar.');return}
@@ -620,6 +620,14 @@ document.addEventListener('click',e=>{
   if(a==='sair'){S.sh=null;render();if(window.IA_AUTH)IA_AUTH.sair();return}
   if(a==='gcfg'){const c=$('#g_cid').value.trim();lss('lj_cid',c);const b=document.querySelector('[data-th][aria-pressed="true"]'),th=b?b.dataset.th:'auto';lss('lj_th',th);tema();if(c&&!S.q.de)S.q.de=c;S.sh=null;render();toast('Salvo.');return}
 });
+/* CEP: preenche o endereço sozinho */
+let CEPU='';
+async function cepBusca(cep){if(cep===CEPU)return;CEPU=cep;const put=(id,v)=>{const e=$('#c_'+id);if(e&&v&&!e.value.trim())e.value=v};let d=null;
+  try{const r=await fetch('https://viacep.com.br/ws/'+cep+'/json/');const j=await r.json();if(j&&!j.erro)d={rua:j.logradouro,bai:j.bairro,cid:j.localidade,uf:j.uf}}catch(_){}
+  if(!d){try{const r=await fetch('https://brasilapi.com.br/api/cep/v1/'+cep);if(r.ok){const j=await r.json();d={rua:j.street,bai:j.neighborhood,cid:j.city,uf:j.state}}}catch(_){}}
+  if(!d){toast('CEP não encontrado. Preencha o endereço à mão.');return}
+  ['rua','bai','cid','uf'].forEach(k=>put(k,d[k]));const n=$('#c_num');if(n&&!n.value)n.focus();toast('Endereço preenchido pelo CEP. Confira e coloque o número.')}
+document.addEventListener('input',e=>{if(e.target.id==='c_cep'){const v=e.target.value.replace(/\D/g,'');if(v.length===8)cepBusca(v)}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id&&t.id.startsWith('cf_')&&t.files&&t.files[0]){const k=t.id.slice(3);cadRead();toast('Preparando a foto…');CADF[k]=await foto(t.files[0]);render()}});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.ac)abreAc(e.target);if(e.target.id==='c_km'||e.target.id==='c_kg')sugere()});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.ac)setTimeout(()=>{if(document.activeElement!==t&&t.parentNode)t.parentNode.querySelectorAll('.acl').forEach(x=>x.remove())},150)});
