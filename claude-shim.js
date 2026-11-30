@@ -29,7 +29,27 @@
     t = String(t).replace(/```(?:json)?/gi, '').trim();
     var a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
     if (a < 0 || z < a) throw erro('invalid_json');
-    try { return JSON.parse(t.slice(a, z + 1)); } catch (_) { throw erro('invalid_json'); }
+    try { return JSON.parse(t.slice(a, z + 1)); } catch (_) {}
+    var r = consertar(t.slice(a));
+    if (r !== undefined) return r;
+    throw erro('invalid_json');
+  }
+  /* resposta cortada no meio (lista longa): aproveita os itens que vieram inteiros */
+  function consertar(t) {
+    for (var i = t.length; i > 0; i--) {
+      var c = t.charAt(i - 1);
+      if (c !== '}' && c !== ']') continue;
+      var cur = t.slice(0, i), pilha = [], dentro = false, esc = false;
+      for (var k = 0; k < cur.length; k++) {
+        var x = cur.charAt(k);
+        if (dentro) { if (esc) esc = false; else if (x === '\\') esc = true; else if (x === '"') dentro = false; continue; }
+        if (x === '"') dentro = true; else if (x === '{') pilha.push('}'); else if (x === '[') pilha.push(']');
+        else if (x === '}' || x === ']') pilha.pop();
+      }
+      if (dentro) continue;
+      try { return JSON.parse(cur + pilha.reverse().join('')); } catch (_) {}
+    }
+    return undefined;
   }
   var sample = async function (input, opts) { return { text: await chamar(input, opts, false), truncated: false }; };
   sample.json = async function (input, opts) { return extrair(await chamar(input, opts, true)); };
