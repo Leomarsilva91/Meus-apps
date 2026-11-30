@@ -1461,16 +1461,16 @@ let _pdfP=null;
 function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(_pdfP)return _pdfP;
   _pdfP=new Promise((ok,no)=>{const u='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',sc=document.createElement('script');sc.src=u+'pdf.min.js';sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=u+'pdf.worker.min.js';ok(window.pdfjsLib)}catch(e){no(e)}};sc.onerror=()=>{_pdfP=null;no(new Error('pdfjs'))};document.head.appendChild(sc)});return _pdfP}
 const toJpeg=async src=>{const sc=Math.min(1,1400/Math.max(src.width,src.height)),cv=document.createElement('canvas');cv.width=Math.round(src.width*sc);cv.height=Math.round(src.height*sc);cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);return new Promise(r=>cv.toBlob(r,'image/jpeg',.85))};
-async function prepDoc(file){
+async function prepDoc(file,big){
   const n=(file.name||'').toLowerCase(),t=file.type||'';
   if(t.startsWith('image/')||/\.(jpe?g|png|webp|gif|heic)$/.test(n)){const bm=await createImageBitmap(file);return{images:[await toJpeg(bm)],text:''}}
   if(t==='application/pdf'||n.endsWith('.pdf')){
-    const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,np=Math.min(pdf.numPages,4);let tx='';
-    for(let k=1;k<=np;k++){const pg=await pdf.getPage(k),c=await pg.getTextContent();tx+=c.items.map(x=>x.str).join(' ')+'\n'}
-    if(tx.replace(/\s/g,'').length>=60)return{images:[],text:tx.slice(0,14000)};
-    const im=[];for(let k=1;k<=Math.min(pdf.numPages,3);k++){const pg=await pdf.getPage(k),vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;im.push(await toJpeg(cv))}
+    const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,np=Math.min(pdf.numPages,big?12:4);let tx='';
+    for(let k=1;k<=np;k++){const pg=await pdf.getPage(k),c=await pg.getTextContent();let py=null;c.items.forEach(x=>{const y=x.transform?x.transform[5]:null;if(tx&&py!==null&&y!==null&&Math.abs(y-py)>3&&!/\n$/.test(tx))tx+='\n';tx+=x.str+(x.hasEOL?'\n':' ');if(y!==null)py=y});tx+='\n'}
+    if(tx.replace(/\s/g,'').length>=60)return{images:[],text:tx.slice(0,big?40000:14000)};
+    const im=[];for(let k=1;k<=Math.min(pdf.numPages,big?6:3);k++){const pg=await pdf.getPage(k),vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;im.push(await toJpeg(cv))}
     return{images:im,text:''}}
-  if(t.startsWith('text/')||/\.(txt|csv)$/.test(n))return{images:[],text:(await file.text()).slice(0,14000)};
+  if(t.startsWith('text/')||/\.(txt|csv)$/.test(n))return{images:[],text:(await file.text()).slice(0,big?40000:14000)};
   throw {code:'tipo'}
 }
 async function scanRead(file,kind){
@@ -2621,16 +2621,17 @@ async function cRun(file){
   try{
     let sample=null;try{sample=await claude.use('sample')}catch(_){}
     if(!sample)return say('A leitura por IA não está disponível aqui. Abra o app pelo Claude e permita o uso da IA.');
-    const d=await prepDoc(file);
-    if(d.images.length){let ok=null;try{ok=(await sample.limits()).images}catch(_){}if(!ok)return say('A leitura de imagem não está disponível agora. Tente um PDF.');d.images=d.images.slice(0,ok.maxCount||3)}
+    const d=await prepDoc(file,true);
+    if(d.images.length){let ok=null;try{ok=(await sample.limits()).images}catch(_){}if(!ok)return say('A leitura de imagem não está disponível agora. Tente um PDF.');d.images=d.images.slice(0,6)}
     const EXTP='Você lê extratos de conta corrente de bancos do Brasil. Responda SOMENTE um JSON: {"legivel":true|false,"cartao":"nome do banco, curto" ou null,"mes":"AAAA-MM" (mês que mais aparece no extrato) ou null,"itens":[{"data":"AAAA-MM-DD" ou null,"desc":"descrição curta, ex.: PIX para Padaria Silva, Compra débito Mercado X, Tarifa","valor":número em reais com ponto decimal, sempre positivo,"cat":"alim|transp|roupa|lazer|moradia|contas|saude|outros"}]}. Liste SOMENTE as saídas de dinheiro: compras no débito, PIX e transferências enviadas, boletos e contas pagas, tarifas, saques. IGNORE entradas (crédito, salário, PIX recebido, estorno), saldo, rendimentos e o pagamento da fatura do cartão de crédito. Nunca invente. Não inclua CPF, número da conta, agência nem nome do titular. '+SC_CAT;
     const mkPr=()=>tipo==='extrato'?(EXTP+(d.text?'\n\nTexto do documento:\n"""\n'+d.text+'\n"""':'')):tipo==='comp'?('Você lê comprovantes de pagamento do Brasil: comprovante de PIX ou transferência, conta de água, de luz, de internet, boleto pago, recibo. Responda SOMENTE um JSON: {"legivel":true|false,"entrada":true|false (true se for dinheiro RECEBIDO pelo usuário, e não um pagamento ou gasto),"itens":[{"data":"AAAA-MM-DD" (data do pagamento; se for conta ainda sem pagamento, a data de vencimento) ou null,"desc":"descrição curta do que é, ex.: PIX para Padaria Silva, Conta de luz (Cemig), Conta de água, Boleto escola","valor":número em reais com ponto decimal (o valor pago, ou o total a pagar da conta),"cat":"alim|transp|roupa|lazer|moradia|contas|saude|outros"}]}. Um item por comprovante ou conta; se o arquivo tiver vários, liste cada um. '+SC_CAT+' Água, luz, gás, internet e telefone são "contas". Nunca invente. Não inclua CPF, chave PIX, número de conta, endereço nem nome do pagador.'+(d.text?'\n\nTexto do documento:\n"""\n'+d.text+'\n"""':'')):'Você lê '+(tipo==='fatura'?'faturas de cartão de crédito':'cupons fiscais e comprovantes de compra de mercado')+' do Brasil. Responda SOMENTE um JSON: {"legivel":true|false,"cartao":"banco ou bandeira, curto" ou null,"mes":"AAAA-MM" (mês do vencimento da fatura; no cupom, o mês da compra) ou null,"data":"AAAA-MM-DD" (data da compra, só no cupom) ou null,"local":"nome do estabelecimento" ou null,"total":número em reais ou null,"itens":[{"data":"AAAA-MM-DD" ou null,"desc":"descrição curta","valor":número em reais com ponto decimal,"parcela":"2/5" ou null,"cat":"alim|transp|roupa|lazer|moradia|contas|saude|outros"}]}. Liste cada compra uma vez. '+(tipo==='fatura'?'Ignore pagamentos recebidos, saldo anterior e totais; inclua juros, encargos e anuidade como itens; estorno com valor negativo. ':'Liste cada produto com o valor total da linha (quantidade vezes preço). ')+SC_CAT+' Nunca invente. Não inclua CPF, número do cartão, endereço nem nome do titular.'+(d.text?'\n\nTexto do documento:\n"""\n'+d.text+'\n"""':'');
     /* documento longo (fatura/extrato com muitas linhas): lê em partes, porque a IA responde pouco por vez */
-    const full=d.text||'',partes=[];
-    if(full.length>2400){let cur='';full.split(/\n+/).forEach(l=>{if((cur+l).length>2400&&cur){partes.push(cur);cur=''}cur+=l+'\n'});if(cur)partes.push(cur)}else partes.push(full);
+    const full=d.text||'',partes=[],pags=d.images.length>1&&!full?d.images.slice():null;
+    if(pags)pags.forEach((_,i)=>partes.push(''+i));
+    else if(full.length>1600){let cur='';const add=l=>{if((cur+l).length>1600&&cur){partes.push(cur);cur=''}cur+=l+'\n'};full.split(/\n+/).forEach(l=>{if(l.length>1600)(l.match(/[\s\S]{1,1500}(\s|$)/g)||[l]).forEach(add);else add(l)});if(cur)partes.push(cur)}else partes.push(full);
     let r=null,algum=false;const todos=[];
-    for(let pi=0;pi<partes.length&&pi<8;pi++){d.text=partes[pi];say(partes.length>1?'Lendo o arquivo… parte '+(pi+1)+' de '+partes.length:'Lendo o arquivo…');
-      let rr=null;try{rr=await sample.json(mkPr(),d.images.length?{images:d.images,modelTier:'quick'}:{modelTier:'quick'})}catch(e){if(partes.length===1||(e&&(e.code==='rate_limited'||e.code==='not_granted'||e.code==='guest_limit')))throw e;continue}
+    for(let pi=0;pi<partes.length&&pi<14;pi++){d.text=pags?'':partes[pi];const imgs=pags?[pags[pi]]:d.images;say(partes.length>1?'Lendo o arquivo… parte '+(pi+1)+' de '+partes.length:'Lendo o arquivo…');
+      let rr=null;try{rr=await sample.json(mkPr(),imgs.length?{images:imgs,modelTier:'quick'}:{modelTier:'quick'})}catch(e){if(partes.length===1||(e&&(e.code==='rate_limited'||e.code==='not_granted'||e.code==='guest_limit')))throw e;continue}
       if(!rr||rr.legivel===false||!Array.isArray(rr.itens))continue;
       algum=true;if(!r)r=rr;else['cartao','mes','data','local','total'].forEach(k=>{if(r[k]==null&&rr[k]!=null)r[k]=rr[k]});
       todos.push(...rr.itens)}
@@ -2641,7 +2642,7 @@ async function cRun(file){
     let ref=/^\d{4}-(0[1-9]|1[0-2])$/.test(r.mes||'')?r.mes:(r.itens.find(x=>okD(x.data))||{data:TODAYISO}).data.slice(0,7);
     const card=cNorm(cardIn||r.cartao)?(cardIn||String(r.cartao||'').slice(0,30)):'Cartão',local=typeof r.local==='string'?r.local.slice(0,40):'',cd=okD(r.data)?r.data:null;
     let rows=[];
-    r.itens.slice(0,400).forEach(x=>{const v=Math.round((+x.valor)*100)/100,desc=String(x.desc||'').trim().slice(0,60);if(!desc||!v||Math.abs(v)>=1e6)return;
+    r.itens.slice(0,600).forEach(x=>{const v=Math.round((+x.valor)*100)/100,desc=String(x.desc||'').trim().slice(0,60);if(!desc||!v||Math.abs(v)>=1e6)return;
       const dt=okD(x.data)?x.data:(cd||(tipo==='comp'?TODAYISO:ref+'-01'));rows.push({d:dt,dOrig:okD(x.data)?x.data:'',desc,v,cat:GR.some(y=>y[0]===x.cat)?x.cat:'outros',par:/^\d{1,2}\/\d{1,2}$/.test(x.parcela||'')?x.parcela:''})});
     if(tipo==='cupom'&&modo==='total'){const t=+r.total>0?Math.round(+r.total*100)/100:Math.round(rows.reduce((a,x)=>a+x.v,0)*100)/100;if(!(t>0))return say('Não achei o valor total nesse cupom.');
       rows=[{d:cd||(rows[0]&&rows[0].d)||ref+'-01',dOrig:cd||'',desc:'Compras'+(local?' em '+local:' de mercado'),v:t,cat:'alim',par:''}]}
