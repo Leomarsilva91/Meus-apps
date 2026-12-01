@@ -263,7 +263,7 @@ async function buscaLoja(){const q=S.q,nm=(q.loja||'').trim(),cid=(q.de||lsg('lj
   try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&extratags=1&addressdetails=1&countrycodes=br&accept-language=pt-BR&q='+encodeURIComponent(nm+(cid?', '+cid:'')),{headers:{'Accept':'application/json'}});const j=await r.json();
     LJR.L=(j||[]).map(x=>{const a=x.address||{},e=x.extratags||{};return {n:x.name||String(x.display_name||'').split(',')[0],end:[a.road,a.house_number,a.suburb,a.city||a.town||a.village,a.state].filter(Boolean).join(', '),lat:+x.lat,lng:+x.lon,web:(w=>/^https?:\/\//.test(w)?w:'')(e.website||e['contact:website']||''),tel:String(e.phone||e['contact:phone']||'').replace(/[^\d+]/g,'')}})}catch(e){LJR.L=[]}
   if(LJR.k===k){LJR.busy=0;render()}}
-function lojaMapaH(){const q=S.q,cid=(q.de||lsg('lj_cid','')).trim(),nm=(q.loja||'').trim(),AB='https://leomarsilva91.github.io/Meus-apps/achei-barato/?origem=levajunto&onde='+encodeURIComponent(cid||'');
+function lojaMapaH(){const q=S.q,cid=(q.de||lsg('lj_cid','')).trim(),nm=(q.loja||'').trim(),AB='https://prumo91.com.br/achei-barato/?origem=levajunto&onde='+encodeURIComponent(cid||'');
   let h='';
   if(nm){if(LJR.k!==nm+'|'+cid&&!LJR.busy)setTimeout(buscaLoja,30);
     h+='<div class="box"><b>🔎 '+esc(nm)+(cid?' em '+esc(cid):'')+'</b>';
@@ -277,7 +277,7 @@ function lojaMapaH(){const q=S.q,cid=(q.de||lsg('lj_cid','')).trim(),nm=(q.loja|
 function regras(){
   return '<details class="box"><summary>🛡️ Regras e segurança</summary><ul class="sm" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Combine preço, coleta e entrega antes. Tire foto do volume na coleta e na entrega.</li><li>Use um código de 4 números: quem recebe só passa o código quando o volume chegar.</li><li><b>Não pode levar:</b> drogas, armas, produtos perigosos (gás, combustível, químicos), animais vivos, dinheiro, joias e remédio controlado.</li><li>Quem leva <b>sempre</b> pode abrir e conferir o volume e recusar. Nunca leve pacote fechado sem saber o que tem dentro.</li><li>Publicações com termos proibidos são bloqueadas. Publicações com 3 denúncias saem do ar.</li><li>Quem cobra por frete de carga precisa do registro na ANTT (RNTRC).</li><li>O pagamento é combinado entre vocês (por exemplo, Pix depois da entrega). Quem não paga ou recebe avaliações muito ruins fica bloqueado para publicar e some da busca.</li><li>Acompanhar o trajeto só acontece se os dois combinarem: quem leva decide ligar e pode parar quando quiser.</li><li>O Leva Junto só liga as pessoas. O combinado é entre vocês.</li></ul></details>';
 }
-const TK='https://leomarsilva91.github.io/Meus-apps/tasko/?origem=levajunto',AB='https://leomarsilva91.github.io/Meus-apps/achei-barato/?origem=levajunto';
+const TK='https://prumo91.com.br/tasko/?origem=levajunto',AB='https://prumo91.com.br/achei-barato/?origem=levajunto';
 function xlinks(t){
   const l=(u,ic,b,s)=>'<a class="tile" style="--c:var(--pri2);text-decoration:none;color:inherit;min-height:0" href="'+u+'" target="_blank" rel="noopener"><i>'+ic+'</i><b>'+b+'</b><span>'+s+'</span></a>';
   const tk=t==='maquina'?l(TK,'🧰','Precisa de quem faça o serviço?','Pedreiro, operador, montador e mais no Tasko'):t==='envio'?'':l(TK,'🧰',t?'Precisa de ajudante?':'Precisa de alguém para o serviço?',t?'Ajudante para carregar e descarregar no Tasko':'Pedreiro, eletricista, montador e mais no Tasko');
@@ -328,7 +328,7 @@ function diasH(p){const d=p.dias||[];return '<div class="f" style="display:grid;
 function gpsB(p,k){const on=p['ploc'+k];return '<div class="row" style="align-items:center"><button type="button" class="btn bo" data-act="ptogps" data-k="'+k+'" style="flex:0 1 auto">📍 '+(on?'Atualizar localização':'Usar minha localização')+'</button>'+(on?'<span class="sm" style="color:var(--ok);font-weight:700">✔ Marcada</span><button type="button" class="chip" data-act="ptorm" data-k="'+k+'" style="flex:0 0 auto">Tirar</button>':'')+'</div>'}
 /* ---- acompanhar o trajeto ---- */
 let TRK={on:0,w:null,last:0,pos:null};
-const trkLink=()=>'https://leomarsilva91.github.io/Meus-apps/leva-junto/?rastrear='+encodeURIComponent(window.IA_NUVEM_UID||'');
+const trkLink=()=>'https://prumo91.com.br/leva-junto/?rastrear='+encodeURIComponent(window.IA_NUVEM_UID||'');
 async function trkSend(force){if(TRK.on&&Date.now()-TRK.ini>4*36e5){trkStop();return}if(!TRK.pos)return;if(!force&&Date.now()-TRK.last<20000)return;TRK.last=Date.now();try{const db=await claude.use('db'),uid=window.IA_NUVEM_UID;if(db&&uid)await db.collection('trk').doc(uid).set({lat:TRK.pos.lat,lng:TRK.pos.lng,at:Date.now(),on:TRK.on?1:0,nome:String(TRK.nome||'').slice(0,40),rota:String(TRK.rota||'').slice(0,80)})}catch(e){}}
 function trkStart(it){if(!navigator.geolocation){toast('Este aparelho não oferece localização.');return}if(!window.claude||!DB||!window.IA_NUVEM_UID){toast('Para compartilhar o trajeto, entre na conta pelo 👤.');return}
   if(!confirm('Compartilhar sua localização com quem enviou a encomenda?\n\nSó vale durante esta entrega, depois que vocês dois combinarem. Para automaticamente em 4 horas ou quando você tocar em Parar.'))return;
