@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /testes/
+Disallow: /teste.html
+
+Sitemap: https://prumo91.com.br/sitemap.xml
