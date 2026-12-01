@@ -18,7 +18,7 @@ h1,h2,h3{font-family:var(--fd);line-height:1.12;margin:0;letter-spacing:-.01em}
 h1{font-size:30px;font-weight:800}h2{font-size:22px;font-weight:700}h3{font-size:17px;font-weight:700}
 p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;display:grid;gap:16px}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:16px}
 .muted{color:var(--muted)}.sm{font-size:14px}
 /* topo flutuante */
 .top{position:fixed;z-index:40;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
@@ -47,6 +47,7 @@ textarea{min-height:84px;resize:vertical}
 .full{width:100%}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
+@media(min-width:640px){.chips{flex-wrap:wrap;overflow:visible}}
 .chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 /* tipos */
@@ -62,6 +63,7 @@ textarea{min-height:84px;resize:vertical}
 .sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .list{display:grid;gap:10px;grid-template-columns:1fr}
 @media(min-width:640px){.list{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.list{grid-template-columns:1fr 1fr 1fr}}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);cursor:pointer;display:grid;gap:8px;text-align:left;position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--c)}
