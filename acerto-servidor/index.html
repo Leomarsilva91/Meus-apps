@@ -57,6 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;b
 <div class="g2">
 <label class="f">Servidor (opcional, só para o relatório)<input id="iNome" maxlength="80" autocomplete="off"></label>
 <label class="f">Matrícula (opcional)<input id="iMat" maxlength="20" autocomplete="off"></label>
+<label class="f">Situação do pagamento<select id="iSit"><option value="1">1. Recebeu o mês do óbito (acerto com diferença)</option><option value="2">2. Não recebeu o mês do óbito (só o proporcional)</option><option value="3">3. Recebeu o mês do óbito e meses depois (sem saber do óbito)</option></select></label>
 <label class="f">Tipo de pagamento<select id="iTipo"><option value="ativo">Servidor ativo: até o dia do óbito ou da saída</option><option value="pens">Pensão: até o dia do óbito</option><option value="apos">Aposentado: até o dia anterior ao óbito</option></select></label>
 <label class="f">Data do óbito ou da saída<input id="iObito" type="date"></label>
 <label class="f">Ingresso no ano (só se entrou neste ano, para o 13º)<input id="iIng" type="date"></label>
@@ -90,6 +91,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;b
 <div class="sec"><b class="sm">Outros descontos do 13º</b><span class="muted sm">PSS e imposto de renda do 13º são calculados sozinhos (quadro 5). Aqui entram outros descontos, em % ou em R$.</span><div id="lD13" class="sec"></div><button class="btn sm noprt" data-add="d13" type="button" style="justify-self:start">+ Outro desconto do 13º</button></div>
 </div></div>
 
+<div class="card sec" id="cPos" style="display:none"><h2>7. Meses recebidos depois do óbito</h2><span class="muted sm">Um valor por mês recebido sem direito. Digite o que foi pago (líquido) em cada mês: tudo é devolvido. Isto se soma ao acerto do mês do óbito.</span><div id="lPos" class="sec"></div><button class="btn sm noprt" data-add="pos" type="button" style="justify-self:start">+ Mês recebido sem direito</button></div>
+
 <div class="card sec" id="cRes"><h2>Resultado do acerto</h2><div class="cabp" id="cabp"></div><div id="resumo" class="sec"></div>
 <div id="quadro" style="overflow-x:auto"></div>
 <div class="row noprt"><button class="btn pri" id="bPrt" type="button">🖨️ Imprimir ou salvar em PDF</button><button class="btn" id="bNovo" type="button">Novo acerto (limpar tudo)</button><button class="btn" id="bEsq" type="button">Esquecer regras lembradas</button></div><p class="sm muted noprt" id="stMem"></p>
@@ -99,7 +102,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;b
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ID=0;const uid=()=>'r'+(++ID);
-const S={cred:[],deb:[],d13:[]};
+const S={cred:[],deb:[],d13:[],pos:[]};
 const R2=n=>Math.round((n+Number.EPSILON)*100)/100;
 /* Tabelas de 2026. Fontes: Lei 15.270/2025 e orientação da Receita (IR); Portaria Interministerial MPS/MF nº 13/2026 (faixas do PSS). Confira antes de usar. */
 const TAB={ano:2026,
@@ -136,7 +139,7 @@ function calc(){
     if(base==='30'){const dd=dp>=ult||dp>=30?30:dp;fator=dd/30;diasTxt=dd+' DIAS';info=rot+'Dias pagos no mês: '+dd+' de 30 (fator '+fator.toFixed(4)+').'}
     else{fator=dp/ult;diasTxt=dp+'/'+ult+' DIAS';info=rot+'Dias pagos no mês: '+dp+' de '+ult+' (fator '+fator.toFixed(4)+').'}}
   const L=arr=>arr.map(r=>{const v=pb(r.v),on=!!r.on,dev=on?(r.prop&&fator!=null?R2(v*fator):v):0;return Object.assign({},r,{vi:v,calc:dev,dev})});
-  const cred=L(S.cred),deb=L(S.deb);
+  const cred=L(S.cred.filter(r=>r.cx!==false)),deb=L(S.deb.filter(r=>r.cx!==false));
   const auto=$('#iAuto').checked,inat=tipo!=='ativo',pos13=$('#iPos13').checked,op={dep:Math.max(0,parseInt($('#iDep').value,10)||0),pens:R2(pb($('#iPens').value)),i65:$('#i65').checked&&inat,mol:$('#iMol').checked};
   let imp=null;
   if(auto){const bp=R2(cred.filter(r=>r.on&&r.pss&&!r.gn).reduce((a,r)=>a+r.dev,0)),bi=R2(cred.filter(r=>r.on&&r.ir&&!r.gn).reduce((a,r)=>a+r.dev,0)),pss=pssCalc(bp,inat,pos13),ir=irCalc(bi,pss,op);imp={bp,bi,pss,ir}}
@@ -161,9 +164,24 @@ function calc(){
   const T={rendN:{rec:sum(credN,r=>r.vi),dev:sum(credN,r=>r.dev)},rend13:{rec:sum(cred13,r=>r.vi),dev:R2(sum(cred13,r=>r.dev)+(r13?r13.bruto:0))},desc:{rec:sum(deb,r=>r.vi),dev:R2(sum(deb,r=>r.dev)+sum(syn,r=>r.dev))}};
   T.rend={rec:R2(T.rendN.rec+T.rend13.rec),dev:R2(T.rendN.dev+T.rend13.dev)};
   T.net={rec:R2(T.rend.rec-T.desc.rec),dev:R2(T.rend.dev-T.desc.dev)};T.net.dif=R2(T.net.dev-T.net.rec);
-  return{ob,fator,info,diasTxt,cred,deb,credN,cred13,syn,imp,r13,T,tipo}}
+  const sit=$('#iSit').value,pos=S.pos.map(p=>Object.assign({},p,{val:R2(pb(p.v))})),posTot=sit==='3'?sum(pos,p=>p.val):0;
+  const adi=T.rend13.rec,sub13=R2(T.rend13.dev-adi),totR2=R2(T.rendN.dev+sub13),net2=R2(totR2-T.desc.dev);
+  return{ob,fator,info,diasTxt,cred,deb,credN,cred13,syn,imp,r13,T,tipo,sit,pos:sit==='3'?pos:[],posTot,adi,sub13,totR2,net2}}
 const nf=n=>Math.abs(n)<0.005?'-':(n<0?'('+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+')':n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}));
-function quadro(c){const ob=c.ob,mes=ob?MESES[ob.getMonth()]:'',ano=ob?ob.getFullYear():'';
+function quadro2(c){const ob=c.ob,mes=ob?MESES[ob.getMonth()]:'';
+  const tr=(cod,desc,b,v)=>'<tr><td style="text-align:center">'+esc(cod||'')+'</td><td>'+esc(desc||'')+'</td><td class="n">'+(b==null?'':nf(b))+'</td><td class="n">'+nf(v)+'</td></tr>';
+  const st=(t,b,v)=>'<tr class="st"><td colspan="2" style="text-align:center">'+t+'</td><td class="n">'+(b==null?'':nf(b))+'</td><td class="n">'+nf(v)+'</td></tr>';
+  const sm=(a)=>R2(a.reduce((x,r)=>x+r.vi,0));
+  let h='<table class="q"><thead><tr><th>RUBRICA</th><th>DESCRIÇÃO</th><th class="n">VALOR BASE<br><small>(mês cheio)</small></th><th class="n">VALOR A RECEBER'+(ob?'<br><small>('+c.diasTxt+' DE '+mes+')</small>':'')+'</th></tr></thead><tbody>';
+  h+='<tr class="sc"><td colspan="4">RENDIMENTOS</td></tr>'+(c.credN.map(r=>tr(r.cod,r.desc,r.vi,r.dev)).join('')||'<tr><td colspan="4" class="muted">Nenhuma rubrica.</td></tr>')+st('SUBTOTAL',sm(c.credN),c.T.rendN.dev);
+  if(c.cred13.length||c.r13){h+=c.cred13.map(r=>tr(r.cod,r.desc+(r.dev?'':' (abatido)'),null,R2(r.dev-r.vi))).join('');if(c.r13)h+=tr('','Gratificação natalina proporcional ('+c.r13.avos+'/12 avos)',c.r13.base13,c.r13.bruto);h+=st('SUBTOTAL 13º',null,c.sub13)}
+  h+=st('TOTAL RENDIMENTOS',null,c.totR2);
+  h+='<tr class="sc"><td colspan="4">DESCONTOS</td></tr>'+c.deb.map(r=>tr(r.cod,r.desc,r.vi,r.dev)).join('')+c.syn.map(r=>tr('',r.desc,null,r.dev)).join('')+(c.deb.length||c.syn.length?'':'<tr><td colspan="4" class="muted">Nenhum desconto.</td></tr>')+st('TOTAL DESCONTOS',sm(c.deb),c.T.desc.dev);
+  const d=c.net2;h+='<tr class="fim"><td colspan="3" style="text-align:center">'+(d<0?'VALOR A DEVOLVER':'VALOR A RECEBER')+'</td><td class="n">'+nf(d)+'</td></tr>';
+  const fr=(cod,t,v,red)=>'<tr class="fim"><td style="text-align:center">'+cod+'</td><td colspan="2" style="text-align:center">'+t+'</td><td class="n"'+(red?' style="color:var(--bad)"':'')+'>'+nf(v)+'</td></tr>';
+  h+=fr('59988','DÉBITO PENDENTE DE RECOLHIMENTO',d<0?-d:0,d<0)+fr('90048','CRÉDITO DE ACERTOS FINAN. PENDENTE (CONTRAPARTIDA R-59993 e 59998)',d>0?d:0,false)+fr('59989','DÉBITO PENDENTE DE RECOLHIMENTO (PCIVIL)',0,false)+fr('99192','Compensado no Imposto de Renda',0,false)+'</tbody></table>';
+  return h+'<p class="sm muted">Servidor que não recebeu o mês do óbito: a coluna "valor base" mostra o valor cheio de cada rubrica e a coluna "valor a receber" mostra o proporcional, inclusive nos descontos. O adiantamento do 13º entra negativo, abatendo o 13º proporcional.</p>'}
+function quadro(c){if(c.sit==='2')return quadro2(c);const ob=c.ob,mes=ob?MESES[ob.getMonth()]:'',ano=ob?ob.getFullYear():'';
   const tr=(cod,desc,rec,dev)=>'<tr><td style="text-align:center">'+esc(cod||'')+'</td><td>'+esc(desc||'')+'</td><td class="n">'+nf(rec)+'</td><td class="n">'+nf(dev)+'</td><td class="n">'+nf(R2(dev-rec))+'</td></tr>';
   const st=(t,x)=>'<tr class="st"><td colspan="2" style="text-align:center">'+t+'</td><td class="n">'+nf(x.rec)+'</td><td class="n">'+nf(x.dev)+'</td><td class="n">'+nf(R2(x.dev-x.rec))+'</td></tr>';
   let h='<table class="q"><thead><tr><th>RUBRICA</th><th>DESCRIÇÃO</th><th class="n">VALORES DE '+(ob?mes+'/'+ano:'O MÊS')+'<br><small>(recebido)</small></th><th class="n">VALOR A RECEBER'+(ob?'<br><small>('+c.diasTxt+' DE '+mes+')</small>':'')+'</th><th class="n">DIFERENÇA</th></tr></thead><tbody>';
@@ -171,36 +189,40 @@ function quadro(c){const ob=c.ob,mes=ob?MESES[ob.getMonth()]:'',ano=ob?ob.getFul
   if(c.cred13.length||c.r13){h+=c.cred13.map(r=>tr(r.cod,r.desc,r.vi,r.dev)).join('');if(c.r13)h+=tr('','Gratificação natalina proporcional ('+c.r13.avos+'/12 avos sobre '+brl(c.r13.base13)+')',0,c.r13.bruto);h+=st('SUBTOTAL 13º',c.T.rend13)}
   h+=st('TOTAL RENDIMENTOS',c.T.rend);
   h+='<tr class="sc"><td colspan="5">DESCONTOS</td></tr>'+c.deb.map(r=>tr(r.cod,r.desc,r.vi,r.dev)).join('')+c.syn.map(r=>tr('',r.desc,r.rec,r.dev)).join('')+(c.deb.length||c.syn.length?'':'<tr><td colspan="5" class="muted">Nenhum desconto.</td></tr>')+st('TOTAL DESCONTOS',c.T.desc);
-  const d=c.T.net.dif;h+='<tr class="fim"><td colspan="2" style="text-align:center">'+(d<0?'VALOR A DEVOLVER':'VALOR A RECEBER')+'</td><td class="n">'+nf(c.T.net.rec)+'</td><td class="n">'+nf(c.T.net.dev)+'</td><td class="n">'+nf(d)+'</td></tr>';
+  const d0=c.T.net.dif;h+='<tr class="fim"><td colspan="2" style="text-align:center">'+(d0<0?'VALOR A DEVOLVER':'VALOR A RECEBER')+(c.sit==='3'?' (MÊS DO ÓBITO)':'')+'</td><td class="n">'+nf(c.T.net.rec)+'</td><td class="n">'+nf(c.T.net.dev)+'</td><td class="n">'+nf(d0)+'</td></tr>';
+  if(c.sit==='3'){h+='<tr class="sc"><td colspan="5">MESES RECEBIDOS APÓS O ÓBITO (devolução integral)</td></tr>'+(c.pos.map(p=>tr('',p.desc||'Mês recebido',p.val,0)).join('')||'<tr><td colspan="5" class="muted">Nenhum mês informado (quadro 7).</td></tr>')+st('TOTAL DOS MESES SEM DIREITO',{rec:c.posTot,dev:0})}
+  const d=R2(d0-c.posTot);if(c.sit==='3')h+='<tr class="fim"><td colspan="2" style="text-align:center">'+(d<0?'VALOR TOTAL A DEVOLVER':'VALOR A RECEBER')+'</td><td colspan="3" class="n">'+nf(d)+'</td></tr>';
   const fr=(cod,t,v,red)=>'<tr class="fim"><td style="text-align:center">'+cod+'</td><td colspan="3" style="text-align:center">'+t+'</td><td class="n"'+(red?' style="color:var(--bad)"':'')+'>'+nf(v)+'</td></tr>';
   h+=fr('59988','DÉBITO PENDENTE DE RECOLHIMENTO',d<0?-d:0,d<0)+fr('90048','CRÉDITO DE ACERTOS FINAN. PENDENTE (CONTRAPARTIDA R-59993 e 59998)',d>0?d:0,false)+fr('59989','DÉBITO PENDENTE DE RECOLHIMENTO (PCIVIL)',0,false)+fr('99192','Compensado no Imposto de Renda',0,false)+'</tbody></table>';
   return h+'<p class="sm muted">Diferença = valor a receber − valor recebido. Nos descontos, diferença negativa é o que foi descontado a maior. Diferença final negativa: valor a devolver. Positiva: saldo a favor do servidor.</p>'}
 function recalc(){const c=calc(),ob=c.ob;
   $('#infoDias').textContent=ob?('Data: '+fd(ob)+'. '+c.info):'Informe a data do óbito ou da saída.';
-  $('#b13').style.display=$('#i13on').checked?'':'none';$('#bImp').style.display=$('#iAuto').checked?'':'none';
+  $('#cPos').style.display=c.sit==='3'?'':'none';$('#b13').style.display=$('#i13on').checked?'':'none';$('#bImp').style.display=$('#iAuto').checked?'':'none';
   $('#infoImp').textContent=c.imp?('Base do PSS: '+brl(c.imp.bp)+' → PSS '+brl(c.imp.pss)+'. Base do IR: '+brl(c.imp.bi)+' → IR '+brl(c.imp.ir.ir)+(c.imp.ir.red?' (já com redutor de '+brl(c.imp.ir.red)+')':'')+'.'+($('#iMol').checked?' Isento por moléstia grave.':'')):'';
   $('#info13').textContent=c.r13?('Exercício de '+c.r13.Y+': '+c.r13.auto+'/12 avos'+(c.r13.man?' (usando '+c.r13.avos+'/12 digitado)':'')+'. Base do 13º: '+brl(c.r13.base13)+' = '+(c.cred.filter(r=>r.d13&&!r.gn&&r.vi>0).map(r=>(r.desc||r.cod||'rubrica')+' '+brl(r.vi)).join(' + ')||'nenhuma rubrica marcada')+'. Impostos do 13º: base do PSS '+brl(c.r13.b13p)+' e base do IR '+brl(c.r13.b13i)+'. Meses contados: '+c.r13.det.filter(x=>x[2]).map(x=>String(x[0]+1).padStart(2,'0')).join(', ')+'.'):($('#i13on').checked?'Informe a data do óbito ou da saída para calcular os avos.':'');
+  [...S.cred,...S.deb].filter(r=>r.cx===false).forEach(r=>{const e=document.querySelector('[data-calc="'+r.id+'"]');if(e)e.textContent='Fora do acerto';const b=document.getElementById(r.id);if(b)b.classList.add('off')});
   [...c.cred,...c.deb].forEach(r=>{const e=document.querySelector('[data-calc="'+r.id+'"]');if(e)e.textContent=r.on?'Devido: '+brl(r.dev):'Devido: —';const b=document.getElementById(r.id);if(b)b.classList.toggle('off',!r.on)});
   let h='';if(!ob)h+='<div class="note">Informe a data do óbito ou da saída para calcular.</div>';
-  const d=c.T.net.dif;
-  h+='<div class="tiles"><div class="tile"><span>Líquido recebido</span><b>'+brl(c.T.net.rec)+'</b></div><div class="tile"><span>Líquido a receber (devido)</span><b>'+brl(c.T.net.dev)+'</b></div><div class="tile big"><span>'+(d<0?'Valor a devolver':'Saldo a favor do servidor')+'</span><b style="color:'+(d<0?'var(--bad)':'var(--ok)')+'">'+brl(Math.abs(d))+'</b></div></div>';
+  const d=c.sit==='2'?c.net2:R2(c.T.net.dif-c.posTot);
+  h+=c.sit==='2'?'<div class="tiles"><div class="tile big"><span>'+(d<0?'Valor a devolver':'Valor a receber')+'</span><b style="color:'+(d<0?'var(--bad)':'var(--ok)')+'">'+brl(Math.abs(d))+'</b></div></div>':'<div class="tiles"><div class="tile"><span>Líquido recebido</span><b>'+brl(c.T.net.rec)+'</b></div><div class="tile"><span>Líquido a receber (devido)</span><b>'+brl(c.T.net.dev)+'</b></div>'+(c.sit==='3'?'<div class="tile"><span>Meses sem direito</span><b>'+brl(c.posTot)+'</b></div>':'')+'<div class="tile big"><span>'+(d<0?'Valor a devolver':'Saldo a favor do servidor')+'</span><b style="color:'+(d<0?'var(--bad)':'var(--ok)')+'">'+brl(Math.abs(d))+'</b></div></div>';
   $('#resumo').innerHTML=h;
   $('#quadro').innerHTML=quadro(c);
   $('#cabp').innerHTML='<b>Acerto de servidor</b><br>'+(($('#iNome').value||'').trim()?esc($('#iNome').value)+' · ':'')+(($('#iMat').value||'').trim()?'Matrícula '+esc($('#iMat').value)+' · ':'')+(ob?({apos:'Aposentado',pens:'Pensão',ativo:'Servidor ativo'}[$('#iTipo').value])+' · óbito ou saída em '+fd(ob):'')+'<br>'}
 /* ---------- listas ---------- */
 const AUTOS=[['','Normal'],['pss','PSS mensal (automático)'],['ir','IR mensal (automático)'],['pss13','PSS do 13º (automático)'],['ir13','IR do 13º (automático)']];
 function rowH(t,r){const cr=t==='cred',ck=(f,l)=>'<label><input type="checkbox" data-f="'+f+'" data-t="'+t+'" data-i="'+r.id+'"'+(r[f]?' checked':'')+'> '+l+'</label>';return '<div class="rb" id="'+r.id+'"><div class="l1"><input data-f="cod" data-t="'+t+'" data-i="'+r.id+'" value="'+esc(r.cod)+'" placeholder="Cód." aria-label="Código da rubrica"><input data-f="desc" data-t="'+t+'" data-i="'+r.id+'" value="'+esc(r.desc)+'" placeholder="Descrição da rubrica" aria-label="Descrição"><input class="v" data-f="v" data-t="'+t+'" data-i="'+r.id+'" value="'+esc(r.v)+'" inputmode="decimal" placeholder="Valor recebido 0,00" aria-label="Valor recebido"></div>'
-  +'<div class="l2">'+ck('on',cr?'Tem direito (entra no valor a receber)':'Ainda é descontado (entra no valor a receber)')+ck('prop','Proporcional aos dias')+(cr?ck('d13','Base do 13º')+ck('pss','PSS')+ck('ir','IR')+ck('gn','É do 13º'):'<select data-f="auto" data-t="deb" data-i="'+r.id+'" aria-label="Tratamento">'+AUTOS.map(o=>'<option value="'+o[0]+'"'+((r.auto||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>')+'<button class="btn sm bad" data-del="'+t+':'+r.id+'" type="button" aria-label="Remover rubrica">Remover</button><span class="calc" data-calc="'+r.id+'"></span></div></div>'}
+  +'<div class="l2">'+(r.cx===false?'':'')+ck('cx','Consta no acerto')+ck('on',cr?'Tem direito (entra no valor a receber)':'Ainda é descontado (entra no valor a receber)')+ck('prop','Proporcional aos dias')+(cr?ck('d13','Base do 13º')+ck('pss','PSS')+ck('ir','IR')+ck('gn','É do 13º'):'<select data-f="auto" data-t="deb" data-i="'+r.id+'" aria-label="Tratamento">'+AUTOS.map(o=>'<option value="'+o[0]+'"'+((r.auto||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>')+'<button class="btn sm bad" data-del="'+t+':'+r.id+'" type="button" aria-label="Remover rubrica">Remover</button><span class="calc" data-calc="'+r.id+'"></span></div></div>'}
+function posH(d){return '<div class="rb" id="'+d.id+'"><div class="l1 d"><input data-f="desc" data-t="pos" data-i="'+d.id+'" value="'+esc(d.desc)+'" placeholder="Mês (ex.: dezembro/2026)" aria-label="Mês recebido"><input data-f="v" data-t="pos" data-i="'+d.id+'" value="'+esc(d.v)+'" inputmode="decimal" placeholder="Valor recebido" aria-label="Valor recebido"></div><div class="l2"><button class="btn sm bad" data-del="pos:'+d.id+'" type="button">Remover</button></div></div>'}
 function d13H(d){return '<div class="rb" id="'+d.id+'"><div class="l1 d"><input data-f="desc" data-t="d13" data-i="'+d.id+'" value="'+esc(d.desc)+'" placeholder="Descrição" aria-label="Descrição do desconto"><select data-f="tipo" data-t="d13" data-i="'+d.id+'" aria-label="Tipo"><option value="pct"'+(d.tipo==='pct'?' selected':'')+'>em %</option><option value="val"'+(d.tipo==='val'?' selected':'')+'>em R$</option></select><input data-f="v" data-t="d13" data-i="'+d.id+'" value="'+esc(d.v)+'" inputmode="decimal" placeholder="0" aria-label="Valor"></div><div class="l2"><button class="btn sm bad" data-del="d13:'+d.id+'" type="button">Remover</button></div></div>'}
 function lists(){$('#lCred').innerHTML=S.cred.length?S.cred.map(r=>rowH('cred',r)).join(''):'<span class="muted sm">Nenhuma rubrica. Envie o contracheque ou toque em “+ Rubrica de crédito”.</span>';
   $('#lDeb').innerHTML=S.deb.length?S.deb.map(r=>rowH('deb',r)).join(''):'<span class="muted sm">Nenhuma rubrica. Envie o contracheque ou toque em “+ Rubrica de débito”.</span>';
-  $('#lD13').innerHTML=S.d13.map(d13H).join('');recalc()}
-const novo=t=>t==='d13'?{id:uid(),desc:'',tipo:'val',v:''}:{id:uid(),cod:'',desc:'',v:'',on:true,prop:true,d13:t==='cred',pss:t==='cred',ir:t==='cred',gn:false,auto:''};
+  $('#lD13').innerHTML=S.d13.map(d13H).join('');$('#lPos').innerHTML=S.pos.map(posH).join('');recalc()}
+const novo=t=>t==='pos'?{id:uid(),desc:'',v:''}:t==='d13'?{id:uid(),desc:'',tipo:'val',v:''}:{id:uid(),cod:'',desc:'',v:'',cx:true,on:true,prop:true,d13:t==='cred',pss:t==='cred',ir:t==='cred',gn:false,auto:''};
 document.addEventListener('click',e=>{const ad=e.target.closest('[data-adi]');if(ad){const o=Object.assign(novo('cred'),{desc:'Adiantamento 1ª parcela da gratificação natalina',on:false,prop:false,d13:false,pss:false,ir:false,gn:true});S.cred.push(o);lists();const x=document.querySelector('#'+o.id+' .v');if(x)x.focus();return}
   const a=e.target.closest('[data-add]');if(a){const t=a.dataset.add;S[t].push(novo(t));lists();const x=document.querySelector('#'+S[t][S[t].length-1].id+' input');if(x)x.focus();return}
   const d=e.target.closest('[data-del]');if(d){const[t,id]=d.dataset.del.split(':');S[t]=S[t].filter(r=>r.id!==id);lists();return}
   const al=e.target.closest('[data-all]');if(al){const[t,v]=al.dataset.all.split(':');S[t].forEach(r=>r.on=v==='1');lists();return}});
-function onEdit(e){const t=e.target,D=t.dataset||{};if(D.f&&D.t&&D.i){const r=S[D.t].find(x=>x.id===D.i);if(!r)return;r[D.f]=t.type==='checkbox'?t.checked:t.value;if(['on','prop','d13','pss','ir','gn','auto'].includes(D.f)){r.m=1;guardaRegra(r,D.t)}if(D.t==='cred'&&D.f==='desc'&&e.type==='change'&&!r.m){const a=JSON.stringify([r.on,r.prop,r.d13,r.pss,r.ir,r.gn]);classif(r,r.desc);aplicaRegra(r,'cred');if(JSON.stringify([r.on,r.prop,r.d13,r.pss,r.ir,r.gn])!==a){lists();return}}recalc()}else if(['iObito','iTipo','iAuto','iDep','iPens','iPos13','i65','iMol','iIng','iBase','i13on','iFr','iAvos','iNome','iMat'].includes(t.id))recalc()}
+function onEdit(e){const t=e.target,D=t.dataset||{};if(D.f&&D.t&&D.i){const r=S[D.t].find(x=>x.id===D.i);if(!r)return;r[D.f]=t.type==='checkbox'?t.checked:t.value;if(['on','prop','d13','pss','ir','gn','auto','cx'].includes(D.f)){r.m=1;guardaRegra(r,D.t)}if(D.t==='cred'&&D.f==='desc'&&e.type==='change'&&!r.m){const a=JSON.stringify([r.on,r.prop,r.d13,r.pss,r.ir,r.gn]);classif(r,r.desc);aplicaRegra(r,'cred');if(JSON.stringify([r.on,r.prop,r.d13,r.pss,r.ir,r.gn])!==a){lists();return}}recalc()}else if(['iObito','iSit','iTipo','iAuto','iDep','iPens','iPos13','i65','iMol','iIng','iBase','i13on','iFr','iAvos','iNome','iMat'].includes(t.id))recalc()}
 document.addEventListener('input',onEdit);document.addEventListener('change',onEdit);
 $('#bPrt').onclick=()=>window.print();
 /* ---------- leitura do contracheque ---------- */
@@ -238,13 +260,13 @@ function tabsH(){const T=TAB,f=n=>n===Infinity?'acima':brl(n);let lo=0,h='<b cla
   h+='</tbody></table><p class="sm muted">Dependente: '+brl(T.ir.dep)+'. Desconto simplificado: '+brl(T.ir.simp)+' (usado se for maior que as deduções legais). Redutor: até '+brl(T.ir.l1)+' o imposto é zerado (limite '+brl(T.ir.max)+'); de '+brl(T.ir.l1)+' a '+brl(T.ir.l2)+' a redução é '+brl(T.ir.a)+' − 13,3145% do rendimento; acima disso não há redutor. Aposentado ou pensionista com 65 anos ou mais: parcela isenta extra de '+brl(T.ir.idoso)+'.</p><p class="sm muted">Tabelas de 2026 (Lei 15.270/2025 e Portaria Interministerial MPS/MF nº 13/2026). A tabela do PSS veio de fonte secundária: confira na portaria do seu órgão.</p>';return h}
 
 /* ---------- memória neste computador: rascunho e regras por código ---------- */
-const SK='acerto:rascunho',RK='acerto:regras',FT=['iNome','iMat','iTipo','iObito','iIng','iBase','iDep','iPens','iAvos','iFr'],FC=['iAuto','iPos13','i65','iMol','i13on'];
+const SK='acerto:rascunho',RK='acerto:regras',FT=['iSit','iNome','iMat','iTipo','iObito','iIng','iBase','iDep','iPens','iAvos','iFr'],FC=['iAuto','iPos13','i65','iMol','i13on'];
 const lsG=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
-function guardaRegra(r,t){const c=String(r.cod||'').trim();if(!c)return;const R=lsG(RK)||{};R[t+':'+c]=t==='cred'?{on:r.on,prop:r.prop,d13:r.d13,pss:r.pss,ir:r.ir,gn:r.gn}:{on:r.on,prop:r.prop,auto:r.auto||''};lsS(RK,R)}
+function guardaRegra(r,t){const c=String(r.cod||'').trim();if(!c)return;const R=lsG(RK)||{};R[t+':'+c]=t==='cred'?{on:r.on,prop:r.prop,d13:r.d13,pss:r.pss,ir:r.ir,gn:r.gn,cx:r.cx!==false}:{on:r.on,prop:r.prop,auto:r.auto||'',cx:r.cx!==false};lsS(RK,R)}
 function aplicaRegra(o,t){const R=lsG(RK),g=R&&R[t+':'+String(o.cod||'').trim()];if(g)Object.assign(o,g)}
 let _sv=null;function salva(){clearTimeout(_sv);_sv=setTimeout(()=>{const f={};FT.forEach(i=>f[i]=$('#'+i).value);FC.forEach(i=>f[i]=$('#'+i).checked);lsS(SK,{S:S,f:f,ID:ID})},300)}
 const _rc=recalc;recalc=function(){_rc();salva()};
-(function(){const d=lsG(SK);if(!d||!d.S)return;try{S.cred=d.S.cred||[];S.deb=d.S.deb||[];S.d13=d.S.d13||[];ID=Math.max(ID,d.ID||0);Object.keys(d.f||{}).forEach(i=>{const e=document.getElementById(i);if(!e)return;if(e.type==='checkbox')e.checked=!!d.f[i];else e.value=d.f[i]});S.cred.forEach(r=>{if(!r.m){classif(r,r.desc);aplicaRegra(r,'cred')}})}catch(_){}})();
+(function(){const d=lsG(SK);if(!d||!d.S)return;try{S.cred=d.S.cred||[];S.deb=d.S.deb||[];S.d13=d.S.d13||[];S.pos=d.S.pos||[];ID=Math.max(ID,d.ID||0);Object.keys(d.f||{}).forEach(i=>{const e=document.getElementById(i);if(!e)return;if(e.type==='checkbox')e.checked=!!d.f[i];else e.value=d.f[i]});S.cred.forEach(r=>{if(!r.m){classif(r,r.desc);aplicaRegra(r,'cred')}})}catch(_){}})();
 $('#bNovo').onclick=()=>{if(!confirm('Limpar todos os dados deste acerto? As regras lembradas por código continuam.'))return;try{localStorage.removeItem(SK)}catch(_){}location.reload()};
 $('#bEsq').onclick=()=>{if(!confirm('Esquecer as marcações lembradas de cada código de rubrica?'))return;try{localStorage.removeItem(RK)}catch(_){}$('#stMem').textContent='Regras lembradas apagadas.'};
 $('#stMem').textContent='Este computador guarda o acerto em andamento e as marcações de cada código de rubrica. Use “Novo acerto” ao terminar, para não deixar dados de servidor na tela.';
