@@ -2448,7 +2448,7 @@ function cDays(a,b){return Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b
 function cycSync(){const cc=S&&S.casa,ini=cc&&cc.ini;if(ini&&ini>TODAYISO){MKEY=ini.slice(0,7)}else{if(cc&&cc.ini)delete cc.ini;MKEY=cKeyOf(TODAYISO)}const a=cStart(MKEY),b=cEnd(MKEY);DIM=cDays(a,b)+1;DAYN=cDays(a,TODAYISO)+1}
 function cShort(t){return t.slice(8,10)+'/'+t.slice(5,7)}
 function resumoTxt(ym){const G=cD().gastos,GM=G.filter(g=>cIn(g.d||'',ym)),O=((S.orc&&S.orc.gastos)||[]).filter(g=>cIn(g.d||'',ym));
-  const gs=GM.reduce((a,g)=>a+(+g.v||0),0)+O.reduce((a,g)=>a+(+g.v||0),0);let en=0;try{en=(+cRendaM(ym)||0)+(+cEnt(ym)||0)+(+cExtra(ym)||0)}catch(_){}const sd=en-gs;
+  const gs=GM.reduce((a,g)=>a+(+g.v||0),0)+O.reduce((a,g)=>a+(+g.v||0),0);let en=0;try{en=(+cRendaM(ym)||0)+(+cEnt(ym)||0)+(+cExtra(ym)||0)}catch(_){}try{en+=trNet(ym)}catch(_){}const sd=en-gs;
   const cat={};GM.forEach(g=>{const k=g.cat||'outros';cat[k]=(cat[k]||0)+(+g.v||0)});O.forEach(g=>{const k=g.c||'outros';cat[k]=(cat[k]||0)+(+g.v||0)});
   const cl=Object.keys(cat).map(k=>[k,cat[k]]).filter(x=>Math.abs(x[1])>=.01).sort((a,b)=>b[1]-a[1]);
   const pa=cAdd(ym,-1),pv=G.filter(g=>cIn(g.d||'',pa)).reduce((a,g)=>a+(+g.v||0),0)+((S.orc&&S.orc.gastos)||[]).filter(g=>cIn(g.d||'',pa)).reduce((a,g)=>a+(+g.v||0),0);
@@ -2458,8 +2458,24 @@ function resumoTxt(ym){const G=cD().gastos,GM=G.filter(g=>cIn(g.d||'',ym)),O=((S
   if(cl.length)t+='\n\nGastos por categoria:\n'+cl.map(([k,v])=>'• '+nm(k)+': '+brl(v)+(gs>0?' ('+Math.round(v/gs*100)+'%)':'')).join('\n');
   if(pv>0)t+='\n\n'+(gs>pv?'🔺 ':'🔻 ')+(gs>pv?'Gastou ':'Gastou ')+brl(Math.abs(gs-pv))+(gs>pv?' a mais':' a menos')+' que no mês anterior ('+brl(pv)+').';
   return t}
+/* ---- Entre meses: sobra de um mês ajuda outro; falta só é coberta com autorização ---- */
+function trL(){cD();return Array.isArray(S.casa.tr)?S.casa.tr:(S.casa.tr=[])}
+function trNet(ym){return trL().reduce((a,t)=>a+(t.para===ym?+t.v:0)-(t.de===ym?+t.v:0),0)}
+function mesBase(ym){let gs=cD().gastos.filter(g=>cIn(g.d,ym)).reduce((a,g)=>a+(+g.v||0),0);try{gs+=((S.orc&&S.orc.gastos)||[]).filter(g=>cIn(g.d||'',ym)).reduce((a,g)=>a+(+g.v||0),0)}catch(_){}
+  let en=0;try{en=(+cRendaM(ym)||0)+(+cEnt(ym)||0)+(+cExtra(ym)||0)}catch(_){}return{en,gs}}
+function mesSd(ym){const b=mesBase(ym);return b.en-b.gs+trNet(ym)}
+function mesesComDados(){const K=new Set([MKEY]);cD().gastos.forEach(g=>{if(g.d)K.add(cKeyOf(g.d))});try{Object.keys(cMs()).forEach(k=>{if(/^\d{4}-\d{2}$/.test(k))K.add(k)})}catch(_){}return[...K].filter(k=>mesBase(k).en>0).sort()}
+function entreMesesCard(ym){const sd=mesSd(ym),b=mesBase(ym),L=trL().filter(t=>t.de===ym||t.para===ym),r=v=>brl(Math.round(v*100)/100);let h='';
+  if(b.en>0&&sd<-0.5){const fonte=mesesComDados().filter(k=>k<MKEY&&k!==ym&&mesSd(k)>0.5);
+    h+=`<span class="small">⚠️ Neste mês faltam <b>${r(-sd)}</b>.</span>`;
+    if(ym<MKEY)h+=`<span class="muted small">Esse mês já passou. Para cobrir, o valor sairia do mês atual (${cMesN(MKEY)}), e o app pede a sua autorização.</span><button class="btn sm" data-cs="trc">Pedir para cobrir com o mês atual</button>`;
+    if(fonte.length)h+=`<span class="muted small">Sobrou dinheiro em outros meses. Você pode usar:</span>`+fonte.slice(-3).reverse().map(k=>`<button class="btn sm" data-cs="trp:${k}">Pegar ${r(Math.min(-sd,mesSd(k)))} de ${cMesN(k)}</button>`).join('')}
+  else if(b.en>0&&sd>0.5&&ym<MKEY)h+=`<span class="small">✅ Sobraram <b>${r(sd)}</b> neste mês.</span><button class="btn sm" data-cs="trn">Passar para ${cMesN(cAdd(ym,1))}</button>`;
+  if(L.length)h+=`<details class="fold"><summary>Valores passados entre meses (${L.length})</summary>${L.map(t=>`<div class="row sp" style="gap:8px"><span class="small">${r(t.v)}: ${cMesN(t.de)} → ${cMesN(t.para)}</span><button class="btn ghost sm" data-cs="trd:${t.id}">Desfazer</button></div>`).join('')}</details>`;
+  return h?`<div class="card" style="gap:8px"><b>↔️ Entre meses</b>${h}</div>`:''}
+function trAdd(de,para,v){v=Math.round(v*100)/100;if(!(v>0)||de===para)return;trL().push({id:uid(),de,para,v,at:Date.now()});save();toast('Valor passado entre meses.');render(true)}
 function heroCard(ym,GM){let gs=GM.reduce((a,g)=>a+(+g.v||0),0);try{gs+=((S.orc&&S.orc.gastos)||[]).filter(g=>cIn(g.d||'',ym)).reduce((a,g)=>a+(+g.v||0),0)}catch(_){}
-  let en=0;try{en=(+cRendaM(ym)||0)+(+cEnt(ym)||0)+(+cExtra(ym)||0)}catch(_){}const sd=en-gs,cur=ym===MKEY&&DAYN>=1,pc=cur?Math.min(100,Math.round(DAYN/DIM*100)):0;
+  let en=0;try{en=(+cRendaM(ym)||0)+(+cEnt(ym)||0)+(+cExtra(ym)||0)}catch(_){}en+=trNet(ym);const sd=en-gs,cur=ym===MKEY&&DAYN>=1,pc=cur?Math.min(100,Math.round(DAYN/DIM*100)):0;
   return `<div class="card mhero"><div class="hnav"><button class="btn ghost sm" data-cs="mes:-1" aria-label="Mês anterior">‹</button><b>${cMesN(ym)}</b><button class="btn ghost sm" data-cs="mes:1" aria-label="Próximo mês">›</button></div>
   ${cur?`<div style="display:grid;gap:5px"><div class="row sp"><span class="muted small">Dia ${DAYN} de ${DIM}</span><span class="muted small">${DIM-DAYN===0?'último dia':'faltam '+(DIM-DAYN)+(DIM-DAYN===1?' dia':' dias')}</span></div><div class="prog" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100" aria-label="Quanto do mês já passou"><i style="width:${pc}%"></i></div></div>`:''}
   <div class="tiles"><div class="tile"><span>💵 Entrou</span><b style="color:var(--ok)">${brl0(en)}</b></div><div class="tile"><span>🛒 Gastou</span><b>${brl0(gs)}</b></div><div class="tile"><span>${sd>=0?'✅ Sobra':'⚠️ Falta'}</span><b style="color:${sd>=0?'var(--ok)':'var(--bad)'}">${brl0(Math.abs(sd))}</b></div></div>
@@ -2614,7 +2630,7 @@ function casaView(){const sub=UI.cs||'resumo',ym=cMes(),G=cD().gastos,GM=G.filte
   if(sub==='lanc'){const L=[...GM].sort((a,b)=>b.d.localeCompare(a.d));
     b=`${estCard()}<form class="card" id="f-cm"><h3>Lançar gasto à mão</h3><div class="grid2"><label>Data<input id="cm-d" type="date" value="${TODAYISO}" required></label><label>Valor (R$)<input id="cm-v" inputmode="decimal" placeholder="0,00" required></label></div><label>O que foi<input id="cm-s" maxlength="60" required></label><label>Categoria<select id="cm-c">${GR.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label><div class="note" id="cm-e" hidden></div><button class="btn" type="submit">Salvar gasto</button></form>
     <div class="card"><h3>Lançamentos ${cDia()===1?'de '+MES[+ym.slice(5,7)-1]:'do mês'}</h3><div class="list">${L.map(g=>`<div class="item"><div class="l"><b>${esc(g.desc)}</b><span class="muted small">${fd(g.d)}${g.card?' · '+esc(g.card):''}</span><select data-ccg="${g.id}" aria-label="Categoria de ${esc(g.desc)}" style="font-size:13px;margin-top:4px">${GR.map(x=>`<option value="${x[0]}"${(g.cat||'outros')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></div><div class="r"><b class="num">${brl(g.v)}</b><br><button class="btn danger sm" data-cs="del:${g.id}" aria-label="Apagar ${esc(g.desc)}">Apagar</button></div></div>`).join('')||'<p class="muted">Nada lançado neste mês.</p>'}</div></div>`}
-  return `${demoBar()}<div style="display:grid;gap:12px;max-width:640px">${back}<div class="card" style="border:0;background:transparent;padding:4px 0"><h2>Economia doméstica</h2></div>${casaTabs()}${sub==='resumo'?heroCard(ym,GM)+(window.ccCard?ccCard():'')+grpCard():''}${sub==='orc'?entCard():''}${sub==='importar'||sub==='orc'||sub==='resumo'?'':nav}${b}${sub==='resumo'?assuntosCard(ym):''}</div>`}
+  return `${demoBar()}<div style="display:grid;gap:12px;max-width:640px">${back}<div class="card" style="border:0;background:transparent;padding:4px 0"><h2>Economia doméstica</h2></div>${casaTabs()}${sub==='resumo'?heroCard(ym,GM)+entreMesesCard(ym)+(window.ccCard?ccCard():'')+grpCard():''}${sub==='orc'?entCard():''}${sub==='importar'||sub==='orc'||sub==='resumo'?'':nav}${b}${sub==='resumo'?assuntosCard(ym):''}</div>`}
 VIEWS.casa=()=>casaView();
 /* ---- Extrato em PDF de texto: o app lê datas e valores sozinho (sem IA); a IA só dá nome curto e categoria ---- */
 function parseExtrato(tx){
@@ -2645,7 +2661,7 @@ function parseExtrato(tx){
   out.datas=datas;return out}
 async function hibRead(L,sample,say){
   const mp={},B=25;
-  for(let i=0;i<L.length;i+=B){const lote=L.slice(i,i+B);say('Organizando os lançamentos… '+Math.min(i+B,L.length)+' de '+L.length);
+  for(let i=0;i<L.length;i+=B){const lote=L.slice(i,i+B);say('Li '+L.length+' lançamentos. Organizando os nomes… '+i+' de '+L.length+' prontos');
     const pr='Você organiza lançamentos de um extrato de conta corrente do Brasil. Abaixo estão lançamentos numerados, já lidos do PDF. Para CADA número devolva um item. Responda SOMENTE um JSON compacto: {"itens":[{"n":número,"desc":"descrição curta e clara, sem códigos","tipo":"saida|entrada|fatura","cat":"alim|transp|roupa|lazer|moradia|contas|saude|outros"}]}. tipo: saida = dinheiro que saiu (compra no débito, PIX enviado, boleto, tarifa, saque); entrada = dinheiro recebido (crédito, salário, PIX recebido, estorno, rendimento); fatura = pagamento da fatura do cartão de crédito. '+SC_CAT+' Não invente e não mude os números. Não inclua CPF, número de conta nem nome do titular.\n\nLançamentos:\n'+lote.map((x,j)=>(i+j+1)+') '+x.raw.slice(0,90)+(x.neg===true?' [saiu]':x.neg===false?' [entrou]':'')).join('\n');
     try{const rr=await sample.json(pr,{modelTier:'quick'});if(rr&&Array.isArray(rr.itens))rr.itens.forEach(o=>{if(o&&+o.n>0)mp[+o.n]=o})}catch(e){if(e&&(e.code==='rate_limited'||e.code==='not_granted'||e.code==='guest_limit'))throw e}}
   return{legivel:true,hib:true,datas:L.datas||0,linhas:L.length,itens:L.map((x,i)=>{const a=mp[i+1]||{};let tp=a.tipo;if(x.neg===true)tp=tp==='fatura'?'fatura':'saida';else if(x.neg===false)tp='entrada';if(tp!=='saida'&&tp!=='entrada'&&tp!=='fatura')tp='saida';return{data:x.d,desc:String(a.desc||x.raw).slice(0,60),valor:x.v,tipo:tp,cat:a.cat}})}}
@@ -2713,6 +2729,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!
   if(a==='win'){UI.cw=[0,3,5].includes(+id)?+id:3;return render(true)}
   if(a==='cdcp'){const t=UI.cdiag||'',ok=()=>toast('Copiado. Cole na conversa com o Claude.'),fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(_){toast('Não consegui copiar. Tire foto da tela.')}ta.remove()};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(_){fb()}return}
   if(a==='x'){UI.cimp=null;return render(true)}
+  if(a==='trp'){const ym=cMes(),f=mesSd(id),n=-mesSd(ym),v=Math.min(f,n);if(!(v>0))return;if(!confirm('Pegar '+brl(v)+' que sobrou em '+cMesN(id)+' para cobrir a falta de '+cMesN(ym)+'?'))return;return trAdd(id,ym,v)}
+  if(a==='trc'){const ym=cMes(),n=-mesSd(ym);if(!(n>0))return;const c=mesSd(MKEY);if(!confirm('AUTORIZAÇÃO: cobrir a falta de '+brl(n)+' de '+cMesN(ym)+' tirando esse valor do mês atual ('+cMesN(MKEY)+')?'+(c<n?' Atenção: o mês atual não tem esse valor de sobra e vai ficar no vermelho.':' O mês atual ficará com '+brl(c-n)+' de sobra.')))return;return trAdd(MKEY,ym,n)}
+  if(a==='trn'){const ym=cMes(),v=mesSd(ym),nx=cAdd(ym,1);if(!(v>0))return;if(!confirm('Passar a sobra de '+brl(v)+' de '+cMesN(ym)+' para '+cMesN(nx)+'?'))return;return trAdd(ym,nx,v)}
+  if(a==='trd'){const L=trL(),i=L.findIndex(t=>t.id===id);if(i<0)return;if(!confirm('Desfazer essa passagem entre meses?'))return;L.splice(i,1);save();toast('Desfeito.');return render(true)}
   if(a==='clra'){const L=cD().gastos.filter(g=>g.src===id);if(!L.length)return;if(!confirm('Apagar '+L.length+' lançamentos de '+(SRCN[id]||id)+' de TODOS os meses? Os lançamentos feitos à mão ficam.'))return;cD().gastos=cD().gastos.filter(g=>g.src!==id);save();toast(L.length+' lançamentos apagados.');return render(true)}
   if(a==='clr'){const ym=cMes(),L=cD().gastos.filter(g=>g.src===id&&cIn(g.d,ym));if(!L.length)return;if(!confirm('Apagar '+L.length+' lançamentos de '+(SRCN[id]||id)+' deste mês? Os lançamentos feitos à mão ficam.'))return;cD().gastos=cD().gastos.filter(g=>!(g.src===id&&cIn(g.d,ym)));save();toast(L.length+' lançamentos apagados.');return render(true)}
   if(a==='rep'){const ym=cMes(),seen=new Set(),dels=new Set();cD().gastos.filter(g=>g.src===id&&cIn(g.d,ym)).forEach(g=>{const k=g.d+'|'+(+g.v).toFixed(2);if(seen.has(k))dels.add(g.id);else seen.add(k)});if(!dels.size)return;if(!confirm('Apagar '+dels.size+' repetidos (mesma data e valor)? Fica um de cada.'))return;cD().gastos=cD().gastos.filter(g=>!dels.has(g.id));save();toast(dels.size+' repetidos apagados.');return render(true)}
