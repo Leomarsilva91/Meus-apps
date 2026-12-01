@@ -59,6 +59,18 @@
   var K = 'ia_admin', KP = 'ia_pin', KI = 'ia_uid';
   function ls(op, k, v) { try { return op === 'g' ? localStorage.getItem(k) : op === 's' ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { return null; } }
   function isAdm() { return ls('g', K) === '1'; }
+  /* administrador pela conta: e-mail confirmado que está na lista central (coleção admin_emails) ou é administrador principal */
+  var SUPERS = ['leomargoncalvesdasilva@gmail.com', 'leomargoncalves@mpf.mp.br', 'leomargoncalves25@gmail.com'], ADMM = null;
+  async function admMail() {
+    try {
+      await fbIni(); if (!window.firebase || !firebase.auth) return false;
+      var cu = firebase.auth().currentUser; if (!cu || cu.isAnonymous || !cu.emailVerified || !cu.email) return false;
+      var e = String(cu.email).toLowerCase(); if (ADMM && ADMM.u === cu.uid) return ADMM.v;
+      var v = SUPERS.indexOf(e) >= 0;
+      if (!v) { try { var d = await firebase.firestore().collection('admin_emails').doc(e).get(); v = !!d.exists; } catch (_) { v = false; } }
+      ADMM = { u: cu.uid, v: v }; return v;
+    } catch (_) { return false; }
+  }
   function uid() { var u = ls('g', KI); if (!u) { u = 'l' + Math.random().toString(36).slice(2, 10); ls('s', KI, u); } return u; }
   /* ---- conta deste aparelho (versão de teste; o login de verdade vem no lançamento) ---- */
   function logado() { if (window.IA_LOGIN_PROPRIO) return true; var c = ls('g', 'ia_conta'); if (c === '1') return true; if (c === '0') return false; return !!ls('g', KI); }
@@ -181,9 +193,9 @@
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-iaauth]'); if (!b) return; e.preventDefault(); e.stopPropagation(); logado() ? sair() : entrar(); }, true);
   window.IA_AUTH = { logado: logado, entrar: entrar, sair: sair, nome: function () { return ls('g', 'ia_nome') || ''; }, email: function () { return ls('g', 'ia_email') || ''; } };
   var user = {
-    isOwner: async function () { return isAdm(); },
-    canEdit: async function () { return isAdm(); },
-    can: async function () { return isAdm() ? true : null; },
+    isOwner: async function () { return isAdm() || await admMail(); },
+    canEdit: async function () { return isAdm() || await admMail(); },
+    can: async function () { return (isAdm() || await admMail()) ? true : null; },
     id: async function () { if (!logado()) return null; var f = await fbUid(); return f || uid(); },
     me: async function () { if (!logado()) return { id: null }; var f = await fbUid(); return { id: f || uid() }; },
     profiles: async function () { return {}; }
