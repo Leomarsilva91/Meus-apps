@@ -562,6 +562,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='locx'){mem
 /* procurar loja pelo nome ou por produto */
 const STOPW=new Set(['a','o','as','os','de','da','do','das','dos','e','em','no','na','nos','nas','para','pra','com','um','uma','loja','lojas']);
 function qWords(q){const w=nz(q).split(/[^a-z0-9]+/).filter(x=>x.length>=2&&!STOPW.has(x));return w.length?w:nz(q).split(/[^a-z0-9]+/).filter(Boolean)}
+function wHit(t,w){t=nz(t||'');if(t.includes(w))return true;return t.split(/[^a-z0-9]+/).some(k=>k.length>=4&&w.length>k.length&&w.startsWith(k))}
 function qScore(name,q){const n=nz(name||''),k=nz(q||'');if(!k)return 0;let sc=n.includes(k)?100:0;qWords(q).forEach(w=>{if(n.includes(w))sc+=10});return sc}
 function stMatch(s,q){const k=nz(q);if(!k)return true;if(qScore(s.n,k)>0)return true;try{return stPromos(s).some(x=>qScore(x.n,k)>0)}catch(e){return false}}
 async function nomeBusca(q){const p=hp();mem.stMsg='Procurando "'+q+'" no mapa…';render();
@@ -750,13 +751,22 @@ function oferAds(){const L=[];try{if(window.AB_ADS)AB_ADS.act().forEach(x=>{cons
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ofv],.ofer-a');if(!b||!document.getElementById('ofer')||!document.getElementById('ofer').contains(b))return;const a=OFERL[b.dataset.ofv!=null?+b.dataset.ofv:OFERI];if(!a)return;e.preventDefault();e.stopImmediatePropagation();OFERP=Date.now()+60000;if(window.XADS)XADS.open(a)},true);
 function oferGo(i){const e=document.getElementById('ofer');if(!e||!OFERL.length)return;OFERI=(i+OFERL.length)%OFERL.length;e.classList.remove('sw');void e.offsetWidth;e.innerHTML=oferIn();e.classList.add('sw')}
 try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||OFERP>Date.now()||OFERL.length<2)return;const e=document.getElementById('ofer');if(!e||e.contains(document.activeElement)||e.matches(':hover'))return;oferGo(OFERI+1)},5000)}catch(_){}
+function compBox(q,L0){try{const W=qWords(q),nq=nz(q),hit=t=>{t=nz(t||'');return t.includes(nq)||(W.length&&W.every(w=>wHit(t,w)))},any=t=>W.some(w=>wHit(t,w));
+  let R=[];const add=(n,p,loja,fonte,at)=>{if(!(+p>0)||!loja)return;R.push({n:String(n),p:+p,loja:String(loja),fonte,at:at||0,all:hit(n)})};
+  (L0||[]).forEach(x=>add(x.n,x.p,x.s&&x.s.n,'promoção'));
+  try{allPromos().forEach(x=>{if(x.s&&(hit(x.n)||any(x.n)))add(x.n,x.p,x.s.n,'promoção')})}catch(_){}
+  try{if(typeof PROD!=='undefined')Object.keys(PROD).forEach(k=>{const P=PROD[k];Object.values(P.it||{}).forEach(i=>{if(hit(i.n)||any(i.n))add(i.n,i.p,P.n||'Loja','cupom',i.at)})})}catch(_){}
+  const seen=new Map();R.forEach(r=>{const k=nz(r.loja)+'|'+nz(r.n),o=seen.get(k);if(!o||r.p<o.p)seen.set(k,r)});R=[...seen.values()];
+  const full=R.filter(r=>r.all);if(full.length)R=full;
+  if(R.length<1)return '';R.sort((a,b)=>a.p-b.p);const lojas=new Set(R.map(r=>nz(r.loja)));
+  return `<div class="box" style="border:2px solid var(--pri)"><b>⚖️ Comparar preços${lojas.size>1?' em '+lojas.size+' lojas':''}</b>${R.slice(0,15).map((r,i)=>`<div class="line"><span><b>${esc(r.n)}</b><br><span class="m">🏬 ${esc(r.loja)} · ${r.fonte==='cupom'?'cupom fiscal'+(r.at?' de '+new Date(r.at).toLocaleDateString('pt-BR'):''):'promoção'}</span></span><span style="text-align:right"><b>${brl(r.p)}</b>${i===0&&R.length>1?'<br><span class="tag ok">Mais barato</span>':''}</span></div>`).join('')}<span class="m" style="font-size:12px">Preços das promoções e dos cupons enviados. Podem ter mudado: confirme na loja.</span></div>`}catch(_){return ''}}
 function nfBox(q){const W=[...new Set(qWords(q))].filter(w=>w.length>=3).slice(0,5);return `<div class="box"><b>Nada encontrado</b><span class="m">Tente com uma palavra só (toque numa abaixo) ou mude o texto no campo de busca lá em cima.</span><div class="row" style="gap:6px;flex-wrap:wrap">${W.length>1?W.map(w=>`<button class="chip" type="button" data-srgo="${esc(w)}">${esc(w)}</button>`).join(''):''}<button class="chip" type="button" data-srgo="">✕ Limpar busca</button></div></div>`}
 function prodBox(q){try{if(typeof PROD==='undefined')return '';const W=qWords(q),R=[];Object.keys(PROD).forEach(k=>{const P=PROD[k];Object.values(P.it||{}).forEach(i=>{const t=nz(i.n||'');const h=W.filter(w=>t.includes(w)).length;if(h)R.push({i,P,h})})});if(!R.length)return '';R.sort((a,b)=>b.h-a.h||(b.i.at||0)-(a.i.at||0));return `<div class="box" style="border:2px solid var(--pri)"><b>🧾 Preços vindos de cupons fiscais</b>${R.slice(0,10).map(r=>`<div class="line"><span><b>${esc(r.i.n)}</b><br><span class="m">${esc(r.P.n||'Loja')}${r.i.at?' · '+new Date(r.i.at).toLocaleDateString('pt-BR'):''}</span></span><b>${brl(r.i.p)}</b></div>`).join('')}<span class="m" style="font-size:12px">Preço pago por alguém nessa loja, lido do cupom. Pode ter mudado.</span></div>`}catch(_){return ''}}
 function promoV(){
   let L=allPromos();
   if(mem.cat)L=L.filter(x=>x.s.t===mem.cat);
   if(mem.cat==='curso'&&mem.cmod)L=L.filter(x=>x.ft&&x.ft.mod===mem.cmod);
-  const q=mem.q.trim().toLowerCase();let qSim=false;if(q){const W=qWords(q),nq=nz(q),mt=x=>{const t=nz(x.n+' '+x.s.n);return W.map(w=>t.includes(w))},A=L.filter(x=>nz(x.n+' '+x.s.n).includes(nq)||mt(x).every(Boolean));if(A.length)L=A;else{L=L.filter(x=>mt(x).some(Boolean));qSim=L.length>0}}
+  const q=mem.q.trim().toLowerCase();let qSim=false;if(q){const W=qWords(q),nq=nz(q),mt=x=>{const t=nz(x.n+' '+x.s.n);return W.map(w=>wHit(t,w))},A=L.filter(x=>nz(x.n+' '+x.s.n).includes(nq)||mt(x).every(Boolean));if(A.length)L=A;else{L=L.filter(x=>mt(x).some(Boolean));qSim=L.length>0}}
   const o=mem.ord;
   let ofer='';
   {OFERL=oferAds();
@@ -772,7 +782,7 @@ function promoV(){
   ${best}
   ${ess()?'':ofer}
   ${mem.cat==='curso'?`<div class="row" role="group" aria-label="Como é o curso" style="margin-bottom:10px">${[['','Todos'],...Object.keys(MODC).map(k=>[k,MODC[k][0]+' '+MODC[k][1]])].map(c=>`<button class="chip" type="button" data-cmod="${c[0]}" aria-pressed="${(mem.cmod||'')===c[0]}">${c[1]}</button>`).join('')}</div>`:''}<p class="m" style="margin-bottom:10px">${L.length} promoç${L.length===1?'ão':'ões'} </p>
-  ${q&&qSim?'<div class="box"><span class="m">Não achei com todas as palavras juntas. Mostrando os que têm alguma delas.</span></div>':''}${q?prodBox(q):''}${!L.length?(q?nfBox(q):''):ess()?essList(L,0):mem.grp?groupedV(L):promoList(L)}`}
+  ${q&&qSim?'<div class="box"><span class="m">Não achei com todas as palavras juntas. Mostrando os que têm alguma delas.</span></div>':''}${q?compBox(q,L):''}${!L.length?(q?nfBox(q):''):ess()?essList(L,0):mem.grp?groupedV(L):promoList(L)}`}
 const PZ=[0.85,1,1.25,1.5,1.8],pzI=()=>Math.min(PZ.length-1,Math.max(0,mem.pz==null?0:mem.pz));
 let PREF=LS.g('ab_pref',{});if(!PREF||typeof PREF!=='object')PREF={};
 if(PREF.pv)mem.pv=PREF.pv;if(PREF.pz!=null)mem.pz=PREF.pz;
@@ -1164,7 +1174,7 @@ function storesV(){
   const tk=(['servico','saude'].includes(mem.stT)||SL.slice(0,30).some(s=>OCULTO.includes(s.t)))?`<a class="box" style="text-decoration:none;color:inherit;margin-bottom:8px" href="https://prumo91.com.br/tasko/?origem=achei" target="_blank" rel="noopener"><b>🧰 Procura um profissional?</b><span class="m">Veja prestadores de serviço, com avaliação e orçamento, no Tasko.</span></a>`:'';
   const ondeB=mem.ondeQ?`<div class="row" style="gap:6px;margin-bottom:8px"><span class="chip" aria-pressed="true">📍 ${esc(mem.ondeQ)}${mem.stT?' · '+esc(TN[mem.stT]):''}</span><button class="chip" type="button" data-ondex="1">✕ Ver todas</button></div>`:'';
   const nada=mem.stq&&!SL.length?`<div class="box"><span class="m">Nenhuma loja guardada com “${esc(mem.stq)}”.</span><button class="btn acc" type="button" data-stqmap="1">🗺️ Procurar no mapa</button></div>`:'';
-  return stqBox()+locBox()+ondeB+chipsT+tk+nada+viewTog()+pager('stores',SL,enc?6:30,enc?(s=>`<div class="card"><span class="tag" style="justify-self:start">${TN[s.t]}</span><b class="t">${esc(s.n)}</b><span class="m">${esc(s.end)}</span><span class="m">${km1(dist(hp(),s))} · ${esc(s.h)}</span>${dlTag(s)}<button class="btn ghost" data-store="${s.id}">Ver ofertas</button></div>`):(s=>`<button type="button" data-store="${s.id}" style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:${3+pzI()}px ${7+pzI()}px;background:var(--card);font-size:${(12.5*PZ[pzI()]).toFixed(1)}px;line-height:1.25"><b>${esc(s.n)}</b><br><span class="m" style="font-size:inherit">${TN[s.t]} · ${km1(dist(hp(),s))}${dlInfo(s)?' · entrega':''}</span></button>`),enc?(h=>`<div class="grid">${h}</div>`):CHW)}
+  return stqBox()+(mem.stq?compBox(mem.stq):'')+locBox()+ondeB+chipsT+tk+nada+viewTog()+pager('stores',SL,enc?6:30,enc?(s=>`<div class="card"><span class="tag" style="justify-self:start">${TN[s.t]}</span><b class="t">${esc(s.n)}</b><span class="m">${esc(s.end)}</span><span class="m">${km1(dist(hp(),s))} · ${esc(s.h)}</span>${dlTag(s)}<button class="btn ghost" data-store="${s.id}">Ver ofertas</button></div>`):(s=>`<button type="button" data-store="${s.id}" style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:${3+pzI()}px ${7+pzI()}px;background:var(--card);font-size:${(12.5*PZ[pzI()]).toFixed(1)}px;line-height:1.25"><b>${esc(s.n)}</b><br><span class="m" style="font-size:inherit">${TN[s.t]} · ${km1(dist(hp(),s))}${dlInfo(s)?' · entrega':''}</span></button>`),enc?(h=>`<div class="grid">${h}</div>`):CHW)}
 function stPromos(s,soUser){const nn=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim(),k=nn(s.n);return allPromos().filter(x=>(!soUser||x.user)&&x.s&&(x.s.id===s.id||(k&&nn(x.s.n)===k)))}
 function storeV(s){
   const back=`<div style="margin-bottom:12px"><button class="btn ghost" data-store="">‹ Comércios</button></div>`;
