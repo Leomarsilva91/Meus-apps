@@ -1647,8 +1647,8 @@ window.RS_BAIRROS=[['Asa Norte',-15.762,-47.883],['Asa Sul',-15.8186,-47.9],['Su
 function rsVaiBairro(n,lat,lon){S.cll={k:'end',n:n,lat:lat,lon:lon};S.cx=null;S.br=false;S.endr='';if(S.rad>20)S.rad=20;render();rsJump(n)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bairro]');if(!b)return;e.preventDefault();e.stopPropagation();var x=(window.RS_BAIRROS||[])[+b.dataset.bairro];if(x)rsVaiBairro(x[0],x[1],x[2])},true);
 document.addEventListener('submit',async function(e){if(!e.target||e.target.id!=='bform')return;e.preventDefault();e.stopImmediatePropagation();var i=document.getElementById('b_q'),q=String(i?i.value:'').trim(),r=document.getElementById('b_r');if(q.length<3){if(r)r.innerHTML='<p class="err">Digite pelo menos 3 letras.</p>';return}
- var cid=S.cll&&S.cll.k!=='eu'&&S.cll.k!=='end'?String(S.cll.n||''):(S.cll&&S.cll.k==='end'?'':'Brasília, DF');if(r)r.innerHTML='<p class="m">Procurando…</p>';
- try{var rr=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&q='+encodeURIComponent(q+(cid?', '+cid:'')),{headers:{'Accept':'application/json'}});var L=rr.ok?await rr.json():[];
+ var cid=S.cll&&S.cll.k!=='eu'&&S.cll.k!=='end'?String(S.cll.n||''):(S.cll?'':'Brasília, DF'),vb='';try{var c0=S.cll&&isFinite(S.cll.lat)?S.cll:(typeof cLL==='function'?cLL():null);if(c0&&isFinite(c0.lat))vb='&viewbox='+(c0.lon-0.7)+','+(c0.lat+0.7)+','+(c0.lon+0.7)+','+(c0.lat-0.7)}catch(_){}if(r)r.innerHTML='<p class="m">Procurando…</p>';
+ try{var rr=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR'+vb+'&q='+encodeURIComponent(q+(cid?', '+cid:'')),{headers:{'Accept':'application/json'}});var L=rr.ok?await rr.json():[];
   if(!L.length){if(r)r.innerHTML='<p class="m">Não achei. Tente escrever com a cidade, ex.: Setor Bueno, Goiânia.</p>';return}
   var x=L[0];rsVaiBairro(q,+x.lat,+x.lon)}catch(_){if(r)r.innerHTML='<p class="m">Não consegui buscar agora. Confira a internet.</p>'}},true);
 /* Tocou num bairro/cidade: fecha o "Ajustar a busca" e leva para o mapa com os lugares dali */
