@@ -1473,6 +1473,23 @@ function tagV(){
   fb.removeAttribute('id');fb.id='flytag';bx.after(fb);return t.innerHTML}catch(_){return h}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fly]');if(!b)return;const a=document.getElementById('tl'),c=document.getElementById('fl');if(a&&c){c.value=a.value;mem.tgPlace=a.value}},true);
 document.addEventListener('change',e=>{const i=e.target;if(!i||(i.id!=='ff'&&i.id!=='ffc'))return;const a=document.getElementById('tl'),c=document.getElementById('fl');if(a&&c){c.value=a.value;mem.tgPlace=a.value;mem.flLoja=a.value}},true);
+/* Na página da loja: colocar encarte, foto, PDF ou lista de preços já dessa loja */
+{const _sv=storeV;storeV=function(s){const h=_sv.apply(this,arguments);try{
+  if(!s||!s.n)return h;mem.flLoja=s.n;
+  const t=document.createElement('template');t.innerHTML=h;const R=t.content;
+  const f=document.createElement('template');f.innerHTML=flyBox();const fb=f.content.firstElementChild;if(!fb)return h;
+  [...fb.children].forEach(c=>{if(c.matches&&c.matches('.box')&&/Buscar pelo link/.test(c.textContent))c.remove()});
+  const ttl=fb.querySelector('b'),dsc=fb.querySelector('.m'),lb=fb.querySelector('label[for=fl]'),dl=fb.querySelector('#hns'),fl=fb.querySelector('#fl');
+  if(ttl)ttl.remove();
+  if(dsc)dsc.textContent='Tire foto do encarte, escolha da galeria ou mande um PDF com os preços (pode ser mais de um arquivo). A IA lê os produtos e preços de '+s.n+'; você confere e publica.';
+  if(fl){fl.readOnly=true;fl.value=s.n}if(dl)dl.remove();
+  fb.removeAttribute('class');fb.id='flystore';
+  const d=document.createElement('details');d.className='box';d.setAttribute('data-k','fst');if(mem.fly||(typeof FLYF!=='undefined'&&FLYF.length)||mem.flyst)d.setAttribute('open','');
+  d.innerHTML='<summary style="font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer">📄 Colocar encarte ou lista de preços desta loja</summary>';d.appendChild(fb);
+  const tg=[...R.querySelectorAll('.box')].find(x=>/Promoções enviadas para esta loja/.test(x.textContent||''));
+  if(tg)tg.parentNode.insertBefore(d,tg);else R.appendChild(d);
+  return t.innerHTML}catch(_){return h}}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-k')==='fst')mem.flyst=d.open?1:0},true);
 let OFIMG='',OFIMGU='',OFTRY={},OFTM=0;
 function thumbOf(b,max){return new Promise(ok=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};im.onerror=()=>ok('');im.src=u})}
 function imgSrc(x){if(x&&typeof x.img==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img))return x.img;if(x&&typeof x.imu==='string'&&/^https:\/\/[^\s"'<>]+$/.test(x.imu))return x.imu;return ''}
