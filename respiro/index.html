@@ -1516,7 +1516,7 @@ function abre(tipo){const l=lg();let n='',e='';try{n=IA_AUTH.nome()||'';e=IA_AUT
   h+=`<button type="button" class="pr-b" data-pp="adm">${tx('adm')}</button>`;
   if(l)h+=`<button type="button" class="pr-b" data-pp="uid">🔑 Código do administrador</button>`}
  if(l)h+=`<button type="button" class="pr-b" data-pp="sair">${tx('sair')}</button>`;
- h+=`<button type="button" class="pr-b" data-pp="fechar">${tx('fechar')}</button>`;
+ h+=`<span class="pr-m" style="text-align:center">Versão do app: 02/12/2026, 09h30</span>`; h+=`<button type="button" class="pr-b" data-pp="fechar">${tx('fechar')}</button>`;
  pop.innerHTML='<div class="pr-box">'+h+'</div>';pop.hidden=false}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('#pr-acc')){e.preventDefault();e.stopImmediatePropagation();if(!lg()){try{IA_AUTH.entrar()}catch(_){}}else abre('conta');return}
