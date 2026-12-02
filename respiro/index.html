@@ -1516,7 +1516,7 @@ function abre(tipo){const l=lg();let n='',e='';try{n=IA_AUTH.nome()||'';e=IA_AUT
   h+=`<button type="button" class="pr-b" data-pp="adm">${tx('adm')}</button>`;
   if(l)h+=`<button type="button" class="pr-b" data-pp="uid">🔑 Código do administrador</button>`}
  if(l)h+=`<button type="button" class="pr-b" data-pp="sair">${tx('sair')}</button>`;
- h+=`<span class="pr-m" style="text-align:center">Versão do app: 02/12/2026, 09h30</span>`; h+=`<button type="button" class="pr-b" data-pp="fechar">${tx('fechar')}</button>`;
+ h+=`<span class="pr-m" style="text-align:center">Versão do app: 02/12/2026, 09h50</span>`; h+=`<button type="button" class="pr-b" data-pp="fechar">${tx('fechar')}</button>`;
  pop.innerHTML='<div class="pr-box">'+h+'</div>';pop.hidden=false}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('#pr-acc')){e.preventDefault();e.stopImmediatePropagation();if(!lg()){try{IA_AUTH.entrar()}catch(_){}}else abre('conta');return}
@@ -1622,7 +1622,7 @@ try{NBADGE({key:'rs',me:()=>UID,posts:()=>posts(),onCom:()=>S.v==='com',dm:()=>d
 /* ===== Explorar: mapa logo na entrada, resto separado ===== */
 (function(){const _e=viewEx;viewEx=function(){const h=_e.apply(this,arguments);try{
  const t=document.createElement('template');t.innerHTML=h;const R=t.content,K=[...R.children];
- const form=R.querySelector('form#endf'),pop=form&&form.closest('.card.pop'),sv=R.querySelector('svg.map'),mapc=sv&&sv.closest('.card');
+ const form=R.querySelector('form#endf'),pop=form&&form.closest('.card.pop'),sv=R.querySelector('svg.map')||R.querySelector('#lmap'),mapc=sv&&sv.closest('.card');
  if(!form||!pop||!mapc||mapc.parentNode!==R||pop.parentNode!==R)return h;
  const grid=K.find(x=>x.classList&&x.classList.contains('grid')),geo=pop.querySelector('[data-act=geo]'),tp0=R.querySelector('[data-tp]'),tp=tp0&&tp0.parentElement;
  const hd=mapc.querySelector('.row.sp'),cnt=hd&&hd.querySelector('b')?hd.querySelector('b').textContent:'',where=hd&&hd.querySelector('.m')?hd.querySelector('.m').textContent:'';
