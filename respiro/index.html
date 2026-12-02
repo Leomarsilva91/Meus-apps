@@ -1639,6 +1639,10 @@ try{NBADGE({key:'rs',me:()=>UID,posts:()=>posts(),onCom:()=>S.v==='com',dm:()=>d
  if(grid){const lh=document.createElement('div');lh.className='rs-lh';lh.innerHTML='<b>Lugares perto de você</b><button class="chip" type="button" data-rslv="1">'+(window.RSLV?'Ver em fila':'Ver lista')+'</button>';grid.classList.toggle('rs-h',!window.RSLV);R.insertBefore(lh,first||null);R.insertBefore(grid,first||null)}
  R.insertBefore(adj,first||null);if(ia)R.insertBefore(ia,first||null);if(hero){hero.classList.add('rs-hero');R.insertBefore(hero,first||null)}
  pop.remove();return t.innerHTML}catch(_){return h}}})();
+/* Tocou num bairro/cidade: fecha o "Ajustar a busca" e leva para o mapa com os lugares dali */
+function rsJump(nome){setTimeout(function(){try{S.op.adj=false}catch(_){}var d=document.querySelector('details.rs-adj');if(d)d.removeAttribute('open');try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){window.scrollTo(0,0)}try{if(nome)toast('Mostrando lugares: '+nome)}catch(_){}},120)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rs-adj [data-c]');if(b)rsJump(b.textContent.trim())});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='cid'&&t.value){var o=t.options[t.selectedIndex];rsJump(o?o.textContent.trim():'')}});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rslv]');if(!b)return;e.preventDefault();e.stopPropagation();window.RSLV=!window.RSLV;render()},true);
 try{render()}catch(_){}
 </script>
