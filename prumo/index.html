@@ -3074,7 +3074,7 @@ function bar(cur){
  if(C.place)C.place(d,m);else m.insertBefore(d,m.firstChild);
  var v=C.view?C.view():m;if(v)v.querySelectorAll('button').forEach(function(b){if(!b.closest('#navbar')&&/^[←‹]\s*Voltar$/.test(b.textContent.trim()))b.remove()});
 }
-function note(){var cur=C.loc();if(last&&!rest&&sig(cur)!==sig(last)){H.push(last);if(H.length>40)H.shift()}last=cur;bar(cur)}
+function note(){var cur=C.loc();if(last&&!rest&&sig(cur)!==sig(last)){H.push(last);if(H.length>40)H.shift()}last=cur;bar(cur);try{window.PRLUGAR&&window.PRLUGAR()}catch(_){}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nb]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
  var to;if(b.dataset.nb==='back'){to=H.pop()||C.rootLoc}else{H.length=0;to=C.rootLoc}
  rest=true;try{C.apply(to)}finally{rest=false}try{window.scrollTo(0,0)}catch(_){}},true);
@@ -4089,7 +4089,7 @@ function lugar(){const nav=document.getElementById('navbar'),hd=document.querySe
  else if(hd){if(box.parentNode!==hd){hd.appendChild(box);box.classList.remove('nv')}}
  const a=document.getElementById('pr-acc'),l=lg();if(a){a.setAttribute('aria-label',l?'Minha conta':'Entrar na conta');a.title=l?'Minha conta':'Entrar na conta';const t=document.getElementById('pr-acl');if(t)t.style.display=l?'none':''}
  document.body.classList.toggle('pr-in',l)}
-setInterval(lugar,300);lugar();
+window.PRLUGAR=lugar;setInterval(lugar,300);lugar();
 function nomeEmail(){let n='',e='';try{n=IA_AUTH.nome()||'';e=IA_AUTH.email()||''}catch(_){}return [String(n),String(e)]}
 function abreMenu(){const [n,e]=nomeEmail();const esc2=x=>x.replace(/[<>"&]/g,'');
  menu.innerHTML=`<div style="display:grid;gap:2px"><b style="font-size:16px">${esc2(n)||'Minha conta'}</b>${e?`<span class="muted small" style="word-break:break-all">${esc2(e)}</span>`:''}<span class="muted small">✓ Seus dados ficam salvos na conta</span></div><button type="button" class="btn ghost sm" data-cfg="abrir" data-pm="1">⚙️ Configurações</button><button type="button" class="btn ghost sm" data-pm="sair">Sair da conta</button><button type="button" class="btn ghost sm" data-pm="fechar">Fechar</button>`;menu.hidden=false}
