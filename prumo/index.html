@@ -367,6 +367,18 @@ body.kid #xapps{display:none!important}
 .fbadm .fbrow button[aria-pressed=true]{background:var(--fb-acc,#333);border-color:var(--fb-acc,#333);color:var(--fb-on,#fff)}
 .fblink{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:12px 14px;border-radius:16px;border:1.5px dashed var(--fb-acc,#333);background:transparent;color:inherit;font-family:inherit;font-size:15px;cursor:pointer;box-sizing:border-box}
 .fblink .fbi{font-size:24px;flex:none}.fblink .fbx2{flex:1;min-width:0}.fblink .fbar{flex:none;font-size:24px;color:var(--fb-acc,#333)}
+
+.ig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ig .entry,.ig .entry.meta{padding:12px;gap:8px;border-radius:18px;align-content:space-between;min-height:124px}
+.ig .entry h2,.ig .entry.meta h2{font-size:16px;line-height:1.1;padding-right:0!important}
+.ig .entry .sub,.ig .entry .blob,.ig .entry .bar{display:none}
+.ig .entry .in{padding:8px 10px;gap:2px}
+.ig .entry .num{font-size:12.5px;line-height:1.25}.ig .entry .num b{font-size:17px;display:block}
+.ig .entry .small{font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ig .entry>div[style*="flex"]{gap:8px!important}.ig .entry>div[style*="flex"]>span{padding:5px!important;border-radius:10px!important}.ig .entry>div[style*="flex"] svg{width:22px;height:22px}
+.entry.vis{padding:10px 14px;gap:4px;margin-top:2px}.entry.vis h2{font-size:15px;padding-right:44px}.entry.vis .sub{display:none}
+.fz{padding:10px 12px!important;gap:6px!important}.fz>.small,.fz>.muted{display:none}
+.ig-vis{padding:12px 14px!important}.ig-vis p:first-of-type{display:none}.ig-hi{padding:0!important}.ig-hi p{display:none}.ig-hi h2{font-size:22px}.ig-todo{padding:12px 14px!important;gap:4px!important}.ig-todo h3{font-size:13px}.ig-todo .item .muted{display:none}.ig-todo .item b{font-size:15px}.ig-more{margin-top:6px}.ig-more>summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14px;cursor:pointer;color:var(--meta,#4B36B0)}
 </style>
 <body>
 <div class="wrap">
@@ -4242,5 +4254,18 @@ document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='f-aval')retu
   if(!(p.parc>0))p.parc=Math.max(0,(p.tot-p.ent)/p.n);d.props=d.props||[];d.props.push(p);if(d.props.length>8)d.props.shift();save();render(true);
   setTimeout(()=>{const w=document.getElementById('f-aval-w');if(w)w.scrollIntoView({behavior:'smooth',block:'end'})},60)},true);
 })();
+
+/* ===== Início compacto: blocos 2 por linha, tudo numa tela ===== */
+const _viN=VIEWS.inicio;VIEWS.inicio=function(){const h=_viN();try{
+  const t=document.createElement('template');t.innerHTML=h;const R=t.content,K=[...R.children];
+  const ents=K.filter(x=>x.matches&&x.matches('button.entry'));if(!ents.length)return h;
+  const vis=ents.find(e=>e.classList.contains('vis')),tiles=ents.filter(e=>e!==vis);if(!tiles.length)return h;
+  K.forEach(x=>{if(!(x.matches&&x.matches('.card')))return;if(x.querySelector('[data-fzx]'))x.classList.add('fz');else if(/visitante/i.test(x.textContent)&&x.textContent.length<400)x.classList.add('ig-vis');else if(/^\s*Oi\b/.test(x.textContent)&&x.textContent.length<120)x.classList.add('ig-hi')});
+  const grid=document.createElement('div');grid.className='ig';R.insertBefore(grid,tiles[0]);tiles.forEach(e=>grid.appendChild(e));
+  const todo=K.find(x=>x.matches&&x.matches('.card')&&/O que fazer agora/.test((x.querySelector('h3')||{}).textContent||''));
+  if(todo){const its=[...todo.querySelectorAll('.list>.item')];if(its.length>1){const lst=todo.querySelector('.list'),d=document.createElement('details');d.className='ig-more';d.innerHTML='<summary>Ver mais ('+(its.length-1)+')</summary>';its.slice(1).forEach(x=>d.appendChild(x));lst.appendChild(d)}todo.classList.add('ig-todo');grid.after(todo)}
+  if(vis){const box=vis.nextElementSibling&&vis.nextElementSibling.hasAttribute('data-visbox')?vis.nextElementSibling:null;(todo||grid).after(vis);if(box)vis.after(box)}
+  return t.innerHTML}catch(_){return h}};
+try{render(true)}catch(_){}
 </script>
 </body></html>
