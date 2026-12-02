@@ -1460,7 +1460,7 @@ document.addEventListener('click',async function(e){var b=e.target.closest&&e.ta
 .pr-hb:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .pr-hb .pr-ok{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#1c9a5e;border:2px solid #fff;display:none}
 body.pr-in .pr-hb .pr-ok{display:block}
-body.pr-in #ia-admlink{display:none!important}
+body.pr-in #ia-admlink{display:none!important}.rs-lang{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 4px}
 #pr-pop{position:fixed;z-index:2147483000;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(env(safe-area-inset-top,0px) + 56px) 10px 10px}
 #pr-pop[hidden]{display:none}
 #pr-pop .pr-box{background:#fff;color:#111;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px;display:grid;gap:8px;width:min(320px,100%);max-height:80vh;overflow:auto;font:15px system-ui,sans-serif}
@@ -1513,7 +1513,8 @@ function abre(tipo){const l=lg();let n='',e='';try{n=IA_AUTH.nome()||'';e=IA_AUT
   if(document.getElementById('ia-introlink'))h+=`<button type="button" class="pr-b" data-pp="como">${tx('como')}</button>`;
   if(document.querySelector('[data-lsmem]'))h+=`<button type="button" class="pr-b" data-pp="mem">${tx('mem')}</button>`;
   h+=`<button type="button" class="pr-b" data-pp="bak">💾 Baixar cópia de segurança</button><button type="button" class="pr-b" data-pp="res">📂 Restaurar cópia de segurança</button>`;
-  h+=`<button type="button" class="pr-b" data-pp="adm">${tx('adm')}</button>`}
+  h+=`<button type="button" class="pr-b" data-pp="adm">${tx('adm')}</button>`;
+  if(l)h+=`<button type="button" class="pr-b" data-pp="uid">🔑 Código do administrador</button>`}
  if(l)h+=`<button type="button" class="pr-b" data-pp="sair">${tx('sair')}</button>`;
  h+=`<button type="button" class="pr-b" data-pp="fechar">${tx('fechar')}</button>`;
  pop.innerHTML='<div class="pr-box">'+h+'</div>';pop.hidden=false}
@@ -1522,7 +1523,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('#pr-gear')){e.preventDefault();e.stopImmediatePropagation();abre('cfg');return}
  const b=t.closest('[data-pp]');if(b){e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.pp;pop.hidden=true;
   if(k==='entrar'){try{IA_AUTH.entrar()}catch(_){}}else if(k==='sair'){try{IA_AUTH.sair()}catch(_){}}
-  else if(k==='goo')clk('[data-iagoogle]');else if(k==='como')clk('#ia-introlink');else if(k==='mem')clk('[data-lsmem]');else if(k==='bak')bkp();else if(k==='res')bkr();else if(k==='adm'){if(!clk('#ia-admlink a[href="#admin"]'))location.hash='#admin'}
+  else if(k==='goo')clk('[data-iagoogle]');else if(k==='como')clk('#ia-introlink');else if(k==='mem')clk('[data-lsmem]');else if(k==='bak')bkp();else if(k==='res')bkr();else if(k==='adm'){if(!clk('#ia-admlink a[href="#admin"]'))location.hash='#admin'}else if(k==='uid'){if(!clk('#ia-uidchip'))bmsg('Primeiro toque em Administrador e digite a senha. Depois volte aqui e toque neste botão de novo.')}
   return}
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
@@ -1635,7 +1636,7 @@ try{NBADGE({key:'rs',me:()=>UID,posts:()=>posts(),onCom:()=>S.v==='com',dm:()=>d
  const first=K.find(x=>x!==pop&&x!==mapc&&x!==grid&&x.parentNode===R);
  [...pop.children].forEach(c=>{if(c!==tp)body.appendChild(c)});
  const ia=R.querySelector('#iaex'),hero=R.querySelector('details.hero');
- R.insertBefore(top,first||null);if(tp)R.insertBefore(tp,first||null);R.insertBefore(mapc,first||null);
+ R.insertBefore(top,first||null);try{const lgb=R.querySelector('[data-lang]'),lr=lgb&&lgb.parentElement;if(lr&&lr!==R){lr.classList.add('rs-lang');R.insertBefore(lr,top)}}catch(_){}if(tp)R.insertBefore(tp,first||null);R.insertBefore(mapc,first||null);
  if(grid){const lh=document.createElement('div');lh.className='rs-lh';lh.innerHTML='<b>Lugares perto de você</b><button class="chip" type="button" data-rslv="1">'+(window.RSLV?'Ver em fila':'Ver lista')+'</button>';grid.classList.toggle('rs-h',!window.RSLV);R.insertBefore(lh,first||null);R.insertBefore(grid,first||null)}
  R.insertBefore(adj,first||null);if(ia)R.insertBefore(ia,first||null);if(hero){hero.classList.add('rs-hero');R.insertBefore(hero,first||null)}
  pop.remove();return t.innerHTML}catch(_){return h}}})();
