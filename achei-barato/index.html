@@ -2124,7 +2124,7 @@ document.addEventListener('click',e=>{
   if(D.gdk!==undefined){mem.gdk=D.gdk;return render()}
   if(D.gdx){mem.gdk=null;return render()}
   if(D.pco!==undefined){mem.pco=mem.pco||{};mem.pco[D.pco]=D.pcur!=='1';return render()}
-  if(D.bx!==undefined){mem.bxo=mem.bxo||{};mem.bxo[D.bx]=!mem.bxo[D.bx];return render()}
+  if(D.bx!==undefined){mem.bxo=mem.bxo||{};const op=!mem.bxo[D.bx];mem.bxo[D.bx]=op;const body=t.parentElement&&t.parentElement.lastElementChild,sg=t.lastElementChild;if(body&&body!==t&&sg&&sg!==t.firstElementChild){body.hidden=!op;t.setAttribute('aria-expanded',op);sg.textContent=op?'−':'+';return}return render()}
   if(D.ladd){const t=(($('#la')||{}).value||'').trim();mem.la='';mem.lam='';if(!t){mem.lam='Digite o produto, por exemplo 2 café.';return render()}
     const r=parseList(t),ids=Object.keys(r.got);if(!ids.length){mem.la=t;mem.lam='Não reconheci esse produto. Use um nome simples, como arroz, leite ou café.';return render()}
     ids.forEach(id=>{list[id]=(list[id]||0)+r.got[id]});save();mem.lam='Adicionado: '+ids.map(id=>{const i=I.find(x=>x.id===id);return (r.got[id]>1?r.got[id]+'× ':'')+(i?i.n:id)}).join(', ')+'.'+(r.miss.length?' Não achei: '+esc(r.miss.join(', '))+'.':'');return render()}
