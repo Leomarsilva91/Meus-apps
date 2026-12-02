@@ -116,6 +116,12 @@ svg.map .pin{cursor:pointer}svg.map .pin:focus-visible{outline:none}svg.map .pin
 .fbhd{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer}
 .muted{color:var(--muted)}.fbcard textarea,.fbadm textarea{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);width:100%;font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.rs-top{display:grid;gap:8px}.rs-top form label{font-size:13px}.rs-loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.rs-chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:2px 0 6px;-webkit-overflow-scrolling:touch}.rs-chips .chip{flex:0 0 auto;white-space:nowrap}
+.rs-lh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grid.rs-h{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}.grid.rs-h>*{flex:0 0 min(260px,80%);scroll-snap-align:start}
+.rs-adj>summary{min-height:48px;font-weight:800}.hero2.rs-hero{order:0}
 </style>
 <div class="top"><button class="fb" id="bk" type="button" aria-label="Voltar uma tela">← Voltar</button><span class="ttl"><img class="tlogo" src="logo.svg" width="22" height="22" alt="" aria-hidden="true" style="border-radius:7px;flex:none;vertical-align:middle"><span id="tt">Respiro</span></span><button class="fb" id="hm" type="button" aria-label="Ir para o início">⌂ Início</button></div>
 <div class="wrap" id="pr-nm"><span>Respiro</span></div><div class="wrap" id="app"></div>
@@ -616,7 +622,7 @@ async function initDb(){let cl=null;try{cl=typeof claude!=='undefined'?claude:nu
   if(UID)tkInit();if(ADM)DB.collection('vis').onSnapshot(sn=>{visAll=sn.docs.map(d=>d.data());visLoaded=true;if(S.v==='adm')refresh()},()=>{visLoaded=true});
   DB.doc('config/com').onSnapshot(d=>{comOn=d.exists?d.data().on!==false:true;cobOn=d.exists?d.data().cob===true:false;refresh()},()=>{})}catch(_){comFail=true}
  render()}
-const gban=()=>AR&&!UID?`<div class="card" style="background:var(--soft)"><b>Você está como visitante</b><p class="m">Dá para explorar o mapa e os lugares e mandar sugestão ou crítica. Favoritos, comunidade, avaliações, grupos e cadastro de lugar pedem login.</p></div>`:'';
+const gban=()=>AR&&!UID?`<div class="card" style="background:var(--soft);padding:10px 14px;gap:2px"><b>Você está como visitante</b><p class="m" style="margin:0">Explore à vontade. Favoritos, comunidade e cadastro pedem login: toque no 👤 no topo.</p></div>`:'';
 let LINKG=(()=>{try{return(new URLSearchParams(location.search).get('grupo')||'').replace(/[^\w-]/g,'').slice(0,40)}catch(_){return ''}})();
 function render(){if(LINKG&&gById(LINKG)){S.hist.push(S.v+'|'+(S.id||''));S.v='grp';S.id=LINKG;LINKG='';try{history.replaceState(null,'',location.pathname)}catch(_){}}const v=S.v;$('#tt').textContent=TITLES[v]||'Respiro';$('#bk').disabled=!S.hist.length&&v==='ex';
  $('#nav').innerHTML=[['ex','Explorar'],['com','Comunidade'],['mtr','Trilhas'],['fav','Favoritos'],['cad','Cadastre'],...(ADM?[['adm','Painel']]:[])].map(([k,l])=>`<button data-go="${k}" ${(v===k||(v==='det'&&k==='ex')||((v==='trl'||v==='trv'||v==='trs')&&k==='mtr')||(v==='grp'&&k==='com')||(v==='prf'&&k==='com')||(v==='dm'&&k==='com')||(v==='env'&&k==='com'))?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</button>`).join('');
@@ -1611,5 +1617,29 @@ try{NBADGE({key:'rs',me:()=>UID,posts:()=>posts(),onCom:()=>S.v==='com',dm:()=>d
   var d=f.closest('details');if(d)d.open=true;i.value=q;try{i.dispatchEvent(new Event('input',{bubbles:true}))}catch(_){}
   try{f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}catch(_){}
   setTimeout(function(){try{f.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}},300)})()})();
+
+/* ===== Explorar: mapa logo na entrada, resto separado ===== */
+(function(){const _e=viewEx;viewEx=function(){const h=_e.apply(this,arguments);try{
+ const t=document.createElement('template');t.innerHTML=h;const R=t.content,K=[...R.children];
+ const form=R.querySelector('form#endf'),pop=form&&form.closest('.card.pop'),sv=R.querySelector('svg.map'),mapc=sv&&sv.closest('.card');
+ if(!form||!pop||!mapc||mapc.parentNode!==R||pop.parentNode!==R)return h;
+ const grid=K.find(x=>x.classList&&x.classList.contains('grid')),geo=pop.querySelector('[data-act=geo]'),tp0=R.querySelector('[data-tp]'),tp=tp0&&tp0.parentElement;
+ const hd=mapc.querySelector('.row.sp'),cnt=hd&&hd.querySelector('b')?hd.querySelector('b').textContent:'',where=hd&&hd.querySelector('.m')?hd.querySelector('.m').textContent:'';
+ const top=document.createElement('div');top.className='rs-top';
+ const loc=document.createElement('div');loc.className='rs-loc';loc.innerHTML='<span class="m" role="status">📍 <b></b></span>';loc.querySelector('b').textContent=(where||'')+(cnt?' · '+cnt:'');
+ const gr=geo&&geo.parentElement;if(geo)loc.appendChild(geo);if(gr&&gr!==pop&&!gr.querySelector('[data-act]'))gr.remove();
+ top.appendChild(form);top.appendChild(loc);
+ const adj=document.createElement('details');adj.className='card rs-adj';adj.setAttribute('data-k','adj');try{if(typeof op==='function'&&op('adj',false))adj.setAttribute('open','')}catch(_){}
+ adj.innerHTML='<summary>Ajustar a busca</summary><div class="dbody"></div>';const body=adj.querySelector('.dbody');
+ if(tp)tp.classList.add('rs-chips');
+ const first=K.find(x=>x!==pop&&x!==mapc&&x!==grid&&x.parentNode===R);
+ [...pop.children].forEach(c=>{if(c!==tp)body.appendChild(c)});
+ const ia=R.querySelector('#iaex'),hero=R.querySelector('details.hero');
+ R.insertBefore(top,first||null);if(tp)R.insertBefore(tp,first||null);R.insertBefore(mapc,first||null);
+ if(grid){const lh=document.createElement('div');lh.className='rs-lh';lh.innerHTML='<b>Lugares perto de você</b><button class="chip" type="button" data-rslv="1">'+(window.RSLV?'Ver em fila':'Ver lista')+'</button>';grid.classList.toggle('rs-h',!window.RSLV);R.insertBefore(lh,first||null);R.insertBefore(grid,first||null)}
+ R.insertBefore(adj,first||null);if(ia)R.insertBefore(ia,first||null);if(hero){hero.classList.add('rs-hero');R.insertBefore(hero,first||null)}
+ pop.remove();return t.innerHTML}catch(_){return h}}})();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rslv]');if(!b)return;e.preventDefault();e.stopPropagation();window.RSLV=!window.RSLV;render()},true);
+try{render()}catch(_){}
 </script>
 </body></html>
