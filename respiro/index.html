@@ -1516,7 +1516,7 @@ function abre(tipo){const l=lg();let n='',e='';try{n=IA_AUTH.nome()||'';e=IA_AUT
   h+=`<button type="button" class="pr-b" data-pp="adm">${tx('adm')}</button>`;
   if(l)h+=`<button type="button" class="pr-b" data-pp="uid">🔑 Código do administrador</button>`}
  if(l)h+=`<button type="button" class="pr-b" data-pp="sair">${tx('sair')}</button>`;
- h+=`<span class="pr-m" style="text-align:center">Versão do app: 02/12/2026, 09h50</span>`; h+=`<button type="button" class="pr-b" data-pp="fechar">${tx('fechar')}</button>`;
+ h+=`<span class="pr-m" style="text-align:center">Versão do app: 02/12/2026, 10h00</span>`; h+=`<button type="button" class="pr-b" data-pp="fechar">${tx('fechar')}</button>`;
  pop.innerHTML='<div class="pr-box">'+h+'</div>';pop.hidden=false}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('#pr-acc')){e.preventDefault();e.stopImmediatePropagation();if(!lg()){try{IA_AUTH.entrar()}catch(_){}}else abre('conta');return}
@@ -1641,7 +1641,8 @@ try{NBADGE({key:'rs',me:()=>UID,posts:()=>posts(),onCom:()=>S.v==='com',dm:()=>d
  const ia=R.querySelector('#iaex'),hero=R.querySelector('details.hero');
  R.insertBefore(top,first||null);try{const lgb=R.querySelector('[data-lang]'),lr=lgb&&lgb.parentElement;if(lr&&lr!==R){lr.classList.add('rs-lang');R.insertBefore(lr,top)}}catch(_){}if(tp)R.insertBefore(tp,first||null);R.insertBefore(mapc,first||null);
  if(grid){const lh=document.createElement('div');lh.className='rs-lh';lh.innerHTML='<b>Lugares perto de você</b><button class="chip" type="button" data-rslv="1">'+(window.RSLV?'Ver em fila':'Ver lista')+'</button>';grid.classList.toggle('rs-h',!window.RSLV);R.insertBefore(lh,first||null);R.insertBefore(grid,first||null)}
- R.insertBefore(adj,first||null);if(ia)R.insertBefore(ia,first||null);if(hero){hero.classList.add('rs-hero');R.insertBefore(hero,first||null)}
+ R.insertBefore(adj,first||null);if(ia)R.insertBefore(ia,first||null);if(hero){hero.classList.add('rs-hero');hero.removeAttribute('open');R.insertBefore(hero,R.firstChild)}
+ try{const ad=[...R.children].find(x=>x!==hero&&x!==adj&&x!==ia&&/Ofertas para você/.test((x.textContent||'').slice(0,80))&&!x.querySelector('[data-bairro],form#endf'));if(ad){const ref=ia?ia.nextSibling:adj.nextSibling;R.insertBefore(ad,ref)}}catch(_){}
  pop.remove();return t.innerHTML}catch(_){return h}}})();
 window.RS_BAIRROS=[['Asa Norte',-15.762,-47.883],['Asa Sul',-15.8186,-47.9],['Sudoeste',-15.796,-47.925],['Cruzeiro',-15.79,-47.933],['Lago Norte',-15.733,-47.857],['Águas Claras',-15.839,-48.027],['Guará',-15.833,-47.981],['Vicente Pires',-15.81,-48.027],['Ceilândia',-15.819,-48.107],['Samambaia',-15.878,-48.087],['Riacho Fundo',-15.883,-48.011],['Recanto das Emas',-15.91,-48.065],['Park Way',-15.9,-47.96],['Jardim Botânico',-15.87,-47.8],['Paranoá',-15.774,-47.78],['São Sebastião',-15.902,-47.77],['Santa Maria',-16.016,-47.989],['Brazlândia',-15.67,-48.2]];
 function rsVaiBairro(n,lat,lon){S.cll={k:'end',n:n,lat:lat,lon:lon};S.cx=null;S.br=false;S.endr='';if(S.rad>20)S.rad=20;render();rsJump(n)}
