@@ -70,7 +70,7 @@ const SALAS=[
  {id:'leis',e:'⚖️',n:'Leis e justiça',d:'Reformas, decisões dos tribunais e direitos.'},
  {id:'livre',e:'💬',n:'Conversa livre',d:'Qualquer assunto, respeitando as regras.'}];
 const COLS=['agsl','agpo','agrx','agdn','agjv'];
-let DB=null,UID=null,M={},ALL={},S={v:'home',sala:'',post:'',q:'',ord:'novo'},PEND=null,HIST=[];
+let DB=null,UID=null,ISADM=false,MOD=[],M={},ALL={},S={v:'home',sala:'',post:'',q:'',ord:'novo'},PEND=null,HIST=[];
 COLS.forEach(c=>{M[c]=lsg('ag_'+c,[]);ALL[c]=M[c].slice()});
 const apelido=()=>lsg('ag_ap','')||'';
 function apOk(a){a=String(a||'').trim();return a.length>=3&&a.length<=24&&/^[\p{L}\p{N} ._-]+$/u.test(a)}
@@ -86,17 +86,23 @@ async function carregar(){
   if(DB){try{const sn=await DB.collection(c).get();sn.forEach(d=>{((d.data()||{}).itens||[]).forEach(x=>{if(x&&x.id)L.push(Object.assign({},x,{ow:x.ow||d.id}))})})}catch(e){}}
   const ids=new Set(L.map(x=>x.id+'|'+(x.ow||'')));M[c].forEach(m=>{const o=Object.assign({},m,{ow:m.ow||uid()});if(!ids.has(o.id+'|'+o.ow))L.push(o)});
   ALL[c]=L}
- render()}
+ try{if(DB){const d=await DB.collection('config').doc('mod').get();MOD=d.exists?((d.data()||{}).itens||[]):[]}}catch(e){}
+ await chkAdm();render()}
+async function chkAdm(){ISADM=false;try{const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u||u.isAnonymous)return;
+  const em=String(u.email||'').toLowerCase();if(['leomargoncalvesdasilva@gmail.com','leomargoncalves@mpf.mp.br','leomargoncalves25@gmail.com','leomargoncalves25@yahoo.com'].includes(em)){ISADM=true;return}
+  const d=await firebase.firestore().collection('admins').doc(u.uid).get();if(d.exists)ISADM=true}catch(e){}}
+function salvarMod(){if(DB&&ISADM){try{DB.collection('config').doc('mod').set({itens:MOD.slice(-2000)}).then(()=>{},()=>toast('Não consegui gravar agora. Tente de novo.'))}catch(e){}}}
 function salvar(c){lss('ag_'+c,M[c]);
  if(DB&&UID){try{DB.collection(c).doc(UID).set({itens:M[c].slice(-400)}).catch(()=>{})}catch(e){}}
  const o=uid();ALL[c]=ALL[c].filter(x=>(x.ow||'')!==o).concat(M[c].map(m=>Object.assign({},m,{ow:o})))}
 /* ---- regras de exibição ---- */
 function votos(id){const L=ALL.agjv.filter(v=>v.id===id);return{k:L.filter(v=>v.v==='k').length,r:L.filter(v=>v.v==='r').length}}
-function removido(p){const v=votos(p.id);return v.r>=3&&v.r>v.k}
-function mantido(p){const v=votos(p.id);return v.k>=3&&v.k>v.r}
+const modv=id=>{const m=MOD.filter(x=>x.id===id).pop();return m?m.v:''};
+function removido(p){const m=modv(p.id);if(m==='r')return true;if(m==='k')return false;const v=votos(p.id);return v.r>=3&&v.r>v.k}
+function mantido(p){const m=modv(p.id);if(m)return m==='k';const v=votos(p.id);return v.k>=3&&v.k>v.r}
 const dens=id=>ALL.agdn.filter(d=>d.id===id);
 const posts=()=>ALL.agpo.filter(p=>!removido(p));
-const salasUser=()=>ALL.agsl;
+const salasUser=()=>ALL.agsl.filter(s=>modv(s.id)!=='r');
 const todasSalas=()=>SALAS.map(s=>({id:s.id,e:s.e,n:s.n,d:s.d})).concat(salasUser().map(s=>({id:s.id,e:'💬',n:s.nome,d:s.desc||'Sala criada por um usuário.',user:1})));
 const salaDe=id=>todasSalas().find(s=>s.id===id)||{id,e:'💬',n:'Sala',d:''};
 const topicos=sala=>posts().filter(p=>!p.re&&(!sala||p.sala===sala));
@@ -124,7 +130,7 @@ function vHome(){titulo('Ágora');
  <div class="row sp"><h2 style="margin:0;font:700 18px var(--fd)">Tópicos recentes</h2></div>
  ${ordBar()}
  <div style="display:grid;gap:8px">${ordena(topicos()).slice(0,20).map(p=>topLi(p,1)).join('')||'<div class="card"><span class="muted">Ainda não há tópicos. Abra uma sala e comece o primeiro.</span></div>'}</div>
- <div class="row"><button class="chip" data-act="juri">⚖️ Júri popular</button><button class="chip" data-act="minhas">📝 Meus tópicos</button><button class="chip" data-act="regras">📜 Regras</button></div>
+ <div class="row"><button class="chip" data-act="juri">⚖️ Júri popular</button><button class="chip" data-act="minhas">📝 Meus tópicos</button><button class="chip" data-act="regras">📜 Regras</button>${ISADM?'<button class="chip" data-act="adm">🛡️ Administração</button>':''}</div>
  </main>`}
 function vSala(){const s=salaDe(S.sala);titulo(s.n);const L=ordena(topicos(s.id));
  return `<main><div class="card"><h2>${s.e} ${esc(s.n)}</h2><span class="muted">${esc(s.d)}</span><div class="row"><button class="btn acc" data-act="novo">+ Novo tópico</button></div></div>${ordBar()}
@@ -170,7 +176,18 @@ function vRegras(){titulo('Regras e ajuda');
  <div class="row"><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="../termos.html">Termos de uso e privacidade</a></div>
  <label>Seu apelido<input id="ap" type="text" maxlength="24" value="${esc(apelido())}" placeholder="3 a 24 letras ou números"></label>
  <div class="row"><button class="btn" data-act="gravarap">Salvar apelido</button><button class="btn ghost" data-act="voltar">Fechar</button></div></main>`}
-const V={home:vHome,sala:vSala,post:vPost,novo:vNovo,novasala:vNovaSala,minhas:vMinhas,juri:vJuri,regras:vRegras};
+function vAdm(){titulo('Administração');if(!ISADM){S.v='home';return vHome()}
+ const den=[...new Set(ALL.agdn.map(d=>d.id))].map(id=>ALL.agpo.find(x=>x.id===id)).filter(p=>p&&!modv(p.id)&&!removido(p)),
+ rem=MOD.filter(m=>m.v==='r').map(m=>m.id).filter((x,i,a)=>a.indexOf(x)===i),
+ rec=ALL.agpo.filter(p=>!removido(p)).sort((a,b)=>b.at-a.at).slice(0,25),
+ card=(p,bt)=>`<div class="card"><span class="tag">${esc(salaDe(p.sala).e+' '+salaDe(p.sala).n)}</span>${p.re?'<b>Resposta</b>':`<b>${esc(p.t)}</b>`}<div class="txt">${esc(String(p.x).slice(0,400))}</div><span class="muted small">${esc(p.ap||'Anônimo')} · ${ago(p.at)}${dens(p.id).length?' · '+dens(p.id).length+' denúncia(s): '+esc([...new Set(dens(p.id).map(d=>d.m))].join(', ')):''}</span><div class="row">${bt}</div></div>`;
+ return `<main><div class="card"><h2>🛡️ Administração</h2><span class="muted">Suas decisões valem mais que o júri e podem ser desfeitas. Só administradores veem esta tela.</span></div>
+ <h3 style="margin:4px 0 0;font:700 17px var(--fd)">Denunciados (${den.length})</h3>
+ ${den.map(p=>card(p,`<button class="btn bad" data-adm="r|${esc(p.id)}">Remover</button><button class="btn" data-adm="k|${esc(p.id)}">Manter</button><button class="chip" data-top="${esc(p.re||p.id)}">Abrir</button>`)).join('')||'<div class="card"><span class="muted">Nenhuma denúncia pendente.</span></div>'}
+ <details class="fold"><summary>Últimos conteúdos (${rec.length})</summary><div>${rec.map(p=>card(p,`<button class="btn bad" data-adm="r|${esc(p.id)}">Remover</button><button class="chip" data-top="${esc(p.re||p.id)}">Abrir</button>`)).join('')}</div></details>
+ <details class="fold"><summary>Removidos (${rem.length})</summary><div>${rem.map(id=>{const p=ALL.agpo.find(x=>x.id===id),s=ALL.agsl.find(x=>x.id===id);return `<div class="card"><b>${esc(p?(p.re?'Resposta: '+String(p.x).slice(0,80):p.t):s?'Sala: '+s.nome:id)}</b><div class="row"><button class="chip" data-adm="u|${esc(id)}">Restaurar</button></div></div>`}).join('')||'<span class="muted">Nada removido.</span>'}</div></details>
+ <details class="fold"><summary>Salas criadas por usuários (${ALL.agsl.length})</summary><div>${ALL.agsl.map(s=>`<div class="card"><b>${esc(s.nome)}</b><span class="muted small">${esc(s.desc||'')}${modv(s.id)==='r'?' · REMOVIDA':''}</span><div class="row">${modv(s.id)==='r'?`<button class="chip" data-adm="u|${esc(s.id)}">Restaurar</button>`:`<button class="btn bad" data-adm="r|${esc(s.id)}">Remover sala</button>`}</div></div>`).join('')||'<span class="muted">Nenhuma sala criada ainda.</span>'}</div></details></main>`}
+const V={adm:vAdm,home:vHome,sala:vSala,post:vPost,novo:vNovo,novasala:vNovaSala,minhas:vMinhas,juri:vJuri,regras:vRegras};
 function render(){const f=V[S.v]||vHome;const a=$('#app');const q=document.activeElement&&document.activeElement.id==='bq';
  a.innerHTML=f();if(q){const e=$('#bq');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}}
 function ir(v,x){HIST.push({v:S.v,sala:S.sala,post:S.post});Object.assign(S,{v},x||{});render();window.scrollTo(0,0)}
@@ -198,6 +215,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(d.apagar){if(!confirm('Apagar este conteúdo?'))return;const id=d.apagar;M.agpo=M.agpo.filter(p=>p.id!==id&&p.re!==id);salvar('agpo');if(S.v==='post'&&S.post===id)return voltar();return render()}
  if(d.resp){if(!exigeLogin()||!exigeApelido(b))return;const t=(($('#rt')||{}).value||'').trim();if(t.length<2)return toast('Escreva a resposta.');if(!ritmo())return;
   const pai=ALL.agpo.find(x=>x.id===d.resp);return idade18(()=>{publicar({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),re:d.resp,sala:pai?pai.sala:'',x:t.slice(0,2000),ap:apelido(),at:Date.now()});toast('Resposta publicada.');render()})}
+ if(d.adm){if(!ISADM)return;const[v,id]=d.adm.split('|');if(v==='r'&&!confirm('Remover este conteúdo do Ágora?'))return;MOD=MOD.filter(m=>m.id!==id);if(v!=='u')MOD.push({id,v,at:Date.now()});salvarMod();toast(v==='r'?'Removido.':v==='k'?'Mantido.':'Restaurado.');return render()}
  if(d.jv){const[v,id]=d.jv.split('|');if(!exigeLogin())return;if(!M.agjv.some(x=>x.id===id)){M.agjv.push({id,v,at:Date.now()});salvar('agjv')}toast('Voto registrado.');return render()}
  const a=d.act;if(!a)return;
  if(a==='voltar'){$('#mdl').innerHTML='';return voltar()}
@@ -205,6 +223,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a==='regras')return ir('regras');
  if(a==='juri')return ir('juri');
  if(a==='minhas')return ir('minhas');
+ if(a==='adm'){if(!ISADM)return;return ir('adm')}
  if(a==='novo'){if(!exigeLogin())return;return ir('novo')}
  if(a==='novasala'){if(!exigeLogin())return;return ir('novasala')}
  if(a==='fecharm'){$('#mdl').innerHTML='';return}
