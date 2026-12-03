@@ -116,7 +116,7 @@ function vHome(){titulo('Ágora');
  const q=norm(S.q),achados=q?topicos().filter(p=>norm(p.t+' '+p.x).includes(q)):[];
  const cont=s=>topicos(s.id).length;
  return `<main>
- <div class="card"><h2>Debata política e economia sem briga pessoal</h2><p class="muted" style="margin:0">Um espaço neutro, do Brasil e do mundo. Você usa apelido, cria as salas que quiser e os próprios usuários moderam por júri sorteado.</p>${barra()}</div>
+ <div class="card"><h2>Debata política e economia sem briga pessoal</h2><p class="muted" style="margin:0">Um espaço neutro, do Brasil e do mundo. Você usa apelido, cria as salas que quiser e os próprios usuários moderam por júri sorteado.</p><details class="fold"><summary>Apelido e privacidade</summary><div><span>Aqui você usa apelido. O Ágora não mostra seu nome nem seu endereço. Mas ele não esconde nem ajuda crime: se houver crime, será comunicado às autoridades.</span></div></details></div>
  <label class="sr" for="bq">Buscar tópicos</label><input id="bq" type="text" placeholder="Buscar nos tópicos…" value="${esc(S.q)}" autocomplete="off">
  ${q?`<div class="card"><h3>${achados.length} resultado${achados.length===1?'':'s'}</h3>${achados.length?achados.map(p=>topLi(p,1)).join(''):'<span class="muted">Nada encontrado. Que tal abrir um tópico novo?</span>'}</div>`:''}
  <div class="row sp"><h2 style="margin:0;font:700 18px var(--fd)">Salas</h2><button class="btn acc" data-act="novasala">+ Criar sala</button></div>
