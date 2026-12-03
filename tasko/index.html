@@ -2435,7 +2435,7 @@ const reqOf=id=>jget('ms_requests').find(q=>q&&q.id===id);
 /* Contato e conversa: só depois da taxa paga E de o contratante aceitar negociar com aquele prestador (p.neg). Pedido de emergência mantém o contato aberto. */
 /* Modo teste do dono: nos perfis desta conta, o prestador pode ver, negociar e conversar nos próprios pedidos feitos como contratante. */
 const TESTERS=['leomargoncalvesdasilva@gmail.com','leomargoncalves@mpf.mp.br'];
-const ADMINS=['leomargoncalvesdasilva@gmail.com','leomargoncalves25@gmail.com'];
+const ADMINS=['leomargoncalvesdasilva@gmail.com','leomargoncalves25@gmail.com','leomargoncalves25@yahoo.com'];
 const cfg=()=>jget('ms_cfg').find(x=>x&&x.id==='cfg')||{id:'cfg'};
 const ptsFrom=()=>{const v=cfg().ptsFrom;return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:''};
 const ldate=at=>{const d=new Date(at);return isNaN(d)?'':d.toLocaleDateString('sv-SE')};
@@ -3566,9 +3566,9 @@ function admUsers(){
   const U=users().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   return `<p class="muted" style="margin:0">${U.length} conta(s). Suspender impede o acesso, mas mantém os dados. Apagar remove a conta, os pedidos, as propostas e as mensagens dela.</p><p class="muted" style="margin:0"><b>Pessoa que perdeu o e-mail:</b> ela manda o pedido pelo WhatsApp. Confira com ela e use <b>Apagar conta</b>: isso libera o CPF, e ela se cadastra de novo com o e-mail novo.</p>`+U.slice(0,80).map(u=>{
     const rl=Object.keys(u.roles||{}).map(k=>`<span class="tag">${esc(({cli:'Contratante',cliE:'Contratante empresa',pro:'Prestador',proE:'Prestador empresa'})[k]||k)}</span>`).join(' ');
-    const pr=(u.roles&&(u.roles.pro||u.roles.proE))||{},self=ADMINS.includes(String(u.email).toLowerCase());
+    const pr=(u.roles&&(u.roles.pro||u.roles.proE))||{},self=String(u.email).toLowerCase()===String((S.user&&S.user.email)||'').toLowerCase();
     return `<div class="card"><div class="sum" style="margin:0"><b>${esc(u.name||'')}</b>${u.susp?'<span class="tag" style="background:var(--bad);color:#fff">Suspensa</span>':''}</div><p class="muted" style="margin:4px 0">${esc(loginOf(u))} · ${esc(fmtPhone(String(u.phone||'')))}</p><p class="muted" style="margin:2px 0">ID da conta ${uidOf(u.email)}</p><div>${rl}</div>${Object.keys(u.roles||{}).filter(k=>/E$/.test(k)&&u.roles[k]&&typeof u.roles[k]==='object').map(k=>{const r=u.roles[k],a=r.addr;return `<p class="muted" style="margin:4px 0 0"><b>${esc(r.razao||'')}</b> · CNPJ ${esc(cnpjFmt(r.cnpj||''))}${r.email?' · '+esc(r.email):''}${r.phone?' · '+esc(fmtPhone(String(r.phone))):''}${a?'<br>'+esc([a.rua,a.bairro,a.cidade&&(a.cidade+(a.uf?'/'+a.uf:''))].filter(Boolean).join(', ')):''}</p>`}).join('')}${pr.cat?`<p class="muted" style="margin:4px 0 0">${esc(pr.cat)} · ${esc(pr.city||'')}</p>`:''}
-${self?'<p class="muted" style="margin:8px 0 0">Administrador</p>':`<div class="row" style="margin-top:8px">${admBtn('s'+u.email,'admsusp','data-em="'+esc(u.email)+'"',u.susp?'Reativar':'Suspender')}${admBtn('d'+u.email,'admdel','data-em="'+esc(u.email)+'"','Apagar conta')}</div>`}</div>`}).join('')}
+${self?'<p class="muted" style="margin:8px 0 0">Esta é a sua conta (logada agora)</p>':`<div class="row" style="margin-top:8px">${admBtn('s'+u.email,'admsusp','data-em="'+esc(u.email)+'"',u.susp?'Reativar':'Suspender')}${admBtn('d'+u.email,'admdel','data-em="'+esc(u.email)+'"','Apagar conta')}</div>`}</div>`}).join('')}
 function admReqs(){
   const R=jget('ms_requests').filter(q=>q&&!q.sample).sort((a,b)=>b.id-a.id),U=users();
   return `<p class="muted" style="margin:0">${R.length} pedido(s). Remover apaga também as propostas e as mensagens dele.</p>`+R.slice(0,80).map(q=>{const o=U.find(u=>u.email===q.email)||{};const st=closedQ(q)?'Concluído':q.acc?'Fechado':q.fee?'Taxa paga':'Sem taxa';
@@ -3761,7 +3761,7 @@ function admAct(D){
   if(D.act==='admcalcsave'){const m={},sv={},pn=v=>{const x=parseFloat(String(v||'').replace(/[^\d,.]/g,'').replace(',','.'));return x>0?Math.round(x*100)/100:0};document.querySelectorAll('[data-cpm]').forEach(i=>{const v=pn(i.value);if(v)m[i.dataset.cpm]=v});document.querySelectorAll('[data-cps]').forEach(i=>{const v=Math.round(pn(i.value));if(v&&v!==100&&v>=10&&v<=500)sv[i.dataset.cps]={lab:v}});document.querySelectorAll('[data-cpd]').forEach(i=>{const v=pn(i.value);if(v)sv[i.dataset.cpd]={...(sv[i.dataset.cpd]||{}),desl:v}});const o0=calcOv();spSaveAll('ms_calc',[{...o0,id:'calc',m,s:sv,at:new Date().toISOString()}]);csApply();toast('Preços da calculadora salvos.');return render()}
   if(D.act==='admcalcreset'){if(!conf('calcreset'))return;spSaveAll('ms_calc',[{...calcOv(),id:'calc',m:{},s:{},at:new Date().toISOString()}]);toast('Preços voltaram ao padrão. Os serviços criados por você continuam.');return render()}
   if(D.act==='admsusp'){if(!conf('s'+D.em))return;const l=users(),u=l.find(x=>x.email===D.em);if(u&&!ADMINS.includes(D.em)){u.susp=!u.susp;saveUsers(l)}return render()}
-  if(D.act==='admdel'){if(!conf('d'+D.em))return;if(!ADMINS.includes(D.em))admDelUser(D.em);return render()}
+  if(D.act==='admdel'){if(!conf('d'+D.em))return;if(String(D.em).toLowerCase()!==String((S.user&&S.user.email)||'').toLowerCase())admDelUser(D.em);return render()}
   if(D.act==='admdelreq'){if(!conf('r'+D.rid))return;admDelReq(+D.rid);return render()}
   if(D.act==='admrepok'){const l=jget('ms_reports'),x=l.find(y=>y&&String(y.id)===D.id);if(x){x.done=new Date().toISOString();spSaveAll('ms_reports',l)}return render()}
   if(D.act==='admrepdel'){if(!conf('x'+D.id))return;const l=jget('ms_reports'),x=l.find(y=>y&&String(y.id)===D.id);if(x){if(x.kind==='request')admDelReq(+x.target);x.done=new Date().toISOString();spSaveAll('ms_reports',l)}return render()}
