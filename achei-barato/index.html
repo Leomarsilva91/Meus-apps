@@ -1938,6 +1938,7 @@ function adminV(){
   ${sec('pro','Inserir promoções e encartes')}${promoAdmin()}${flyBox()}</div></details>
   ${sec('onl','Lojas online e links de afiliado')}${adminBox()}</div></details>
   ${sec('nov','Novidades e textos para compartilhar')}${newsAdmin()}</div></details>
+  ${sec('plc','Degustação e preço do comércio')}${window.planAdm?planAdm():''}</div></details>
   ${sec('com','Preço dos combustíveis')}${fuelBox()}</div></details>
   ${sec('fil','Avisos de preço (fila antiga, neste aparelho)')}${queueBox()||'<span class="m">Nada na fila.</span>'}</div></details></div>`}
 const unregNames=()=>{const m={};pubL.forEach(o=>{const k=nz(o.loja);if(!findSh(o.loja)&&!findUst(o.loja))(m[k]=m[k]||{n:o.loja,c:0}).c++});return Object.values(m)};
@@ -3711,13 +3712,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script>
 <script>
 /* ---- Comércio: degustação grátis e assinatura por CNPJ (simulada) ---- */
-(()=>{const TRIAL=5,hj=()=>new Date().toISOString().slice(0,10),dd=(a,b)=>Math.floor((new Date(b)-new Date(a))/864e5);
-const info=p=>{if(!p)return null;const t0=p.t0||p.ts;const left=t0?TRIAL-dd(t0.slice(0,10),hj()):TRIAL,paid=!!p.pg&&p.pg>=hj();return{left,paid,blk:left<=0&&!paid}};
+(()=>{let PLC=(()=>{try{const o=LS.g('ab_plc',null);return o&&+o.dias>=0?{dias:Math.floor(+o.dias),preco:String(o.preco||'')}:{dias:5,preco:''}}catch(_){return{dias:5,preco:''}}})();const TRIAL_=()=>PLC.dias,pTxt=()=>PLC.preco?'R$ '+PLC.preco+' por mês, por CNPJ/CPF':'valor a definir',hj=()=>new Date().toISOString().slice(0,10),dd=(a,b)=>Math.floor((new Date(b)-new Date(a))/864e5);
+const info=p=>{if(!p)return null;const t0=p.t0||p.ts;const left=t0?TRIAL_()-dd(t0.slice(0,10),hj()):TRIAL_(),paid=!!p.pg&&p.pg>=hj();return{left,paid,blk:left<=0&&!paid}};
 window.mPlanTxt=x=>{const i=info(x);if(!i)return '';return i.paid?'💳 Assinatura ativa até '+x.pg.split('-').reverse().join('/'):i.left>0?'🎁 Degustação: '+i.left+(i.left===1?' dia':' dias'):'⏸️ Degustação acabou, sem assinatura'};
 window.mPlanBox=p=>{const i=info(p);if(!i)return '';
   if(i.paid)return `<span class="m">💳 Assinatura do comércio ativa até ${p.pg.split('-').reverse().join('/')}. Vale para este CNPJ/CPF.</span>`;
-  if(i.left>0)return `<span class="m">🎁 Degustação grátis: ${i.left===1?'falta 1 dia':'faltam '+i.left+' dias'} de ${TRIAL}. Depois, a publicação segue com a assinatura do comércio, cobrada por CNPJ.</span><button class="chip" type="button" data-mplan="1">Ver assinatura</button>`;
-  return `<div class="box" style="gap:6px;border-left-color:var(--acc)"><b>⏸️ Sua degustação grátis acabou</b><span class="m">Para continuar publicando, ative a assinatura do comércio (uma por CNPJ/CPF). Sua conta, seus dados e as permissões de acesso continuam guardados: nada é apagado, só a publicação fica pausada.</span><button class="btn acc" type="button" data-mplan="1">Ativar assinatura (pagamento simulado)</button><span class="m">Valor a definir. Neste protótipo nenhuma cobrança é feita.</span></div>`};
+  if(i.left>0)return `<span class="m">🎁 Degustação grátis: ${i.left===1?'falta 1 dia':'faltam '+i.left+' dias'} de ${TRIAL_()}. Depois, a publicação segue com a assinatura do comércio (${pTxt()}).</span><button class="chip" type="button" data-mplan="1">Ver assinatura</button>`;
+  return `<div class="box" style="gap:6px;border-left-color:var(--acc)"><b>⏸️ Sua degustação grátis acabou</b><span class="m">Para continuar publicando, ative a assinatura do comércio (uma por CNPJ/CPF). Sua conta, seus dados e as permissões de acesso continuam guardados: nada é apagado, só a publicação fica pausada.</span><button class="btn acc" type="button" data-mplan="1">Ativar assinatura (pagamento simulado)</button><span class="m">Valor: ${pTxt()}. Neste protótipo nenhuma cobrança é feita.</span></div>`};
 const blocked=()=>{try{if(typeof adm!=='undefined'&&adm)return false;const p=mPf();const i=info(p);return !!(i&&i.blk)}catch(_){return false}};
 const say=()=>{toast('A degustação grátis acabou. Ative a assinatura do comércio para publicar.');const b=document.querySelector('[data-mplan]');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mplan],[data-mnew],[data-mfload]');if(!b)return;
@@ -3728,6 +3729,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(blocked()){e.preventDefault();e.stopImmediatePropagation();say()}},true);
 document.addEventListener('submit',e=>{const f=e.target;if(f&&(f.id==='mf'||f.id==='ff')&&blocked()){e.preventDefault();e.stopImmediatePropagation();say()}},true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='sp_f'&&blocked()){e.stopImmediatePropagation();t.value='';say()}},true);
+window.planAdm=()=>`<div class="box" data-nc="1" style="gap:8px"><b>Degustação e preço do comércio</b><span class="m">Vale para todos os comércios que se cadastrarem daqui para frente. Quem já está em degustação passa a contar pelos novos dias.</span>
+<label for="plc_d" style="font-weight:600;font-size:14.5px">Dias de degustação grátis</label><input id="plc_d" inputmode="numeric" value="${PLC.dias}" style="min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font:inherit">
+<label for="plc_p" style="font-weight:600;font-size:14.5px">Preço da assinatura por mês (R$)</label><input id="plc_p" inputmode="decimal" placeholder="Ex.: 29,90 (vazio = valor a definir)" value="${esc(PLC.preco)}" style="min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font:inherit">
+<button class="btn acc" type="button" data-plcs="1">Salvar</button><span class="m">Hoje: ${PLC.dias} ${PLC.dias===1?'dia':'dias'} grátis · ${pTxt()}.</span></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-plcs]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  if(typeof adm==='undefined'||!adm)return;const d=parseInt(($('#plc_d')||{}).value,10),pr=(($('#plc_p')||{}).value||'').trim().replace(/[^\d,.]/g,'').slice(0,10);
+  if(!(d>=0&&d<=365))return toast('Informe de 0 a 365 dias.');
+  const nv={dias:d,preco:pr};try{if(DB)await DB.doc('config/plano').set(nv)}catch(_){return toast('Não consegui salvar. Confira se você entrou como administrador.')}
+  PLC=nv;try{LS.s('ab_plc',nv)}catch(_){}toast('Salvo: '+d+(d===1?' dia':' dias')+' grátis'+(pr?' · R$ '+pr:'')+'.');render()},true);
+(function ln(n){if(typeof DB!=='undefined'&&DB){try{DB.doc('config/plano').onSnapshot(d=>{if(d.exists){const v=d.data();if(+v.dias>=0){PLC={dias:Math.floor(+v.dias),preco:String(v.preco||'')};try{LS.s('ab_plc',PLC)}catch(_){}try{render()}catch(_){}}}},()=>{})}catch(_){}return}if(n<40)setTimeout(()=>ln(n+1),500)})(0);
 })();
 </script>
 <script>
