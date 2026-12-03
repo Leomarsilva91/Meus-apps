@@ -2489,11 +2489,15 @@ function trAdd(de,para,v){v=Math.round(v*100)/100;if(!(v>0)||de===para)return;tr
 function heroCc(ym,GM,gs,en){try{const cc=GM.filter(g=>g.cc),C=cD().cc,r=a=>Math.round(a*100)/100;
   const pagas=C?r(C.fat.filter(f=>f.pago&&cIn(f.pago,ym)).reduce((x,f)=>x+f.v,0)):0;if(!cc.length&&!pagas)return '';
   const ct=r(cc.reduce((x,g)=>x+(+g.v||0),0)),conta=r(gs-ct),apagar=r(cc.filter(g=>{const f=ccFatOf(g);return !(f&&f.pago)}).reduce((x,g)=>x+(+g.v||0),0)),saiu=r(conta+pagas),sobraC=r(en-saiu);
-  const tem=r(en-saiu),liv=r(tem-apagar);
-  return `<div style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px"><b class="small">Conta e cartão separados</b>
-  <div class="tiles"><div class="tile"><span>🏦 Saiu da conta</span><b>${brl0(saiu)}</b></div><div class="tile"><span>💳 Devo no cartão</span><b style="color:${apagar>0?'var(--bad)':'inherit'}">${brl0(apagar)}</b></div>${en>0?`<div class="tile"><span>${liv>=0?'✅ Sobra se pagar o cartão':'⚠️ Falta p/ pagar o cartão'}</span><b style="color:${liv>=0?'var(--ok)':'var(--bad)'}">${brl0(Math.abs(liv))}</b></div>`:`<div class="tile"><span>Σ Total</span><b>${brl0(gs)}</b></div>`}</div>
-  <span class="muted small">Saiu da conta: débito, Pix e dinheiro (${brl0(conta)})${pagas?' + faturas pagas ('+brl0(pagas)+')':''}. Gasto total no cartão neste mês: ${brl0(ct)}${ct>apagar?' (já pagou '+brl0(ct-apagar)+')':''}.</span>
-  ${en>0?`<span class="small">Conta conferida: entrou ${brl0(en)} − saiu ${brl0(saiu)} = <b>${brl0(tem)} na conta</b>. Menos ${brl0(apagar)} do cartão = <b style="color:${liv>=0?'var(--ok)':'var(--bad)'}">${liv<0?'−':''}${brl0(Math.abs(liv))}</b>.</span>`:''}</div>`}catch(_){return ''}}
+  const tem=r(en-saiu),liv=r(tem-apagar),L=(t,v,c,b)=>`<div class="row sp" style="padding:6px 0;border-top:1px solid var(--line)"><span class="small">${t}</span><b class="num"${c?' style="color:'+c+'"':''}>${v}</b></div>`,sg=v=>(v<0?'−':'')+brl0(Math.abs(v));
+  if(!(en>0))return `<div style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px"><b class="small">Conta e cartão separados</b><div class="tiles"><div class="tile"><span>🏦 Saiu da conta</span><b>${brl0(saiu)}</b></div><div class="tile"><span>💳 Devo no cartão</span><b style="color:${apagar>0?'var(--bad)':'inherit'}">${brl0(apagar)}</b></div><div class="tile"><span>Σ Total</span><b>${brl0(gs)}</b></div></div><span class="muted small">Informe quanto entra no mês para ver quanto sobra na conta.</span></div>`;
+  return `<div style="display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px"><b class="small" style="margin-bottom:4px">Conta e cartão separados</b>
+  ${L('💵 Entrou',brl0(en),'var(--ok)')}
+  ${L('🏦 Saiu da conta (débito, Pix, dinheiro'+(pagas?' e faturas pagas':'')+')','− '+brl0(saiu))}
+  <div class="tile" style="margin:4px 0"><span>🏦 Ficou na conta agora</span><b style="color:${tem>=0?'var(--ok)':'var(--bad)'}">${sg(tem)}</b></div>
+  ${L('💳 Cartão ainda a pagar'+(ct>apagar?' (já pagou '+brl0(ct-apagar)+')':''),'− '+brl0(apagar),apagar>0?'var(--bad)':'')}
+  <div class="tile" style="margin:4px 0"><span>${liv>=0?'✅ Sobra depois de pagar o cartão':'⚠️ Falta para pagar o cartão'}</span><b style="color:${liv>=0?'var(--ok)':'var(--bad)'}">${sg(liv)}</b></div>
+  <span class="muted small">Gasto total no cartão neste mês: ${brl0(ct)}. Total gasto (conta + cartão): ${brl0(gs)}.</span></div>`}catch(_){return ''}}
 function heroCard(ym,GM){let gs=GM.reduce((a,g)=>a+(+g.v||0),0);try{gs+=((S.orc&&S.orc.gastos)||[]).filter(g=>cIn(g.d||'',ym)).reduce((a,g)=>a+(+g.v||0),0)}catch(_){}
   let en=0;try{en=(+cRendaM(ym)||0)+(+cEnt(ym)||0)+(+cExtra(ym)||0)}catch(_){}en+=trNet(ym);const sd=en-gs,cur=ym===MKEY&&DAYN>=1,pc=cur?Math.min(100,Math.round(DAYN/DIM*100)):0;
   return `<div class="card mhero"><div class="hnav"><button class="btn ghost sm" data-cs="mes:-1" aria-label="Mês anterior">‹</button><b>${cMesN(ym)}</b><button class="btn ghost sm" data-cs="mes:1" aria-label="Próximo mês">›</button></div>
