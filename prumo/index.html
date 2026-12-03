@@ -442,24 +442,24 @@ function semExemplo(o){if(!o||!o.demo)return o;try{
   o.debts=(o.debts||[]).filter(d=>!DB.includes(d.cred));o.goals=(o.goals||[]).filter(g=>!GN.includes(g.nome));if(o.budget===1900)o.budget=0;
   if(o.orc){o.orc.gastos=(o.orc.gastos||[]).filter(g=>!GG.some(x=>x[0]===g.t&&Math.abs(x[1]-g.v)<0.01));if(o.orc.renda===6800&&o.orc.pessoas===3&&o.orc.fix&&o.orc.fix.moradia===1500&&o.orc.fix.alim===1100){o.orc.renda=0;o.orc.fix={}}}
   o.demo=false}catch(e){o.demo=false}return o}
-function load(){try{const t=localStorage.getItem(K);if(t){let o=JSON.parse(t);if(o&&o.mei&&o.debts){o=semExemplo(o);if(!o.goals)o.goals=[];if(o.orc===undefined)o.orc=null;if(o.orc&&!o.orc.gastos)o.orc.gastos=[];return o}}}catch(e){}return null}
+function load(){if(GUEST)return null;try{const t=localStorage.getItem(K);if(t){let o=JSON.parse(t);if(o&&o.mei&&o.debts){o=semExemplo(o);if(!o.goals)o.goals=[];if(o.orc===undefined)o.orc=null;if(o.orc&&!o.orc.gastos)o.orc.gastos=[];return o}}}catch(e){}return null}
 const GUEST=!!(window.IA_AUTH&&!IA_AUTH.logado());
 let S=load()||empty();
 const SYNC={db:null,ref:null,st:'local',tm:null,warn:false,
-  label(){return this.st==='cloud'?'Salvo na conta':this.st==='busy'?'Salvando…':''}};
+  label(){return GUEST?'Visitante · nada é salvo':this.st==='cloud'?'Salvo na conta':this.st==='busy'?'Salvando…':this.ready?'Só neste aparelho':''}};
 const IDB={db:null,op(){return this.db||(this.db=new Promise((ok,no)=>{try{const r=indexedDB.open('prumo_arq',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
   async set(k,v){const d=await this.op();return new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})},
   async get(k){const d=await this.op();return new Promise((ok,no)=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result||'');q.onerror=()=>no(q.error)})},
   async del(k){const d=await this.op();return new Promise(ok=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=()=>ok();t.onerror=()=>ok()})}};
 let SAVEERR=0;
-function save(){S.t=Date.now();try{localStorage.setItem(K,JSON.stringify(S));SAVEERR=0}catch(e){if(!SAVEERR){SAVEERR=1;toast('⚠️ Não consegui salvar neste aparelho: a memória dos apps está cheia. Toque em “Liberar espaço” no aviso vermelho.')}}cloudPush()}
+function save(){S.t=Date.now();if(GUEST)return;try{localStorage.setItem(K,JSON.stringify(S));SAVEERR=0}catch(e){if(!SAVEERR){SAVEERR=1;toast('⚠️ Não consegui salvar neste aparelho: a memória dos apps está cheia. Toque em “Liberar espaço” no aviso vermelho.')}}cloudPush()}
 /* Arquivos de contrato saem do localStorage (5 MB, dividido com os outros apps) e vão para o IndexedDB, que tem muito mais espaço */
-(async()=>{try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('pr_ct_local_'))ks.push(k)}let n=0;for(const k of ks){const v=localStorage.getItem(k);if(v){await IDB.set(k,v);localStorage.removeItem(k);n++}}if(n)try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}}catch(_){}})();
+(async()=>{try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('pr_ct_local_'))ks.push(k)}let n=0;for(const k of ks){const v=localStorage.getItem(k);if(v){await IDB.set(k,v);localStorage.removeItem(k);n++}}if(n&&!GUEST)try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}}catch(_){}})();
 function cloudPush(now){if(!SYNC.ref||S.demo)return;clearTimeout(SYNC.tm);SYNC.st='busy';paintWho();
   SYNC.tm=setTimeout(cloudFlush,now?0:1200)}
 async function cloudFlush(){if(!SYNC.ref||S.demo)return;let j;try{j=JSON.stringify(S)}catch(e){return}
-  if(j.length>240000){SYNC.st='local';paintWho();if(!SYNC.warn){SYNC.warn=true;toast('Seus dados ficaram grandes demais para a conta; continuam salvos só neste aparelho.')}return}
-  try{await SYNC.ref.set({t:S.t||Date.now(),json:j});SYNC.st='cloud'}catch(e){SYNC.st='local'}paintWho()}
+  if(new Blob([j]).size>900000){SYNC.st='local';paintWho();if(!SYNC.warn){SYNC.warn=true;toast('Seus dados ficaram grandes demais para a conta; continuam salvos só neste aparelho.')}return}
+  try{await SYNC.ref.set({t:S.t||Date.now(),json:j});SYNC.st='cloud';SYNC.erro=false}catch(e){SYNC.st='local';if(!SYNC.erro){SYNC.erro=true;toast('Não consegui salvar na sua conta agora. Seus dados continuam salvos neste aparelho e vou tentar de novo.')}}paintWho()}
 function paintWho(){const w=$('#who');if(w&&!S.demo)w.textContent=SYNC.label()}
 async function cloudInit(){try{
   const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
@@ -473,10 +473,10 @@ async function cloudInit(){try{
   try{localStorage.setItem('prumo_owner',id)}catch(_){}
   if(r&&(S.demo||(r.t||0)>(S.t||0)||(nIt(S)===0&&nIt(r)>0))){S=r;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}SYNC.st='cloud';render(true);toast('Seus dados foram carregados da sua conta.');return}
   if(!S.demo){S.t=S.t||Date.now();await cloudFlush()}else{SYNC.st='cloud';paintWho()}
-}catch(e){}}
+}catch(e){}finally{SYNC.ready=true;paintWho()}}
 addEventListener('visibilitychange',()=>{if(document.hidden&&SYNC.st==='busy')cloudPush(true)});
 /* Mais de uma aba/janela do Prumo aberta: a que estava parada não pode apagar o que a outra salvou */
-function syncAbas(raw){try{const o=JSON.parse(raw);if(o&&o.mei&&o.debts&&(o.t||0)>(S.t||0)){S=o;if(!S.goals)S.goals=[];if(S.orc===undefined)S.orc=null;if(S.orc&&!S.orc.gastos)S.orc.gastos=[];try{render(true)}catch(_){}}}catch(_){}}
+function syncAbas(raw){if(GUEST)return;try{const o=JSON.parse(raw);if(o&&o.mei&&o.debts&&(o.t||0)>(S.t||0)){S=o;if(!S.goals)S.goals=[];if(S.orc===undefined)S.orc=null;if(S.orc&&!S.orc.gastos)S.orc.gastos=[];try{render(true)}catch(_){}}}catch(_){}}
 addEventListener('storage',e=>{if(e.key===K&&e.newValue)syncAbas(e.newValue)});
 addEventListener('visibilitychange',()=>{if(!document.hidden){try{const t=localStorage.getItem(K);if(t)syncAbas(t)}catch(_){}}});
 addEventListener('pageshow',()=>{try{const t=localStorage.getItem(K);if(t)syncAbas(t)}catch(_){}});
