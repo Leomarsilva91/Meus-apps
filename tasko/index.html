@@ -375,7 +375,7 @@ ${fld('name','Nome completo','type="text" autocomplete="name"')}
 ${fld('email','E-mail','type="email" name="username" autocomplete="username" inputmode="email"')}
 ${fld('phone','WhatsApp com DDD','type="tel" autocomplete="tel" inputmode="numeric" placeholder="(11) 91234-5678"')}
 ${S.role.endsWith('E')?`${fld('razao','Razão social','type="text" autocomplete="organization"')}${fld('cnpj','CNPJ','type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}`:''}
-${S.role.startsWith('pro')?cpfProFld(S.role==='proE'):S.role==='cli'?cpfCliFld():''}${S.role==='pro'?kindSel('kind',''):''}
+${S.role.startsWith('pro')?cpfProFld(S.role==='proE'):S.role==='cli'?cpfCliFld():S.role==='cliE'?cpfProFld(true):''}${S.role==='pro'?kindSel('kind',''):''}
 ${S.role.startsWith('pro')?`<div><label for="cat">Sua categoria</label><select id="cat" aria-describedby="e-cat"><option value="">Selecione</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select><div class="err" id="e-cat"></div></div>${areaFld('cat','','')}
 ${fld('city','Cidade de atuação','type="text" autocomplete="address-level2"')}`:''}
 ${S.sx?'<div class="card" style="background:var(--bg)"><b>✅ Senha já conferida</b><p class="muted" style="margin:6px 0 0">O novo perfil fica na mesma conta e usa a senha de sempre.</p></div>':`${fld('pw','Senha','type="password" name="password" autocomplete="new-password"','<div class="muted" id="pwm" aria-live="polite"></div>')}
@@ -3110,7 +3110,7 @@ async function signup(){
   if(v('phone').replace(/\D/g,'').length<10)E.phone='Informe o telefone com DDD.';
   const isE=S.role.endsWith('E'),isP=S.role.startsWith('pro');if(isE){if(v('razao').length<3)E.razao='Informe a razão social.';if(!cnpjOk(v('cnpj')))E.cnpj='Informe um CNPJ válido.';else if(cnpjDup(v('cnpj'),key))E.cnpj='Este CNPJ já está cadastrado em outra conta.'}
   if(S.role==='pro'&&!v('kind'))E.kind='Escolha como você atua.';
-  if((isP||S.role==='cli')&&!(sx&&cpfOk(sx.cpf||'')))cpfProChk(E,key);
+  if((isP||S.role==='cli'||S.role==='cliE')&&!(sx&&cpfOk(sx.cpf||'')))cpfProChk(E,key);
   if(isP){if(!v('cat'))E.cat='Escolha sua categoria.';if(v('city').length<2)E.city='Informe sua cidade.';if(v('cat')===OUT&&v('catar').length<3)E.catar='Informe sua área de atuação.'}
   if(!sx){if(pw.length<8||!/[A-Za-z]/.test(pw)||!/\d/.test(pw))E.pw='Use ao menos 8 caracteres, com letras e números.';
   if($('#pw2').value!==pw)E.pw2='As senhas não coincidem.';}
@@ -3128,7 +3128,7 @@ async function signup(){
   }else{u={name:v('name'),email,phone:v('phone').replace(/\D/g,''),roles:{[S.role]:prof},last:S.role};
     if(await FA.ready()){try{await FA.create(email,pw)}catch(e){const c=String(e&&e.code||'');let ok=false;if(/email-already-in-use/.test(c)){try{await FA.signIn(email,pw);ok=true}catch(_){}}if(!ok){$('#go').disabled=false;showErrors(/email-already-in-use/.test(c)?{pw:'Este e-mail já tem conta no Tasko. Use a mesma senha dela (ou "Esqueci minha senha" na tela de entrar).'}:{pw:FA.msg(e)||'Não foi possível criar a conta agora. Tente de novo.'});return}}faVerify()}else{u.h=h;await pwSet(u,pw)}
     list.push(u);try{window.indOnSignup&&indOnSignup(email)}catch(e){}}
-  if(isP||S.role==='cli')cpfProSet(u);
+  if(isP||S.role==='cli'||S.role==='cliE')cpfProSet(u);
   u.consent={v:LEGAL_V,at:new Date().toISOString(),age18:true,mkt:$('#mkt').checked};
   saveUsers(list);logC('termos',u.email);if(u.consent.mkt)logC('marketing',u.email);enter(u,S.role);
 }
