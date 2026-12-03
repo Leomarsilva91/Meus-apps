@@ -301,6 +301,28 @@ const FA={
   async out(){try{if(await this.ready()){const au=this.au();if(au.currentUser&&!au.currentUser.isAnonymous){await au.signOut();await au.signInAnonymously().catch(()=>{})}}}catch(_){}},
   msg(e){const c=String(e&&e.code||'');return /too-many-requests/.test(c)?'Muitas tentativas. Espere alguns minutos ou use "Esqueci minha senha".':/network-request-failed/.test(c)?'Sem internet agora. Confira a conexão e tente de novo.':/operation-not-allowed/.test(c)?'O login por e-mail e senha ainda não foi ligado no Firebase (Authentication › Método de login › E-mail/senha).':/weak-password/.test(c)?'Senha fraca: use ao menos 8 caracteres, com letras e números.':/invalid-credential|wrong-password|user-not-found|invalid-login|invalid-email|email-already-in-use|user-disabled/.test(c)?'':(c?'Não foi possível entrar agora (código: '+c.replace('auth/','')+'). Mande este código para o suporte.':'')}
 };
+/* Perdi o acesso ao e-mail: pedido pelo WhatsApp, conferido pelo administrador (recuperação com ajuda) */
+const PERDI_WA='5561982634464';
+const perdiView=()=>`${head('Perdi o acesso ao e-mail','login')}<main>
+<p style="margin:0">Se você não consegue mais abrir o e-mail da sua conta, a equipe confere com você pelo WhatsApp e libera um novo cadastro.</p>
+${fld('pdn','Seu nome completo','type="text" autocomplete="name"')}
+${fld('pdc','CPF da conta','type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00"')}
+${fld('pde','E-mail novo (que você usa agora)','type="email" inputmode="email" autocomplete="email" maxlength="90"')}
+<div class="card" style="border-color:var(--acc)"><b>Importante</b><p class="muted" style="margin:6px 0 0">Para liberar o CPF, a conta antiga é apagada. Os pedidos e as conversas antigas dela se perdem. Depois você se cadastra de novo com o mesmo CPF e o e-mail novo.</p></div>
+<label class="chk" style="align-items:flex-start"><input type="checkbox" id="pdok" aria-describedby="e-pdok"> <span>Entendi e quero pedir a liberação</span></label><div class="err" id="e-pdok"></div>
+<button class="btn" type="button" data-act="perdisend">Enviar pedido pelo WhatsApp</button>
+<p class="muted" style="font-size:13px;margin:0">O pedido abre o seu WhatsApp com a mensagem pronta. Você só precisa tocar em enviar. A equipe responde por lá e confere se é você.</p></main>`;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="perdisend"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const v=id=>(($('#'+id)||{}).value||'').trim(),E={};
+  if(v('pdn').length<3)E.pdn='Informe seu nome completo.';
+  if(!cpfOk(v('pdc')))E.pdc='Confira o CPF: os números não batem.';
+  if(!EMAIL.test(v('pde').toLowerCase()))E.pde='Informe um e-mail válido.';
+  if(!($('#pdok')||{}).checked)E.pdok='Confirme para continuar.';
+  if(showErrors(E))return;
+  const msg='Olá! Perdi o acesso ao e-mail da minha conta no Tasko e quero recuperar.\nNome: '+v('pdn')+'\nCPF: '+cpfFmt(v('pdc'))+'\nE-mail novo: '+v('pde').toLowerCase()+'\nEntendi que a conta antiga será apagada para eu me cadastrar de novo.';
+  const url='https://wa.me/'+PERDI_WA+'?text='+encodeURIComponent(msg);
+  try{window.open(url,'_blank','noopener')||(location.href=url)}catch(_){location.href=url}
+  toast('Pedido pronto. Toque em enviar no WhatsApp.')},true);
 /* conta que existe no Firebase mas cujo cadastro foi apagado: refaz o cadastro com o mesmo e-mail */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go="signup"]');if(!b||!S.fbNew)return;setTimeout(()=>{const i=document.getElementById('email');if(i&&!i.value){i.value=S.fbNew.email;try{i.dispatchEvent(new Event('input',{bubbles:true}))}catch(_){}}},250)},true);
 
@@ -355,6 +377,7 @@ const fld=(id,lab,attrs,extra='')=>`<div><label for="${id}">${lab}</label><input
 const head=(t,back)=>`<header class="top">${back?`<button class="back" data-act="back" data-bk="${back}" aria-label="Voltar">←</button>`:''}<h1>${t}</h1>${back&&!['welcome','login'].includes(back)?`<button class="hmbtn" data-go="home" aria-label="Página inicial" title="Página inicial"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg><span>Início</span></button>`:''}</header>`;
 
 const V={
+perdi:()=>perdiView(),
 welcome:()=>`<div class="hero"><img src="logo.svg" width="72" height="72" alt="Logo do Tasko" style="display:block;margin-bottom:16px;border-radius:18px"><h1>tasko</h1><p style="margin:0">Encontre quem resolve ou ofereça o seu trabalho.</p></div>
 <main>
 ${S.fbNew?`<div class="card" style="border-color:var(--acc)"><b>✅ Senha certa: falta refazer o cadastro</b><p style="margin:6px 0 0">A conta <b>${esc(S.fbNew.email)}</b> existe, mas o cadastro dela foi apagado nos testes. Escolha o perfil abaixo, toque em <b>Criar conta</b> e use o <b>mesmo e-mail e a mesma senha</b>.</p></div>`:''}<div class="card" style="border-color:var(--acc)"><b>Versão de demonstração</b><p class="muted" style="margin:6px 0 0">Os dados ficam só neste navegador, os pagamentos são simulados e a análise por IA pode pedir a sua permissão.</p><button class="link" data-act="wipe">Apagar dados de teste deste navegador</button></div>
@@ -417,6 +440,7 @@ ${fld('lpw','Senha','type="password" name="password" autocomplete="current-passw
 <div class="alert" id="lerr" role="alert"></div><div class="muted" id="lmsg" aria-live="polite"></div>
 <button class="btn" id="go" type="submit" data-act="login">Entrar</button></form>
 <button class="link" data-act="forgot">Esqueci minha senha</button>
+<button class="link" data-go="perdi">Perdi o acesso ao e-mail</button>
 <button class="btn ghost" data-go="welcome">Criar uma conta</button></main>`,
 request:()=>{const r=S.req,pd=pendEm();if(!r.city)r.city=lastCity();if(pd)return `${head('Descrição do serviço','home')}<main><div class="card"><h2>Antes de um novo pedido</h2><p style="margin:8px 0 0">Falta pagar a taxa do seu pedido de emergência. Leva um minuto e depois você pode pedir normalmente.</p><button class="btn" style="margin-top:12px" data-unlock="${pd.id}">Pagar a taxa pendente</button></div></main>`;return `${head('Descrição do serviço','home')}<main>
 ${r._rest?`<div class="card" style="border-color:var(--acc)"><b>↩️ Continuando o pedido que você começou</b><p class="muted" style="margin:4px 0 8px">Tudo o que você já tinha preenchido está aqui.</p><button class="link" data-act="rqzero">Começar um pedido do zero</button></div>`:''}
@@ -3540,7 +3564,7 @@ function admGeral(){
 <div class="card"><b>Confiança</b>${row('Avaliações',RT.length)}${row('Média geral',RT.length?avg.toFixed(1).replace('.',',')+' ★':'—')}${row('Denúncias em aberto',admCnt(RP,x=>x&&!x.done))}</div>`}
 function admUsers(){
   const U=users().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  return `<p class="muted" style="margin:0">${U.length} conta(s). Suspender impede o acesso, mas mantém os dados. Apagar remove a conta, os pedidos, as propostas e as mensagens dela.</p>`+U.slice(0,80).map(u=>{
+  return `<p class="muted" style="margin:0">${U.length} conta(s). Suspender impede o acesso, mas mantém os dados. Apagar remove a conta, os pedidos, as propostas e as mensagens dela.</p><p class="muted" style="margin:0"><b>Pessoa que perdeu o e-mail:</b> ela manda o pedido pelo WhatsApp. Confira com ela e use <b>Apagar conta</b>: isso libera o CPF, e ela se cadastra de novo com o e-mail novo.</p>`+U.slice(0,80).map(u=>{
     const rl=Object.keys(u.roles||{}).map(k=>`<span class="tag">${esc(({cli:'Contratante',cliE:'Contratante empresa',pro:'Prestador',proE:'Prestador empresa'})[k]||k)}</span>`).join(' ');
     const pr=(u.roles&&(u.roles.pro||u.roles.proE))||{},self=ADMINS.includes(String(u.email).toLowerCase());
     return `<div class="card"><div class="sum" style="margin:0"><b>${esc(u.name||'')}</b>${u.susp?'<span class="tag" style="background:var(--bad);color:#fff">Suspensa</span>':''}</div><p class="muted" style="margin:4px 0">${esc(loginOf(u))} · ${esc(fmtPhone(String(u.phone||'')))}</p><p class="muted" style="margin:2px 0">ID da conta ${uidOf(u.email)}</p><div>${rl}</div>${Object.keys(u.roles||{}).filter(k=>/E$/.test(k)&&u.roles[k]&&typeof u.roles[k]==='object').map(k=>{const r=u.roles[k],a=r.addr;return `<p class="muted" style="margin:4px 0 0"><b>${esc(r.razao||'')}</b> · CNPJ ${esc(cnpjFmt(r.cnpj||''))}${r.email?' · '+esc(r.email):''}${r.phone?' · '+esc(fmtPhone(String(r.phone))):''}${a?'<br>'+esc([a.rua,a.bairro,a.cidade&&(a.cidade+(a.uf?'/'+a.uf:''))].filter(Boolean).join(', ')):''}</p>`}).join('')}${pr.cat?`<p class="muted" style="margin:4px 0 0">${esc(pr.cat)} · ${esc(pr.city||'')}</p>`:''}
