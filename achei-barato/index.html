@@ -1084,6 +1084,28 @@ function mkWant(line){
   const id='q_'+k.join('_').slice(0,40);let w=W.find(x=>x.id===id);
   if(!w){if(W.length>=60)W.shift();w={id,n:k.join(' ').replace(/^./,c=>c.toUpperCase()),k};W.push(w)}
   return w}
+
+/* ---- Lista pronta: semana, 15 dias, mês ou churrasco, pelo número de pessoas (sem IA; a IA entra depois) ---- */
+const LP_B=[['arroz',.35],['feijão',.3],['óleo',.12],['açúcar',.25],['café',.12],['leite',2],['macarrão',.45],['frango',.5],['carne moída',.4],['ovo',.5],['pão',.5],['banana',.5],['tomate',.5],['batata',.5],['cebola',.3],['sal',.05],['farinha de trigo',.1],['margarina',.12],['detergente',.12],['sabão em pó',.1],['papel higiênico',.8],['sabonete',.25],['creme dental',.2]];
+const LP_C=[['carne para churrasco',.4,'kg'],['linguiça',.2,'kg'],['pão de alho',.5],['carvão',.1],['refrigerante',.6],['farofa',.1],['tomate',.2],['queijo coalho',.15],['gelo',.3]];
+function lpParse(t){const x=norm(t||'');const o={};
+  if(/churrasc/.test(x))o.tipo='ch';
+  const d=x.match(/(\d{1,2})\s*dias/);
+  if(d)o.dias=+d[1];else if(/quinze|quinzena/.test(x))o.dias=15;else if(/\bmes\b|mensal/.test(x))o.dias=30;else if(/semana|sete dias/.test(x))o.dias=7;
+  const p=x.match(/(\d{1,2})\s*(pessoas?|adultos?|criancas?|convidados?)/)||x.match(/(?:familia|casa)\s*de\s*(\d{1,2})/);
+  if(p)o.pes=+p[1];else if(/casal/.test(x))o.pes=2;else if(/sozinh|so eu|\bsolteir/.test(x))o.pes=1;
+  return o}
+function lpBuild(tipo,pes,dias){const f=tipo==='ch'?1:Math.max(.5,dias/7);
+  return (tipo==='ch'?LP_C:LP_B).map(r=>{const q=Math.max(1,Math.ceil(r[1]*pes*f));return (q>1?q+' ':'')+r[0]}).join('\n')}
+function lpBox(){const L=mem.lp=mem.lp||{tipo:'c',pes:2,dias:7},on=(k,v)=>L[k]===v?' aria-pressed="true"':'';
+  const dd=[[7,'Semana'],[15,'15 dias'],[30,'Mês']].map(a=>`<button type="button" class="chip" data-lpt="d${a[0]}"${L.tipo==='ch'?'':on('dias',a[0])}>${a[1]}</button>`).join('');
+  return `<div class="box" id="lpbx"><details class="fold" data-lpd${window.__lpOp?' open':''}><summary>🛒 Montar uma lista pronta (semana, 15 dias, mês ou churrasco)</summary>
+  <span class="m">Diga quanto tempo e quantas pessoas. O app monta uma lista comum, que você confere e ajusta antes de ver os mercados mais baratos.</span>
+  <div class="row" style="gap:6px;margin-top:8px">${dd}<button type="button" class="chip" data-lpt="ch"${on('tipo','ch')}>🍖 Churrasco</button></div>
+  <div class="row" style="gap:8px;margin-top:8px;align-items:center"><span>Pessoas:</span><button type="button" class="chip" data-lpp="-1" aria-label="Menos uma pessoa">−</button><b style="min-width:28px;text-align:center">${L.pes}</b><button type="button" class="chip" data-lpp="1" aria-label="Mais uma pessoa">+</button></div>
+  <div class="row" style="gap:6px;margin-top:8px"><input id="lpq" type="text" placeholder="Ou escreva: compras do mês para 4 pessoas" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)"><button type="button" class="chip" data-lpmic="1" aria-label="Falar">🎤</button></div>
+  <button type="button" class="btn acc" data-lpmk="1" style="margin-top:8px">Montar lista</button></details></div>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-lpd]'))window.__lpOp=d.open},true);
 function parseList(txt){
   const got={},miss=[];let made=0;
   String(txt).split(/\n|;|,(?=\s*\D)/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
@@ -1140,7 +1162,7 @@ function planV(){
   <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input id="es" type="checkbox" style="width:auto"${fuel.est?' checked':''}> Incluir também descontos estimados por relatos de clientes (sem garantia)</label>
   <div class="line"><span>Custo por km rodado</span><b>${brl(ckmF())}</b></div><span class="m">${MD().fuel?`Combustível ${brl(fkm())} + desgaste ${brl(wearOf())} por km. Preço médio do litro em ${esc(FU[fuel.r].n)} segundo a ANP (gasolina: semana de 18 a 24/10/2026; etanol e diesel: média do Brasil, semana de 4 a 10/10/2026). O posto perto de você pode cobrar diferente: ajuste se quiser.`:'Sem gasto de combustível neste meio de transporte.'} Tempo estimado: ${String(MD().mpk).replace('.',',')} min por km, mais 12 min de compras em cada parada.</span></div>`;
   const goBtn=`<button class="btn acc" data-analisar="1" type="button" style="font-size:17px;min-height:52px">Analisar e montar rota</button>`;
-  const lbox=`  <div class="box" id="lbx"><b>Sua lista de compras</b><span class="m">Digite ou cole sua lista, um item por linha. Ex.: 2 arroz, leite x6, café, 3 detergente.</span><details class="fold" data-ltx${window.__ltxOp?' open':''}><summary>📝 Colar ou digitar a lista em texto</summary><label for="lt" class="sr">Lista de compras</label><textarea id="lt" rows="5" placeholder="2 arroz&#10;feijão&#10;leite x6" style="border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);width:100%;resize:vertical">${esc(mem.lt||'')}</textarea></details>${window.lstEd?lstEd():''}${window.chkBox?chkBox():''}${window.lstSaved?lstSaved():''}
+  const lbox=lpBox()+`  <div class="box" id="lbx"><b>Sua lista de compras</b><span class="m">Digite ou cole sua lista, um item por linha. Ex.: 2 arroz, leite x6, café, 3 detergente.</span><details class="fold" data-ltx${window.__ltxOp?' open':''}><summary>📝 Colar ou digitar a lista em texto</summary><label for="lt" class="sr">Lista de compras</label><textarea id="lt" rows="5" placeholder="2 arroz&#10;feijão&#10;leite x6" style="border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);width:100%;resize:vertical">${esc(mem.lt||'')}</textarea></details>${window.lstEd?lstEd():''}${window.chkBox?chkBox():''}${window.lstSaved?lstSaved():''}
   <div class="row"><button class="btn acc" data-analisar="1" type="button" style="font-size:16.5px;min-height:50px">Analisar e montar rota</button><button type="button" class="chip" data-lsave="1">💾 Salvar lista</button>${pick('lfc','Tirar foto da lista',1)}${pick('lf','Foto da galeria')}<button type="button" class="chip" data-pick="lx">Arquivo .txt</button><input type="file" id="lx" accept=".txt,text/plain" hidden>
   </div>
   ${mem.lbusy?'<span class="m">Lendo a foto…</span>':''}${mem.lmsg?`<div class="err" role="alert" style="color:var(--ink)">${mem.lmsg}</div>`:''}
@@ -2317,6 +2339,12 @@ document.addEventListener('click',e=>{
   if(D.tipdel&&D.tipu){if(!adm||!DB)return;return (async()=>{const ref=DB.collection('tipu').doc(D.tipu);const d=await ref.get();const L=((d.exists&&d.data().items)||[]).filter(t=>t.id!==D.tipdel);await ref.set({items:L});toast('Dica retirada.')})().catch(()=>toast('Não foi possível retirar agora.'))}
   if(D.tipdel){if(!adm||!DB)return;return DB.collection('tips').doc(D.tipdel).delete().then(()=>toast('Dica retirada.')).catch(()=>toast('Não foi possível retirar agora.'))}
   if(D.freopen){fuel.conf=null;return render()}
+  if(D.lpt){const L=mem.lp=mem.lp||{tipo:'c',pes:2,dias:7};window.__lpOp=true;if(D.lpt==='ch')L.tipo='ch';else{L.tipo='c';L.dias=+D.lpt.slice(1)}return render()}
+  if(D.lpp){const L=mem.lp=mem.lp||{tipo:'c',pes:2,dias:7};window.__lpOp=true;L.pes=Math.max(1,Math.min(40,L.pes+(+D.lpp)));return render()}
+  if(D.lpmic){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,i=$('#lpq');if(!SR)return toast('Este aparelho não deixa o app ouvir. Use o microfone do teclado do celular.');let r;try{r=new SR()}catch(_){return toast('Não consegui ligar o microfone. Use o microfone do teclado.')}r.lang='pt-BR';r.interimResults=false;r.onresult=ev=>{const t=Array.from(ev.results).map(x=>x[0].transcript).join(' ').trim();if(i){i.value=t;const b=document.querySelector('[data-lpmk]');if(b)b.click()}};r.onerror=()=>toast('Não consegui ouvir. Tente de novo ou use o microfone do teclado.');try{r.start();toast('Pode falar…')}catch(_){}return}
+  if(D.lpmk){const L=mem.lp=mem.lp||{tipo:'c',pes:2,dias:7},q=(($('#lpq')||{}).value||'').trim(),o=q?lpParse(q):{};if(o.tipo)L.tipo=o.tipo;else if(q&&(o.dias||o.pes))L.tipo='c';if(o.dias)L.dias=o.dias;if(o.pes)L.pes=Math.max(1,Math.min(40,o.pes));
+    const t=lpBuild(L.tipo,L.pes,L.dias),cur=($('#lt')||{}).value||mem.lt||'';mem.lt=(cur.trim()?cur.trim()+'\n':'')+t;try{localStorage.setItem('ab_lt',mem.lt)}catch(_){}window.__ltxOp=true;window.__lpOp=false;
+    mem.lmsg='Lista pronta para '+L.pes+(L.pes>1?' pessoas':' pessoa')+(L.tipo==='ch'?', churrasco':', '+(L.dias===7?'1 semana':L.dias===15?'15 dias':'1 mês'))+'. Confira o texto abaixo, tire ou troque o que quiser e toque em Analisar e montar rota.';render();setTimeout(()=>{const e=document.getElementById('lbx');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
   if(D.analisar){mem.rt='rot';const ta=$('#lt'),t=ta?ta.value:(mem.lt||'');mem.lt=t;mem.lmsg='';
     if(t.trim()){const r=parseList(t),n=Object.keys(r.got).length;
       if(!n){mem.lmsg='Não reconheci nenhum item. Use nomes simples, como arroz, leite ou café.';return render()}
