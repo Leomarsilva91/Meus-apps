@@ -2641,7 +2641,7 @@ function casaView(){const sub=UI.cs||'resumo',ym=cMes(),G=cD().gastos,GM=G.filte
   if(sub==='orc')b=vOrc();
   if(sub==='lanc'){const L=[...GM].sort((a,b)=>b.d.localeCompare(a.d));
     b=`${estCard()}<form class="card" id="f-cm"><h3>Lançar gasto à mão</h3><div class="grid2"><label>Data<input id="cm-d" type="date" value="${TODAYISO}" required></label><label>Valor (R$)<input id="cm-v" inputmode="decimal" placeholder="0,00" required></label></div><label>O que foi<input id="cm-s" maxlength="60" required></label><label>Categoria<select id="cm-c">${GR.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label><div class="note" id="cm-e" hidden></div><button class="btn" type="submit">Salvar gasto</button></form>
-    <div class="card"><h3>Lançamentos ${cDia()===1?'de '+MES[+ym.slice(5,7)-1]:'do mês'}</h3><div class="list">${L.map(g=>`<div class="item"><div class="l"><b>${esc(g.desc)}</b><span class="muted small">${fd(g.d)}${g.card?' · '+esc(g.card):''}</span><select data-ccg="${g.id}" aria-label="Categoria de ${esc(g.desc)}" style="font-size:13px;margin-top:4px">${GR.map(x=>`<option value="${x[0]}"${(g.cat||'outros')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></div><div class="r"><b class="num">${brl(g.v)}</b><br><button class="btn danger sm" data-cs="del:${g.id}" aria-label="Apagar ${esc(g.desc)}">Apagar</button></div></div>`).join('')||'<p class="muted">Nada lançado neste mês.</p>'}</div></div>`}
+    ${ccBar(L)}<div class="card"><h3>Lançamentos ${cDia()===1?'de '+MES[+ym.slice(5,7)-1]:'do mês'}</h3><div class="list">${L.filter(g=>UI.cf==='c'?!g.cc:UI.cf==='k'?!!g.cc:true).map(g=>UI.ced===g.id?cedForm(g):`<div class="item"><div class="l"><b>${esc(g.desc)}</b><span class="muted small">${fd(g.d)}${g.cc?ccTag(g):(g.card?' · '+esc(g.card):'')}</span><select data-ccg="${g.id}" aria-label="Categoria de ${esc(g.desc)}" style="font-size:13px;margin-top:4px">${GR.map(x=>`<option value="${x[0]}"${(g.cat||'outros')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></div><div class="r"><b class="num">${brl(g.v)}</b><br><span class="row" style="gap:6px;justify-content:flex-end"><button class="btn ghost sm" data-ced="${g.id}" aria-label="Editar ${esc(g.desc)}">Editar</button><button class="btn danger sm" data-cs="del:${g.id}" aria-label="Apagar ${esc(g.desc)}">Apagar</button></span></div></div>`).join('')||'<p class="muted">Nada lançado neste mês.</p>'}</div></div>`}
   return `${demoBar()}<div style="display:grid;gap:12px;max-width:640px">${back}<div class="card" style="border:0;background:transparent;padding:4px 0"><h2>Economia doméstica</h2></div>${casaTabs()}${sub==='resumo'?heroCard(ym,GM)+entreMesesCard(ym)+(window.ccCard?ccCard():'')+grpCard():''}${sub==='orc'?entCard():''}${sub==='importar'||sub==='orc'||sub==='resumo'?'':nav}${b}${sub==='resumo'?assuntosCard(ym):''}</div>`}
 VIEWS.casa=()=>casaView();
 /* ---- Extrato em PDF de texto: o app lê datas e valores sozinho (sem IA); a IA só dá nome curto e categoria ---- */
@@ -4146,7 +4146,10 @@ window.ccCard=()=>{const C=CC(),cards=C.cards,ab=aberto(),tot=sum(ab),op=window.
    <label>Data<input id="cc_d" type="date" value="${TODAYISO}"></label>
    <div id="cc_new" style="display:${cards.length?'none':'grid'};gap:8px" class="grid2"><label>Nome do novo cartão<input id="cc_n" maxlength="24" placeholder="Ex.: Nubank" autocomplete="off"></label><label>Limite (R$, opcional)<input id="cc_l" inputmode="decimal" placeholder="Ex.: 3.000" autocomplete="off"></label><label>Dia que fecha (opcional)<input id="cc_f" inputmode="numeric" placeholder="Ex.: 5" autocomplete="off"></label></div>
    <p class="err" id="cc_e" role="alert" style="margin:0"></p><button class="btn mei" type="submit">Lançar no cartão</button></form>
-  ${C.fat.length?`<details class="fold"><summary class="small">Faturas lançadas (${C.fat.length})</summary>${C.fat.slice().reverse().slice(0,24).map(f=>`<div class="row sp" style="padding:4px 0"><span class="small">${fd(f.d)} · ${esc(f.card)}<br><span class="muted">compras ${brl(f.comp)} · ajuste ${f.dif>=0?'+':'−'}${brl(Math.abs(f.dif))}</span></span><b class="small num">${brl(f.v)}</b></div>`).join('')}</details>`:''}
+  ${C.fat.length?`<details class="fold" data-ccfd${UI.ccPay||window.__ccFo?' open':''}><summary class="small">Faturas lançadas (${C.fat.length})${(n=>n?' · <b style="color:var(--bad)">'+n+' a pagar</b>':'')(C.fat.filter(f=>!f.pago).length)}</summary>${C.fat.slice().reverse().slice(0,24).map(f=>{const L=cD().gastos.filter(g=>g.fat===f.id),venc=!f.pago&&f.d<TODAYISO;return `<div style="display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--line)"><div class="row sp"><span class="small"><b>💳 ${esc(f.card)}</b> · vence ${fd(f.d)}<br><span class="muted">compras ${brl(f.comp)} · ajuste ${f.dif>=0?'+':'−'}${brl(Math.abs(f.dif))}</span></span><b class="num">${brl(f.v)}</b></div>
+    <div class="row sp"><span class="small" style="font-weight:700;color:${f.pago?'var(--ok)':venc?'var(--bad)':'inherit'}">${f.pago?'✅ Paga em '+fd(f.pago):venc?'⚠️ Vencida, ainda não paga':'⏳ Aguardando pagamento'}</span>${f.pago?`<button class="btn ghost sm" data-ccpu="${f.id}">Desfazer</button>`:`<button class="btn mei sm" data-ccpg="${f.id}">Marcar como paga</button>`}</div>
+    ${UI.ccPay===f.id?`<form id="ccpf" data-id="${f.id}" style="display:grid;gap:8px;border:2px solid var(--mei);border-radius:14px;padding:10px" novalidate><label>Dia do pagamento<input id="ccp_d" type="date" value="${TODAYISO}"></label><span class="muted small">Valor pago: ${brl(f.v)}. Ele não entra de novo nos gastos do mês, porque as compras já foram contadas quando você lançou.</span><div class="row"><button class="btn mei sm" type="submit">Confirmar pagamento</button><button class="btn ghost sm" type="button" data-ccpx="1">Cancelar</button></div></form>`:''}
+    ${L.length?`<details class="fold"><summary class="small">Compras desta fatura (${L.length})</summary>${L.map(g=>`<div class="row sp" style="padding:3px 0"><span class="small">${fd(g.d)} · ${esc(g.desc)}</span><b class="small num">${brl(g.v)}</b></div>`).join('')}</details>`:''}</div>`}).join('')}</details>`:''}
   </details>`};
 const num=v=>{const n=Number(String(v||'').replace(/\s|R\$/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:0};
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-ccd]'))window.__ccOp=d.open},true);
@@ -4168,6 +4171,46 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f)return;
     C.fat.push({id:fid,card:F,v,d,comp,dif});UI.ccFat=null;save();toast('Fatura lançada. As compras saíram da lista em aberto.');return render(true)}
 },true);
 })();
+/* ---------- Fatura paga e ligação entre gasto da conta e gasto do cartão ---------- */
+function ccFatOf(g){if(!g||!g.cc)return null;const C=cD().cc;return g.fat&&C?C.fat.find(f=>f.id===g.fat)||null:null}
+function ccTag(g){if(!g.cc)return '';const f=ccFatOf(g);return ' · 💳 '+esc(g.card||'Cartão')+(f?(f.pago?' · fatura paga em '+fd(f.pago):' · na fatura de '+fd(f.d)+', a pagar'):' · ainda no cartão')}
+function ccSplit(L){const C=cD().cc,cc=L.filter(g=>g.cc),co=L.filter(g=>!g.cc),r=a=>Math.round(a.reduce((x,g)=>x+(+g.v||0),0)*100)/100;
+  const pg=C?C.fat.filter(f=>f.pago&&cIn(f.pago,cMes())):[],pagas=Math.round(pg.reduce((x,f)=>x+f.v,0)*100)/100;
+  return{conta:r(co),cart:r(cc),pagas,saiu:Math.round((r(co)+pagas)*100)/100,nc:co.length,ncc:cc.length}}
+function ccBar(L){const x=ccSplit(L),f=UI.cf||'t';if(!x.ncc&&!x.pagas)return '';
+  return `<div class="card" style="gap:8px;background:var(--bg2,transparent)"><div class="row sp"><span class="small">Na conta, Pix ou dinheiro</span><b class="num">${brl(x.conta)}</b></div><div class="row sp"><span class="small">💳 No cartão (a pagar depois)</span><b class="num">${brl(x.cart)}</b></div>${x.pagas?`<div class="row sp"><span class="small">Faturas pagas neste mês</span><b class="num">${brl(x.pagas)}</b></div>`:''}<div class="row sp" style="border-top:1px solid var(--line);padding-top:6px"><span class="small"><b>Já saiu da sua conta</b><br><span class="muted">gastos na conta + faturas pagas</span></span><b class="num">${brl(x.saiu)}</b></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${[['t','Todos'],['c','Conta'],['k','Cartão']].map(([k,l])=>`<button type="button" class="chip" data-cfl="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ccpg],[data-ccpu],[data-ccpx],[data-cfl]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();window.__ccOp=true;window.__ccFo=true;
+  const C=cD().cc;
+  if(b.dataset.cfl){UI.cf=b.dataset.cfl;return render(true)}
+  if(b.dataset.ccpx){UI.ccPay=null;return render(true)}
+  if(b.dataset.ccpg){UI.ccPay=b.dataset.ccpg;render(true);setTimeout(()=>{const i=document.getElementById('ccpf');if(i)i.scrollIntoView({block:'center'})},80);return}
+  if(b.dataset.ccpu){const f=C&&C.fat.find(x=>x.id===b.dataset.ccpu);if(!f)return;if(!confirm('Desfazer o pagamento desta fatura?'))return;delete f.pago;save();toast('Pagamento desfeito.');render(true)}},true);
+document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='ccpf')return;e.preventDefault();e.stopImmediatePropagation();
+  const C=cD().cc,ft=C&&C.fat.find(x=>x.id===f.dataset.id),d=(document.getElementById('ccp_d')||{}).value;if(!ft)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return toast('Escolha o dia do pagamento.');
+  ft.pago=d;UI.ccPay=null;window.__ccFo=true;save();toast('Fatura marcada como paga.');render(true)},true);
+/* ---------- Editar lançamento (inclusive passar para o cartão de crédito) ---------- */
+function cedForm(g){const C=(cD().cc=cD().cc||{cards:[],fat:[]}),cards=C.cards||[],cur=g.cc?g.card||'':'';
+  return `<form class="item" id="ced" data-id="${g.id}" style="display:grid;gap:8px;border:2px solid var(--mei);border-radius:14px;padding:10px" novalidate><b>Editar lançamento</b>
+  <label>Descrição<input id="ced_t" value="${esc(g.desc)}" maxlength="80"></label>
+  <label>Valor (R$)<input id="ced_v" inputmode="decimal" value="${String(g.v).replace('.',',')}"></label>
+  <label>Data<input id="ced_d" type="date" value="${esc(g.d)}"></label>
+  <label>Categoria<select id="ced_g">${GR.map(x=>`<option value="${x[0]}"${(g.cat||'outros')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>
+  <label>Pago como<select id="ced_p"><option value="">Conta, Pix ou dinheiro</option>${cards.map(c=>`<option value="${esc(c.n)}"${cur===c.n?' selected':''}>Cartão: ${esc(c.n)}</option>`).join('')}<option value="__novo"${g.cc&&!cards.some(c=>c.n===cur)?' selected':''}>Cartão novo…</option></select></label>
+  <label id="ced_nw" style="display:none">Nome do cartão<input id="ced_n" maxlength="30" placeholder="Ex.: Nubank"></label>
+  <span class="muted small">No cartão, o valor não sai do saldo da conta agora: fica na lista “em aberto” do cartão até você lançar a fatura.</span>
+  <span id="ced_e" class="small" style="color:var(--bad)" role="alert"></span>
+  <div class="row"><button class="btn sm" type="submit">Salvar</button><button class="btn ghost sm" type="button" data-cedx="1">Cancelar</button></div></form>`}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ced_p'){const w=document.getElementById('ced_nw');if(w)w.style.display=e.target.value==='__novo'?'':'none'}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ced],[data-cedx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  UI.ced=b.dataset.cedx?null:b.dataset.ced;render(true);if(UI.ced)setTimeout(()=>{const f=document.getElementById('ced');if(f)f.scrollIntoView({block:'center'})},80)},true);
+document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='ced')return;e.preventDefault();e.stopImmediatePropagation();
+  const g=cD().gastos.find(x=>x.id===f.dataset.id),$v=id=>(document.getElementById(id)||{}).value||'',er=t=>{const x=document.getElementById('ced_e');if(x)x.textContent=t};if(!g){UI.ced=null;return render(true)}
+  const v=num($v('ced_v'));if(!(v>0))return er('Informe o valor.');const t=$v('ced_t').trim()||g.desc,d=/^\d{4}-\d{2}-\d{2}$/.test($v('ced_d'))?$v('ced_d'):g.d;
+  let pay=$v('ced_p');if(pay==='__novo'){const n=$v('ced_n').trim();if(n.length<2)return er('Dê um nome ao cartão (ex.: Nubank).');const C=(cD().cc=cD().cc||{cards:[],fat:[]});let c=C.cards.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!c){c={n,lim:0,fecha:0};C.cards.push(c)}pay=c.n}
+  g.desc=t;g.v=v;g.d=d;g.cat=$v('ced_g')||'outros';
+  if(pay){g.cc=1;g.card=pay}else if(!g.fat){delete g.cc;delete g.card;delete g.ccg}
+  UI.ced=null;save();toast('Lançamento atualizado.');render(true)},true);
 </script>
 <script>
 try{NBADGE({key:'prumo',me:()=>PT.uid,posts:()=>window.cmPosts?cmPosts():[],onCom:()=>UI.tab==='comunidade',dm:()=>window.DM&&DM.unread?DM.unread():0,targets:()=>[...document.querySelectorAll('#tabs [data-tab="mais"]')],inline:()=>{const i=document.getElementById('cmi-mais');return i&&i.parentElement?[i.parentElement]:[]}})}catch(_){}
