@@ -183,6 +183,10 @@ const RADS=[5,10,20,30,50,75,100,150,200,300,500,1000];
  ['b10','Parque Mata Atlântica Viva (exemplo)','parque',-23.40,-45.10,0,TODOS,'8h às 16h',[0,0],1,0,'Trilhas até praias e cachoeiras.']
 ].forEach(([id,n,t,la,lo,du,dias,hor,pr,k,pet,ob,dia])=>{const q=fromLL(la,lo);P0.push({id,n,t,x:q.x,y:q.y,lat:la,lon:lo,du,dias,hor,pr,k,pet,pis:0,tri:1,est:1,ob,...(dia?{dia}:{})})});
 P0.length=0; /* lugares fictícios retirados: o app mostra só lugares reais (mapa, Google e cadastrados pelos donos) */
+/* lugares reais conferidos em páginas oficiais (nov/2026). Os donos e a administração completam o resto */
+[['real-pnb','Parque Nacional de Brasília (Água Mineral)','parque',-15.738056,-47.926667,0,TODOS,'6h às 16h',[10,20],1,0,'Conferido em nov/2026. Entrada R$ 20 (meia R$ 10 para moradores do DF e Entorno). Piscinas fechadas desde fev/2026; trilhas abertas. Endereço: DF-003 EPIA, km 8,5. Confirme no site do ICMBio antes de ir.'],
+ ['real-pcsk','Parque da Cidade Sarah Kubitschek','parque',-15.79361,-47.89611,0,TODOS,'Acesso livre, 24 horas',[0,0],1,0,'Conferido em nov/2026. Entrada gratuita. Fica no Setor de Recreação Pública Sul (SRPS), Asa Sul. Ponto marcado dentro do parque. Confirme no site da Secretaria de Esporte e Lazer.']
+].forEach(([id,n,t,la,lo,du,dias,hor,pr,k,pet,ob])=>{const q=fromLL(la,lo);P0.push({id,n,t,x:q.x,y:q.y,lat:la,lon:lo,du,dias,hor,pr,k,pet,pis:0,tri:1,est:1,ob})});
 const TEL=i=>'(61) 90000-00'+String(10+(i%80));
 const D0={v:'ex',hist:[],id:null,c:'plano',cx:null,cll:null,br:false,rad:20,tp:[],fdu:false,fhoje:false,fk:false,fpet:false,fpmax:0,fav:[],mine:[],anun:null,nick:'',op:{},dr:{},ck:'tudo',rp:null,last:0,cs:'pub',lastm:0};
 let S=Object.assign({},D0,LS.g('rs_s',{}));S.hist=[];S.id=null;S.op={};S.dr={};S.rp=null;
