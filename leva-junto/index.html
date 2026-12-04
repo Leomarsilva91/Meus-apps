@@ -32,6 +32,8 @@ p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
 .hero{border-radius:26px;padding:22px 18px 18px;background:radial-gradient(120% 140% at 100% 0%,#2A6B75 0%,transparent 55%),linear-gradient(150deg,#12343B,#0B2226);color:#F5F2EC;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .hero h1{color:#fff;font-size:27px}
 .hero p{color:#CFE1E0;margin-top:6px;font-size:15px}
+.hero .muted{color:#44545A}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero .muted{color:#B8C7C9}}
+.tile span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .hero .road{position:absolute;right:-30px;top:14px;width:170px;opacity:.18}
 .srch{margin-top:16px;background:var(--card);color:var(--ink);border-radius:20px;padding:12px;display:grid;gap:10px}
 .two{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
@@ -237,7 +239,7 @@ function busca(){
   const q=S.q;
   return '<div class="srch"><div class="two"><label class="f">De onde<input data-ac="1" id="qde" value="'+esc(q.de)+'" placeholder="Qualquer cidade" autocomplete="off"></label><button class="swap" data-act="swap" aria-label="Trocar origem e destino">⇄</button><label class="f">Para onde<input data-ac="1" id="qpa" value="'+esc(q.para)+'" placeholder="Qualquer cidade" autocomplete="off"></label></div>'
   +'<div class="chips">'+['todos'].concat(Object.keys(TIPOS)).map(k=>'<button class="chip" data-tp="'+k+'" aria-pressed="'+(q.tipo===k)+'">'+(k==='todos'?'Tudo':TIPOS[k].ic+' '+TIPOS[k].n)+'</button>').join('')+'</div>'
-  +(q.tipo==='loja'?'<label class="f">Procurar uma loja pelo nome (opcional)<input id="qloja" value="'+esc(q.loja||'')+'" placeholder="Ex.: Cauane" autocomplete="off"></label><p class="sm muted" style="margin-top:-4px">Use "De onde" para a cidade da loja, por exemplo Goiânia.</p>':'')+(q.txt?'<div class="chips"><button class="chip" data-act="limtxt" aria-pressed="true">Procurando: '+esc(q.txt)+' ✕</button></div>':'')+'<button class="btn bp full" data-act="buscar">Procurar</button><p class="sm muted" style="margin:0">Pode preencher só um lado: só “De onde” mostra tudo que sai da cidade; só “Para onde” mostra tudo que chega nela. Dá para digitar só o começo, ex.: Patos.</p></div>';
+  +(q.tipo==='loja'?'<label class="f">Procurar uma loja pelo nome (opcional)<input id="qloja" value="'+esc(q.loja||'')+'" placeholder="Ex.: Cauane" autocomplete="off"></label><p class="sm muted" style="margin-top:-4px">Use "De onde" para a cidade da loja, por exemplo Goiânia.</p>':'')+(q.txt?'<div class="chips"><button class="chip" data-act="limtxt" aria-pressed="true">Procurando: '+esc(q.txt)+' ✕</button></div>':'')+'<button class="btn bp full" data-act="buscar">Procurar</button><p class="sm muted" style="margin:0">Dica: preencha só um lado para ver tudo que sai ou chega numa cidade. Dá para digitar só o começo, ex.: Patos.</p></div>';
 }
 function vIni(){
   const res=itensMostrar(lista()).slice(0,6);
