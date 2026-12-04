@@ -21,6 +21,8 @@ header.top .hb{background:none;border:0;color:#fff;min-width:46px;min-height:50p
 header h1{margin:0;font-size:20px}
 .gear{margin-left:auto;background:none;border:0;color:#fff;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
 .back{background:none;border:0;color:#fff;min-width:44px;min-height:44px;font-size:24px;margin-left:-12px}
+.wl{display:grid;gap:10px}.wfaixa{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}.wfaixa span{flex:0 0 auto;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px;white-space:nowrap}
+.wpas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wpas div{display:grid;gap:4px;justify-items:center;text-align:center;font-size:13px}.wpas i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800}
 .hero{background:var(--head);color:#fff;padding:48px 24px 32px}
 .hero h1{margin:0 0 8px;font-size:32px}
 main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
@@ -381,6 +383,7 @@ perdi:()=>perdiView(),
 welcome:()=>`<div class="hero"><img src="logo.svg" width="72" height="72" alt="Logo do Tasko" style="display:block;margin-bottom:16px;border-radius:18px"><h1>tasko</h1><p style="margin:0">Encontre quem resolve ou ofereça o seu trabalho.</p></div>
 <main>
 ${S.fbNew?`<div class="card" style="border-color:var(--acc)"><b>✅ Senha certa: falta refazer o cadastro</b><p style="margin:6px 0 0">A conta <b>${esc(S.fbNew.email)}</b> existe, mas o cadastro dela foi apagado nos testes. Escolha o perfil abaixo, toque em <b>Criar conta</b> e use o <b>mesmo e-mail e a mesma senha</b>.</p></div>`:''}<div class="card" style="border-color:var(--acc)"><b>Versão de demonstração</b><p class="muted" style="margin:6px 0 0">Os dados ficam só neste navegador, os pagamentos são simulados e a análise por IA pode pedir a sua permissão.</p><button class="link" data-act="wipe">Apagar dados de teste deste navegador</button></div>
+<div class="card wl"><b>O que dá para resolver por aqui</b><div class="wfaixa"><span>🔧 Reparos</span><span>⚡ Elétrica</span><span>🚿 Encanamento</span><span>🎨 Pintura</span><span>🧹 Limpeza</span><span>🌳 Jardinagem</span><span>🚚 Mudanças</span><span>💻 Informática</span><span>🎉 Festas</span><span>🏗️ Obras</span></div><div class="wpas"><div><i>1</i><span>Conte o que precisa</span></div><div><i>2</i><span>Receba propostas</span></div><div><i>3</i><span>Combine e contrate</span></div></div></div>
 <h2>Como você quer usar?</h2>
 <div class="rgrid"><div class="rcol"><h3>Contratantes</h3>
 <button class="pick" data-role="cli" aria-pressed="${S.role==='cli'}"><b>Contratante</b><span class="rtg"><i>Individual</i><i>Particular</i></span><span class="muted">Peça orçamentos e agende serviços</span></button>
