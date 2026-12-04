@@ -1,20 +1,20 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ágora: debates sobre política e economia</title>
-<meta name="description" content="Ágora: um espaço neutro para debater política e economia do Brasil e do mundo, com salas livres, apelido no lugar do nome e moderação feita pelos próprios usuários.">
+<title>Ágora: debates organizados por tópico</title>
+<meta name="description" content="Ágora: debates organizados por tópico, sobre qualquer assunto. Cada conversa é uma pergunta com argumentos e fontes, com apelido no lugar do nome e moderação feita pelos próprios usuários.">
 <meta name="robots" content="noai, noimageai">
 <script src="../config.js?v=5"></script><script>window.IA_SEM_CHIP=1</script><script src="../claude-shim.js?v=34"></script>
 <link rel="manifest" href="manifest.webmanifest?v=1"><meta name="theme-color" content="#1F2A44"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#F6F4EF;--card:#FFFFFF;--ink:#1A1F2B;--muted:#5C6473;--line:#E3DFD6;--pri:#1F2A44;--pri-ink:#FFFFFF;--acc:#E0A100;--acc-ink:#2A1E00;--soft:#EAEDF4;--ok:#1B7345;--okbg:#DDF1E4;--bad:#B3261E;--badbg:#FBE3E1;--warnbg:#FFF0CC;
+:root{--bg:#F4F2FB;--card:#FFFFFF;--ink:#1A1F2B;--muted:#585F73;--line:#E0DCEE;--pri:#3A3B9C;--pri-ink:#FFFFFF;--acc:#E0A100;--acc-ink:#2A1E00;--soft:#EAEDF4;--ok:#1B7345;--okbg:#DDF1E4;--bad:#B3261E;--badbg:#FBE3E1;--warnbg:#FFF0CC;--acc:#F2A900;
 --shadow:0 1px 2px rgba(31,42,68,.06),0 10px 28px rgba(31,42,68,.09);--fd:'Sora',system-ui,sans-serif;--fb:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1320;--card:#181E31;--ink:#E9ECF4;--muted:#A3ACC0;--line:#283050;--pri:#9DB4F0;--pri-ink:#0B1226;--acc:#F2BC2E;--acc-ink:#2A1E00;--soft:#20284A;--ok:#6FD39A;--okbg:#14301F;--bad:#FF8A80;--badbg:#3A1A18;--warnbg:#3A2F10;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1320;--card:#181E31;--ink:#E9ECF4;--muted:#A3ACC0;--line:#283050;--pri:#8E8CF0;--pri-ink:#0B1226;--acc:#F2BC2E;--acc-ink:#2A1E00;--soft:#20284A;--ok:#6FD39A;--okbg:#14301F;--bad:#FF8A80;--badbg:#3A1A18;--warnbg:#3A2F10;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb)}
 button,input,textarea,select{font:inherit;color:inherit}
-header.top{position:sticky;top:0;z-index:20;background:var(--pri);color:var(--pri-ink);display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+header.top{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,#2A2C86,#7B3FB0 60%,#C2477F);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 header.top h1{flex:1;margin:0;font:700 18px/1.2 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:44px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;display:grid;place-items:center;font-size:20px;cursor:pointer}
 .ib:focus-visible,.btn:focus-visible,.chip:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -22,19 +22,20 @@ main{max-width:720px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-i
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;gap:8px}
 .card h2,.card h3{margin:0;font:700 17px/1.3 var(--fd)}
 .muted{color:var(--muted);font-size:14px}.small{font-size:13px}
-.btn{min-height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;cursor:pointer}
-.btn.acc{background:var(--acc);color:var(--acc-ink)}.btn.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}.btn.bad{background:var(--bad);color:#fff}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:0;background:linear-gradient(135deg,#3A3B9C,#6B3FB0);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(58,59,156,.3)}
+.btn.acc{background:linear-gradient(135deg,#FFC21A,#FF8A1F);color:#2A1500;box-shadow:0 4px 12px rgba(255,138,31,.35)}.btn.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri);box-shadow:none}.btn.bad{background:var(--bad);color:#fff}
 .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
-.chip[aria-pressed=true]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.chip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.sala{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;cursor:pointer;display:grid;gap:4px;min-height:96px;box-shadow:var(--shadow)}
+.sala{background:color-mix(in srgb,var(--c) 13%,var(--card));border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-top:6px solid var(--c);border-radius:16px;padding:12px;text-align:left;cursor:pointer;display:grid;gap:4px;min-height:96px;box-shadow:var(--shadow)}
 .sala b{font:700 15px/1.25 var(--fd)}.sala span{font-size:13px;color:var(--muted)}.sala i{font-style:normal;font-size:24px}
-.topico{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:grid;gap:4px;width:100%}
+.topico{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--pri));border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:grid;gap:4px;width:100%}
 .topico b{font-weight:700}
 input[type=text],input[type=url],textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card);min-height:46px}
 textarea{resize:vertical;min-height:110px}
 label{font-weight:600;font-size:14px;display:grid;gap:4px}
+.card>.tag,.resp>.tag{justify-self:start}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--soft);font-size:12.5px;font-weight:600}
 .aviso{background:var(--warnbg);border-radius:12px;padding:10px 12px;font-size:14px}
 .resp{border-left:3px solid var(--line);padding-left:12px;display:grid;gap:4px}
@@ -49,6 +50,12 @@ details.fold>div{padding:0 0 12px;display:grid;gap:6px}
 .mdl{position:fixed;inset:0;z-index:50;background:rgba(10,14,28,.6);display:grid;place-items:center;padding:16px}
 .mdl>div{background:var(--card);border-radius:18px;padding:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;display:grid;gap:10px}
 .sr{position:absolute;left:-9999px}
+.hero{background:linear-gradient(135deg,#2A2C86,#7B3FB0 65%,#C2477F);color:#fff;border:0}.hero h2{font-size:21px}.hero .muted{color:rgba(255,255,255,.92)}
+.hero details.fold{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}.hero details.fold>summary::before{background:rgba(255,255,255,.28)}
+.salahd{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));color:#fff;border:0}.salahd .muted,.salahd span{color:rgba(255,255,255,.95)}
+.chip[aria-pressed=true]{box-shadow:0 3px 10px rgba(58,59,156,.35)}
+.lados{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--soft)}.lados i{display:block}.lf{background:#2E7D5B}.lc{background:#B5651D}
+.pos-f{background:var(--okbg);color:var(--ok)}.pos-c{background:#FBE8D3;color:#8A4B10}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pos-c{background:#3A2A14;color:#F2B36B}}
 </style></head><body>
 <header class="top"><button class="ib" data-act="voltar" aria-label="Voltar uma tela" id="bk">←</button><button class="ib" data-act="inicio" aria-label="Ir para o início">⌂</button><h1 id="ttl">Ágora</h1><button class="ib" data-iaauth="1" aria-label="Entrar ou ver sua conta">👤</button><button class="ib" data-act="regras" aria-label="Regras e ajuda">⚙</button></header>
 <div id="app"></div><div id="toast" role="status" hidden></div><div id="mdl"></div>
@@ -63,14 +70,16 @@ const lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const logado=()=>!window.IA_AUTH||IA_AUTH.logado();
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{e.hidden=true},3200)}
 const SALAS=[
- {id:'eco-br',e:'📈',n:'Economia do Brasil',d:'Juros, inflação, impostos, emprego e contas públicas.'},
- {id:'pol-br',e:'🏛️',n:'Política do Brasil',d:'Governo, Congresso, eleições e políticas públicas.'},
- {id:'mundo',e:'🌍',n:'Relações internacionais',d:'Países, acordos, conflitos e diplomacia.'},
- {id:'eco-mundo',e:'💱',n:'Economia mundial',d:'Comércio, moedas, bancos centrais e crises.'},
- {id:'leis',e:'⚖️',n:'Leis e justiça',d:'Reformas, decisões dos tribunais e direitos.'},
- {id:'livre',e:'💬',n:'Conversa livre',d:'Qualquer assunto, respeitando as regras.'}];
+ {id:'eco-br',c:'#1E9E5A',e:'📈',n:'Economia do Brasil',d:'Juros, inflação, impostos, emprego e contas públicas.'},
+ {id:'pol-br',c:'#5B4BD6',e:'🏛️',n:'Política do Brasil',d:'Governo, Congresso, eleições e políticas públicas.'},
+ {id:'mundo',c:'#0E9AA7',e:'🌍',n:'Relações internacionais',d:'Países, acordos, conflitos e diplomacia.'},
+ {id:'eco-mundo',c:'#E09B00',e:'💱',n:'Economia mundial',d:'Comércio, moedas, bancos centrais e crises.'},
+ {id:'leis',c:'#9B3FB5',e:'⚖️',n:'Leis e justiça',d:'Reformas, decisões dos tribunais e direitos.'},
+ {id:'ciencia',c:'#1A8FE0',e:'🔬',n:'Ciência e tecnologia',d:'Descobertas, saúde, inteligência artificial e o futuro.'},
+ {id:'sociedade',c:'#E8604A',e:'🧭',n:'Sociedade e cultura',d:'Educação, costumes, trabalho, religião e cultura.'},
+ {id:'livre',c:'#5F6B85',e:'💬',n:'Conversa livre',d:'Qualquer assunto, respeitando as regras.'}];
 const COLS=['agsl','agpo','agrx','agdn','agjv'];
-let DB=null,UID=null,ISADM=false,MOD=[],M={},ALL={},S={v:'home',sala:'',post:'',q:'',ord:'novo'},PEND=null,HIST=[];
+let DB=null,UID=null,ISADM=false,MOD=[],M={},ALL={},S={v:'home',sala:'',post:'',q:'',ord:'novo',pf:'all',pos:'n'},PEND=null,HIST=[];
 COLS.forEach(c=>{M[c]=lsg('ag_'+c,[]);ALL[c]=M[c].slice()});
 const apelido=()=>lsg('ag_ap','')||'';
 function apOk(a){a=String(a||'').trim();return a.length>=3&&a.length<=24&&/^[\p{L}\p{N} ._-]+$/u.test(a)}
@@ -103,8 +112,9 @@ function mantido(p){const m=modv(p.id);if(m)return m==='k';const v=votos(p.id);r
 const dens=id=>ALL.agdn.filter(d=>d.id===id);
 const posts=()=>ALL.agpo.filter(p=>!removido(p));
 const salasUser=()=>ALL.agsl.filter(s=>modv(s.id)!=='r');
-const todasSalas=()=>SALAS.map(s=>({id:s.id,e:s.e,n:s.n,d:s.d})).concat(salasUser().map(s=>({id:s.id,e:'💬',n:s.nome,d:s.desc||'Sala criada por um usuário.',user:1})));
-const salaDe=id=>todasSalas().find(s=>s.id===id)||{id,e:'💬',n:'Sala',d:''};
+const PAL=['#1E9E5A','#5B4BD6','#0E9AA7','#E09B00','#9B3FB5','#1A8FE0','#E8604A','#D6457F'];
+const todasSalas=()=>SALAS.map(s=>({id:s.id,c:s.c,e:s.e,n:s.n,d:s.d})).concat(salasUser().map(s=>({id:s.id,c:PAL[hash(s.id)%PAL.length],e:'💬',n:s.nome,d:s.desc||'Sala criada por um usuário.',user:1})));
+const salaDe=id=>todasSalas().find(s=>s.id===id)||{id,c:'#5F6B85',e:'💬',n:'Sala',d:''};
 const topicos=sala=>posts().filter(p=>!p.re&&(!sala||p.sala===sala));
 const respostas=id=>posts().filter(p=>p.re===id).sort((a,b)=>a.at-b.at);
 const ultimo=p=>Math.max(p.at,...respostas(p.id).map(r=>r.at));
@@ -115,36 +125,38 @@ function linkOk(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.
 function titulo(t){const e=$('#ttl');if(e)e.textContent=t}
 function barra(){return `<div class="aviso" role="note"><b>Aqui você usa apelido.</b> O Ágora não mostra seu nome nem seu endereço. Mas ele não esconde nem ajuda crime: se houver crime, será comunicado às autoridades.</div>`}
 function topLi(p,mostraSala){const n=respostas(p.id).length,s=salaDe(p.sala);
- return `<button class="topico" data-top="${esc(p.id)}"><b>${esc(p.t)}</b><span class="muted small">${mostraSala?esc(s.e+' '+s.n)+' · ':''}${esc(p.ap||'Anônimo')} · ${ago(p.at)} · ${n} resposta${n===1?'':'s'}${rx(p.id,'u')?' · 👍 '+rx(p.id,'u'):''}</span></button>`}
-function ordena(L){const o=S.ord;return L.slice().sort((a,b)=>o==='util'?(rx(b.id,'u')-rx(a.id,'u'))||(b.at-a.at):o==='resp'?(respostas(b.id).length-respostas(a.id).length)||(b.at-a.at):ultimo(b)-ultimo(a))}
+ return `<button class="topico" style="--c:${s.c}" data-top="${esc(p.id)}"><b>${esc(p.t)}</b><span class="muted small">${mostraSala?esc(s.e+' '+s.n)+' · ':''}${esc(p.ap||'Anônimo')} · ${ago(p.at)} · ${n} resposta${n===1?'':'s'}${rx(p.id,'u')||rx(p.id,'n')?' · 👍 '+rx(p.id,'u')+' · 👎 '+rx(p.id,'n'):''}</span></button>`}
+function ordena(L){const o=S.ord;return L.slice().sort((a,b)=>o==='util'?((rx(b.id,'u')-rx(b.id,'n'))-(rx(a.id,'u')-rx(a.id,'n')))||(b.at-a.at):o==='resp'?(respostas(b.id).length-respostas(a.id).length)||(b.at-a.at):ultimo(b)-ultimo(a))}
 function ordBar(){return `<div class="row" role="group" aria-label="Ordenar"><button class="chip" data-ord="novo" aria-pressed="${S.ord==='novo'}">Recentes</button><button class="chip" data-ord="util" aria-pressed="${S.ord==='util'}">Mais úteis</button><button class="chip" data-ord="resp" aria-pressed="${S.ord==='resp'}">Mais respondidos</button></div>`}
 function vHome(){titulo('Ágora');
  const q=norm(S.q),achados=q?topicos().filter(p=>norm(p.t+' '+p.x).includes(q)):[];
  const cont=s=>topicos(s.id).length;
  return `<main>
- <div class="card"><h2>Debata política e economia sem briga pessoal</h2><p class="muted" style="margin:0">Um espaço neutro, do Brasil e do mundo. Você usa apelido, cria as salas que quiser e os próprios usuários moderam por júri sorteado.</p><details class="fold"><summary>Apelido e privacidade</summary><div><span>Aqui você usa apelido. O Ágora não mostra seu nome nem seu endereço. Mas ele não esconde nem ajuda crime: se houver crime, será comunicado às autoridades.</span></div></details></div>
+ <div class="card hero"><h2>Debates organizados por tópico, sobre qualquer assunto</h2><p class="muted" style="margin:0">Aqui cada conversa é um tópico: uma pergunta, os argumentos e as fontes, tudo junto e fácil de achar. Crie a sala que quiser, use apelido e deixe a moderação com um júri sorteado.</p><details class="fold"><summary>O que é diferente aqui</summary><div><span><b>Tópicos, não feed.</b> Nada de rolar sem fim: cada assunto fica em uma página, com as respostas organizadas.</span><span><b>Argumento vale mais que fama.</b> Em vez de curtidas e seguidores, você marca "Útil" e "Falta fonte".</span><span><b>Dois lados à vista.</b> Cada resposta é marcada como a favor, contra ou pergunta, e o tópico mostra quantas há de cada.</span><span><b>Sem lado.</b> Ninguém decide o que é verdade: o júri sorteado só confere se as regras foram cumpridas.</span><span><b>Apelido.</b> A conversa fica no assunto, não na pessoa.</span></div></details><details class="fold"><summary>Apelido e privacidade</summary><div><span>Aqui você usa apelido. O Ágora não mostra seu nome nem seu endereço. Mas ele não esconde nem ajuda crime: se houver crime, será comunicado às autoridades.</span></div></details></div>
  <label class="sr" for="bq">Buscar tópicos</label><input id="bq" type="text" placeholder="Buscar nos tópicos…" value="${esc(S.q)}" autocomplete="off">
  ${q?`<div class="card"><h3>${achados.length} resultado${achados.length===1?'':'s'}</h3>${achados.length?achados.map(p=>topLi(p,1)).join(''):'<span class="muted">Nada encontrado. Que tal abrir um tópico novo?</span>'}</div>`:''}
  <div class="row sp"><h2 style="margin:0;font:700 18px var(--fd)">Salas</h2><button class="btn acc" data-act="novasala">+ Criar sala</button></div>
- <div class="grid">${todasSalas().map(s=>`<button class="sala" data-sala="${esc(s.id)}"><i aria-hidden="true">${s.e}</i><b>${esc(s.n)}</b><span>${cont(s)} tópico${cont(s)===1?'':'s'}</span></button>`).join('')}</div>
+ <div class="grid">${todasSalas().map(s=>`<button class="sala" style="--c:${s.c}" data-sala="${esc(s.id)}"><i aria-hidden="true">${s.e}</i><b>${esc(s.n)}</b><span>${cont(s)} tópico${cont(s)===1?'':'s'}</span></button>`).join('')}</div>
  <div class="row sp"><h2 style="margin:0;font:700 18px var(--fd)">Tópicos recentes</h2></div>
  ${ordBar()}
  <div style="display:grid;gap:8px">${ordena(topicos()).slice(0,20).map(p=>topLi(p,1)).join('')||'<div class="card"><span class="muted">Ainda não há tópicos. Abra uma sala e comece o primeiro.</span></div>'}</div>
  <div class="row"><button class="chip" data-act="juri">⚖️ Júri popular</button><button class="chip" data-act="minhas">📝 Meus tópicos</button><button class="chip" data-act="regras">📜 Regras</button>${ISADM?'<button class="chip" data-act="adm">🛡️ Administração</button>':''}</div>
  </main>`}
 function vSala(){const s=salaDe(S.sala);titulo(s.n);const L=ordena(topicos(s.id));
- return `<main><div class="card"><h2>${s.e} ${esc(s.n)}</h2><span class="muted">${esc(s.d)}</span><div class="row"><button class="btn acc" data-act="novo">+ Novo tópico</button></div></div>${ordBar()}
+ return `<main><div class="card salahd" style="--c:${s.c}"><h2>${s.e} ${esc(s.n)}</h2><span>${esc(s.d)}</span><div class="row"><button class="btn acc" data-act="novo">+ Novo tópico</button></div></div>${ordBar()}
  <div style="display:grid;gap:8px">${L.map(p=>topLi(p,0)).join('')||'<div class="card"><span class="muted">Nenhum tópico aqui ainda. Seja a primeira pessoa a abrir um.</span></div>'}</div></main>`}
 function vPost(){const p=ALL.agpo.find(x=>x.id===S.post);if(!p||removido(p)){S.v='home';return vHome()}
- titulo('Tópico');const s=salaDe(p.sala),R=respostas(p.id),f=linkOk(p.fonte);
- return `<main><div class="card"><span class="tag">${esc(s.e+' '+s.n)}</span><h2>${esc(p.t)}</h2><div class="txt">${esc(p.x)}</div>
+ titulo('Tópico');const s=salaDe(p.sala),R0=respostas(p.id),f=linkOk(p.fonte),n=k=>R0.filter(r=>(r.pos||'n')===k).length,tot=n('f')+n('c'),pf=S.pf||'all',R=pf==='all'?R0:R0.filter(r=>(r.pos||'n')===pf);
+ return `<main><div class="card" style="--c:${s.c};border-top:6px solid var(--c)"><span class="tag" style="background:color-mix(in srgb,var(--c) 18%,var(--card))">${esc(s.e+' '+s.n)}</span><h2>${esc(p.t)}</h2><div class="txt">${esc(p.x)}</div>
  ${f?`<span class="muted small">Fonte: <a href="${esc(f)}" target="_blank" rel="noopener noreferrer">${esc(f.replace(/^https?:\/\//,'').slice(0,60))}</a></span>`:''}
  <span class="muted small">${esc(p.ap||'Anônimo')} · ${ago(p.at)}</span>${acoes(p)}</div>
- <h3 style="margin:4px 0 0;font:700 17px var(--fd)">${R.length} resposta${R.length===1?'':'s'}</h3>
- ${R.map(r=>`<div class="card"><div class="resp"><div class="txt">${esc(r.x)}</div><span class="muted small">${esc(r.ap||'Anônimo')} · ${ago(r.at)}</span>${acoes(r)}</div></div>`).join('')}
- <div class="card"><h3>Sua resposta</h3><label class="sr" for="rt">Resposta</label><textarea id="rt" placeholder="Responda ao argumento, não à pessoa. Se puder, cite a fonte." maxlength="2000"></textarea><div class="row"><button class="btn" data-resp="${esc(p.id)}">Responder</button></div></div></main>`}
+ <h3 style="margin:4px 0 0;font:700 17px var(--fd)">${R0.length} resposta${R0.length===1?'':'s'}</h3>
+ ${tot?`<div class="card"><div class="lados" role="img" aria-label="${n('f')} a favor e ${n('c')} contra"><i style="flex:${n('f')||0.0001}" class="lf"></i><i style="flex:${n('c')||0.0001}" class="lc"></i></div><div class="row sp small"><span><b>${n('f')}</b> a favor</span><span><b>${n('c')}</b> contra</span></div></div>`:''}
+ ${R0.length?`<div class="row" role="group" aria-label="Filtrar respostas">${[['all','Todas',R0.length],['f','👍 A favor',n('f')],['c','👎 Contra',n('c')],['p','❓ Perguntas',n('p')],['n','💬 Outras',n('n')]].map(a=>`<button class="chip" data-pf="${a[0]}" aria-pressed="${pf===a[0]}">${a[1]} ${a[2]}</button>`).join('')}</div>`:''}
+ ${R.map(r=>`<div class="card"><div class="resp"><span class="tag pos-${esc(r.pos||'n')}">${esc(POS[r.pos||'n'])}</span><div class="txt">${esc(r.x)}</div><span class="muted small">${esc(r.ap||'Anônimo')} · ${ago(r.at)}</span>${acoes(r)}</div></div>`).join('')}
+ <div class="card"><h3>Sua resposta</h3><div class="row" role="group" aria-label="Sua posição">${[['f','👍 A favor'],['c','👎 Contra'],['p','❓ Pergunta'],['n','💬 Comentário']].map(a=>`<button class="chip" data-pos="${a[0]}" aria-pressed="${(S.pos||'n')===a[0]}">${a[1]}</button>`).join('')}</div><label class="sr" for="rt">Resposta</label><textarea id="rt" placeholder="Responda ao argumento, não à pessoa. Se puder, cite a fonte." maxlength="2000"></textarea><div class="row"><button class="btn" data-resp="${esc(p.id)}">Responder</button></div></div></main>`}
 function acoes(p){const mine=(p.ow||'')===uid();
- return `<div class="row"><button class="chip" data-rx="u|${esc(p.id)}" aria-pressed="${meuRx(p.id,'u')}">👍 Útil ${rx(p.id,'u')||''}</button><button class="chip" data-rx="f|${esc(p.id)}" aria-pressed="${meuRx(p.id,'f')}">🔎 Falta fonte ${rx(p.id,'f')||''}</button>${mine?`<button class="chip" data-apagar="${esc(p.id)}">Apagar</button>`:`<button class="chip" data-den="${esc(p.id)}">🚩 Denunciar</button>`}</div>`}
+ return `<div class="row"><button class="chip" data-rx="u|${esc(p.id)}" aria-pressed="${meuRx(p.id,'u')}">👍 Útil ${rx(p.id,'u')||''}</button><button class="chip" data-rx="n|${esc(p.id)}" aria-pressed="${meuRx(p.id,'n')}">👎 Não útil ${rx(p.id,'n')||''}</button><button class="chip" data-rx="f|${esc(p.id)}" aria-pressed="${meuRx(p.id,'f')}">🔎 Falta fonte ${rx(p.id,'f')||''}</button>${mine?`<button class="chip" data-apagar="${esc(p.id)}">Apagar</button>`:`<button class="chip" data-den="${esc(p.id)}">🚩 Denunciar</button>`}</div>`}
 function vNovo(){titulo('Novo tópico');const sel=S.sala||SALAS[0].id;
  return `<main><div class="card"><h2>Novo tópico</h2>${barra()}
  <label>Sala<select id="ns">${todasSalas().map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${esc(s.e+' '+s.n)}</option>`).join('')}</select></label>
@@ -187,6 +199,7 @@ function vAdm(){titulo('Administração');if(!ISADM){S.v='home';return vHome()}
  <details class="fold"><summary>Últimos conteúdos (${rec.length})</summary><div>${rec.map(p=>card(p,`<button class="btn bad" data-adm="r|${esc(p.id)}">Remover</button><button class="chip" data-top="${esc(p.re||p.id)}">Abrir</button>`)).join('')}</div></details>
  <details class="fold"><summary>Removidos (${rem.length})</summary><div>${rem.map(id=>{const p=ALL.agpo.find(x=>x.id===id),s=ALL.agsl.find(x=>x.id===id);return `<div class="card"><b>${esc(p?(p.re?'Resposta: '+String(p.x).slice(0,80):p.t):s?'Sala: '+s.nome:id)}</b><div class="row"><button class="chip" data-adm="u|${esc(id)}">Restaurar</button></div></div>`}).join('')||'<span class="muted">Nada removido.</span>'}</div></details>
  <details class="fold"><summary>Salas criadas por usuários (${ALL.agsl.length})</summary><div>${ALL.agsl.map(s=>`<div class="card"><b>${esc(s.nome)}</b><span class="muted small">${esc(s.desc||'')}${modv(s.id)==='r'?' · REMOVIDA':''}</span><div class="row">${modv(s.id)==='r'?`<button class="chip" data-adm="u|${esc(s.id)}">Restaurar</button>`:`<button class="btn bad" data-adm="r|${esc(s.id)}">Remover sala</button>`}</div></div>`).join('')||'<span class="muted">Nenhuma sala criada ainda.</span>'}</div></details></main>`}
+const POS={f:'A favor',c:'Contra',p:'Pergunta',n:'Comentário'};
 const V={adm:vAdm,home:vHome,sala:vSala,post:vPost,novo:vNovo,novasala:vNovaSala,minhas:vMinhas,juri:vJuri,regras:vRegras};
 function render(){const f=V[S.v]||vHome;const a=$('#app');const q=document.activeElement&&document.activeElement.id==='bq';
  a.innerHTML=f();if(q){const e=$('#bq');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}}
@@ -203,18 +216,20 @@ function publicar(p){M.agpo.push(p);salvar('agpo')}
 function modalDen(id){const m=$('#mdl');
  m.innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-label="Denunciar"><div><h3 style="margin:0">Denunciar conteúdo</h3><span class="muted">Qual regra foi violada? Usuários sorteados vão julgar.</span>${['Crime ou incentivo a crime','Discriminação (xenofobia, homofobia, racismo…)','Ameaça ou ofensa pessoal','Incentivo a suicídio','Golpe ou spam','Conteúdo sexual ou violento'].map(r=>`<button class="chip" data-denm="${esc(r)}|${esc(id)}" style="justify-content:flex-start;text-align:left;min-height:48px">${esc(r)}</button>`).join('')}<button class="btn ghost" data-act="fecharm">Fechar</button></div></div>`}
 function idade18(cb){if(lsg('ag_18',0)){cb();return}
- $('#mdl').innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-label="Só para maiores de 18 anos"><div><h3 style="margin:0">Só para maiores de 18 anos</h3><span>O Ágora trata de política e economia e é só para quem tem 18 anos ou mais. Você confirma?</span><button class="btn" data-act="sim18">Tenho 18 anos ou mais</button><button class="btn ghost" data-act="nao18">Não tenho</button></div></div>`;PEND=cb}
+ $('#mdl').innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-label="Só para maiores de 18 anos"><div><h3 style="margin:0">Só para maiores de 18 anos</h3><span>O Ágora tem debates sobre temas adultos, como política, economia e religião, e é só para quem tem 18 anos ou mais. Você confirma?</span><button class="btn" data-act="sim18">Tenho 18 anos ou mais</button><button class="btn ghost" data-act="nao18">Não tenho</button></div></div>`;PEND=cb}
 document.addEventListener('input',e=>{if(e.target.id==='bq'){S.q=e.target.value;clearTimeout(input.t);input.t=setTimeout(render,200)}});function input(){}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[data-act]');if(!b)return;const d=b.dataset;
  if(d.sala){S.ord='novo';return ir('sala',{sala:d.sala})}
- if(d.top)return ir('post',{post:d.top});
+ if(d.top){S.pf='all';S.pos='n';return ir('post',{post:d.top})}
+ if(d.pf){S.pf=d.pf;return render()}
+ if(d.pos){S.pos=d.pos;document.querySelectorAll('[data-pos]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pos===d.pos?'true':'false'));return}
  if(d.ord){S.ord=d.ord;return render()}
- if(d.rx){if(!exigeLogin())return;const[k,id]=d.rx.split('|'),i=M.agrx.findIndex(r=>r.id===id&&r.k===k);if(i>=0)M.agrx.splice(i,1);else M.agrx.push({id,k,at:Date.now()});salvar('agrx');return render()}
+ if(d.rx){if(!exigeLogin())return;const[k,id]=d.rx.split('|'),i=M.agrx.findIndex(r=>r.id===id&&r.k===k);if(i>=0)M.agrx.splice(i,1);else{const o=k==='u'?'n':k==='n'?'u':'';if(o)M.agrx=M.agrx.filter(r=>!(r.id===id&&r.k===o));M.agrx.push({id,k,at:Date.now()})}salvar('agrx');return render()}
  if(d.den){if(!exigeLogin())return;return modalDen(d.den)}
  if(d.denm){const[m,id]=d.denm.split('|');if(!M.agdn.some(x=>x.id===id)){M.agdn.push({id,m,at:Date.now()});salvar('agdn')}$('#mdl').innerHTML='';toast('Denúncia enviada. Obrigado.');return render()}
  if(d.apagar){if(!confirm('Apagar este conteúdo?'))return;const id=d.apagar;M.agpo=M.agpo.filter(p=>p.id!==id&&p.re!==id);salvar('agpo');if(S.v==='post'&&S.post===id)return voltar();return render()}
  if(d.resp){if(!exigeLogin()||!exigeApelido(b))return;const t=(($('#rt')||{}).value||'').trim();if(t.length<2)return toast('Escreva a resposta.');if(!ritmo())return;
-  const pai=ALL.agpo.find(x=>x.id===d.resp);return idade18(()=>{publicar({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),re:d.resp,sala:pai?pai.sala:'',x:t.slice(0,2000),ap:apelido(),at:Date.now()});toast('Resposta publicada.');render()})}
+  const pai=ALL.agpo.find(x=>x.id===d.resp);return idade18(()=>{publicar({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),re:d.resp,sala:pai?pai.sala:'',x:t.slice(0,2000),pos:S.pos||'n',ap:apelido(),at:Date.now()});S.pos='n';toast('Resposta publicada.');render()})}
  if(d.adm){if(!ISADM)return;const[v,id]=d.adm.split('|');if(v==='r'&&!confirm('Remover este conteúdo do Ágora?'))return;MOD=MOD.filter(m=>m.id!==id);if(v!=='u')MOD.push({id,v,at:Date.now()});salvarMod();toast(v==='r'?'Removido.':v==='k'?'Mantido.':'Restaurado.');return render()}
  if(d.jv){const[v,id]=d.jv.split('|');if(!exigeLogin())return;if(!M.agjv.some(x=>x.id===id)){M.agjv.push({id,v,at:Date.now()});salvar('agjv')}toast('Voto registrado.');return render()}
  const a=d.act;if(!a)return;
