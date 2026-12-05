@@ -3,9 +3,7 @@
   try {
     var p = location.pathname;
     function bar() {
-      var c;
-      if (/\/agora\//.test(p)) c = '#2A2C86';
-      else c = (getComputedStyle(document.documentElement).getPropertyValue(/\/tasko\//.test(p) ? '--head' : '--bg') || '').trim();
+      var c = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim();
       if (!c || (c.charAt(0) !== '#' && c.indexOf('rgb') !== 0)) return;
       var ms = document.querySelectorAll('meta[name="theme-color"]');
       for (var i = 1; i < ms.length; i++) ms[i].remove();
