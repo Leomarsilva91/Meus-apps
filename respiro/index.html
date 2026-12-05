@@ -1360,20 +1360,20 @@ var va=viewAdm;viewAdm=function(){var h=va.apply(this,arguments);try{var ids=Obj
 var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 window.ALUG=[{n:'Bike Itaú',e:'🟠',o:'Bikes em São Paulo, Rio, Porto Alegre, Recife e Salvador',u:'https://bikeitau.com.br'}];
 window.rotaBtns=function(lat,lon,nome,id){var dc=id!=null?' data-ct="'+String(id).replace(/"/g,'')+'"':'';lat=+lat;lon=+lon;if(!isFinite(lat)||!isFinite(lon))return '';var ll=lat.toFixed(6)+','+lon.toFixed(6),n=encodeURIComponent(String(nome||'Destino').slice(0,60)),
-  b='display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px';
-  return '<a class="btn"'+dc+' style="'+b+'" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+ll+'&travelmode=driving">🧭 Ir com Google Maps</a>'
-   +'<a class="btn gh"'+dc+' style="'+b+'" target="_blank" rel="noopener noreferrer" href="https://waze.com/ul?ll='+ll+'&navigate=yes">🚗 Ir com Waze</a>'
-   +(IOS?'<a class="btn gh" style="'+b+'" href="https://maps.apple.com/?daddr='+ll+'&q='+n+'">🗺️ Ir com Mapas da Apple</a>'
-        :'<a class="btn gh" style="'+b+'" href="geo:'+ll+'?q='+ll+'('+n+')">🗺️ Outro app de mapa do celular</a>')
-   +'<a class="btn gh" style="'+b+'" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/directions?to='+ll+'#map=16/'+lat.toFixed(5)+'/'+lon.toFixed(5)+'">Ver no OpenStreetMap</a>'
-   +'<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)"><b>🚲 Chegar de bike ou patinete</b>'
+  b='display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px',b0=b.replace('margin-top:8px','margin-top:0;text-align:center;font-size:14.5px');
+  return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><a class="btn"'+dc+' style="'+b0+'" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+ll+'&travelmode=driving">🧭 Google Maps</a>'
+   +'<a class="btn gh"'+dc+' style="'+b0+'" target="_blank" rel="noopener noreferrer" href="https://waze.com/ul?ll='+ll+'&navigate=yes">🚗 Waze</a>'
+   +(IOS?'<a class="btn gh" style="'+b0+'" href="https://maps.apple.com/?daddr='+ll+'&q='+n+'">🗺️ Mapas da Apple</a>'
+        :'<a class="btn gh" style="'+b0+'" href="geo:'+ll+'?q='+ll+'('+n+')">🗺️ Outro app de mapa</a>')
+   +'<a class="btn gh" style="'+b0+'" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/directions?to='+ll+'#map=16/'+lat.toFixed(5)+'/'+lon.toFixed(5)+'">OpenStreetMap</a></div>'
+   +'<details style="margin-top:12px;border-top:1px solid var(--line);padding-top:6px"><summary>🚲 Bike e patinete</summary><div class="dbody">'
    +'<a class="btn gh"'+dc+' style="'+b+'" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+ll+'&travelmode=bicycling">🚲 Ver rota de bicicleta até aqui</a>'
    +'<button class="btn sun" style="'+b+'" data-act="trlgo" data-md="bike" data-id="'+(id!=null?String(id).replace(/"/g,''):'')+'" data-nm="'+String(nome||'').replace(/"/g,'')+'">🚲 Pedalar e marcar meu caminho (ciclovia)</button>'
    +'<p class="m" style="margin:6px 0 0">Toque em "Pedalar" e o Respiro marca o seu caminho pelo GPS, como na trilha: você marca ciclovia, buraco, perigo etc. Fica guardado em Trilhas.</p>'
-   +'<b style="display:block;margin-top:12px">🛴 Alugar bike ou patinete</b>'
+   +'<b style="display:block;margin-top:8px">🛴 Alugar bike ou patinete</b>'
    +(window.ALUG||[]).map(function(x){return '<a class="btn gh" style="'+b+'" target="_blank" rel="noopener noreferrer" href="'+x.u+'"><span style="display:block;text-align:center">'+x.e+' '+x.n+'<br><span class="m" style="font-weight:400">'+x.o+'</span></span></a>'}).join('')
    +'<p class="m" style="margin:6px 0 0">Patinete solto não aparece no mapa: só dentro do app da empresa da cidade. Confira preço e área de uso no app antes de sair.</p>'
-   +'<button class="btn gh" style="'+b+'" data-fbx="open">🏢 Sou empresa de aluguel: enviar o link do meu app</button></div>'
+   +'<button class="btn gh" style="'+b+'" data-fbx="open">🏢 Sou empresa de aluguel: enviar o link do meu app</button></div></details>'
    +'<p class="m" style="margin:6px 0 0">Toque e o app de mapa abre já com o caminho até o lugar.</p>'};
 /* lê latitude e longitude de um link do Google Maps, Waze ou OpenStreetMap colado */
 window.llDeLink=function(t){t=String(t||'');try{t=decodeURIComponent(t)}catch(e){}var R=[/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,/[?&](?:q|query|ll|destination|daddr|to|center)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,/geo:(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,/#map=\d+\/(-?\d{1,2}\.\d+)\/(-?\d{1,3}\.\d+)/,/mlat=(-?\d{1,2}\.\d+)&mlon=(-?\d{1,3}\.\d+)/,/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/];
@@ -1671,5 +1671,36 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='cid'&&t.value){var o=t.options[t.selectedIndex];rsJump(o?o.textContent.trim():'')}});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rslv]');if(!b)return;e.preventDefault();e.stopPropagation();window.RSLV=!window.RSLV;render()},true);
 try{render()}catch(_){}
+</script>
+
+<script>
+/* Tela do lugar mais curta: agrupa os cartões em blocos que abrem e fecham (+ e −) */
+(function(){
+var OPEN=window.__gOpen=window.__gOpen||{dados:true};
+var G=[['dados','📋 Dados do lugar',/^(Funcionamento|Day use e funcionamento|Preço estimado|Contato)/],
+['chegar','🧭 Como chegar',/^Como chegar/],
+['trilha','🥾 Trilhas e bike',/^(🥾|Trilhas? |Parques e trilhas)/],
+['agora','⚡ Agora, fotos e épocas',/^(⚡|📷|📅)/],
+['com','💬 Avaliações e conversa',/^(💬|Avaliações dos visitantes|Avaliar este lugar)/],
+['mais','⚙️ Mais opções',/^(📤|Informar erro|Fonte:)/]];
+function titulo(c){var s=c.querySelector(':scope > details > summary,:scope > h2,:scope > b,:scope > button,:scope > p');return (s?s.textContent:c.textContent).replace(/\s+/g,' ').trim()}
+function org(){try{
+ if(typeof S==='undefined'||S.v!=='det')return;var app=document.getElementById('app');if(!app||app.querySelector('.rgrp'))return;
+ var cs=[].slice.call(app.children).filter(function(c){return c.classList&&c.classList.contains('card')&&!c.classList.contains('pop')});
+ var by={};cs.forEach(function(c){var t=titulo(c);for(var i=0;i<G.length;i++){if(G[i][2].test(t)){(by[G[i][0]]=by[G[i][0]]||[]).push(c);return}}});
+ var first=null;cs.forEach(function(c){if(!first&&c.parentNode&&G.some(function(g){return (by[g[0]]||[]).indexOf(c)>=0}))first=c});
+ var ref=document.createComment('');if(first)first.parentNode.insertBefore(ref,first);
+ G.forEach(function(g){var L=by[g[0]];if(!L||!L.length)return;
+  var d=document.createElement('details');d.className='card rgrp';d.dataset.g=g[0];if(OPEN[g[0]])d.open=true;
+  var sm=document.createElement('summary');sm.textContent=g[1];d.appendChild(sm);
+  var w=document.createElement('div');w.className='dbody';d.appendChild(w);
+  ref.parentNode.insertBefore(d,ref);
+  L.forEach(function(c){c.style.cssText+=';border:0;box-shadow:none;padding:0;background:transparent;margin:0';w.appendChild(c)});
+  d.addEventListener('toggle',function(){OPEN[g[0]]=d.open})});
+ if(ref.parentNode)ref.parentNode.removeChild(ref)
+}catch(e){}}
+var _r=window.render;window.render=function(){var x=_r.apply(this,arguments);org();return x};
+org();
+})();
 </script>
 </body></html>
