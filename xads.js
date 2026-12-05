@@ -1,10 +1,10 @@
-/* Anúncios compartilhados entre os apps (Tasko, Prumo, Achei Barato, Respiro).
+/* Anúncios compartilhados entre os apps (Contratante&Trabalhador, Prumo, Achei Barato, Respiro).
    O anunciante escolhe em quais outros apps quer aparecer. Quando o administrador
    abre o app onde o anúncio foi aprovado, uma cópia simples vai para apps/geral/ads,
    e os outros apps mostram essa cópia nos anúncios flutuantes. */
 (function () {
   var APPS = {
-    'tasko': ['Tasko', 'serviços e reformas'],
+    'tasko': ['Contratante&Trabalhador', 'serviços e reformas'],
     'prumo': ['Prumo', 'finanças, MEI e metas'],
     'achei-barato': ['Achei Barato', 'promoções e compras'],
     'respiro': ['Respiro', 'natureza e passeios']
