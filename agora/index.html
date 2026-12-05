@@ -59,6 +59,10 @@ details.fold>div{padding:0 0 12px;display:grid;gap:6px}
 .chip[aria-pressed=true]{box-shadow:0 3px 10px rgba(58,59,156,.35)}
 .lados{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--soft)}.lados i{display:block}.lf{background:#2E7D5B}.lc{background:#B5651D}
 .pos-f{background:var(--okbg);color:var(--ok)}.pos-c{background:#FBE8D3;color:#8A4B10}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pos-c{background:#3A2A14;color:#F2B36B}}
+/* cabeçalho claro, só os ícones coloridos */
+header.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+header.top h1{color:var(--ink)}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--pri)}
 </style></head><body>
 <header class="top"><button class="ib" data-act="voltar" aria-label="Voltar uma tela" id="bk">←</button><button class="ib" data-act="inicio" aria-label="Ir para o início">⌂</button><h1 id="ttl">Ágora</h1><button class="ib" data-iaauth="1" aria-label="Entrar ou ver sua conta">👤</button><button class="ib" data-act="regras" aria-label="Regras e ajuda">⚙</button></header>
 <div id="app"></div><div id="toast" role="status" hidden></div><div id="mdl"></div>
