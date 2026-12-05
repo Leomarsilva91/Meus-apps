@@ -1365,6 +1365,11 @@ window.rotaBtns=function(lat,lon,nome,id){var dc=id!=null?' data-ct="'+String(id
    +(IOS?'<a class="btn gh" style="'+b+'" href="https://maps.apple.com/?daddr='+ll+'&q='+n+'">🗺️ Ir com Mapas da Apple</a>'
         :'<a class="btn gh" style="'+b+'" href="geo:'+ll+'?q='+ll+'('+n+')">🗺️ Outro app de mapa do celular</a>')
    +'<a class="btn gh" style="'+b+'" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/directions?to='+ll+'#map=16/'+lat.toFixed(5)+'/'+lon.toFixed(5)+'">Ver no OpenStreetMap</a>'
+   +'<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)"><b>🚲 Chegar de bike ou patinete</b>'
+   +'<a class="btn gh"'+dc+' style="'+b+'" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+ll+'&travelmode=bicycling">🚲 Rota de bicicleta até aqui</a>'
+   +'<a class="btn gh" style="'+b+'" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/aluguel+de+bicicleta+patinete+el%C3%A9trico/@'+lat.toFixed(5)+','+lon.toFixed(5)+',15z">🛴 Alugar bike ou patinete aqui perto</a>'
+   +'<a class="btn gh" style="'+b+'" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/aluguel+de+bicicleta+patinete+el%C3%A9trico">📍 Alugar perto de você</a>'
+   +'<p class="m" style="margin:6px 0 0">Nem toda cidade tem aluguel. Confira o preço e a área de uso no app da empresa antes de sair.</p></div>'
    +'<p class="m" style="margin:6px 0 0">Toque e o app de mapa abre já com o caminho até o lugar.</p>'};
 /* lê latitude e longitude de um link do Google Maps, Waze ou OpenStreetMap colado */
 window.llDeLink=function(t){t=String(t||'');try{t=decodeURIComponent(t)}catch(e){}var R=[/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,/[?&](?:q|query|ll|destination|daddr|to|center)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,/geo:(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,/#map=\d+\/(-?\d{1,2}\.\d+)\/(-?\d{1,3}\.\d+)/,/mlat=(-?\d{1,2}\.\d+)&mlon=(-?\d{1,3}\.\d+)/,/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/];
