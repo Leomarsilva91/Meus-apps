@@ -243,7 +243,7 @@ function busca(){
 }
 function vIni(){
   const res=itensMostrar(lista()).slice(0,6);
-  return '<section class="hero"><svg class="road" viewBox="0 0 100 100"><path d="M10 90C30 60 70 70 90 10" stroke="#fff" stroke-width="6" fill="none" stroke-dasharray="4 8" stroke-linecap="round"/></svg><h1>Entrega mais barata no caminho que já vai.</h1><p>Caminhão com espaço sobrando, veículo parado na cidade e aluguel de máquinas e equipamentos de todo tipo. Tudo num lugar só.</p><p style="margin:8px 0 0;font-size:13px;opacity:.9">📱 Em breve na Play Store e na App Store.</p>'+busca()+'</section>'
+  return '<section class="hero"><svg class="road" viewBox="0 0 100 100"><path d="M10 90C30 60 70 70 90 10" stroke="#fff" stroke-width="6" fill="none" stroke-dasharray="4 8" stroke-linecap="round"/></svg><h1>Entrega mais barata no caminho que já vai.</h1><p>Caminhão com espaço sobrando, veículo parado na cidade e aluguel de máquinas e equipamentos de todo tipo. Tudo num lugar só.</p><p style="margin:8px 0 0;font-size:13px;opacity:.9">📱 Use agora pelo navegador, sem baixar. Em breve nas lojas de aplicativos.</p>'+busca()+'</section>'
   +'<div class="tiles">'+Object.keys(TIPOS).map(k=>'<button class="tile" data-ir="'+k+'" style="--c:'+TIPOS[k].c+'"><i>'+TIPOS[k].ic+'</i><b>'+TIPOS[k].n+'</b><span>'+TIPOS[k].d+'</span></button>').join('')+'</div>'
   +'<div class="sec"><h2>'+(S.q.de||S.q.para?'Resultado da busca':'Novidades')+'</h2><button class="chip" data-act="vertudo">Ver tudo</button></div>'
   +resH(res)
