@@ -1,3 +1,23 @@
+/* Cor das barras do celular (hora/bateria em cima e botões embaixo): acompanha o fundo do app, claro ou escuro. */
+(function () {
+  try {
+    var p = location.pathname;
+    function bar() {
+      var c;
+      if (/\/agora\//.test(p)) c = '#2A2C86';
+      else c = (getComputedStyle(document.documentElement).getPropertyValue(/\/tasko\//.test(p) ? '--head' : '--bg') || '').trim();
+      if (!c || (c.charAt(0) !== '#' && c.indexOf('rgb') !== 0)) return;
+      var ms = document.querySelectorAll('meta[name="theme-color"]');
+      for (var i = 1; i < ms.length; i++) ms[i].remove();
+      var m = ms[0];
+      if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+      m.content = c;
+    }
+    bar();
+    if (window.matchMedia) { var q = matchMedia('(prefers-color-scheme: dark)'); (q.addEventListener ? q.addEventListener('change', bar) : q.addListener(bar)); }
+    new MutationObserver(bar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  } catch (e) {}
+})();
 /* Convite discreto para instalar o app na tela inicial (abre em tela cheia, sem a barra do navegador).
    Só aparece no celular, a partir da 2ª visita, e some por 30 dias se a pessoa tocar em Fechar. */
 (function () {
