@@ -1,18 +1,16 @@
 /* Cor das barras do celular (hora/bateria em cima e botões embaixo): acompanha o fundo do app, claro ou escuro. */
 (function () {
   try {
-    var p = location.pathname;
+    /* As cores claras já estão fixas no <head> de cada app (claro e escuro). Aqui só tratamos o tema escolhido à mão no app. */
     function bar() {
+      var t = document.documentElement.getAttribute('data-theme'), o = document.getElementById('tc-js');
+      if (!t) { if (o) o.remove(); return; }
       var c = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim();
       if (!c || (c.charAt(0) !== '#' && c.indexOf('rgb') !== 0)) return;
-      var ms = document.querySelectorAll('meta[name="theme-color"]');
-      for (var i = 1; i < ms.length; i++) ms[i].remove();
-      var m = ms[0];
-      if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
-      m.content = c;
+      if (!o) { o = document.createElement('meta'); o.id = 'tc-js'; o.name = 'theme-color'; document.head.insertBefore(o, document.head.firstChild); }
+      o.content = c;
     }
     bar();
-    if (window.matchMedia) { var q = matchMedia('(prefers-color-scheme: dark)'); (q.addEventListener ? q.addEventListener('change', bar) : q.addListener(bar)); }
     new MutationObserver(bar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   } catch (e) {}
 })();
