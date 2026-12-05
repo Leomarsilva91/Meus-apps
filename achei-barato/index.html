@@ -1197,7 +1197,7 @@ function storesV(){
   SL=SL.map(s=>({s,o:PC[nz(s.n)]||0,d:ref?dist(ref,s):0,sc:kq?qScore(s.n,kq):0,tr:kq?((s.t==='mercado'?0:2)+(nz(s.n).includes(kq)?0:1)):0})).sort((a,b)=>kq?(a.tr-b.tr||b.sc-a.sc||(b.o>0)-(a.o>0)||a.d-b.d):((b.o>0)-(a.o>0)||a.d-b.d)).map(x=>x.s);
   const tipos=[['','Tudo'],['mercado','🛒 Mercados'],['roupas','👕 Roupas'],['loja','🏬 Lojas'],['comida','🍽️ Comida'],['farmacia','💊 Farmácias'],['construcao','🧱 Construção'],['posto','⛽ Postos'],['pet','🐾 Pet'],['entidade','🏛️ Entidades'],['servico','🔧 Serviços'],['saude','🩺 Saúde']];
   const chipsT=`<div class="chips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px">${tipos.map(t=>`<button class="chip" type="button" data-stt="${t[0]}" aria-pressed="${(mem.stT||'')===t[0]}" style="flex:none">${t[1]}</button>`).join('')}</div>`;
-  const tk=(['servico','saude'].includes(mem.stT)||SL.slice(0,30).some(s=>OCULTO.includes(s.t)))?`<a class="box" style="text-decoration:none;color:inherit;margin-bottom:8px" href="https://prumo91.com.br/tasko/?origem=achei" target="_blank" rel="noopener"><b>🧰 Procura um profissional?</b><span class="m">Veja prestadores de serviço, com avaliação e orçamento, no Tasko.</span></a>`:'';
+  const tk=(['servico','saude'].includes(mem.stT)||SL.slice(0,30).some(s=>OCULTO.includes(s.t)))?`<a class="box" style="text-decoration:none;color:inherit;margin-bottom:8px" href="https://prumo91.com.br/tasko/?origem=achei" target="_blank" rel="noopener"><b>🧰 Procura um profissional?</b><span class="m">Veja prestadores de serviço, com avaliação e orçamento, no Contratante&Trabalhador.</span></a>`:'';
   const ondeB=mem.ondeQ?`<div class="row" style="gap:6px;margin-bottom:8px"><span class="chip" aria-pressed="true">📍 ${esc(mem.ondeQ)}${mem.stT?' · '+esc(TN[mem.stT]):''}</span><button class="chip" type="button" data-ondex="1">✕ Ver todas</button></div>`:'';
   const nada=mem.stq&&!SL.length?`<div class="box"><span class="m">Nenhuma loja guardada com “${esc(mem.stq)}”.</span><button class="btn acc" type="button" data-stqmap="1">🗺️ Procurar no mapa</button></div>`:'';
   return stqBox()+(mem.stq?compBox(mem.stq):'')+locBox()+ondeB+chipsT+tk+nada+viewTog()+pager('stores',SL,enc?6:30,enc?(s=>`<div class="card"><span class="tag" style="justify-self:start">${TN[s.t]}</span><b class="t">${esc(s.n)}</b><span class="m">${esc(s.end)}</span><span class="m">${km1(dist(hp(),s))} · ${esc(s.h)}</span>${dlTag(s)}<button class="btn ghost" data-store="${s.id}">Ver ofertas</button></div>`):(s=>`<button type="button" data-store="${s.id}" style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:${3+pzI()}px ${7+pzI()}px;background:var(--card);font-size:${(12.5*PZ[pzI()]).toFixed(1)}px;line-height:1.25"><b>${esc(s.n)}</b><br><span class="m" style="font-size:inherit">${TN[s.t]} · ${km1(dist(hp(),s))}${dlInfo(s)?' · entrega':''}</span></button>`),enc?(h=>`<div class="grid">${h}</div>`):CHW)}
@@ -2614,7 +2614,7 @@ render();
 <script>
 /* Veja também: desligado até o lançamento (religar tirando o return) */ (function(){return;
 var ME='achei',APPS=[
-['tasko','Tasko','Contrate ou ofereça serviços','https://claude.ai/artifact/MiAm9Edv5NfvnGLuoESjss'],
+['tasko','Contratante&Trabalhador','Contrate ou ofereça serviços','https://claude.ai/artifact/MiAm9Edv5NfvnGLuoESjss'],
 ['achei','Achei Barato','Promoções e roteiro de economia','https://claude.ai/artifact/8btiHqEmB8T54VuZqrYhAM'],
 ['prumo','Prumo','MEI, dívidas e metas','https://claude.ai/artifact/Up1bvR1s6N8a64ach27Koi'],
 ['amparo','Amparo','Consórcio, plano de saúde e seguro auto','https://claude.ai/artifact/6T1FonFV2chVDyKPohZNpm'],
@@ -2645,7 +2645,7 @@ try{pgFloat()}catch(e){}
 })();
 </script>
 <script>
-/* Voltar à tela anterior + botão Início (igual ao Tasko) */
+/* Voltar à tela anterior + botão Início (igual ao Contratante&Trabalhador) */
 (function(){
 var C={
  loc:function(){return{tab:mem.tab}},
