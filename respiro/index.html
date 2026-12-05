@@ -1373,7 +1373,7 @@ window.rotaBtns=function(lat,lon,nome,id){var dc=id!=null?' data-ct="'+String(id
    +'<b style="display:block;margin-top:8px">🛴 Alugar bike ou patinete</b>'
    +(window.ALUG||[]).map(function(x){return '<a class="btn gh" style="'+b+'" target="_blank" rel="noopener noreferrer" href="'+x.u+'"><span style="display:block;text-align:center">'+x.e+' '+x.n+'<br><span class="m" style="font-weight:400">'+x.o+'</span></span></a>'}).join('')
    +'<p class="m" style="margin:6px 0 0">Patinete solto não aparece no mapa: só dentro do app da empresa da cidade. Confira preço e área de uso no app antes de sair.</p>'
-   +'<button class="btn gh" style="'+b+'" data-fbx="open">🏢 Sou empresa de aluguel: enviar o link do meu app</button></div></details>'
+   +'<button class="btn gh" style="'+b+'" data-alug="open">🏢 Sou empresa de aluguel: cadastrar meu app</button></div></details>'
    +'<p class="m" style="margin:6px 0 0">Toque e o app de mapa abre já com o caminho até o lugar.</p>'};
 /* lê latitude e longitude de um link do Google Maps, Waze ou OpenStreetMap colado */
 window.llDeLink=function(t){t=String(t||'');try{t=decodeURIComponent(t)}catch(e){}var R=[/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,/[?&](?:q|query|ll|destination|daddr|to|center)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,/geo:(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,/#map=\d+\/(-?\d{1,2}\.\d+)\/(-?\d{1,3}\.\d+)/,/mlat=(-?\d{1,2}\.\d+)&mlon=(-?\d{1,3}\.\d+)/,/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/];
@@ -1701,6 +1701,38 @@ function org(){try{
 }catch(e){}}
 var _r=window.render;window.render=function(){var x=_r.apply(this,arguments);org();return x};
 org();
+})();
+</script>
+
+<script>
+/* Cadastro de empresa de aluguel de bike/patinete: caixa própria, a mensagem chega em "Recebidas" */
+(function(){
+var T='bike';
+function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var I='border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);width:100%;box-sizing:border-box;font:inherit;color:inherit';
+function sheet(){var el=document.getElementById('alsheet');if(!el){el=document.createElement('div');el.id='alsheet';el.style.cssText='position:fixed;inset:0;z-index:96;display:grid;place-items:end center';document.body.appendChild(el)}return el}
+function fecha(){var el=document.getElementById('alsheet');if(el)el.remove();document.body.style.overflow=''}
+function abre(){var el=sheet();document.body.style.overflow='hidden';
+ var tp=[['bike','🚲 Bicicleta'],['pat','🛴 Patinete'],['amb','🚲🛴 Os dois']];
+ el.innerHTML='<div class="fbbg" data-alug="close"></div><div class="fbsh" role="dialog" aria-modal="true" aria-label="Cadastrar empresa de aluguel"><div class="fbtop"><button type="button" class="fbclose" data-alug="close">Fechar</button></div>'
+ +'<div class="card fbcard"><b>🏢 Cadastrar empresa de aluguel de bike ou patinete</b><p class="muted" style="margin:6px 0 10px">Preencha e envie. A equipe do Respiro confere e coloca o link do seu app na lista, na cidade certa.</p>'
+ +'<label class="fblab" for="al_n">Nome da empresa</label><input id="al_n" maxlength="80" style="'+I+'" autocomplete="organization">'
+ +'<label class="fblab" for="al_c" style="margin-top:10px">Cidade(s) onde funciona</label><input id="al_c" maxlength="120" placeholder="Ex.: Brasília, Goiânia" style="'+I+'">'
+ +'<div class="fblab" style="margin-top:10px">O que alugam</div><div class="fbchips">'+tp.map(function(x){return '<button type="button" class="fbchip" data-altp="'+x[0]+'" aria-pressed="'+(T===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'
+ +'<label class="fblab" for="al_l" style="margin-top:10px">Link do app ou do site</label><input id="al_l" maxlength="200" inputmode="url" placeholder="https://" style="'+I+'">'
+ +'<label class="fblab" for="al_t" style="margin-top:10px">Seu contato (telefone ou e-mail)</label><input id="al_t" maxlength="120" style="'+I+'">'
+ +'<button type="button" class="fbsend" data-alug="send" style="margin-top:14px">Enviar cadastro</button><div id="al_m" class="fbmsg" role="status" aria-live="polite"></div></div></div>'}
+function msg(t){var m=document.getElementById('al_m');if(m)m.textContent=t}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-alug],[data-altp]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.dataset.altp){T=b.dataset.altp;[].forEach.call(document.querySelectorAll('[data-altp]'),function(x){x.setAttribute('aria-pressed',x.dataset.altp===T)});return}
+ var a=b.dataset.alug;if(a==='open')return abre();if(a==='close')return fecha();
+ if(a==='send'){var v=function(i){return (document.getElementById(i).value||'').trim()},n=v('al_n'),c=v('al_c'),l=v('al_l'),t=v('al_t');
+  if(!n||!c||!l)return msg('Preencha o nome, a cidade e o link.');if(!/^https?:\/\/\S+\.\S+/i.test(l))return msg('O link deve começar com https://');if(!t)return msg('Coloque um contato para a equipe falar com você.');
+  var tx='CADASTRO DE EMPRESA DE ALUGUEL\nEmpresa: '+n+'\nCidade(s): '+c+'\nAluga: '+({bike:'bicicleta',pat:'patinete',amb:'bicicleta e patinete'}[T])+'\nLink: '+l+'\nContato: '+t;
+  msg('Enviando...');if(!window.fbEnviar)return msg('Não consegui enviar agora. Tente de novo.');
+  window.fbEnviar('novo',tx,'aluguel').then(function(r){if(r==='ok'){msg('✅ Cadastro enviado! A equipe vai conferir e colocar o seu link.');setTimeout(fecha,2200)}else msg(r||'Não consegui enviar agora. Tente de novo.')})}
+},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fecha()});
 })();
 </script>
 </body></html>
