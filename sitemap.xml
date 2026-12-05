@@ -1,27 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://prumo91.com.br/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://prumo91.com.br/prumo/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://prumo91.com.br/achei-barato/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://prumo91.com.br/tasko/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://prumo91.com.br/respiro/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://prumo91.com.br/termos.html</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
+  <url><loc>https://prumo91.com.br/</loc></url>
+  <url><loc>https://prumo91.com.br/tasko/</loc></url>
+  <url><loc>https://prumo91.com.br/achei-barato/</loc></url>
+  <url><loc>https://prumo91.com.br/prumo/</loc></url>
+  <url><loc>https://prumo91.com.br/respiro/</loc></url>
+  <url><loc>https://prumo91.com.br/leva-junto/</loc></url>
+  <url><loc>https://prumo91.com.br/agora/</loc></url>
+  <url><loc>https://prumo91.com.br/termos.html</loc></url>
 </urlset>
