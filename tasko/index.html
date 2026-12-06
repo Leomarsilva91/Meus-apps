@@ -228,6 +228,7 @@ function syParts(k,x){const E=new Set(),F=new Set();if(k==='ms_priv'){const ids=
   if(k==='ms_proposals')addProp(x.id);
   if(k==='ms_esc'&&typeof x.id==='string'&&x.id.startsWith('pix:')){const pro=x.id.slice(4);syRead('ms_esc').filter(y=>y&&String(y.id).startsWith('pixok:')&&y.pro===pro).forEach(y=>addProp(y.pid))}
   const U=syRead('ms_users'),ids=new Set();E.forEach(e=>{const u=U.find(z=>z&&(String(z.email||'').toLowerCase()===e||String(z.em2||'').toLowerCase()===e));if(u&&u.uid)ids.add(u.uid)});F.forEach(f=>{if(typeof f==='string'&&f.length>5&&f.length<130)ids.add(f)});return ids}
+const syAdm=()=>{try{return typeof isAdmin==='function'&&isAdmin()&&!!syEm()}catch(_){return false}};
 const sySig=(j,p)=>j+'|'+(p||[]).slice().sort().join(',');
 function syPush(k){if(!SY.db||!SYNCK[k])return;if(k==='ms_users'||k==='ms_requests'||k==='ms_proposals')setTimeout(()=>syPush('ms_priv'),50);clearTimeout(SY.tm[k]);SY.tm[k]=setTimeout(()=>{SY.q=SY.q.then(async()=>{
   const me=syUid();if(!me)return;if(k==='ms_priv')try{syPrivBuild()}catch(_){}
@@ -238,11 +239,11 @@ function syPush(k){if(!SY.db||!SYNCK[k])return;if(k==='ms_users'||k==='ms_reques
     if(em&&k!=='ms_users'&&String(x.email||'').toLowerCase()===em&&!x.fu){x.fu=me;y.fu=me}
     const j=JSON.stringify(y),m=meta[id]||{},ps=syParts(k,y);(m.p||[]).forEach(u=>ps.add(u));ps.add(me);
     const p=[...ps].sort().slice(0,20),sig=sySig(j,p);if(sent[id]===sig)continue;
-    if(m.o&&m.o!==me&&!(m.p||[]).includes(me)){sent[id]=sig;continue}
+    if(m.o&&m.o!==me&&!(m.p||[]).includes(me)&&!syAdm()){sent[id]=sig;continue}
     const o=m.o||me;
     try{await SY.db.doc('sync_'+k+'/'+id).set({j,t:Date.now(),o,p,pub:syPub(k,x)});meta[id]={o,p};sent[id]=sig}catch(e){SY.err=String(e&&e.code||e&&e.message||'erro');try{console.warn('Contratante&Trabalhador nuvem',k,id,SY.err)}catch(_){}if(!SY.errShown&&/permission/i.test(SY.err)){SY.errShown=1;try{toast('Não consegui enviar uma informação para a nuvem ('+SY.err+'). Saia e entre de novo na conta.')}catch(_){}}}
     }
-  for(const id of Object.keys(sent)){if(ids[id])continue;delete sent[id];const m=meta[id]||{};if(m.o&&m.o!==me)continue;try{await SY.db.doc('sync_'+k+'/'+id).delete()}catch(e){}}
+  for(const id of Object.keys(sent)){if(ids[id])continue;delete sent[id];const m=meta[id]||{};if(m.o&&m.o!==me&&!syAdm())continue;try{await SY.db.doc('sync_'+k+'/'+id).delete()}catch(e){}}
 },350)})}
 const store={getItem:k=>_store.getItem(k),removeItem:k=>_store.removeItem(k),setItem:(k,v)=>{try{_store.setItem(k,v)}catch(e){storeFull();throw e}if(SYNCK[k])syPush(k)}};
 function storeFull(){if(document.getElementById('fullbar'))return;const d=document.createElement('div');d.id='fullbar';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:var(--bad);color:#fff;border-radius:14px;padding:12px 14px;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.3)';d.innerHTML='<b>A memória do aparelho para o app está cheia.</b> Suas últimas alterações podem não ter sido salvas. Libere espaço apagando gastos, vídeos ou pedidos antigos, ou baixe seus dados em Privacidade e dados. <button type="button" style="margin-top:8px;display:block;background:#fff;color:#14213D;border:0;border-radius:10px;padding:8px 14px;font-weight:700">Entendi</button>';d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
@@ -4358,6 +4359,13 @@ document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='dv_img
   try{A.dr.img=await shrink(f)}catch(_){A.ierr='Não consegui usar essa imagem. Tente outra foto.'}render()},true);
 document.addEventListener('submit',e=>{if(e.target.id!=='dvf')return;e.preventDefault();e.stopPropagation();const A=DV();A.dr=readDraft();const er=validate(A.dr);A.err=er;if(er){const x=document.getElementById('dv_e');if(x)x.textContent=er;return}A.s='pay';render();scrollTo(0,0)},true);
 /* ---------- administrador ---------- */
+async function admHard(id){
+  if(!confirm('Excluir este anúncio de vez? Isso apaga também da nuvem.'))return;
+  let msg='Anúncio excluído.';
+  try{saveRaw(raw().filter(x=>String(x.id)!==String(id)))}catch(e){}
+  try{if(SY.db)await SY.db.doc('sync_ms_adq/'+syId('ms_adq',{id})).delete();else msg='Excluído só neste aparelho (sem conexão com a nuvem).'}
+  catch(e){msg='Não consegui apagar da nuvem: '+String((e&&e.code)||(e&&e.message)||'erro')}
+  try{toast(msg)}catch(_){}render()}
 function admDo(act,id,why){const it=orders().find(x=>x.id===id);if(!it)return;
   if(act==='ok'){const from=tdy();putOrd({...it,st:'No ar',from,to:addDs(from,it.days-1),why:''})}
   else putOrd({...it,st:act==='no'?'Recusada':'Retirada',why:why+' Nada foi cobrado.',ad:noImg(it.ad)})}
@@ -4370,9 +4378,9 @@ window.admAdv=function(){
 <form class="card pf" id="dvpf" style="display:flex;flex-direction:column;gap:10px" novalidate><b>Preços dos pacotes (R$)</b>${KS.map(k=>fld('dvp_'+k,esc(AK[k].n)+' · '+AK[k].d+' dias','type="text" inputmode="decimal" value="'+String(price(k).toFixed(2)).replace('.',',')+'"')).join('')}<button class="btn" type="submit">Salvar preços</button></form>
 <div class="card"><b>Resumo</b><div class="sum"><span>Pedidos em análise</span><b>${pend.length}</b></div><div class="sum"><span>No ar agora</span><b>${on.length}</b></div><div class="sum"><span>Valor dos pedidos aprovados</span><b>${brl2(paid)}</b></div><div class="sum"><span>Perfis de profissionais em destaque</span><b>${PF.length}</b></div></div>
 <div class="card">${det('apd','Pedidos em análise ('+pend.length+')',pend.length?pend.map(i=>row(i,[['ok','Aprovar e publicar'],['no','Recusar']])).join(''):'<span class="muted">Nenhum pedido em análise.</span>',pend.length>0)}</div>
-<div class="card">${det('aon','No ar agora ('+on.length+')',on.length?on.map(i=>row(i,[['rm','Retirar do ar']])).join(''):'<span class="muted">Nenhum anúncio no ar.</span>')}</div>
+<div class="card">${det('aon','No ar agora ('+on.length+')',on.length?on.map(i=>row(i,[['rm','Retirar do ar'],['del','Excluir de vez']])).join(''):'<span class="muted">Nenhum anúncio no ar.</span>')}</div>
 <div class="card">${det('apf','Perfis em destaque ('+PF.length+')',PF.length?PF.map(x=>`<div class="sum" style="align-items:center"><span><b>${esc(fnm((users().find(u=>u.email===x.email)||{}).name)||'Profissional')}</b> · ${esc(x.cat)} · ${esc(x.city)}<br><span class="muted">até ${dd(new Date(x.to))}</span></span><button class="chip" type="button" data-dvx="pfend" data-em="${esc(x.email)}" data-id="${x.id}">Encerrar</button></div>`).join(''):'<span class="muted">Nenhum perfil em destaque.</span>')}</div>
-<div class="card">${det('ahs','Histórico ('+old.length+')',old.length?old.map(i=>row(i,null)).join(''):'<span class="muted">Sem histórico ainda.</span>')}</div>`};
+<div class="card">${det('ahs','Histórico ('+old.length+')',old.length?old.map(i=>row(i,[['del','Excluir de vez']])).join(''):'<span class="muted">Sem histórico ainda.</span>')}</div>`};
 document.addEventListener('submit',e=>{if(e.target.id!=='dvpf')return;e.preventDefault();e.stopPropagation();const p={};for(const k of KS){const v=Number(String((document.getElementById('dvp_'+k)||{}).value||'').replace(/\./g,'').replace(',','.'));if(!(v>0&&v<100000)){const x=document.getElementById('e-dvp_'+k);if(x)x.textContent='Informe um valor válido.';return}p[k]=Math.round(v*100)/100}
   putOrd({...cfgI(),p});render()},true);
 /* ---------- destaque do perfil do profissional ---------- */
@@ -4438,6 +4446,7 @@ document.addEventListener('click',e=>{
     A.s='';A.k='';A.dr={aud:'all',tp:'loja'};A.err='';A.msg='Pedido enviado para análise.';render();scrollTo(0,0);return}
   if(x==='cancel'){const i=orders().find(z=>z.id===D.id&&z.uid===me()&&z.st==='Em análise');if(i)putOrd({...i,st:'Cancelada',why:'Cancelado por você. Nada foi cobrado.',ad:noImg(i.ad)});A.msg='Pedido cancelado.';render();return}
   if(x==='tg'&&isAdmin()){putOrd({...cfgI(),on:!adsOn()});render();return}
+  if(x==='adm'&&isAdmin()&&D.a==='del'){admHard(D.id);return}
   if(x==='adm'&&isAdmin()){const why=(document.getElementById('dvw_'+D.id)||{value:''}).value.trim();if(D.a!=='ok'&&why.length<4){const w=document.getElementById('dvw_'+D.id);if(w){w.setAttribute('aria-invalid','true');w.focus()}return}admDo(D.a,D.id,why);render();return}
   if(x==='pfend'&&isAdmin()){const L=jget('ms_plans'),r=L.find(z=>z&&z.email===D.em);if(r&&Array.isArray(r.pf)){r.pf=r.pf.map(z=>String(z.id)===D.id?{...z,to:new Date().toISOString()}:z);spSaveAll('ms_plans',L)}render();return}
   if(x==='pfd'){S.pfs=S.pfs||{days:7,pay:''};S.pfs.days=+D.d;DV().msg='';render();return}
