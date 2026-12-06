@@ -1,1 +1,59 @@
-
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Painel de uso e segurança</title>
+<style>
+:root{--bg:#0f1720;--c:#18232f;--t:#e8eef4;--m:#8fa3b5;--ok:#3ecf8e;--av:#f5b942;--rr:#ff6b6b;--ac:#4aa3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif;padding:16px;max-width:760px;margin:auto}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:15px;margin:20px 0 8px;color:var(--m);text-transform:uppercase;letter-spacing:.04em}
+.c{background:var(--c);border-radius:12px;padding:12px 14px;margin:8px 0}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.n{font-size:24px;font-weight:700}.m{color:var(--m);font-size:13px}
+input,button,select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #2b3a49;background:#101a24;color:var(--t)}button{background:var(--ac);color:#04121f;border:0;font-weight:700;cursor:pointer}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;text-align:right;border-bottom:1px solid #243342;font-size:14px}td:first-child,th:first-child{text-align:left}th{color:var(--m);font-weight:600}
+.bar{height:8px;border-radius:6px;background:#243342;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+.al{border-left:4px solid var(--rr)}.av{border-left:4px solid var(--av)}.ok{border-left:4px solid var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<h1>Painel de uso e segurança</h1>
+<div id="lg" class="c"><div class="m">Digite a senha do painel (a mesma que você guardou como STATS_KEY no Cloudflare).</div><div class="row" style="margin-top:8px"><input id="k" type="password" placeholder="senha" autocomplete="current-password" style="flex:1"><button id="go">Entrar</button></div><div id="er" class="m" style="color:var(--rr);margin-top:6px"></div></div>
+<div id="pn" hidden>
+<div class="row"><select id="d"><option value="1">Hoje</option><option value="7" selected>7 dias</option><option value="30">30 dias</option></select><button id="at">Atualizar</button><span class="m" id="hr"></span></div>
+<div id="al"></div>
+<h2>Hoje</h2><div class="g" id="hj"></div>
+<h2>Gasto estimado por aplicativo</h2><div class="c"><table id="tb"></table></div>
+<h2>Tentativas barradas</h2><div class="c"><table id="bq"></table></div>
+<h2>Últimos eventos suspeitos</h2><div class="c" id="ev"></div>
+<p class="m">Valores em reais são estimativa pelo número de tokens e preço configurado no Worker. O valor oficial está no console da Anthropic. O painel mostra só a IA e as barreiras do Worker; Firebase (entradas, contas, regras) se vê no console do Firebase.</p>
+</div>
+<script>
+var URL_W=(window.IA_URL||'https://meus-apps-ia.prumo91.workers.dev').replace(/\/$/,''),$=function(i){return document.getElementById(i)},T=null;
+var NOMES={};var rs=function(v){return 'R$ '+v.toFixed(2).replace('.',',')};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var MOT={origem_estranha:'Site não autorizado tentou usar a IA',limite_por_pessoa:'Pessoa passou do limite diário',limite_geral:'Limite geral do dia estourou',pedido_invalido:'Pedido malformado',painel_senha_errada:'Senha errada neste painel'};
+function carregar(){
+  var k=$('k').value||sessionStorage.getItem('pk')||'';if(!k)return;
+  fetch(URL_W+'/stats?d='+$('d').value+'&k='+encodeURIComponent(k)).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){
+    if(x.s!==200){$('er').textContent=x.j.erro==='sem_STATS_KEY'?'Falta criar o segredo STATS_KEY no Cloudflare.':x.j.erro==='senha'?'Senha errada.':'Não consegui ler agora.';sessionStorage.removeItem('pk');$('lg').hidden=false;$('pn').hidden=true;return}
+    sessionStorage.setItem('pk',k);$('lg').hidden=true;$('pn').hidden=false;mostrar(x.j)}).catch(function(){$('er').textContent='Sem conexão com o servidor.'})}
+function custo(a,p){return((a.ent||0)*p.ent+(a.sai||0)*p.sai)/1e6*p.dolar}
+function mostrar(j){
+  var p=j.preco,dias=j.dias,h=dias[0]||{apps:{},bloq:{},ev:[],geral:0},tot={};
+  dias.forEach(function(d){Object.keys(d.apps).forEach(function(a){var t=tot[a]=tot[a]||{n:0,ent:0,sai:0,err:0},v=d.apps[a];t.n+=v.n;t.ent+=v.ent;t.sai+=v.sai;t.err+=v.err||0})});
+  var hn=0,hc=0;Object.keys(h.apps).forEach(function(a){hn+=h.apps[a].n;hc+=custo(h.apps[a],p)});
+  var uso=j.limiteGeral?Math.round(100*h.geral/j.limiteGeral):0,nb=Object.keys(h.bloq).reduce(function(s,m){return s+h.bloq[m]},0);
+  $('hj').innerHTML='<div class="c"><div class="n">'+h.geral+' / '+j.limiteGeral+'</div><div class="m">pedidos de IA hoje</div><div class="bar"><i style="width:'+Math.min(100,uso)+'%;background:'+(uso>80?'var(--rr)':uso>60?'var(--av)':'var(--ok)')+'"></i></div></div><div class="c"><div class="n">'+rs(hc)+'</div><div class="m">gasto estimado hoje</div></div><div class="c"><div class="n">'+nb+'</div><div class="m">tentativas barradas hoje</div></div><div class="c"><div class="n">'+hn+'</div><div class="m">respostas entregues hoje</div></div>';
+  var al=[];
+  if(uso>=80)al.push(['al','Atenção: já usou '+uso+'% do limite geral de hoje. Se for movimento bom, suba o limite no Worker; se não, pode ser abuso.']);
+  else if(uso>=60)al.push(['av','Uso de IA em '+uso+'% do limite de hoje.']);
+  if(h.bloq.origem_estranha)al.push(['al',h.bloq.origem_estranha+' tentativa(s) de outro site usando sua IA hoje. O Worker barrou.']);
+  if(h.bloq.limite_por_pessoa>=3)al.push(['av','Alguém bateu o limite por pessoa '+h.bloq.limite_por_pessoa+' vezes hoje. Pode ser uso intenso ou abuso.']);
+  if(h.bloq.painel_senha_errada)al.push(['al','Tentativas de senha errada neste painel: '+h.bloq.painel_senha_errada+'.']);
+  if(!al.length)al.push(['ok','Tudo tranquilo hoje: nada suspeito registrado.']);
+  $('al').innerHTML=al.map(function(a){return'<div class="c '+a[0]+'">'+esc(a[1])+'</div>'}).join('');
+  var ks=Object.keys(tot).sort(function(a,b){return custo(tot[b],p)-custo(tot[a],p)}),sum=0;
+  $('tb').innerHTML='<tr><th>App</th><th>Pedidos</th><th>Tokens</th><th>Erros</th><th>≈ R$</th></tr>'+(ks.map(function(a){var t=tot[a],c=custo(t,p);sum+=c;return'<tr><td>'+esc(a)+'</td><td>'+t.n+'</td><td>'+Math.round((t.ent+t.sai)/1000)+' mil</td><td>'+t.err+'</td><td>'+c.toFixed(2).replace('.',',')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="m">Ainda sem uso registrado neste período (começa a contar depois que o Worker novo entrar no ar).</td></tr>')+(ks.length?'<tr><th>Total</th><th></th><th></th><th></th><th>'+sum.toFixed(2).replace('.',',')+'</th></tr>':'');
+  var bt={};dias.forEach(function(d){Object.keys(d.bloq).forEach(function(m){bt[m]=(bt[m]||0)+d.bloq[m]})});
+  var bk=Object.keys(bt);$('bq').innerHTML=bk.length?bk.map(function(m){return'<tr><td>'+esc(MOT[m]||m)+'</td><td>'+bt[m]+'</td></tr>'}).join(''):'<tr><td class="m">Nenhuma no período.</td></tr>';
+  var ev=[];dias.forEach(function(d){ev=ev.concat(d.ev)});ev.sort(function(a,b){return a.t<b.t?1:-1});
+  $('ev').innerHTML=ev.length?ev.slice(0,25).map(function(e){return'<div class="m" style="padding:4px 0;border-bottom:1px solid #243342">'+esc(new Date(e.t).toLocaleString('pt-BR'))+' · '+esc(MOT[e.m]||e.m)+(e.app?' · '+esc(e.app):'')+(e.ip?' · IP '+esc(e.ip):'')+(e.o?' · '+esc(e.o):'')+'</div>'}).join(''):'<div class="m">Nada suspeito.</div>';
+  $('hr').textContent='atualizado '+new Date().toLocaleTimeString('pt-BR')}
+$('go').onclick=carregar;$('at').onclick=carregar;$('d').onchange=carregar;$('k').onkeydown=function(e){if(e.key==='Enter')carregar()};
+if(sessionStorage.getItem('pk'))carregar();setInterval(function(){if(!$('pn').hidden)carregar()},30000);
+</script></body></html>
