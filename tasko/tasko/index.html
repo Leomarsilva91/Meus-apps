@@ -228,6 +228,7 @@ function syParts(k,x){const E=new Set(),F=new Set();if(k==='ms_priv'){const ids=
   if(k==='ms_proposals')addProp(x.id);
   if(k==='ms_esc'&&typeof x.id==='string'&&x.id.startsWith('pix:')){const pro=x.id.slice(4);syRead('ms_esc').filter(y=>y&&String(y.id).startsWith('pixok:')&&y.pro===pro).forEach(y=>addProp(y.pid))}
   const U=syRead('ms_users'),ids=new Set();E.forEach(e=>{const u=U.find(z=>z&&(String(z.email||'').toLowerCase()===e||String(z.em2||'').toLowerCase()===e));if(u&&u.uid)ids.add(u.uid)});F.forEach(f=>{if(typeof f==='string'&&f.length>5&&f.length<130)ids.add(f)});return ids}
+const syAdm=()=>{try{return typeof isAdmin==='function'&&isAdmin()&&!!syEm()}catch(_){return false}};
 const sySig=(j,p)=>j+'|'+(p||[]).slice().sort().join(',');
 function syPush(k){if(!SY.db||!SYNCK[k])return;if(k==='ms_users'||k==='ms_requests'||k==='ms_proposals')setTimeout(()=>syPush('ms_priv'),50);clearTimeout(SY.tm[k]);SY.tm[k]=setTimeout(()=>{SY.q=SY.q.then(async()=>{
   const me=syUid();if(!me)return;if(k==='ms_priv')try{syPrivBuild()}catch(_){}
@@ -238,11 +239,11 @@ function syPush(k){if(!SY.db||!SYNCK[k])return;if(k==='ms_users'||k==='ms_reques
     if(em&&k!=='ms_users'&&String(x.email||'').toLowerCase()===em&&!x.fu){x.fu=me;y.fu=me}
     const j=JSON.stringify(y),m=meta[id]||{},ps=syParts(k,y);(m.p||[]).forEach(u=>ps.add(u));ps.add(me);
     const p=[...ps].sort().slice(0,20),sig=sySig(j,p);if(sent[id]===sig)continue;
-    if(m.o&&m.o!==me&&!(m.p||[]).includes(me)){sent[id]=sig;continue}
+    if(m.o&&m.o!==me&&!(m.p||[]).includes(me)&&!syAdm()){sent[id]=sig;continue}
     const o=m.o||me;
     try{await SY.db.doc('sync_'+k+'/'+id).set({j,t:Date.now(),o,p,pub:syPub(k,x)});meta[id]={o,p};sent[id]=sig}catch(e){SY.err=String(e&&e.code||e&&e.message||'erro');try{console.warn('Contratante&Trabalhador nuvem',k,id,SY.err)}catch(_){}if(!SY.errShown&&/permission/i.test(SY.err)){SY.errShown=1;try{toast('Não consegui enviar uma informação para a nuvem ('+SY.err+'). Saia e entre de novo na conta.')}catch(_){}}}
     }
-  for(const id of Object.keys(sent)){if(ids[id])continue;delete sent[id];const m=meta[id]||{};if(m.o&&m.o!==me)continue;try{await SY.db.doc('sync_'+k+'/'+id).delete()}catch(e){}}
+  for(const id of Object.keys(sent)){if(ids[id])continue;delete sent[id];const m=meta[id]||{};if(m.o&&m.o!==me&&!syAdm())continue;try{await SY.db.doc('sync_'+k+'/'+id).delete()}catch(e){}}
 },350)})}
 const store={getItem:k=>_store.getItem(k),removeItem:k=>_store.removeItem(k),setItem:(k,v)=>{try{_store.setItem(k,v)}catch(e){storeFull();throw e}if(SYNCK[k])syPush(k)}};
 function storeFull(){if(document.getElementById('fullbar'))return;const d=document.createElement('div');d.id='fullbar';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:var(--bad);color:#fff;border-radius:14px;padding:12px 14px;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.3)';d.innerHTML='<b>A memória do aparelho para o app está cheia.</b> Suas últimas alterações podem não ter sido salvas. Libere espaço apagando gastos, vídeos ou pedidos antigos, ou baixe seus dados em Privacidade e dados. <button type="button" style="margin-top:8px;display:block;background:#fff;color:#14213D;border:0;border-radius:10px;padding:8px 14px;font-weight:700">Entendi</button>';d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
@@ -390,7 +391,7 @@ const V={
 perdi:()=>perdiView(),
 welcome:()=>`<div class="hero"><img src="logo.svg" width="72" height="72" alt="Logo do Contratante&Trabalhador" style="display:block;margin-bottom:16px;border-radius:18px"><h1 style="font-size:30px;line-height:1.1;word-break:break-word">Contratante&amp;Trabalhador</h1><p style="margin:0">Contrate qualquer trabalhador, de qualquer área, ou ofereça o seu trabalho.</p><p class="muted" style="margin:10px 0 0;font-size:13px">📱 Use agora pelo navegador, sem baixar. Em breve nas lojas de aplicativos.</p></div>
 <main>
-${S.fbNew?`<div class="card" style="border-color:var(--acc)"><b>✅ Senha certa: falta refazer o cadastro</b><p style="margin:6px 0 0">A conta <b>${esc(S.fbNew.email)}</b> existe, mas o cadastro dela foi apagado. Escolha o perfil abaixo, toque em <b>Criar conta</b> e use o <b>mesmo e-mail e a mesma senha</b>.</p></div>`:''}<div class="card" style="border-color:var(--acc)"><b>Fase inicial</b><p class="muted" style="margin:6px 0 0">Estamos começando: os pagamentos ainda não são cobrados e a análise por IA pode pedir a sua permissão.</p><button class="link" data-act="wipe">Limpar os dados deste navegador</button></div>
+${S.fbNew?`<div class="card" style="border-color:var(--acc)"><b>✅ Senha certa: falta refazer o cadastro</b><p style="margin:6px 0 0">A conta <b>${esc(S.fbNew.email)}</b> existe, mas o cadastro dela foi apagado. Escolha o perfil abaixo, toque em <b>Criar conta</b> e use o <b>mesmo e-mail e a mesma senha</b>.</p></div>`:''}<div class="card" style="border-color:var(--acc)"><b>Versão inicial</b><p class="muted" style="margin:6px 0 0">Todo mundo pode entrar, se cadastrar e usar normalmente.</p><button class="link" data-act="wipe">Limpar os dados deste navegador</button></div>
 <div class="card wl"><b>De pedreiro a contador: qualquer trabalhador, qualquer área</b><div class="wfaixa"><span>👷 Pedreiro</span><span>⚡ Eletricista</span><span>🚿 Encanador</span><span>🎨 Pintor</span><span>🧹 Diarista</span><span>🌳 Jardineiro</span><span>🚚 Mudanças e frete</span><span>🔧 Mecânico</span><span>💻 Técnico de informática</span><span>📚 Professor particular</span><span>🎨 Designer</span><span>📷 Fotógrafo</span><span>🧾 Contador</span><span>👵 Cuidador</span><span>🎉 Festas e eventos</span><span>🏗️ Obras e reformas</span></div><div class="wpas"><div><i>1</i><span>Conte o que precisa</span></div><div><i>2</i><span>Receba propostas</span></div><div><i>3</i><span>Combine e contrate</span></div></div></div>
 <h2>Como você quer usar?</h2>
 <div class="rgrid"><div class="rcol"><h3>Contratantes</h3>
@@ -3749,7 +3750,7 @@ const verMe=()=>{try{const u=meU();return cpfOk(u.cpf)||!!u.cpfh}catch(e){return
 const verOf=p=>{if(p&&p.ver===1)return true;try{const u=users().find(x=>x.email===(p&&p.email));return !!(u&&(cpfOk(u.cpf)||u.cpfh))}catch(e){return false}};
 const qPri=q=>(q.hot?2:0)+(S.user&&q.pref&&q.pref===S.user.email?1:0);
 const qTags=q=>cedTag(q)+(q.pg?'<span class="tag" style="background:var(--acc);color:#14213D;font-weight:700">Pregão</span>':'')+(q.hot?'<span class="tag" style="background:var(--acc);color:#14213D;font-weight:700">Urgente</span>':'')+(S.user&&q.pref&&q.pref===S.user.email?'<span class="tag">Cliente que já contratou você</span>':'');
-function perkCard(){const on=perksOn();return `<div class="card" style="border-color:var(--acc)"><b>Vantagens de quem tem plano</b><p class="muted" style="margin:6px 0 8px">${on?'Seu plano está ativo: estas vantagens estão liberadas.':'Ative um plano abaixo (simulado) para liberar estas vantagens.'}</p>
+function perkCard(){const on=perksOn();return `<div class="card" style="border-color:var(--acc)"><b>Vantagens de quem tem plano</b><p class="muted" style="margin:6px 0 8px">${on?'Seu plano está ativo: estas vantagens estão liberadas.':'Ative um plano abaixo para liberar estas vantagens.'}</p>
 <div class="sum"><span>⚡ <b>Pedido urgente com destaque</b><br><span class="muted">Seu pedido aparece no topo para os profissionais, com a marca "Urgente". Não promete prazo de atendimento.</span></span></div>
 <div class="sum"><span>⚖️ <b>Comparar propostas lado a lado</b><br><span class="muted">Preço, prazo, avaliação e filtro de profissionais verificados, tudo numa tela.</span></span></div>
 <p class="muted" style="margin:8px 0 0">Para todos, plano ou não: <b>Meus profissionais e pedir de novo</b>, que repete um serviço com quem você já contratou em um toque.</p></div>`}
@@ -4342,7 +4343,7 @@ ${fld('dv_tel','Telefone ou televendas (opcional)','type="tel" inputmode="numeri
 
 <div class="err" id="dv_e" role="alert">${esc(A.err||'')}</div><button class="btn" type="submit">Continuar para o pagamento</button></form>`;
     else b+=`<div class="card"><b>Resumo do pedido</b><div class="sum"><span>Pacote</span><span>${esc(P.n)}</span></div><div class="sum"><span>Período</span><span>${P.d} dias a partir da aprovação</span></div><div class="sum"><span>Quem vê</span><span>${esc(AUD[d.aud||'all'])}</span></div><div class="sum" style="font-size:18px"><b>Total</b><b>${brl2(price(k))}</b></div></div>${adCard(d,{pv:1})}
-<div class="card" style="border-color:var(--acc)"><b>Fase inicial: sem cobrança</b><p class="muted" style="margin:6px 0 0">Nesta fase inicial nenhuma cobrança é feita e nenhum Pix é gerado. Ao confirmar, o pedido vai para análise da equipe e só entra no ar depois de aprovado. Se for recusado, o valor é devolvido (simulado).</p></div>
+<div class="card" style="border-color:var(--acc)"><b>Fase inicial: sem cobrança</b><p class="muted" style="margin:6px 0 0">Nesta fase inicial nenhuma cobrança é feita e nenhum Pix é gerado. Ao confirmar, o pedido vai para análise da equipe e só entra no ar depois de aprovado. Se for recusado, nada é cobrado.</p></div>
 <button class="btn" type="button" data-dvx="pay">Confirmar pedido de ${brl2(price(k))}</button>`}
   else{
     b=`<p class="muted" style="margin:0">Seu anúncio aparece na tela inicial do Contratante&Trabalhador, com a etiqueta <b>Patrocinado</b>. Ele nunca se mistura com pedidos, propostas ou avaliações.</p>
