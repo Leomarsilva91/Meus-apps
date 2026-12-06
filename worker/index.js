@@ -5,13 +5,13 @@ const MODELO = 'claude-haiku-5-5';                            // modelo barato
 const MAX_SAIDA = 1500;                                       // teto de tokens de resposta
 const MAX_TEXTO = 60000;                                      // teto de letras enviadas
 const MAX_IMAGENS = 3;
-const LIMITE_POR_PESSOA_DIA = 60;                             // pedidos por IP por dia
-const LIMITE_GERAL_DIA = 3000;                                // pedidos de todos por dia
+const LIMITE_POR_PESSOA_DIA = 80;                             // pedidos por IP por dia (fase de teste)
+const LIMITE_GERAL_DIA = 300;                                 // pedidos de todos por dia (fase de teste; suba quando lançar)
 
 const cors = (o) => ({
   'Access-Control-Allow-Origin': ORIGENS.includes(o) ? o : ORIGENS[0],
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Range',
+  'Access-Control-Allow-Headers': 'Content-Type, Range, X-Stats-Key',
   'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges',
   'Vary': 'Origin',
 });
@@ -25,6 +25,44 @@ async function contar(env, chave, limite) {
   if (n >= limite) return false;
   await env.LIMITES.put(k, String(n + 1), { expirationTtl: 172800 });
   return true;
+}
+
+// Painel de uso: guarda por dia, por app, quantos pedidos e tokens a IA gastou, e tentativas barradas.
+// Preços por milhão de tokens (US$) só para ESTIMAR o gasto; confira o valor real no console da Anthropic.
+const PRECO_ENTRADA = 1, PRECO_SAIDA = 5, DOLAR = 5.8;
+const hoje = () => new Date().toISOString().slice(0, 10);
+async function registrar(env, ev) {
+  if (!env.LIMITES) return;
+  try {
+    const k = 'st:' + hoje();
+    let d = {}; try { d = JSON.parse((await env.LIMITES.get(k)) || '{}'); } catch (_) {}
+    d.apps = d.apps || {}; d.bloq = d.bloq || {}; d.ev = d.ev || [];
+    if (ev.tipo === 'uso') {
+      const a = d.apps[ev.app] = d.apps[ev.app] || { n: 0, ent: 0, sai: 0, err: 0 };
+      a.n++; a.ent += ev.ent || 0; a.sai += ev.sai || 0;
+    } else if (ev.tipo === 'erro') {
+      const a = d.apps[ev.app] = d.apps[ev.app] || { n: 0, ent: 0, sai: 0, err: 0 }; a.err++;
+    } else {
+      d.bloq[ev.motivo] = (d.bloq[ev.motivo] || 0) + 1;
+      d.ev.unshift({ t: new Date().toISOString(), m: ev.motivo, app: ev.app || '', ip: ev.ip || '', o: String(ev.o || '').slice(0, 60) });
+      d.ev = d.ev.slice(0, 40);
+    }
+    await env.LIMITES.put(k, JSON.stringify(d), { expirationTtl: 60 * 86400 });
+  } catch (_) {}
+}
+const mascIp = (ip) => { const p = String(ip || 'x'); return p.includes(':') ? p.split(':').slice(0, 3).join(':') + ':…' : p.split('.').slice(0, 3).join('.') + '.x'; };
+async function stats(req, o, env) {
+  const u = new URL(req.url), ch = u.searchParams.get('k') || req.headers.get('X-Stats-Key') || '';
+  if (!env.STATS_KEY) return resp({ erro: 'sem_STATS_KEY' }, 503, o);
+  if (ch !== env.STATS_KEY) { await registrar(env, { tipo: 'bloq', motivo: 'painel_senha_errada', ip: mascIp(req.headers.get('CF-Connecting-IP')), o }); return resp({ erro: 'senha' }, 403, o); }
+  if (!env.LIMITES) return resp({ erro: 'sem_kv' }, 503, o);
+  const dias = Math.min(30, Math.max(1, parseInt(u.searchParams.get('d'), 10) || 7)), out = [];
+  for (let i = 0; i < dias; i++) {
+    const dt = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    let d = {}; try { d = JSON.parse((await env.LIMITES.get('st:' + dt)) || '{}'); } catch (_) {}
+    out.push({ dia: dt, apps: d.apps || {}, bloq: d.bloq || {}, ev: d.ev || [], geral: parseInt((await env.LIMITES.get('geral:' + dt)) || '0', 10) });
+  }
+  return resp({ dias: out, limiteGeral: LIMITE_GERAL_DIA, limiteIp: LIMITE_POR_PESSOA_DIA, preco: { ent: PRECO_ENTRADA, sai: PRECO_SAIDA, dolar: DOLAR } }, 200, o);
 }
 
 // Taxas de juros oficiais do Banco Central (dados públicos, sem chave).
@@ -253,7 +291,7 @@ async function mpPix(req, o, env) {
   if (!(await contar(env, 'mp:geral', 500))) return resp({ erro: 'limite_geral' }, 429, o);
   if (!(await contar(env, 'mp:' + ip, 30))) return resp({ erro: 'limite' }, 429, o);
   let b; try { b = await req.json(); } catch (_) { return resp({ erro: 'json' }, 400, o); }
-  const cents = parseInt(b.cents, 10), ref = String(b.ref || '').replace(/[^\w-]/g, '').slice(0, 60), desc = String(b.desc || 'Taxa Tasko').slice(0, 80);
+  const cents = parseInt(b.cents, 10), ref = String(b.ref || '').replace(/[^\w-]/g, '').slice(0, 60), desc = String(b.desc || 'Taxa Contratante&Trabalhador').slice(0, 80);
   if (!(cents >= 100 && cents <= 50000)) return resp({ erro: 'valor' }, 400, o);
   const valor = (cents / 100).toFixed(2), teste = env.MP_MODO !== 'producao';
   const corpo = { type: 'online', processing_mode: 'automatic', external_reference: ref || ('tk-' + Date.now()), total_amount: valor, description: desc,
@@ -365,12 +403,15 @@ export default {
     if (req.method === 'GET' && new URL(req.url).pathname === '/pagina') {
       try { return await pagina(req, o, env); } catch (_) { return resp({ erro: 'pagina' }, 502, o); }
     }
+    if (req.method === 'GET' && pth === '/stats') { try { return await stats(req, o, env); } catch (_) { return resp({ erro: 'stats' }, 502, o); } }
     if (req.method !== 'POST') return resp({ erro: 'metodo' }, 405, o);
-    if (!ORIGENS.includes(o)) return resp({ erro: 'origem' }, 403, o);
+    const ipx = mascIp(req.headers.get('CF-Connecting-IP'));
+    if (!ORIGENS.includes(o)) { ctx.waitUntil(registrar(env, { tipo: 'bloq', motivo: 'origem_estranha', ip: ipx, o })); return resp({ erro: 'origem' }, 403, o); }
     if (!env.ANTHROPIC_API_KEY) return resp({ erro: 'sem_chave' }, 500, o);
 
     let b;
-    try { b = await req.json(); } catch (_) { return resp({ erro: 'json' }, 400, o); }
+    try { b = await req.json(); } catch (_) { ctx.waitUntil(registrar(env, { tipo: 'bloq', motivo: 'pedido_invalido', ip: ipx, o })); return resp({ erro: 'json' }, 400, o); }
+    const app = String(b.app || 'desconhecido').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) || 'desconhecido';
     const texto = typeof b.texto === 'string' ? b.texto : '';
     const imgs = Array.isArray(b.imagens) ? b.imagens.slice(0, MAX_IMAGENS) : [];
     if (!texto || texto.length > MAX_TEXTO) return resp({ erro: 'texto' }, 400, o);
@@ -379,8 +420,8 @@ export default {
         return resp({ erro: 'imagem' }, 400, o);
 
     const ip = req.headers.get('CF-Connecting-IP') || 'x';
-    if (!(await contar(env, 'geral', LIMITE_GERAL_DIA))) return resp({ erro: 'limite_geral' }, 429, o);
-    if (!(await contar(env, 'ip:' + ip, LIMITE_POR_PESSOA_DIA))) return resp({ erro: 'limite' }, 429, o);
+    if (!(await contar(env, 'geral', LIMITE_GERAL_DIA))) { ctx.waitUntil(registrar(env, { tipo: 'bloq', motivo: 'limite_geral', app, ip: ipx })); return resp({ erro: 'limite_geral' }, 429, o); }
+    if (!(await contar(env, 'ip:' + ip, LIMITE_POR_PESSOA_DIA))) { ctx.waitUntil(registrar(env, { tipo: 'bloq', motivo: 'limite_por_pessoa', app, ip: ipx })); return resp({ erro: 'limite' }, 429, o); }
 
     const content = [
       ...imgs.map((i) => ({ type: 'image', source: { type: 'base64', media_type: i.tipo, data: i.dados } })),
@@ -394,9 +435,10 @@ export default {
         headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
         body: JSON.stringify({ model: MODELO, max_tokens: max, messages: [{ role: 'user', content }] }),
       });
-    } catch (_) { return resp({ erro: 'rede' }, 502, o); }
-    if (!r.ok) return resp({ erro: 'ia', status: r.status }, 502, o);
+    } catch (_) { ctx.waitUntil(registrar(env, { tipo: 'erro', app })); return resp({ erro: 'rede' }, 502, o); }
+    if (!r.ok) { ctx.waitUntil(registrar(env, { tipo: 'erro', app })); return resp({ erro: 'ia', status: r.status }, 502, o); }
     const j = await r.json();
+    ctx.waitUntil(registrar(env, { tipo: 'uso', app, ent: (j.usage && j.usage.input_tokens) || 0, sai: (j.usage && j.usage.output_tokens) || 0 }));
     const t = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
     return resp({ texto: t }, 200, o);
   },
