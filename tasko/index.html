@@ -392,7 +392,7 @@ perdi:()=>perdiView(),
 welcome:()=>`<div class="hero"><img src="logo.svg" width="72" height="72" alt="Logo do Contratante&Trabalhador" style="display:block;margin-bottom:16px;border-radius:18px"><h1 style="font-size:30px;line-height:1.1;word-break:break-word">Contratante&amp;Trabalhador</h1><p style="margin:0">Contrate qualquer trabalhador, de qualquer área, ou ofereça o seu trabalho.</p><p class="muted" style="margin:10px 0 0;font-size:13px">📱 Use agora pelo navegador, sem baixar. Em breve nas lojas de aplicativos.</p></div>
 <main>
 ${S.fbNew?`<div class="card" style="border-color:var(--acc)"><b>✅ Senha certa: falta refazer o cadastro</b><p style="margin:6px 0 0">A conta <b>${esc(S.fbNew.email)}</b> existe, mas o cadastro dela foi apagado. Escolha o perfil abaixo, toque em <b>Criar conta</b> e use o <b>mesmo e-mail e a mesma senha</b>.</p></div>`:''}<div class="card" style="border-color:var(--acc)"><b>Versão inicial</b><p class="muted" style="margin:6px 0 0">Todo mundo pode entrar, se cadastrar e usar normalmente.</p><button class="link" data-act="wipe">Limpar os dados deste navegador</button></div>
-<div class="card wl"><b>De pedreiro a contador: qualquer trabalhador, qualquer área</b><div class="wfaixa"><span>👷 Pedreiro</span><span>⚡ Eletricista</span><span>🚿 Encanador</span><span>🎨 Pintor</span><span>🧹 Diarista</span><span>🌳 Jardineiro</span><span>🚚 Mudanças e frete</span><span>🔧 Mecânico</span><span>💻 Técnico de informática</span><span>📚 Professor particular</span><span>🎨 Designer</span><span>📷 Fotógrafo</span><span>🧾 Contador</span><span>👵 Cuidador</span><span>🎉 Festas e eventos</span><span>🏗️ Obras e reformas</span></div><div class="wpas"><div><i>1</i><span>Conte o que precisa</span></div><div><i>2</i><span>Receba propostas</span></div><div><i>3</i><span>Combine e contrate</span></div></div></div>
+${welNews()}<div class="card wl"><b>De pedreiro a contador: qualquer trabalhador, qualquer área</b><div class="wfaixa"><span>👷 Pedreiro</span><span>⚡ Eletricista</span><span>🚿 Encanador</span><span>🎨 Pintor</span><span>🧹 Diarista</span><span>🌳 Jardineiro</span><span>🚚 Mudanças e frete</span><span>🔧 Mecânico</span><span>💻 Técnico de informática</span><span>📚 Professor particular</span><span>🎨 Designer</span><span>📷 Fotógrafo</span><span>🧾 Contador</span><span>👵 Cuidador</span><span>🎉 Festas e eventos</span><span>🏗️ Obras e reformas</span></div><div class="wpas"><div><i>1</i><span>Conte o que precisa</span></div><div><i>2</i><span>Receba propostas</span></div><div><i>3</i><span>Combine e contrate</span></div></div></div>
 <h2>Como você quer usar?</h2>
 <div class="rgrid"><div class="rcol"><h3>Contratantes</h3>
 <button class="pick" data-role="cli" aria-pressed="${S.role==='cli'}"><b>Contratante</b><span class="rtg"><i>Individual</i><i>Particular</i></span><span class="muted">Peça orçamentos e agende serviços</span></button>
@@ -2457,7 +2457,7 @@ function feedList(){
 <b style="display:block;margin-top:10px">${esc(p.title)}</b>
 <p class="muted" style="margin:4px 0 0">${esc(p.name)} · ${esc(p.cat)} · ${dt(p.at)}</p>
 ${p.desc?`<p style="margin:8px 0 0">${esc(p.desc)}</p>`:''}
-${p.email===me?`<button class="chip" style="margin-top:10px" data-del="${p.id}">Excluir</button>`:(p.oficial?'':`<button class="chip" style="margin-top:10px" data-report="video:${p.id}">Denunciar</button>`)}</div>`).reduce((h,x,i)=>h+x+((i+1)%5===0?adFeed(i):''),'')}
+${p.oficial?`<button class="chip" style="margin-top:10px;margin-right:8px" data-share="${p.id}">📤 Compartilhar</button>`:''}${p.email===me?`<button class="chip" style="margin-top:10px" data-del="${p.id}">Excluir</button>`:(p.oficial?'':`<button class="chip" style="margin-top:10px" data-report="video:${p.id}">Denunciar</button>`)}</div>`).reduce((h,x,i)=>h+x+((i+1)%5===0?adFeed(i):''),'')}
 
 const fnm=x=>String(x||'').trim().split(/\s+/)[0]||'';
 const QUICK={cli:['Qual o prazo para começar?','Você leva o material?','Pode enviar uma foto do local?'],pro:['Posso ir amanhã cedo?','Pode enviar uma foto do local?','Tem acesso fácil ao quadro ou registro?']};
@@ -3123,7 +3123,7 @@ function sayText(key,btn){
   const vs=ss.getVoices?ss.getVoices().filter(v=>/^pt/i.test(v.lang)):[];if(vs.length)u.voice=vs.find(v=>/pt-BR/i.test(v.lang))||vs[0];
   if(btn){btn.dataset.sl=btn.dataset.sl||btn.textContent;btn.textContent='⏹ Parar'}S.sayKey=key;
   const done=()=>{if(btn&&btn.dataset.sl)btn.textContent=btn.dataset.sl;if(S.sayKey===key)S.sayKey=null};u.onend=done;u.onerror=done;ss.speak(u)}
-function syncNotify(key){if(key==='ms_cfg')cfgApply();if(key==='ms_calc'){try{csApply()}catch(_){}}if(key==='ms_users'&&!S.user){const em=store.getItem('ms_session'),u=em&&users().find(x=>x.email===em);if(u&&!u.susp&&['welcome','login'].includes(S.v)){S.user=view(u,pickRole(u));go(needsC(u)?'accept':'home');return}}if(key==='ms_users'&&S.user&&(users().find(x=>x.email===S.user.email)||{}).susp){store.removeItem('ms_session');S.user=null;S.role=null;go('welcome');return}if(S.user&&key==='ms_posts'&&['feed','workers','home'].includes(S.v)){try{render()}catch(er){}return}if(!S.user||!['ms_msgs','ms_proposals','ms_requests','ms_rec','ms_jobs'].includes(key))return;
+function syncNotify(key){if(key==='ms_posts'&&!S.user&&S.v==='welcome'){try{render()}catch(_){}}if(key==='ms_cfg')cfgApply();if(key==='ms_calc'){try{csApply()}catch(_){}}if(key==='ms_users'&&!S.user){const em=store.getItem('ms_session'),u=em&&users().find(x=>x.email===em);if(u&&!u.susp&&['welcome','login'].includes(S.v)){S.user=view(u,pickRole(u));go(needsC(u)?'accept':'home');return}}if(key==='ms_users'&&S.user&&(users().find(x=>x.email===S.user.email)||{}).susp){store.removeItem('ms_session');S.user=null;S.role=null;go('welcome');return}if(S.user&&key==='ms_posts'&&['feed','workers','home'].includes(S.v)){try{render()}catch(er){}return}if(!S.user||!['ms_msgs','ms_proposals','ms_requests','ms_rec','ms_jobs'].includes(key))return;
   if(S.v==='chat'&&S.chat){const x=th();if(x)markSeen(x.p.id)}
   if(key==='ms_msgs')try{msgAlert()}catch(e){}
   if(key==='ms_requests')try{reqAlert();entryAlert()}catch(e){}
@@ -3813,10 +3813,25 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(a==='favtog'){const r=plRec(),em=t.dataset.em;r.fav=(r.fav||[]).includes(em)?r.fav.filter(x=>x!==em):[...(r.fav||[]),em];plSave(r);return keep()}
  if(a==='rehire'){const q=jget('ms_requests').find(x=>x&&x.id===+t.dataset.qid&&x.email===S.user.email);if(!q)return;const p=jget('ms_proposals').find(x=>x&&x.id===q.acc);const r=newReq();r.desc=String(q.desc||'');r.city=q.city||'';r.sel=Array.isArray(q.cats)?q.cats.slice():[];r.pref=t.dataset.em||(p&&p.email)||'';r.prefName=(p&&p.name)||'';S.req=r;S.aid=(S.aid||0)+1;return go('request')}
 },true);
+
+/* ---------- publicações oficiais: compartilhar e mostrar antes do cadastro ---------- */
+async function shareOf(id){const p=jget('ms_posts').find(x=>x&&x.id===id);if(!p)return;
+  const url='https://prumo91.com.br/tasko/',txt=(p.title||'')+(p.desc?'\n'+p.desc:'')+'\n\n'+APPN+': '+url;
+  try{let files=[];
+    if(p.kind==='foto'&&Array.isArray(p.imgs))files=await Promise.all(p.imgs.map(async(i,k)=>{const b=await (await fetch(i.d)).blob();return new File([b],(i.t==='a'?'antes':'depois')+(k+1)+'.jpg',{type:'image/jpeg'})}));
+    else if(p.url){const b=await (await fetch(p.url)).blob();files=[new File([b],'video.mp4',{type:b.type||'video/mp4'})]}
+    if(files.length&&navigator.canShare&&navigator.canShare({files})){await navigator.share({files,text:txt,title:p.title});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.share){await navigator.share({text:txt,title:p.title,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);toast('Texto copiado. Cole na rede social.')}catch(e){toast('Não consegui compartilhar neste aparelho.')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;e.preventDefault();e.stopPropagation();shareOf(+b.dataset.share)},true);
+function welNews(){let L=[];try{L=jget('ms_posts').filter(p=>validPost(p)&&p.oficial).sort((a,b)=>b.id-a.id)}catch(e){}if(!L.length)return '';
+  const one=p=>`<div class="card"><span class="tag" style="background:var(--pri);color:#fff;font-weight:700">Oficial</span><b style="display:block;margin-top:8px">${esc(p.title)}</b><div style="margin-top:8px">${p.kind==='foto'?phView(p):`<video controls playsinline preload="metadata" src="${esc(p.url)}" style="width:100%;max-height:60vh;border-radius:12px;background:#000"></video>`}</div>${p.desc?`<p style="margin:8px 0 0">${esc(p.desc)}</p>`:''}<button class="chip" style="margin-top:10px" data-share="${p.id}">📤 Compartilhar</button></div>`;
+  return `<h2>📣 Novidades</h2>${one(L[0])}${L.length>1?`<details class="card" style="padding:12px 16px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;font-weight:700">Ver mais novidades (${L.length-1})</summary><div style="display:grid;gap:12px;margin-top:10px">${L.slice(1,6).map(one).join('')}</div></details>`:''}`}
 function admPub(){const L=jget('ms_posts').filter(p=>p&&p.oficial).sort((a,b)=>b.id-a.id);
-  return `<div class="card"><b>📣 Publicações oficiais do app</b><p class="muted" style="margin:6px 0 0">Publique fotos (antes e depois) e vídeos para divulgar o app ou qualquer outro assunto. Elas aparecem para todos junto com os vídeos de serviços, com a etiqueta Oficial. Não são anúncios e não têm custo.</p><button class="btn" style="margin-top:10px" data-act="pubnew">📷🎬 Nova publicação oficial</button></div>
+  return `<div class="card"><b>📣 Publicações oficiais do app</b><p class="muted" style="margin:6px 0 0">Publique fotos (antes e depois) e vídeos para divulgar o app ou qualquer outro assunto. Elas aparecem para todos junto com os vídeos de serviços, com a etiqueta Oficial. Não são anúncios e não têm custo.</p><button class="btn" style="margin-top:10px" data-act="admpubnew">📷🎬 Nova publicação oficial</button></div>
 <h2 style="margin:4px 0 0">Já publicadas (${L.length})</h2>
-${L.length?L.map(p=>`<div class="card"><b>${esc(p.title)}</b><p class="muted" style="margin:4px 0 0">${p.kind==='foto'?'Fotos':'Vídeo'} · ${dt(p.at)}</p><button class="chip" style="margin-top:8px" data-del="${p.id}">Excluir</button></div>`).join(''):'<div class="card"><p class="muted" style="margin:0">Nenhuma ainda.</p></div>'}`}
+${L.length?L.map(p=>`<div class="card"><b>${esc(p.title)}</b><p class="muted" style="margin:4px 0 0">${p.kind==='foto'?'Fotos':'Vídeo'} · ${dt(p.at)}</p><button class="chip" style="margin-top:8px;margin-right:8px" data-share="${p.id}">📤 Compartilhar</button><button class="chip" style="margin-top:8px" data-del="${p.id}">Excluir</button></div>`).join(''):'<div class="card"><p class="muted" style="margin:0">Nenhuma ainda.</p></div>'}`}
 V.admin=()=>{if(!isAdmin())return V.home();const t=S.adm||'geral',T=[['geral','Painel'],['users','Usuários'],['reqs','Pedidos'],['mod','Moderação'],['selos','Selos'],['pag','Pagamentos'],['adv','Divulgação'],['pub','Publicações'],['calc','Calculadora'],['admins','Administradores'],['cfg','Ajustes']];
   return `${head('Administração','home')}<main><div class="row" role="tablist">${T.map(x=>`<button class="chip" role="tab" data-act="admtab" data-t="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join('')}</div>${t==='geral'?admGeral():t==='users'?admUsers():t==='reqs'?admReqs():t==='mod'?admMod():t==='pub'?admPub():t==='adv'?admAdv():t==='selos'?admSelos():t==='pag'?admPag():t==='calc'?admCalc():t==='admins'?admAdmins():admCfg()+admWipe()}</main>`};
 /* ===== Administradores (lista central: vale para todos os apps) ===== */
@@ -3847,7 +3862,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function admAct(D){
   if(!isAdmin())return;
   const conf=k=>{if(S.admc!==k){S.admc=k;render();return false}S.admc=null;return true};
-  if(D.act==='pubnew'){if(!isAdmin())return;S.rec=newRec();S.rec.oficial=1;return go('record')}
+  if(D.act==='admpubnew'){if(!isAdmin())return;S.rec=newRec();S.rec.oficial=1;return go('record')}
   if(D.act==='admtab'){S.adm=D.t;S.admc=null;if(D.t==='admins'){const A=S.ad2=S.ad2||{};A.load=0;A.list=undefined;A.msg=''}return render()}
   if(D.act==='admadfind'){const A=S.ad2=S.ad2||{},q=($('#adcpf')||{}).value||'';A.q=q;A.err='';A.found=[];A.msg='';if(!cpfOk(q)){A.err='Digite um CPF válido.';return render()}
     const L=byDocAll(q);if(!L.length)A.err='Não achei conta com esse CPF.';A.found=L.map(u=>({em:u.email,em2:u.em2||'',name:u.name||'',desc:Object.keys(u.roles||{}).filter(k=>(u.roles||{})[k]).map(k=>ROLE[k]||k).join(', ')||'Conta'}));return render()}
