@@ -63,9 +63,40 @@ details.fold>div{padding:0 0 12px;display:grid;gap:6px}
 header.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
 header.top h1{color:var(--ink)}
 .ib{border:1px solid var(--line);background:var(--card);color:var(--pri)}
+
+/* ---- visual de rede social ---- */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+main{padding-top:10px}
+header.top h1{font:800 20px/1.1 var(--fd);letter-spacing:-.3px}
+.av{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 17px var(--fd);text-transform:uppercase}
+.av.s{width:32px;height:32px;font-size:14px}
+.ph{display:flex;align-items:center;gap:10px}.ph b{display:block;line-height:1.2}.ph>div{display:grid}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.st{flex:0 0 72px;background:none;border:0;padding:0;display:grid;justify-items:center;gap:5px;cursor:pointer;scroll-snap-align:start;color:var(--ink)}
+.st i{font-style:normal;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--card);border:3px solid transparent;background-clip:padding-box;position:relative;box-shadow:0 0 0 3px var(--c)}
+.st.novo i{box-shadow:0 0 0 3px var(--line);color:var(--pri);font:300 34px var(--fd)}
+.st b{font:600 12px/1.2 var(--fd);text-align:center;max-width:72px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.compose{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 8px;cursor:pointer;text-align:left;box-shadow:var(--shadow);color:var(--muted)}
+.busca{border-radius:999px!important;padding-left:16px!important}
+.post{display:grid;gap:8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;box-shadow:var(--shadow)}
+.post .pt{font:700 17px/1.3 var(--fd);display:block}
+.post .px{color:var(--muted);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.post .pf{display:flex;gap:16px;color:var(--muted);font-size:14px;font-weight:600;padding-top:6px;border-top:1px solid var(--line)}
+.post .ph .pill{margin-left:auto}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--ink);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.abas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.abas::-webkit-scrollbar{display:none}.abas .chip{white-space:nowrap}
+nav.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+nav.nav button{background:none;border:0;min-height:52px;display:grid;justify-items:center;align-content:center;gap:1px;font:600 11px var(--fb);color:var(--muted);cursor:pointer;border-radius:12px}
+nav.nav button span{font-size:22px;line-height:1}
+nav.nav button[aria-current=page]{color:var(--pri)}
+nav.nav button.mais span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#FFC21A,#FF8A1F);color:#2A1500;font:400 30px var(--fd);box-shadow:0 4px 12px rgba(255,138,31,.4)}
+nav.nav button.mais{color:var(--ink)}
+.resp .ph{margin-bottom:2px}
+@media (min-width:760px){nav.nav{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 </style></head><body>
 <header class="top"><button class="ib" data-act="voltar" aria-label="Voltar uma tela" id="bk">←</button><button class="ib" data-act="inicio" aria-label="Ir para o início">⌂</button><h1 id="ttl">Ágora</h1><button class="ib" data-iaauth="1" aria-label="Entrar ou ver sua conta">👤</button><button class="ib" data-act="regras" aria-label="Regras e ajuda">⚙</button></header>
-<div id="app"></div><div id="toast" role="status" hidden></div><div id="mdl"></div>
+<div id="app"></div><nav class="nav" aria-label="Navegação"><button data-act="inicio" data-n="home"><span aria-hidden="true">🏠</span>Início</button><button data-act="salas" data-n="salas"><span aria-hidden="true">🗂️</span>Salas</button><button class="mais" data-act="novo" data-n="novo" aria-label="Novo tópico"><span aria-hidden="true">+</span>Novo</button><button data-act="juri" data-n="juri"><span aria-hidden="true">⚖️</span>Júri</button><button data-act="minhas" data-n="minhas"><span aria-hidden="true">👤</span>Meus</button></nav><div id="toast" role="status" hidden></div><div id="mdl"></div>
 <script>
 (function(){
 'use strict';
@@ -131,38 +162,43 @@ function linkOk(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.
 /* ---- telas ---- */
 function titulo(t){const e=$('#ttl');if(e)e.textContent=t}
 function barra(){return `<div class="aviso" role="note"><b>Aqui você usa apelido.</b> O Ágora não mostra seu nome nem seu endereço. Mas ele não esconde nem ajuda crime: se houver crime, será comunicado às autoridades.</div>`}
-function topLi(p,mostraSala){const n=respostas(p.id).length,s=salaDe(p.sala);
- return `<button class="topico" style="--c:${s.c}" data-top="${esc(p.id)}"><b>${esc(p.t)}</b><span class="muted small">${mostraSala?esc(s.e+' '+s.n)+' · ':''}${esc(p.ap||'Anônimo')} · ${ago(p.at)} · ${n} resposta${n===1?'':'s'}${rx(p.id,'u')||rx(p.id,'n')?' · 👍 '+rx(p.id,'u')+' · 👎 '+rx(p.id,'n'):''}</span></button>`}
+const PALA=['#1E9E5A','#5B4BD6','#0E9AA7','#D98A00','#9B3FB5','#1A8FE0','#E8604A','#D6457F'];
+function av(ap,cl){const n=String(ap||'Anônimo').trim();return `<span class="av${cl?' '+cl:''}" style="background:${PALA[hash(n)%PALA.length]}" aria-hidden="true">${esc(n.charAt(0)||'?')}</span>`}
+function cab(ap,t){return `<div class="ph">${av(ap)}<div><b>${esc(ap||'Anônimo')}</b><span class="muted small">${ago(t)}</span></div></div>`}
+function topLi(p,mostraSala){const n=respostas(p.id).length,s=salaDe(p.sala),u=rx(p.id,'u');
+ return `<button class="post" style="--c:${s.c}" data-top="${esc(p.id)}"><span class="ph">${av(p.ap)}<span style="display:grid"><b>${esc(p.ap||'Anônimo')}</b><span class="muted small">${ago(p.at)}</span></span>${mostraSala?`<span class="pill">${esc(s.e+' '+s.n)}</span>`:''}</span><span class="pt">${esc(p.t)}</span>${p.x?`<span class="px">${esc(String(p.x).slice(0,240))}</span>`:''}<span class="pf"><span>💬 ${n}</span><span>👍 ${u}</span>${p.fonte?'<span>🔗 fonte</span>':''}</span></button>`}
 function ordena(L){const o=S.ord;return L.slice().sort((a,b)=>o==='util'?((rx(b.id,'u')-rx(b.id,'n'))-(rx(a.id,'u')-rx(a.id,'n')))||(b.at-a.at):o==='resp'?(respostas(b.id).length-respostas(a.id).length)||(b.at-a.at):ultimo(b)-ultimo(a))}
-function ordBar(){return `<div class="row" role="group" aria-label="Ordenar"><button class="chip" data-ord="novo" aria-pressed="${S.ord==='novo'}">Recentes</button><button class="chip" data-ord="util" aria-pressed="${S.ord==='util'}">Mais úteis</button><button class="chip" data-ord="resp" aria-pressed="${S.ord==='resp'}">Mais respondidos</button></div>`}
+function ordBar(){return `<div class="abas" role="group" aria-label="Ordenar"><button class="chip" data-ord="novo" aria-pressed="${S.ord==='novo'}">Recentes</button><button class="chip" data-ord="util" aria-pressed="${S.ord==='util'}">Mais úteis</button><button class="chip" data-ord="resp" aria-pressed="${S.ord==='resp'}">Mais respondidos</button></div>`}
 function vHome(){titulo('Ágora');
  const q=norm(S.q),achados=q?topicos().filter(p=>norm(p.t+' '+p.x).includes(q)):[];
  const cont=s=>topicos(s.id).length;
  const TL=topicos().slice().sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id))),pd=TL.length?TL[Math.floor(Date.now()/864e5)%TL.length]:null,pds=pd?salaDe(pd.sala):null;
  return `<main>
- <div class="card hero"><h2>Debates organizados por tópico, sobre qualquer assunto</h2><p class="muted" style="margin:0">Aqui cada conversa é um tópico: uma pergunta, os argumentos e as fontes, tudo junto e fácil de achar. Crie a sala que quiser, use apelido e deixe a moderação com um júri sorteado.</p><details class="fold"><summary>O que é diferente aqui</summary><div><span><b>Tópicos, não feed.</b> Nada de rolar sem fim: cada assunto fica em uma página, com as respostas organizadas.</span><span><b>Argumento vale mais que fama.</b> Em vez de curtidas e seguidores, você marca "Útil" e "Falta fonte".</span><span><b>Dois lados à vista.</b> Cada resposta é marcada como a favor, contra ou pergunta, e o tópico mostra quantas há de cada.</span><span><b>Sem lado.</b> Ninguém decide o que é verdade: o júri sorteado só confere se as regras foram cumpridas.</span><span><b>Apelido.</b> A conversa fica no assunto, não na pessoa.</span></div></details><details class="fold"><summary>Apelido e privacidade</summary><div><span>Aqui você usa apelido. O Ágora não mostra seu nome nem seu endereço. Mas ele não esconde nem ajuda crime: se houver crime, será comunicado às autoridades.</span></div></details></div>
- <label class="sr" for="bq">Buscar tópicos</label><input id="bq" type="text" placeholder="Buscar nos tópicos…" value="${esc(S.q)}" autocomplete="off">
+ <details class="fold"><summary>O que é o Ágora</summary><div><p class="muted" style="margin:0"><b>Debates organizados por tópico, sobre qualquer assunto.</b> Aqui cada conversa é um tópico: uma pergunta, os argumentos e as fontes, tudo junto e fácil de achar. Crie a sala que quiser, use apelido e deixe a moderação com um júri sorteado.</p><details class="fold"><summary>O que é diferente aqui</summary><div><span><b>Tópicos, não feed.</b> Nada de rolar sem fim: cada assunto fica em uma página, com as respostas organizadas.</span><span><b>Argumento vale mais que fama.</b> Em vez de curtidas e seguidores, você marca "Útil" e "Falta fonte".</span><span><b>Dois lados à vista.</b> Cada resposta é marcada como a favor, contra ou pergunta, e o tópico mostra quantas há de cada.</span><span><b>Sem lado.</b> Ninguém decide o que é verdade: o júri sorteado só confere se as regras foram cumpridas.</span><span><b>Apelido.</b> A conversa fica no assunto, não na pessoa.</span></div></details><details class="fold"><summary>Apelido e privacidade</summary><div><span>Aqui você usa apelido. O Ágora não mostra seu nome nem seu endereço. Mas ele não esconde nem ajuda crime: se houver crime, será comunicado às autoridades.</span></div></details></div></details>
+ <div class="card" style="gap:4px;border-left:6px solid var(--pri)"><b style="font-family:var(--fd)">Espaço aberto, regras claras</b><span class="muted" style="font-size:14px">Cada pessoa fala dentro da sua liberdade de expressão, a Justiça decide o que deve sair do ar e o Ágora cumpre as duas coisas. Não julgamos pessoas nem ideias: o júri só confere se as regras foram violadas. <a href="../termos.html" style="color:var(--pri);font-weight:600">Ver os Termos</a></span></div>
+ <button class="compose" data-act="novo"><span class="av s" style="background:${PALA[hash(apelido()||'x')%PALA.length]}">${esc((apelido()||'?').charAt(0))}</span><span>Qual assunto você quer debater?</span></button>
+ <label class="sr" for="bq">Buscar tópicos</label><input id="bq" class="busca" type="text" placeholder="🔍 Buscar nos tópicos…" value="${esc(S.q)}" autocomplete="off">
  ${q?`<div class="card"><h3>${achados.length} resultado${achados.length===1?'':'s'}</h3>${achados.length?achados.map(p=>topLi(p,1)).join(''):'<span class="muted">Nada encontrado. Que tal abrir um tópico novo?</span>'}</div>`:''}
  ${pd?`<div class="card pdia" style="--c:${pds.c}"><span class="tag">🔥 Pergunta do dia · ${esc(pds.e+' '+pds.n)}</span><h2>${esc(pd.t)}</h2><div class="row"><button class="btn acc" data-top="${esc(pd.id)}">Dar minha opinião</button><span class="muted small">${respostas(pd.id).length} resposta${respostas(pd.id).length===1?'':'s'}</span></div></div>`:''}
- <div class="row sp"><h2 style="margin:0;font:700 18px var(--fd)">Salas</h2><button class="btn acc" data-act="novasala">+ Criar sala</button></div>
- <div class="faixa">${todasSalas().map(s=>`<button class="sala" style="--c:${s.c}" data-sala="${esc(s.id)}"><i aria-hidden="true">${s.e}</i><b>${esc(s.n)}</b><span>${cont(s)} tópico${cont(s)===1?'':'s'}</span></button>`).join('')}</div>
- <div class="row sp"><h2 style="margin:0;font:700 18px var(--fd)">Tópicos recentes</h2></div>
+ <div class="stories" aria-label="Salas"><button class="st novo" data-act="novasala" aria-label="Criar sala"><i aria-hidden="true">+</i><b>Criar sala</b></button>${todasSalas().map(s=>`<button class="st" style="--c:${s.c}" data-sala="${esc(s.id)}"><i aria-hidden="true">${s.e}</i><b>${esc(s.n)}</b></button>`).join('')}</div>
  ${ordBar()}
  <div style="display:grid;gap:8px">${ordena(topicos()).slice(0,20).map(p=>topLi(p,1)).join('')||'<div class="card"><span class="muted">Ainda não há tópicos. Abra uma sala e comece o primeiro.</span></div>'}</div>
- <div class="row"><button class="chip" data-act="juri">⚖️ Júri popular</button><button class="chip" data-act="minhas">📝 Meus tópicos</button><button class="chip" data-act="regras">📜 Regras</button>${ISADM?'<button class="chip" data-act="adm">🛡️ Administração</button>':''}</div>
+ <div class="row"><button class="chip" data-act="regras">📜 Regras e apelido</button>${ISADM?'<button class="chip" data-act="adm">🛡️ Administração</button>':''}</div>
  </main>`}
+function vSalas(){titulo('Salas');const cont=s=>topicos(s.id).length;
+ return `<main><div class="row sp"><h2 style="margin:0;font:700 18px var(--fd)">Todas as salas</h2><button class="btn acc" data-act="novasala">+ Criar sala</button></div><div class="grid">${todasSalas().map(s=>`<button class="sala" style="--c:${s.c}" data-sala="${esc(s.id)}"><i aria-hidden="true">${s.e}</i><b>${esc(s.n)}</b><span>${cont(s)} tópico${cont(s)===1?'':'s'}</span></button>`).join('')}</div></main>`}
 function vSala(){const s=salaDe(S.sala);titulo(s.n);const L=ordena(topicos(s.id));
  return `<main><div class="card salahd" style="--c:${s.c}"><h2>${s.e} ${esc(s.n)}</h2><span>${esc(s.d)}</span><div class="row"><button class="btn acc" data-act="novo">+ Novo tópico</button></div></div>${ordBar()}
  <div style="display:grid;gap:8px">${L.map(p=>topLi(p,0)).join('')||'<div class="card"><span class="muted">Nenhum tópico aqui ainda. Seja a primeira pessoa a abrir um.</span></div>'}</div></main>`}
 function vPost(){const p=ALL.agpo.find(x=>x.id===S.post);if(!p||removido(p)){S.v='home';return vHome()}
  titulo('Tópico');const s=salaDe(p.sala),R0=respostas(p.id),f=linkOk(p.fonte),n=k=>R0.filter(r=>(r.pos||'n')===k).length,tot=n('f')+n('c'),pf=S.pf||'all',R=pf==='all'?R0:R0.filter(r=>(r.pos||'n')===pf);
- return `<main><div class="card" style="--c:${s.c};border-top:6px solid var(--c)"><span class="tag" style="background:color-mix(in srgb,var(--c) 18%,var(--card))">${esc(s.e+' '+s.n)}</span><h2>${esc(p.t)}</h2><div class="txt">${esc(p.x)}</div>
+ return `<main><div class="card" style="--c:${s.c};border-top:6px solid var(--c)"><span class="tag" style="background:color-mix(in srgb,var(--c) 18%,var(--card))">${esc(s.e+' '+s.n)}</span>${cab(p.ap,p.at)}<h2>${esc(p.t)}</h2><div class="txt">${esc(p.x)}</div>
  ${f?`<span class="muted small">Fonte: <a href="${esc(f)}" target="_blank" rel="noopener noreferrer">${esc(f.replace(/^https?:\/\//,'').slice(0,60))}</a></span>`:''}
- <span class="muted small">${esc(p.ap||'Anônimo')} · ${ago(p.at)}</span>${acoes(p)}</div>
+ ${acoes(p)}</div>
  <h3 style="margin:4px 0 0;font:700 17px var(--fd)">${R0.length} resposta${R0.length===1?'':'s'}</h3>
  ${tot?`<div class="card"><div class="lados" role="img" aria-label="${n('f')} a favor e ${n('c')} contra"><i style="flex:${n('f')||0.0001}" class="lf"></i><i style="flex:${n('c')||0.0001}" class="lc"></i></div><div class="row sp small"><span><b>${n('f')}</b> a favor</span><span><b>${n('c')}</b> contra</span></div></div>`:''}
  ${R0.length?`<div class="row" role="group" aria-label="Filtrar respostas">${[['all','Todas',R0.length],['f','👍 A favor',n('f')],['c','👎 Contra',n('c')],['p','❓ Perguntas',n('p')],['n','💬 Outras',n('n')]].map(a=>`<button class="chip" data-pf="${a[0]}" aria-pressed="${pf===a[0]}">${a[1]} ${a[2]}</button>`).join('')}</div>`:''}
- ${R.filter(r=>pf!=='all'||!r.rp||!R0.some(x=>x.id===r.rp)).map(r=>{const fh=pf==='all'?R0.filter(x=>x.rp===r.id):[];return `<div class="card"><div class="resp"><span class="tag pos-${esc(r.pos||'n')}">${esc(POS[r.pos||'n'])}</span>${r.rn&&pf!=='all'?`<span class="rpa">Respondendo a <b>${esc(r.rn)}</b></span>`:''}<div class="txt">${esc(r.x)}</div><span class="muted small">${esc(r.ap||'Anônimo')} · ${ago(r.at)}</span>${acoes(r,1)}</div>${fh.length?`<details class="fold" style="margin-top:10px"${S.ab&&S.ab[r.id]?' open':''} data-ab="${esc(r.id)}"><summary>${fh.length} resposta${fh.length===1?'':'s'} a esta</summary><div class="filhas">${fh.map(x=>`<div class="filha"><span class="tag pos-${esc(x.pos||'n')}">${esc(POS[x.pos||'n'])}</span><span class="rpa">Respondendo a <b>${esc(x.rn||r.ap||'Anônimo')}</b></span><div class="txt">${esc(x.x)}</div><span class="muted small">${esc(x.ap||'Anônimo')} · ${ago(x.at)}</span>${acoes(x,1)}</div>`).join('')}</div></details>`:''}</div>`}).join('')}
+ ${R.filter(r=>pf!=='all'||!r.rp||!R0.some(x=>x.id===r.rp)).map(r=>{const fh=pf==='all'?R0.filter(x=>x.rp===r.id):[];return `<div class="card"><div class="resp">${cab(r.ap,r.at)}<span class="tag pos-${esc(r.pos||'n')}">${esc(POS[r.pos||'n'])}</span>${r.rn&&pf!=='all'?`<span class="rpa">Respondendo a <b>${esc(r.rn)}</b></span>`:''}<div class="txt">${esc(r.x)}</div>${acoes(r,1)}</div>${fh.length?`<details class="fold" style="margin-top:10px"${S.ab&&S.ab[r.id]?' open':''} data-ab="${esc(r.id)}"><summary>${fh.length} resposta${fh.length===1?'':'s'} a esta</summary><div class="filhas">${fh.map(x=>`<div class="filha">${cab(x.ap,x.at)}<span class="tag pos-${esc(x.pos||'n')}">${esc(POS[x.pos||'n'])}</span><span class="rpa">Respondendo a <b>${esc(x.rn||r.ap||'Anônimo')}</b></span><div class="txt">${esc(x.x)}</div>${acoes(x,1)}</div>`).join('')}</div></details>`:''}</div>`}).join('')}
  <div class="card" id="cx"><h3>${S.rpTo&&R0.some(x=>x.id===S.rpTo)?'Sua resposta a '+esc((R0.find(x=>x.id===S.rpTo)||{}).ap||'Anônimo'):'Sua resposta'}</h3>${S.rpTo&&R0.some(x=>x.id===S.rpTo)?`<div class="bnr"><span>Respondendo a: “${esc(String((R0.find(x=>x.id===S.rpTo)||{}).x||'').slice(0,90))}…”</span><button class="chip" data-rcancel="1">Fechar</button></div>`:''}<div class="row" role="group" aria-label="Sua posição">${[['f','👍 A favor'],['c','👎 Contra'],['p','❓ Pergunta'],['n','💬 Comentário']].map(a=>`<button class="chip" data-pos="${a[0]}" aria-pressed="${(S.pos||'n')===a[0]}">${a[1]}</button>`).join('')}</div><label class="sr" for="rt">Resposta</label><textarea id="rt" placeholder="Responda ao argumento, não à pessoa. Se puder, cite a fonte." maxlength="2000"></textarea><div class="row"><button class="btn" data-resp="${esc(p.id)}">Responder</button></div></div></main>`}
 function acoes(p,rb){const mine=(p.ow||'')===uid();
  return `<div class="row">${rb?`<button class="chip" data-rto="${esc(p.id)}">↩️ Responder</button>`:''}<button class="chip" data-rx="u|${esc(p.id)}" aria-pressed="${meuRx(p.id,'u')}">👍 Útil ${rx(p.id,'u')||''}</button><button class="chip" data-rx="n|${esc(p.id)}" aria-pressed="${meuRx(p.id,'n')}">👎 Não útil ${rx(p.id,'n')||''}</button><button class="chip" data-rx="f|${esc(p.id)}" aria-pressed="${meuRx(p.id,'f')}">🔎 Falta fonte ${rx(p.id,'f')||''}</button>${mine?`<button class="chip" data-apagar="${esc(p.id)}">Apagar</button>`:`<button class="chip" data-den="${esc(p.id)}">🚩 Denunciar</button>`}</div>`}
@@ -188,7 +224,7 @@ function vJuri(){titulo('Júri popular');const L=pendentes();
  ${L.map(p=>{const D=dens(p.id);return `<div class="card"><span class="tag">${esc(salaDe(p.sala).e+' '+salaDe(p.sala).n)}</span>${p.re?'':`<b>${esc(p.t)}</b>`}<div class="txt">${esc(p.x)}</div><span class="muted small">Motivos citados: ${esc([...new Set(D.map(d=>d.m))].join(', '))}</span><div class="row"><button class="btn" data-jv="k|${esc(p.id)}">Pode ficar</button><button class="btn bad" data-jv="r|${esc(p.id)}">Retirar</button></div></div>`}).join('')||'<div class="card"><span class="muted">Nenhum caso para você julgar agora. Obrigado por participar.</span></div>'}
  <span class="muted small">Um conteúdo é retirado quando pelo menos 3 jurados votam por retirar e eles são mais que os que votam por manter.</span></main>`}
 function vRegras(){titulo('Regras e ajuda');
- return `<main><div class="card"><h2>Regras do Ágora</h2><span class="muted small">Versão do app: 4 dez, 21h15</span>${barra()}</div>
+ return `<main><div class="card"><h2>Regras do Ágora</h2><span class="muted small">Versão do app: 7 dez, 13h</span>${barra()}</div>
  <details class="fold" open><summary>O que não é permitido</summary><div><span>Crime de qualquer tipo, incentivo a crime, golpe ou fraude.</span><span>Xenofobia, racismo, homofobia, machismo e qualquer discriminação.</span><span>Incentivo a suicídio ou a automutilação.</span><span>Ameaça, ofensa pessoal, perseguição e divulgação de dados de outras pessoas.</span><span>Conteúdo sexual explícito ou violento e conteúdo que envolva menores.</span><span>Sexo e relacionamentos podem ser debatidos com respeito. Não é permitido conteúdo erótico ou explícito, oferta ou busca de programa, marcar encontros ou procurar parceiros pelo Ágora. O Ágora é para debater todos os assuntos, sem virar um espaço de um tema só.</span><span>Spam, propaganda e mensagens em massa.</span></div></details>
  <details class="fold"><summary>Neutralidade</summary><div><span>O Ágora não toma partido nem tem lado. Qualquer opinião política ou econômica é bem-vinda, se for expressa sem violar as regras. A moderação é feita por usuários sorteados ao acaso, sem olhar a opinião de ninguém.</span></div></details>
  <details class="fold"><summary>Apelido e privacidade</summary><div><span>Você usa um apelido, e o app não mostra seu nome nem seu endereço. Isso evita brigas pessoais. Seu e-mail e seu nome verdadeiro ficam na conta de login, que as outras pessoas não veem.</span><span>O anonimato não protege crime. Em caso de crime, comunicamos às autoridades e entregamos os dados que a lei exigir.</span></div></details>
@@ -216,9 +252,10 @@ function semear(){if(!ISADM)return;const base=Date.now(),ap='Equipe Ágora';let 
  Object.keys(SEED_R).forEach(k=>SEED_R[k].forEach((r,j)=>{const id='seedr'+k+'_'+j;if(!M.agpo.some(p=>p.id===id)){M.agpo.push({id,re:'seed'+k,sala:SEED_T[k][0],x:r[1],pos:r[0],ap,at:base-k*3600000+(j+1)*600000});n++}}));
  salvar('agpo');toast(n?n+' itens criados.':'Os tópicos iniciais já existem.');render()}
 const POS={f:'A favor',c:'Contra',p:'Pergunta',n:'Comentário'};
-const V={adm:vAdm,home:vHome,sala:vSala,post:vPost,novo:vNovo,novasala:vNovaSala,minhas:vMinhas,juri:vJuri,regras:vRegras};
+const V={salas:vSalas,adm:vAdm,home:vHome,sala:vSala,post:vPost,novo:vNovo,novasala:vNovaSala,minhas:vMinhas,juri:vJuri,regras:vRegras};
+function navMark(){document.querySelectorAll('nav.nav [data-n]').forEach(b=>b.setAttribute('aria-current',b.dataset.n===S.v?'page':'false'))}
 function render(){const f=V[S.v]||vHome;const a=$('#app');const q=document.activeElement&&document.activeElement.id==='bq';
- a.innerHTML=f();if(q){const e=$('#bq');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}}
+ a.innerHTML=f();navMark();if(q){const e=$('#bq');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}}
 function ir(v,x){HIST.push({v:S.v,sala:S.sala,post:S.post});Object.assign(S,{v},x||{});render();window.scrollTo(0,0)}
 function voltar(){const h=HIST.pop();if(!h){S.v='home';render();return}Object.assign(S,h);render();window.scrollTo(0,0)}
 /* ---- ações ---- */
@@ -256,6 +293,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a==='voltar'){$('#mdl').innerHTML='';return voltar()}
  if(a==='inicio'){HIST=[];S.v='home';S.q='';render();return window.scrollTo(0,0)}
  if(a==='regras')return ir('regras');
+ if(a==='salas')return ir('salas');
  if(a==='juri')return ir('juri');
  if(a==='minhas')return ir('minhas');
  if(a==='adm'){if(!ISADM)return;return ir('adm')}
