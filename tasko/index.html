@@ -568,7 +568,7 @@ ${pro?`<div><label for="pcat">Categoria</label><select id="pcat" aria-describedb
 <div class="card"><b>Encarregado de dados</b><p class="muted" style="margin:6px 0 0">Para pedidos sobre seus dados: [E-MAIL DO ENCARREGADO]. Você também pode reclamar à ANPD (gov.br/anpd).</p></div>
 ${H.length?`<div class="card"><b>Histórico de aceites</b>${H.map(x=>`<div class="sum"><span>${esc(TL[x.type]||x.type)}</span><span class="muted">${dt(x.at)}</span></div>`).join('')}</div>`:''}
 <details class="mm" style="margin-top:18px"><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:13px">Mais opções da conta</summary><div class="card" style="margin-top:6px"><b>Excluir minha conta</b><p class="muted" style="margin:6px 0 10px">Apaga seus dados, pedidos, propostas, vídeos, projetos e gastos. Na versão real, alguns registros podem ser mantidos pelo prazo que a lei exigir.</p><button class="btn ghost" data-act="pdel">Excluir minha conta e meus dados</button></div></details></main>`},
-record:()=>`${head('Mostrar meu serviço','home')}<main>
+record:()=>`${head(S.rec&&S.rec.oficial?'Publicação oficial':'Mostrar meu serviço',S.rec&&S.rec.oficial?'admin':'home')}<main>
 <input class="sr" type="file" id="vcam" accept="video/*" capture="environment" tabindex="-1" aria-label="Gravar vídeo com a câmera">
 <input class="sr" type="file" id="vgal" accept="video/*" tabindex="-1" aria-label="Escolher vídeo da galeria">
 <div id="recbody" style="display:flex;flex-direction:column;gap:14px">${recBody()}</div></main>`,
@@ -2028,8 +2028,9 @@ ${fld('rtitle','Título','type="text" maxlength="60" placeholder="Ex.: Pintura d
 <div><label for="rdescv">Descrição (opcional)</label><textarea id="rdescv" maxlength="300" placeholder="O que foi feito, materiais usados e prazo">${esc(R.desc)}</textarea></div>
 <div><label class="chk" style="align-items:flex-start"><input type="checkbox" id="vauth" ${R.auth?'checked':''} aria-describedby="e-vauth"> <span>Autorizo o ${APPN} a exibir estas fotos na vitrine do app enquanto estiverem publicadas. Posso excluí-las quando quiser. ${dlk('community','Regras da comunidade')}</span></label><div class="err" id="e-vauth"></div></div>
 <button class="btn" data-act="phpub" ${R.busy?'disabled':''}>Publicar fotos</button><button class="btn ghost" data-act="phback">Voltar para vídeo</button>`}
+const OFC='<div class="card"><b>📣 Publicação oficial do app</b><p class="muted" style="margin:6px 0 0">Aparece para todos, com a etiqueta Oficial, junto com os vídeos de serviços. Pode ser divulgação do app, dica, antes e depois ou outro assunto. Não é anúncio de terceiros.</p></div>';
 function recBody(){
-  const R=S.rec,err=R.err?`<div class="alert" role="alert">${esc(R.err)}</div>`:'';
+  const R=S.rec,err=(R.oficial?OFC:'')+(R.err?`<div class="alert" role="alert">${esc(R.err)}</div>`:'');
   if(R.mode==='foto')return phBody(R,err);
   if(!R.file)return`${err}<div class="card"><b>Mostre o seu trabalho</b><p class="muted" style="margin:6px 0 0">Publique um vídeo ou fotos de antes e depois. Fotos ocupam bem menos espaço.</p><ul><li>Filme o serviço em andamento ou o resultado final, com boa luz.</li><li><b>Grave até 30 segundos</b>: o limite é 20 MB por vídeo.</li><li>Segure o celular na horizontal e fique parado por alguns segundos em cada detalhe.</li><li>Se o vídeo passar de 20 MB, baixe a qualidade na câmera do celular (HD em vez de 4K).</li><li>Evite mostrar documentos, placas de carro ou o rosto de outras pessoas.</li></ul></div>
 <button class="btn" data-act="phmode">📷 Publicar fotos de antes e depois</button><button class="btn ghost" data-act="vcam">🎬 Gravar vídeo com a câmera</button><button class="btn ghost" data-act="vgal">🎬 Escolher vídeo da galeria</button>`;
@@ -2062,7 +2063,7 @@ async function pubVideo(){
     const as=window.claude&&await window.claude.use('assets');
     if(!as)throw new Error('na');
     const up=await as.upload(R.file);
-    const p={id:Date.now(),email:S.user.email,name:S.user.name.split(' ')[0],cat:S.user.cat,title:t,desc:R.desc.trim().slice(0,300),assetId:up.id,url:up.url,at:new Date().toISOString()};
+    const p={id:Date.now(),email:S.user.email,name:S.user.name.split(' ')[0],cat:S.user.cat,title:t,desc:R.desc.trim().slice(0,300),assetId:up.id,url:up.url,at:new Date().toISOString()};if(R.oficial&&isAdmin()){p.name=APPN;p.cat='Novidades do app';p.oficial=1}
     try{store.setItem('ms_posts',JSON.stringify([...jget('ms_posts'),p]))}catch(e){}
     logC('video',S.user.email,{post:p.id});
     if(R.url)URL.revokeObjectURL(R.url);
@@ -2081,7 +2082,7 @@ document.addEventListener('change',async e=>{const f=e.target;if(!f||f.id!=='phf
   try{const d=await phCompress(file);R.ph=R.ph||{a:[],d:[]};if(R.ph[k].length<2)R.ph[k].push(d);R.err=''}catch(_){R.err='Não consegui usar essa foto. Tente outra.'}recRender()},true);
 function pubPhotos(){const R=S.rec,t=String(R.title||'').trim(),ph=R.ph||{a:[],d:[]},VE={};if(!ph.a.length&&!ph.d.length){R.err='Adicione pelo menos uma foto.';return recRender()}
   if(t.length<3)VE.rtitle='Dê um título (mínimo de 3 caracteres).';if(!R.auth)VE.vauth='Marque a autorização para publicar.';if(showErrors(VE))return;
-  const p={id:Date.now(),email:S.user.email,name:S.user.name.split(' ')[0],cat:S.user.cat,title:t.slice(0,60),desc:String(R.desc||'').trim().slice(0,300),kind:'foto',imgs:[...ph.a.map(d=>({t:'a',d})),...ph.d.map(d=>({t:'d',d}))],at:new Date().toISOString()};
+  const p={id:Date.now(),email:S.user.email,name:S.user.name.split(' ')[0],cat:S.user.cat,title:t.slice(0,60),desc:String(R.desc||'').trim().slice(0,300),kind:'foto',imgs:[...ph.a.map(d=>({t:'a',d})),...ph.d.map(d=>({t:'d',d}))],at:new Date().toISOString()};if(R.oficial&&isAdmin()){p.name=APPN;p.cat='Novidades do app';p.oficial=1}
   try{store.setItem('ms_posts',JSON.stringify([...jget('ms_posts'),p]))}catch(e){R.err='Sem espaço no aparelho para as fotos. Tente com menos fotos.';return recRender()}
   try{logC('video',S.user.email,{post:p.id})}catch(_){}S.rec=newRec();toast('Fotos publicadas!');go('feed')}
 async function delPost(id){
@@ -2446,17 +2447,17 @@ function feedList(){
   const hot=new Set(isPro?[]:jget('ms_proposals').filter(p=>p&&mine.has(p.reqId)).map(p=>p.email));
   let L=jget('ms_posts').filter(validPost);
   if(qn)L=L.filter(p=>p.email===qn);
-  L.sort((a,b)=>(hot.has(b.email)-hot.has(a.email))||b.id-a.id);
+  L.sort((a,b)=>((b.oficial?1:0)-(a.oficial?1:0))||(hot.has(b.email)-hot.has(a.email))||b.id-a.id);
   const spon=new Map();
   if(!qn){const hb=Math.floor(Date.now()/36e5),A=spAll().filter(x=>L.some(p=>p.id===x.vid)&&!spBad(x.vid));
     A.map(x=>[x,((x.vid*31+hb*17)%997)]).sort((a,b)=>a[1]-b[1]).slice(0,SP_TOP).forEach(([x])=>spon.set(x.vid,x));
-    L.sort((a,b)=>(hot.has(b.email)-hot.has(a.email))||((spon.has(b.id)?1:0)-(spon.has(a.id)?1:0))||b.id-a.id)}
+    L.sort((a,b)=>((b.oficial?1:0)-(a.oficial?1:0))||(hot.has(b.email)-hot.has(a.email))||((spon.has(b.id)?1:0)-(spon.has(a.id)?1:0))||b.id-a.id)}
   if(!L.length)return qn?'<div class="card"><b>Nenhum vídeo encontrado</b><p class="muted" style="margin:6px 0 0">Este trabalhador ainda não publicou vídeos.</p></div>':'<div class="card"><b>Nenhum vídeo publicado ainda</b><p class="muted" style="margin:6px 0 0">Os profissionais podem filmar o próprio serviço e publicar aqui.</p></div>';
-  return L.map(p=>`<div class="card">${hot.has(p.email)?'<span class="tag" style="margin-bottom:8px">Entrou em contato com você</span> ':''}${spon.has(p.id)?`<span class="tag" style="margin-bottom:8px;background:var(--acc);color:#14213D;font-weight:700">Destaque · patrocinado</span>${p.email===me?` <span class="muted">até ${dd(new Date(spon.get(p.id).to))}</span>`:''}`:''}${p.kind==='foto'?phView(p):`<video controls playsinline preload="metadata" src="${esc(p.url)}" style="width:100%;max-height:60vh;border-radius:12px;background:#000"></video>`}
+  return L.map(p=>`<div class="card">${p.oficial?'<span class="tag" style="margin-bottom:8px;background:var(--pri);color:#fff;font-weight:700">Oficial</span> ':''}${hot.has(p.email)?'<span class="tag" style="margin-bottom:8px">Entrou em contato com você</span> ':''}${spon.has(p.id)?`<span class="tag" style="margin-bottom:8px;background:var(--acc);color:#14213D;font-weight:700">Destaque · patrocinado</span>${p.email===me?` <span class="muted">até ${dd(new Date(spon.get(p.id).to))}</span>`:''}`:''}${p.kind==='foto'?phView(p):`<video controls playsinline preload="metadata" src="${esc(p.url)}" style="width:100%;max-height:60vh;border-radius:12px;background:#000"></video>`}
 <b style="display:block;margin-top:10px">${esc(p.title)}</b>
 <p class="muted" style="margin:4px 0 0">${esc(p.name)} · ${esc(p.cat)} · ${dt(p.at)}</p>
 ${p.desc?`<p style="margin:8px 0 0">${esc(p.desc)}</p>`:''}
-${p.email===me?`<button class="chip" style="margin-top:10px" data-del="${p.id}">Excluir</button>`:`<button class="chip" style="margin-top:10px" data-report="video:${p.id}">Denunciar</button>`}</div>`).reduce((h,x,i)=>h+x+((i+1)%5===0?adFeed(i):''),'')}
+${p.email===me?`<button class="chip" style="margin-top:10px" data-del="${p.id}">Excluir</button>`:(p.oficial?'':`<button class="chip" style="margin-top:10px" data-report="video:${p.id}">Denunciar</button>`)}</div>`).reduce((h,x,i)=>h+x+((i+1)%5===0?adFeed(i):''),'')}
 
 const fnm=x=>String(x||'').trim().split(/\s+/)[0]||'';
 const QUICK={cli:['Qual o prazo para começar?','Você leva o material?','Pode enviar uma foto do local?'],pro:['Posso ir amanhã cedo?','Pode enviar uma foto do local?','Tem acesso fácil ao quadro ou registro?']};
@@ -3812,8 +3813,12 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(a==='favtog'){const r=plRec(),em=t.dataset.em;r.fav=(r.fav||[]).includes(em)?r.fav.filter(x=>x!==em):[...(r.fav||[]),em];plSave(r);return keep()}
  if(a==='rehire'){const q=jget('ms_requests').find(x=>x&&x.id===+t.dataset.qid&&x.email===S.user.email);if(!q)return;const p=jget('ms_proposals').find(x=>x&&x.id===q.acc);const r=newReq();r.desc=String(q.desc||'');r.city=q.city||'';r.sel=Array.isArray(q.cats)?q.cats.slice():[];r.pref=t.dataset.em||(p&&p.email)||'';r.prefName=(p&&p.name)||'';S.req=r;S.aid=(S.aid||0)+1;return go('request')}
 },true);
-V.admin=()=>{if(!isAdmin())return V.home();const t=S.adm||'geral',T=[['geral','Painel'],['users','Usuários'],['reqs','Pedidos'],['mod','Moderação'],['selos','Selos'],['pag','Pagamentos'],['adv','Divulgação'],['calc','Calculadora'],['admins','Administradores'],['cfg','Ajustes']];
-  return `${head('Administração','home')}<main><div class="row" role="tablist">${T.map(x=>`<button class="chip" role="tab" data-act="admtab" data-t="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join('')}</div>${t==='geral'?admGeral():t==='users'?admUsers():t==='reqs'?admReqs():t==='mod'?admMod():t==='adv'?admAdv():t==='selos'?admSelos():t==='pag'?admPag():t==='calc'?admCalc():t==='admins'?admAdmins():admCfg()+admWipe()}</main>`};
+function admPub(){const L=jget('ms_posts').filter(p=>p&&p.oficial).sort((a,b)=>b.id-a.id);
+  return `<div class="card"><b>📣 Publicações oficiais do app</b><p class="muted" style="margin:6px 0 0">Publique fotos (antes e depois) e vídeos para divulgar o app ou qualquer outro assunto. Elas aparecem para todos junto com os vídeos de serviços, com a etiqueta Oficial. Não são anúncios e não têm custo.</p><button class="btn" style="margin-top:10px" data-act="pubnew">📷🎬 Nova publicação oficial</button></div>
+<h2 style="margin:4px 0 0">Já publicadas (${L.length})</h2>
+${L.length?L.map(p=>`<div class="card"><b>${esc(p.title)}</b><p class="muted" style="margin:4px 0 0">${p.kind==='foto'?'Fotos':'Vídeo'} · ${dt(p.at)}</p><button class="chip" style="margin-top:8px" data-del="${p.id}">Excluir</button></div>`).join(''):'<div class="card"><p class="muted" style="margin:0">Nenhuma ainda.</p></div>'}`}
+V.admin=()=>{if(!isAdmin())return V.home();const t=S.adm||'geral',T=[['geral','Painel'],['users','Usuários'],['reqs','Pedidos'],['mod','Moderação'],['selos','Selos'],['pag','Pagamentos'],['adv','Divulgação'],['pub','Publicações'],['calc','Calculadora'],['admins','Administradores'],['cfg','Ajustes']];
+  return `${head('Administração','home')}<main><div class="row" role="tablist">${T.map(x=>`<button class="chip" role="tab" data-act="admtab" data-t="${x[0]}" aria-pressed="${t===x[0]}">${x[1]}</button>`).join('')}</div>${t==='geral'?admGeral():t==='users'?admUsers():t==='reqs'?admReqs():t==='mod'?admMod():t==='pub'?admPub():t==='adv'?admAdv():t==='selos'?admSelos():t==='pag'?admPag():t==='calc'?admCalc():t==='admins'?admAdmins():admCfg()+admWipe()}</main>`};
 /* ===== Administradores (lista central: vale para todos os apps) ===== */
 async function admxCheck(){try{if(!(await FA.ready()))return;const cu=firebase.auth().currentUser;if(!cu||cu.isAnonymous||!cu.emailVerified||!cu.email){if(ADMXE){ADMXE='';ADMXU='';render()}return}
   if(ADMXU===cu.uid)return;ADMXU=cu.uid;const e=String(cu.email).toLowerCase();if(ADMINS.includes(e))return;
@@ -3842,6 +3847,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function admAct(D){
   if(!isAdmin())return;
   const conf=k=>{if(S.admc!==k){S.admc=k;render();return false}S.admc=null;return true};
+  if(D.act==='pubnew'){if(!isAdmin())return;S.rec=newRec();S.rec.oficial=1;return go('record')}
   if(D.act==='admtab'){S.adm=D.t;S.admc=null;if(D.t==='admins'){const A=S.ad2=S.ad2||{};A.load=0;A.list=undefined;A.msg=''}return render()}
   if(D.act==='admadfind'){const A=S.ad2=S.ad2||{},q=($('#adcpf')||{}).value||'';A.q=q;A.err='';A.found=[];A.msg='';if(!cpfOk(q)){A.err='Digite um CPF válido.';return render()}
     const L=byDocAll(q);if(!L.length)A.err='Não achei conta com esse CPF.';A.found=L.map(u=>({em:u.email,em2:u.em2||'',name:u.name||'',desc:Object.keys(u.roles||{}).filter(k=>(u.roles||{})[k]).map(k=>ROLE[k]||k).join(', ')||'Conta'}));return render()}
