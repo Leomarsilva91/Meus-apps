@@ -316,8 +316,8 @@ function render(){const f=!logado()?vPortao:!lsg('ag_18',0)?vIdade:(V[S.v]||vHom
  /* mantém o que a pessoa estava escrevendo quando a tela se atualiza */
  if(mesma)KEEP.forEach(id=>{const e=$('#'+id);if(e&&kv[id])e.value=kv[id]});if(mesma&&foc){const e=$('#'+foc);if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}
  if(q){const e=$('#bq');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}}
-function ir(v,x){HIST.push({v:S.v,sala:S.sala,post:S.post});S.anx=null;Object.assign(S,{v},x||{});render();window.scrollTo(0,0)}
-function voltar(){const h=HIST.pop();if(!h){S.v='home';render();return}Object.assign(S,h);render();window.scrollTo(0,0)}
+function ir(v,x){HIST.push({v:S.v,sala:S.sala,post:S.post,_y:window.scrollY||0});S.anx=null;Object.assign(S,{v},x||{});render();window.scrollTo(0,0)}
+function voltar(){const h=HIST.pop();if(!h){S.v='home';render();return}const y=h._y||0;delete h._y;Object.assign(S,h);render();window.scrollTo(0,y);if(y)setTimeout(()=>window.scrollTo(0,y),200)}
 /* ---- ações ---- */
 function exigeLogin(){if(logado())return true;if(window.IA_AUTH)IA_AUTH.entrar('Entre com seu e-mail para participar do Ágora.');else toast('Entre com seu e-mail, no ícone 👤 do topo, para participar.');return false}
 let RETRY=null;

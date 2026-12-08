@@ -4737,5 +4737,6 @@ EST.init({app:'tk',nome:'Contratante&Trabalhador',cor:'#2457d6',url:'prumo91.com
  {k:'prp',t:'Propostas enviadas',ic:'📨',sum:mk=>EST.soma(mine('ms_proposals'),mk,dt)},
  {k:'ped',t:'Pedidos de serviço feitos',ic:'📝',sum:mk=>EST.soma(mine('ms_requests'),mk,dt)}
 ],curios:mk=>{const L=[];try{const J=mine('ms_jobs');if(J.length){const c={};J.forEach(j=>{c[j.cat]=(c[j.cat]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(t)L.push('Seu tipo de serviço mais feito: '+t[0]+'.')}const r=jget('ms_rates').filter(x=>x&&(x.to===me()||x.pro===me()));if(r.length){const m=r.reduce((a,x)=>a+(+x.stars||+x.n||0),0)/r.length;if(m>0)L.push('Sua nota média: '+m.toFixed(1).replace('.',',')+' estrelas.')}}catch(_){}return L}})})();}catch(e){console.warn("est",e)}</script>
+<script>/* Voltar devolve o ponto da tela onde a pessoa estava */(function(){const K=()=>{try{return S.v}catch(_){return ''}},Y={};document.addEventListener('click',()=>{try{Y[K()]=window.scrollY||0}catch(_){}},true);const f=window.goBack;if(typeof f!=='function')return;window.goBack=function(){const r=f.apply(this,arguments);const go=()=>{const y=Y[K()];if(y&&Math.abs((window.scrollY||0)-y)>40)window.scrollTo(0,y)};setTimeout(go,30);setTimeout(go,220);return r}})();</script>
 </body>
 </html>

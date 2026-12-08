@@ -200,7 +200,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
  if(d.tdel!==undefined){D.times.splice(+d.tdel,1);salvarD();return render()}
  const a=d.act;
  if(a==='fechar'||a==='fundo'){$('#sh').innerHTML='';return}
- if(a==='voltar'){$('#sh').innerHTML='';const h=HIST.pop();S.v=h||'home';render();return scrollTo(0,0)}
+ if(a==='voltar'){$('#sh').innerHTML='';const h=HIST.pop();S.v=h||'home';render();const y=(window.__AY||{})[S.v]||0;scrollTo(0,y);if(y)setTimeout(()=>scrollTo(0,y),200);return}
  if(a==='inicio'){HIST=[];S.v='home';S.esp='';S.q='';render();return scrollTo(0,0)}
  if(a==='carav')return ir('carav');if(a==='esc')return ir('esc');if(a==='ing')return ir('ing');
  if(a==='novo')return shNovo('org');if(a==='organizar')return shNovo('org');if(a==='novacar')return shNovo('ca');
@@ -230,4 +230,5 @@ EST.init({app:'ar',nome:'Arquibancada & Arena',cor:'#1b6e3a',url:'prumo91.com.br
  {k:'ent',t:'Vezes que entrou em um jogo',ic:'⚽',clicks:'[data-entrar]'},
  {k:'chat',t:'Mensagens no grupo',ic:'💬',clicks:'[data-act="chtx"],[data-chenv],#chtx~button'}
 ],curios:mk=>{const L=[];try{const c={};A().forEach(i=>{if(i.esp)c[i.esp]=(c[i.esp]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(t)L.push('Seu esporte mais frequente: '+t[0]+'.')}catch(_){}return L}})})();}catch(e){console.warn("est",e)}</script>
+<script>window.__AY={};document.addEventListener('click',()=>{try{window.__AY[S.v]=window.scrollY||0}catch(_){}},true);</script>
 </body></html>
