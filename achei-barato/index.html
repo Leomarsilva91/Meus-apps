@@ -2669,11 +2669,11 @@ try{pgFloat()}catch(e){}
 /* Voltar à tela anterior + botão Início (igual ao Contratante&Trabalhador) */
 (function(){
 var C={
- loc:function(){return{tab:mem.tab}},
- rootLoc:{tab:'plan'},
+ loc:function(){return{tab:mem.tab,open:mem.open==null?null:mem.open,rt:mem.tab==='plan'?(mem.rt||null):null}},
+ rootLoc:{tab:'plan',open:null,rt:null},
  isRoot:function(l){return l.tab==='plan'},
  mount:function(){return document.getElementById('v')},
- apply:function(l){mem.tab=l.tab;render()},
+ apply:function(l){mem.tab=l.tab;mem.open=l.open==null?null:l.open;if(l.rt)mem.rt=l.rt;mem.gdk=null;mem.pdk=null;render()},
  extra:function(){try{return barMid()}catch(e){return ''}},
  hook:function(f){var r=window.render;window.render=function(){var x=r.apply(this,arguments);f();return x}}
 };
