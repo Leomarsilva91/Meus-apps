@@ -3058,9 +3058,12 @@ async function delAccount(){
   try{const as=window.claude&&await window.claude.use('assets');if(as)for(const p of jget('ms_posts').filter(p=>p&&p.email===em&&p.assetId)){try{await as.delete(p.assetId)}catch(e){}}}catch(e){}
   try{const as2=window.claude&&await window.claude.use('assets');if(as2)for(const q of jget('ms_requests').filter(q=>q&&q.email===em&&q.vidAsset)){try{await as2.delete(q.vidAsset)}catch(e){}}}catch(e){}
   const keep=(k,f)=>spSaveAll(k,jget(k).filter(x=>!(x&&f(x))));
-  const pids=jget('ms_proposals').filter(p=>p&&(p.email===em||my.includes(p.reqId))).map(p=>p.id);keep('ms_msgs',x=>pids.includes(x.pid)||x.from===em);
-  keep('ms_lists',x=>my.includes(x.reqId));keep('ms_rates',x=>x.by===em||x.to===em);keep('ms_requests',x=>x.email===em);keep('ms_proposals',x=>x.email===em||my.includes(x.reqId));
-  ['ms_lists','ms_fb','ms_posts','ms_jobs','ms_projects','ms_expenses','ms_staff','ms_pay','ms_inc','ms_alloc','ms_consents','ms_reports','ms_refunds','ms_plans'].forEach(k=>keep(k,x=>x.email===em));
+  /* o que já gerou direito (pedido pago, com propostas, contato liberado ou serviço combinado) fica guardado, sem o nome da pessoa */
+  const P0=jget('ms_proposals'),prot=new Set(jget('ms_requests').filter(q=>q&&(q.fee||q.acc||P0.some(p=>p&&p.reqId===q.id))&&(q.email===em||P0.some(p=>p&&p.reqId===q.id&&p.email===em))).map(q=>q.id));
+  {const RQ=jget('ms_requests');let ch=false;RQ.forEach(q=>{if(q&&q.email===em&&prot.has(q.id)){q.cn='Conta excluída';q.delAt=new Date().toISOString();ch=true}});if(ch)spSaveAll('ms_requests',RQ)}
+  const pids=jget('ms_proposals').filter(p=>p&&(p.email===em||my.includes(p.reqId))).map(p=>p.id);keep('ms_msgs',x=>(pids.includes(x.pid)||x.from===em)&&!prot.has(x.rid)&&!P0.some(p=>p&&p.id===x.pid&&prot.has(p.reqId)));
+  keep('ms_lists',x=>my.includes(x.reqId)&&!prot.has(x.reqId));keep('ms_rates',x=>x.to===em);keep('ms_requests',x=>x.email===em&&!prot.has(x.id));keep('ms_proposals',x=>(x.email===em||my.includes(x.reqId))&&!prot.has(x.reqId));
+  ['ms_lists','ms_fb','ms_posts','ms_projects','ms_expenses','ms_staff','ms_pay','ms_inc','ms_alloc','ms_consents','ms_plans'].forEach(k=>keep(k,x=>x.email===em));
   saveUsers(users().filter(u=>u.email!==em));store.removeItem('ms_session');(async()=>{try{if(await FA.ready()){const cu=FA.au().currentUser;if(cu&&!cu.isAnonymous&&cu.email===em)await cu.delete()}}catch(_){}FA.out()})();
   S.user=null;S.role=null;S.req=newReq();S.q=newQ();S.rec=newRec();S.aid++;S.qaid++;S.pdel=0;go('welcome');
 }
@@ -3928,7 +3931,7 @@ function admAct(D){
   if(D.act==='admcalcreset'){if(!conf('calcreset'))return;spSaveAll('ms_calc',[{...calcOv(),id:'calc',m:{},s:{},at:new Date().toISOString()}]);toast('Preços voltaram ao padrão. Os serviços criados por você continuam.');return render()}
   if(D.act==='admsusp'){if(!conf('s'+D.em))return;const l=users(),u=l.find(x=>x.email===D.em);if(u&&!ADMINS.includes(D.em)){u.susp=!u.susp;saveUsers(l)}return render()}
   if(D.act==='admdel'){if(!conf('d'+D.em))return;if(String(D.em).toLowerCase()!==String((S.user&&S.user.email)||'').toLowerCase())admDelUser(D.em);return render()}
-  if(D.act==='admdelreq'){{const q0=jget('ms_requests').find(x=>x&&+x.id===+D.rid);if(q0&&(q0.acc||q0.res||jget('ms_jobs').some(j=>j&&jget('ms_proposals').some(p=>p&&p.id===j.propId&&String(p.reqId)===String(q0.id))))){toast('Este pedido já tem serviço combinado. Ele não pode ser removido, porque guarda o que foi acertado entre as partes.');return}}if(!conf('r'+D.rid))return;admDelReq(+D.rid);return render()}
+  if(D.act==='admdelreq'){{const q0=jget('ms_requests').find(x=>x&&+x.id===+D.rid);if(q0&&(q0.acc||q0.res||q0.fee||jget('ms_proposals').some(p=>p&&String(p.reqId)===String(q0.id)))){if(q0.fin){toast('Este pedido já foi publicado e liberou contatos, então fica guardado. Ele já está encerrado.');return}if(!confirm('Este pedido já foi publicado e liberou contatos (ou tem serviço combinado). Ele não pode ser apagado, mas pode ser encerrado pela moderação: sai do ar e fica guardado. Encerrar?'))return;qUpd(q0.id,q=>{q.fin=new Date().toISOString();q.finBy='mod'});toast('Pedido encerrado pela moderação.');return render()}}if(!conf('r'+D.rid))return;admDelReq(+D.rid);return render()}
   if(D.act==='admrepok'){const l=jget('ms_reports'),x=l.find(y=>y&&String(y.id)===D.id);if(x){x.done=new Date().toISOString();spSaveAll('ms_reports',l)}return render()}
   if(D.act==='admrepdel'){if(!conf('x'+D.id))return;const l=jget('ms_reports'),x=l.find(y=>y&&String(y.id)===D.id);if(x){if(x.kind==='request')admDelReq(+x.target);x.done=new Date().toISOString();spSaveAll('ms_reports',l)}return render()}
   if(D.act==='admratedel'){if(!conf('t'+D.id))return;spSaveAll('ms_rates',jget('ms_rates').filter(x=>x&&String(x.id)!==D.id));return render()}
