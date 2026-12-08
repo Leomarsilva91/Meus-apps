@@ -1884,15 +1884,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   try{if(b.dataset.mkrm){const k=b.dataset.mkrm,n=allOwn().filter(x=>x.m===k).length;if(n){toast('Essa loja tem '+n+' oferta'+(n>1?'s':'')+'. Remova ou mude a loja delas antes.');return}const oldM=MKX;MKX=MKX.filter(s=>s.k!==k);try{await mkSave()}catch(x){MKX=oldM;LS.s('ab_mkx',oldM);mkApply();throw x}toast('Loja removida.')}
     else{if(mem.grEd===b.dataset.grrm)mem.grEd=null;const oldG=GRP;GRP=GRP.filter(g=>g.id!==b.dataset.grrm);try{await grpSave()}catch(x){GRP=oldG;LS.s('ab_grp',oldG);throw x}toast('Removido.')}}catch(_){toast('Não consegui salvar. O banco de dados não reconheceu este aparelho como administrador. Veja o código da conta no rodapé e cadastre no Firebase.')}render()},true);
 
-const OFF=[
- {id:'o1',m:'ml',n:'Fone de ouvido Bluetooth com cancelamento de ruído',p:129.9,old:219.9,fr:0,d:3,u:2},
- {id:'o2',m:'sh',n:'Smartwatch com monitor de batimentos',p:89.9,old:159.9,fr:9.9,d:9,u:4,cup:'SHOPEE10'},
- {id:'o3',m:'mg',n:'Liquidificador 1200 W 3 velocidades',p:149,old:219,fr:0,d:5,u:3},
- {id:'o4',m:'am',n:'Kit 3 lâmpadas LED 9 W',p:24.9,old:39.9,fr:12.9,d:4,u:5,fake:1},
- {id:'o5',m:'ml',n:'Café torrado 500 g',p:15.9,old:19.9,fr:14.9,d:4,u:2,i:'i5'},
- {id:'o6',m:'mg',n:'Papel higiênico 12 rolos',p:17.9,old:21.9,fr:9.9,d:5,u:3,i:'i15'},
- {id:'o7',m:'sh',n:'Mochila impermeável para notebook',p:69.9,old:119.9,fr:0,d:8,u:6,cup:'FRETEGRATIS'},
- {id:'o8',m:'am',n:'Fritadeira elétrica sem óleo 4 L',p:299,old:459,fr:0,d:3,u:3,short:1}];
+/* ofertas de exemplo do protótipo: retiradas, agora só aparecem as cadastradas de verdade */
+const OFF=[];
 
 /* ---- histórico de preço ---- */
 const DAYMS=864e5;
