@@ -164,6 +164,8 @@ function salvar(c){lss('ag_'+c,M[c]);
  const o=uid();ALL[c]=ALL[c].filter(x=>(x.ow||'')!==o).concat(M[c].map(m=>Object.assign({},m,{ow:o})))}
 /* a conta pode terminar de entrar depois que o Ágora abriu: quando chegar, recarrega e envia o que ficou só no aparelho */
 setInterval(()=>{const u=window.IA_NUVEM_UID||null;if(u&&u!==UID&&DB){const velho=uid();UID=u;COLS.forEach(c=>{ALL[c]=ALL[c].filter(x=>(x.ow||'')!==velho)});carregar().then(()=>COLS.forEach(c=>{if(M[c].length)salvar(c)})).catch(()=>{})}},2000);
+/* entrou ou saiu da conta: troca a tela (portão de login ou debates) */
+setInterval(()=>{const on=logado();if(on!==render.on){render.on=on;render()}},1500);
 /* ---- anexos: fotos, prints e comprovantes ---- */
 const IMG={},IMGP={};
 const okImg=f=>typeof f==='string'&&f.length<1000000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f);
@@ -306,7 +308,10 @@ const POS={f:'A favor',c:'Contra',p:'Pergunta',n:'Comentário'};
 const V={conta:vConta,salas:vSalas,adm:vAdm,home:vHome,sala:vSala,post:vPost,novo:vNovo,novasala:vNovaSala,minhas:vMinhas,juri:vJuri,regras:vRegras};
 function navMark(){document.querySelectorAll('nav.nav [data-n]').forEach(b=>b.setAttribute('aria-current',b.dataset.n===S.v?'page':'false'))}
 const KEEP=['rt','nt','nx','nf','ns','rf'];
-function render(){const f=V[S.v]||vHome;const a=$('#app');const ae=document.activeElement,q=ae&&ae.id==='bq',foc=ae&&KEEP.includes(ae.id)?ae.id:'',kv={};KEEP.forEach(id=>{const e=$('#'+id);if(e)kv[id]=e.value});const tela=S.v+'|'+S.post,mesma=render.tela===tela;
+/* só lê quem entrou na conta e confirmou ter 18 anos: há assuntos proibidos para menores */
+function vPortao(){titulo('Ágora Debates');return `<main><div class="card" style="text-align:center;justify-items:center;gap:10px"><span style="font-size:52px" aria-hidden="true">🏛️</span><h2 style="margin:0">Debates organizados por tópico</h2><span class="muted">Salas de qualquer assunto, respostas a favor e contra, com fontes, reações e moderação por um júri de usuários.</span><div class="card" style="background:var(--soft);justify-items:center"><b>🔒 Para ler e participar, entre com seu e-mail</b><span>Toque no 👤, no topo da tela.</span><span class="muted small">O Ágora é só para maiores de 18 anos: alguns assuntos não são para menores.</span></div></div></main>`}
+function vIdade(){titulo('Ágora Debates');return `<main><div class="card" style="text-align:center;justify-items:center;gap:10px"><span style="font-size:52px" aria-hidden="true">🔞</span><h2 style="margin:0">Só para maiores de 18 anos</h2><span class="muted">O Ágora tem debates sobre todos os assuntos, inclusive alguns que não são para menores. Pela lei (ECA Digital), crianças e adolescentes não podem usar o app.</span><button class="btn" data-act="sou18">Confirmo que tenho 18 anos ou mais</button><span class="muted small">Se você tem menos de 18 anos, saia do app pelo 👤 no topo.</span></div></main>`}
+function render(){const f=!logado()?vPortao:!lsg('ag_18',0)?vIdade:(V[S.v]||vHome);const a=$('#app');const ae=document.activeElement,q=ae&&ae.id==='bq',foc=ae&&KEEP.includes(ae.id)?ae.id:'',kv={};KEEP.forEach(id=>{const e=$('#'+id);if(e)kv[id]=e.value});const tela=S.v+'|'+S.post,mesma=render.tela===tela;
  a.innerHTML=f();render.tela=tela;navMark();contaBtn();
  /* mantém o que a pessoa estava escrevendo quando a tela se atualiza */
  if(mesma)KEEP.forEach(id=>{const e=$('#'+id);if(e&&kv[id])e.value=kv[id]});if(mesma&&foc){const e=$('#'+foc);if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}
@@ -343,6 +348,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(d.sv){const i=SV.indexOf(d.sv);if(i>=0)SV.splice(i,1);else SV.push(d.sv);lss('ag_sv',SV);toast(i>=0?'Tirado dos salvos.':'Salvo. Veja em 🔖 Meus, na barra de baixo.');return render()}
  if(d.share){const p=ALL.agpo.find(x=>x.id===d.share);if(!p)return;const tp=p.re?ALL.agpo.find(x=>x.id===p.re):p,u=location.origin+location.pathname+'#t='+encodeURIComponent((tp||p).id),t=tp&&tp.t?tp.t:'Debate no Ágora';if(navigator.share)navigator.share({title:t,text:t+' · venha debater no Ágora',url:u}).catch(()=>{});else copiar(u,'Link copiado. É só colar onde quiser.');return}
  if(d.copy){const p=ALL.agpo.find(x=>x.id===d.copy);if(p)copiar((p.t?p.t+'\n\n':'')+p.x,'Texto copiado.');return}
+ if(d.act==='sou18'){lss('ag_18',1);toast('Bem-vindo ao Ágora.');return render()}
  if(d.anxdel!==undefined){if(S.anx&&S.anx.im)S.anx.im.splice(+d.anxdel,1);return render()}
  if(d.act==='anxlink'){S.anx=S.anx||{im:[]};S.anx.lk=!S.anx.lk;return render()}
  if(d.img){const[id,ow]=d.img.split('|'),f=imgDe(id,ow);if(!f)return toast('A imagem ainda está carregando.');$('#mdl').innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-label="Imagem"><div style="max-width:720px"><img src="${f}" alt="Imagem anexada" style="width:100%;height:auto;border-radius:12px"><button class="btn ghost" data-act="fecharm">Fechar</button></div></div>`;return}
