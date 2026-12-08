@@ -73,7 +73,8 @@
   }
   function uid() { var u = ls('g', KI); if (!u) { u = 'l' + Math.random().toString(36).slice(2, 10); ls('s', KI, u); } return u; }
   /* ---- conta deste aparelho (versão de teste; o login de verdade vem no lançamento) ---- */
-  function logado() { if (window.IA_LOGIN_PROPRIO) return true; var c = ls('g', 'ia_conta'); if (c === '1') return true; if (c === '0') return false; return !!ls('g', KI); }
+  /* conta só vale se for de verdade (Google ou e-mail e senha); a antiga conta "só neste aparelho" não entra mais */
+  function logado() { if (window.IA_LOGIN_PROPRIO) return true; return ls('g', 'ia_conta') === '1' && ls('g', 'ia_google') === '1'; }
   function hoje() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function gastaVisita() { var v = (ls('g', 'ia_gq') || '').split('|'), n = v[0] === hoje() ? +v[1] || 0 : 0; if (n >= 3) return false; ls('s', 'ia_gq', hoje() + '|' + (n + 1)); return true; }
   function entrar(msg) {
@@ -85,8 +86,8 @@
     document.body.appendChild(d);
     var f = d.querySelector('form'), ap = f.querySelector('#ia-ap'), em = f.querySelector('#ia-em'), e = f.querySelector('.e');
     f.querySelector('#ia-18').checked = ls('g', 'ia_18') === '1'; ap.value = ls('g', 'ia_nome') || ''; em.value = ls('g', 'ia_email') || '';
-    /* IA_SO_EMAIL: o app aceita só conta de verdade (Google ou e-mail e senha); some a conta "só neste aparelho" */
-    if (window.IA_SO_EMAIL) { [ap.closest('label'), em.closest('label'), f.querySelector('button:not([type])')].forEach(function (x) { if (x) x.style.display = 'none'; }); Array.prototype.forEach.call(f.querySelectorAll('span'), function (x) { if (/neste aparelho/.test(x.textContent)) x.style.display = 'none'; }); f.querySelector('#ia-se').focus(); } else ap.focus();
+    /* todos os apps: só conta de verdade (Google ou e-mail e senha); some a conta "só neste aparelho" */
+    if (window.IA_SO_EMAIL !== 0) { [ap.closest('label'), em.closest('label'), f.querySelector('button:not([type])')].forEach(function (x) { if (x) x.style.display = 'none'; }); Array.prototype.forEach.call(f.querySelectorAll('span'), function (x) { if (/neste aparelho/.test(x.textContent)) x.style.display = 'none'; }); f.querySelector('#ia-se').focus(); } else ap.focus();
     f.querySelector('[data-fechar]').onclick = function () { d.remove(); };
     f.querySelector('#ia-g').onclick = function () { if (!f.querySelector('#ia-18').checked) { e.textContent = 'Marque que você tem 18 anos ou mais para continuar.'; return; } ls('s', 'ia_18', '1'); var b = this; var apv = String(ap.value || '').replace(/[<>]/g, '').trim(); if (apv) ls('s', 'ia_nome', apv.slice(0, 20)); b.disabled = true; b.lastChild.textContent = 'Abrindo o Google…'; e.textContent = ''; google().catch(function (er) { b.disabled = false; b.lastChild.textContent = 'Entrar com Google'; var c = String(er && er.code || ''); e.textContent = /unauthorized-domain/.test(c) ? 'O endereço do app ainda não foi autorizado no Firebase (Authentication › Configurações › Domínios autorizados).' : /operation-not-allowed/.test(c) ? 'O login com Google ainda não foi ligado no Firebase (Authentication › Sign-in method › Google).' : /popup-closed|cancelled/.test(c) ? 'Login cancelado.' : 'Não consegui entrar com o Google agora (' + (c || 'erro') + ').'; }); };
     var se = f.querySelector('#ia-se'), ss = f.querySelector('#ia-ss'), msgSenha = function (er) { var c = String(er && er.code || ''); return /operation-not-allowed/.test(c) ? 'O login por e-mail e senha ainda não foi ligado no Firebase (Authentication › Sign-in method › E-mail/senha).' : /invalid-email/.test(c) ? 'Esse e-mail não parece certo.' : /email-already-in-use/.test(c) ? 'Esse e-mail já tem conta. Toque em Entrar ou em Esqueci a senha.' : /weak-password/.test(c) ? 'Senha fraca: use ao menos 8 caracteres, com letras e números.' : /user-not-found|wrong-password|invalid-credential|invalid-login/.test(c) ? 'E-mail ou senha incorretos. Se esqueceu, toque em Esqueci a senha.' : /too-many-requests/.test(c) ? 'Muitas tentativas. Espere alguns minutos e tente de novo.' : /network/.test(c) ? 'Sem internet agora. Tente de novo.' : 'Não consegui entrar agora (' + (c || 'erro') + ').'; },
@@ -120,7 +121,7 @@
     };
     f.onsubmit = function (ev) {
       ev.preventDefault();
-      if (window.IA_SO_EMAIL) { porSenha(false); return; }
+      if (window.IA_SO_EMAIL !== 0) { porSenha(false); return; }
       var a = ap.value.trim(), m = em.value.trim();
       if (a.length < 2 || /https?:|www\.|\d{8}/i.test(a)) { e.textContent = 'Escolha um apelido de 2 a 20 letras, sem telefone nem link.'; return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { e.textContent = 'Digite um e-mail válido.'; return; }
@@ -195,7 +196,7 @@
     document.head.appendChild(st);
   }
   stl();
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-iaauth]'); if (!b) return; e.preventDefault(); e.stopPropagation(); logado() ? sair() : entrar(); }, true);
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-iaauth]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (!logado()) return entrar(); if (confirm('Você está na sua conta. Quer sair dela neste aparelho?')) sair(); }, true);
   window.IA_AUTH = { logado: logado, entrar: entrar, sair: sair, nome: function () { return ls('g', 'ia_nome') || ''; }, email: function () { return ls('g', 'ia_email') || ''; } };
   var user = {
     isOwner: async function () { return isAdm() || await admMail(); },
