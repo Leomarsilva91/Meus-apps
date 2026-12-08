@@ -2128,7 +2128,7 @@ function pubPhotos(){const R=S.rec,t=String(R.title||'').trim(),ph=R.ph||{a:[],d
   try{logC('video',S.user.email,{post:p.id})}catch(_){}S.rec=newRec();toast('Fotos publicadas!');go('feed')}
 async function delPost(id){
   const L=jget('ms_posts'),p=L.find(x=>x.id===id);
-  if(!p||p.email!==S.user.email)return render();
+  if(!p||(p.email!==S.user.email&&!isAdmin()))return render();if(p.email!==S.user.email&&!confirm('Excluir a publicação de outra pessoa? Ela sai do app para todos.'))return;
   try{store.setItem('ms_posts',JSON.stringify(L.filter(x=>x.id!==id)))}catch(e){}
   try{const as=window.claude&&await window.claude.use('assets');if(as&&p.assetId)await as.delete(p.assetId)}catch(e){}
   render();
@@ -2498,7 +2498,7 @@ function feedList(){
 <b style="display:block;margin-top:10px">${esc(p.title)}</b>
 <p class="muted" style="margin:4px 0 0;display:flex;align-items:center;gap:10px">${avP(p.email,p.name,32)}<span>${esc(p.name)} · ${esc(p.cat)} · ${dt(p.at)}</span></p>
 ${p.desc?`<p style="margin:8px 0 0">${esc(p.desc)}</p>`:''}
-${p.oficial?`<button class="chip" style="margin-top:10px;margin-right:8px" data-share="${p.id}">📤 Compartilhar</button>`:''}${p.email===me?`<button class="chip" style="margin-top:10px" data-del="${p.id}">Excluir</button>`:(p.oficial?'':`<button class="chip" style="margin-top:10px" data-report="video:${p.id}">Denunciar</button>`)}</div>`).reduce((h,x,i)=>h+x+((i+1)%5===0?adFeed(i):''),'')}
+${p.oficial?`<button class="chip" style="margin-top:10px;margin-right:8px" data-share="${p.id}">📤 Compartilhar</button>`:''}${p.email===me?`<button class="chip" style="margin-top:10px" data-del="${p.id}">Excluir</button>`:(p.oficial?'':`<button class="chip" style="margin-top:10px" data-report="video:${p.id}">Denunciar</button>`)+(isAdmin()?`<button class="chip" style="margin-top:10px;margin-left:6px" data-del="${p.id}">🗑️ Excluir (admin)</button>`:'')}</div>`).reduce((h,x,i)=>h+x+((i+1)%5===0?adFeed(i):''),'')}
 
 const fnm=x=>String(x||'').trim().split(/\s+/)[0]||'';
 const QUICK={cli:['Qual o prazo para começar?','Você leva o material?','Pode enviar uma foto do local?'],pro:['Posso ir amanhã cedo?','Pode enviar uma foto do local?','Tem acesso fácil ao quadro ou registro?']};

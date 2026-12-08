@@ -467,6 +467,7 @@ function sheetVer(it){
    +(it.obs?'<div class="box" style="box-shadow:none">'+esc(it.obs)+'</div>':'')+locBtns(it)+chB+b
    +((it.tipo==='carona'||it.tipo==='viagem'||it.tipo==='livre')?'<p class="note">🛡️ Nunca leve volume fechado sem ver o que tem dentro. Se desconfiar, recuse e denuncie.</p>':it.tipo==='envio'?'<p class="note">🛡️ Quem leva tem o direito de abrir e conferir o volume antes de aceitar.</p>':'')
    +(it.ex?'':'<button class="btn bo full" data-den="'+esc(it.id)+'">🚩 Denunciar esta publicação</button>')
+   +(ISADM&&it.dono&&!it.ex?'<button class="btn bo full" data-admdel="'+esc(it.id)+'" data-dono="'+esc(it.dono)+'">🗑️ Excluir publicação (administrador)</button>':'')
    +(it.tipo==='loja'?'<div class="box" style="box-shadow:none;gap:8px"><b>Como funciona</b><ol class="sm" style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Combine os produtos e pague direto para a loja.</li><li>A loja entrega o volume a um motorista que vai para a sua cidade.</li><li>Você recebe no ponto ou em casa, com código de entrega.</li></ol><button class="btn bo full" data-frete="'+esc(it.cid1)+'">🚚 Ver motoristas saindo de '+esc(it.cid1)+'</button></div><p class="sm muted">O pagamento é feito direto com a loja, não pelo Leva Junto.</p>':'<p class="sm muted">Dica: combine o preço e o código de entrega antes. Tire foto na coleta.</p>')+xlinks(it.tipo==='loja'?'envio':it.tipo);
 }
 function locBtns(it){let g='',w='';if(it.ploc&&isFinite(it.ploc.lat)){g='https://www.google.com/maps/dir/?api=1&destination='+it.ploc.lat+','+it.ploc.lng;w='https://waze.com/ul?ll='+it.ploc.lat+','+it.ploc.lng+'&navigate=yes'}else if(it.pto&&it.pto!=='Minha localização'){g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.pto+', '+(it.tipo==='carona'?it.cid1:it.tipo==='envio'?it.de:it.para||''))}else if(it.tipo==='loja'||it.tipo==='livre'||it.tipo==='maquina'){if(it.cid1)g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.cid1)}
@@ -586,7 +587,7 @@ function salvar(){
   salvarMeus();S.pub=null;S.stack=['ini'];S.v='meus';scrollTo(0,0);render();toast('Publicado! Já aparece na busca.');
 }
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-mod],[data-trazer],[data-vst],[data-nota],[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-edt],[data-th]');if(!el)return;
+  const el=e.target.closest('[data-mod],[data-trazer],[data-vst],[data-nota],[data-chit],[data-chat],[data-trk],[data-dia],[data-den],[data-frete],[data-rmc],[data-act],[data-nav],[data-tp],[data-ir],[data-ver],[data-novo],[data-del],[data-admdel],[data-edt],[data-th]');if(!el)return;
   const d=el.dataset;
   if(d.mod){const c=cadRead();let L=modSel(c);L=L.includes(d.mod)?L.filter(x=>x!==d.mod):L.concat([d.mod]);c.veic=MODAIS.filter(m=>L.includes(m)).join(', ');render();return}
   if(d.trazer!=null){const l=(LJR.L||[])[+d.trazer];if(!l)return;S.pub={tipo:'envio',de:(S.q.de||'').trim(),para:lsg('lj_cid',''),oque:'Compra na loja '+l.n,pto:l.n+(l.end?', '+l.end:''),ploc:{lat:l.lat,lng:l.lng}};go('pub');return}
@@ -597,6 +598,7 @@ document.addEventListener('click',e=>{
   if(d.ver){const it=ALL.concat(EX,MEUS).find(x=>x.id===d.ver);if(it){S.sh=()=>sheetVer(it);render()}return}
   if(d.novo){S.pub={tipo:d.novo};render();scrollTo(0,0);return}
   if(d.edt){const it=MEUS.find(x=>x.id===d.edt);if(it){S.pub=Object.assign({},it);go('pub')}return}
+  if(d.admdel){if(!ISADM||!DB)return;if(!confirm('Excluir esta publicação de outra pessoa? Ela sai do app para todos.'))return;const ref=DB.collection('vg').doc(d.dono);ref.get().then(x=>{if(!x.exists)throw 0;const v=x.data()||{};return ref.set(Object.assign({},v,{itens:(v.itens||[]).filter(i=>i&&i.id!==d.admdel)}))}).then(()=>{ALL=ALL.filter(x=>x.id!==d.admdel);S.sh=null;render();toast('Publicação excluída.')}).catch(()=>toast('Não foi possível excluir agora.'));return}
   if(d.del){if(!confirm('Tirar esta publicação do ar?'))return;MEUS=MEUS.filter(x=>x.id!==d.del);ALL=ALL.filter(x=>x.id!==d.del);salvarMeus();render();toast('Tirada do ar.');return}
   if(d.nota){(async()=>{const db=await chDb();if(!db||!CH.cur)return;try{await db.collection('ljchat').doc(CH.cur.id).set({nota:{[myUid()]:+d.nota}},{merge:true});{const c=chDoc(),ot=c&&(c.p||[]).find(x=>x!==myUid());if(ot)await repSet(ot,{n:+d.nota,ch:CH.cur.id})}toast('Obrigado pela avaliação!')}catch(e){}})();return}
   if(d.chit){const it=ALL.find(x=>x.id===d.chit);if(it)chOpen(it);return}
