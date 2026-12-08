@@ -213,7 +213,8 @@ async function salvarMeus(){
 /* ---- navegação ---- */
 function go(v){if(v===S.v){scrollTo(0,0);render();return}S.stack.push(S.v);S.v=v;scrollTo(0,0);render()}
 function back(){if(S.sh){S.sh=null;render();return}if(S.stack.length){S.v=S.stack.pop();render()}}
-function lista(){const r=ALL.filter(it=>bate(it,S.q));return r}
+function lista(){const r=ALL.filter(it=>!it.fim&&bate(it,S.q));return r}
+function negocio(id){try{return (CH.list||[]).some(c=>c&&c.it===id&&(c.pago||c.pgok||c.ok||c.trk||c.col))}catch(_){return false}}
 function itensMostrar(arr){return arr.length?arr:(CARREGOU?EX.filter(it=>bate(it,S.q)):[])}
 /* ---- telas ---- */
 function cardH(it){
@@ -405,7 +406,7 @@ function vMeusY(){
   return vMeus0()}
 function vMeus0(){
   if(!MEUS.length)return '<h1>Minhas publicações</h1><div class="empty"><b>Você ainda não publicou nada.</b><button class="btn bp" data-act="publicar">＋ Publicar</button></div>';
-  return '<h1>Minhas publicações</h1><div class="list">'+MEUS.map(it=>'<div class="box" style="gap:10px">'+cardH(it).replace('<button class="card"','<button class="card" style="box-shadow:none"')+'<div class="mine">'+((it.tipo==='carona'||it.tipo==='viagem'||it.tipo==='livre')&&!TRK.on?'<button class="btn bp" data-trk="'+esc(it.id)+'">🛰️ Iniciar entrega e compartilhar trajeto</button>':'')+'<button class="btn bo" data-edt="'+esc(it.id)+'">✏️ Editar</button><button class="btn bo" data-del="'+esc(it.id)+'">🗑️ Tirar do ar</button></div></div>').join('')+'</div>';
+  return '<h1>Minhas publicações</h1><div class="list">'+MEUS.map(it=>'<div class="box" style="gap:10px">'+cardH(it).replace('<button class="card"','<button class="card" style="box-shadow:none"')+'<div class="mine">'+((it.tipo==='carona'||it.tipo==='viagem'||it.tipo==='livre')&&!TRK.on?'<button class="btn bp" data-trk="'+esc(it.id)+'">🛰️ Iniciar entrega e compartilhar trajeto</button>':'')+(it.fim?'<span class="pill">Encerrada</span>':negocio(it.id)?'<button class="btn bo" data-del="'+esc(it.id)+'">⏹️ Encerrar</button>':'<button class="btn bo" data-edt="'+esc(it.id)+'">✏️ Editar</button><button class="btn bo" data-del="'+esc(it.id)+'">🗑️ Tirar do ar</button>')+'</div></div>').join('')+'</div>';
 }
 function campo(id,rot,val,extra){return '<label class="f">'+rot+'<input id="'+id+'" value="'+esc(val||'')+'" '+(extra||'')+'></label>'}
 function optsG(G,v){return '<option value="">Escolha…</option>'+Object.keys(G).map(g=>'<optgroup label="'+esc(g)+'">'+G[g].map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</optgroup>').join('')}
@@ -597,8 +598,9 @@ document.addEventListener('click',e=>{
   if(d.ir){S.q.tipo=d.ir;lerBusca();go('lista');return}
   if(d.ver){const it=ALL.concat(EX,MEUS).find(x=>x.id===d.ver);if(it){S.sh=()=>sheetVer(it);render()}return}
   if(d.novo){S.pub={tipo:d.novo};render();scrollTo(0,0);return}
-  if(d.edt){const it=MEUS.find(x=>x.id===d.edt);if(it){S.pub=Object.assign({},it);go('pub')}return}
+  if(d.edt){const it=MEUS.find(x=>x.id===d.edt);if(it&&negocio(it.id)){alert('Esta publicação já tem negócio fechado com alguém (pagamento ou entrega combinados). Para proteger os dois lados, ela não pode mais ser editada. Se precisar mudar algo, combine pelo bate-papo.');return}if(it){S.pub=Object.assign({},it);go('pub')}return}
   if(d.admdel){if(!ISADM||!DB)return;if(!confirm('Excluir esta publicação de outra pessoa? Ela sai do app para todos.'))return;const ref=DB.collection('vg').doc(d.dono);ref.get().then(x=>{if(!x.exists)throw 0;const v=x.data()||{};return ref.set(Object.assign({},v,{itens:(v.itens||[]).filter(i=>i&&i.id!==d.admdel)}))}).then(()=>{ALL=ALL.filter(x=>x.id!==d.admdel);S.sh=null;render();toast('Publicação excluída.')}).catch(()=>toast('Não foi possível excluir agora.'));return}
+  if(d.del&&negocio(d.del)){const it=MEUS.find(x=>x.id===d.del);if(!it)return;if(!confirm('Esta publicação já tem negócio fechado, então não pode ser apagada: ela guarda o que foi combinado. Você pode encerrá-la: ela sai da lista para novas pessoas e continua guardada. Encerrar?'))return;it.fim=Date.now();salvarMeus();render();toast('Publicação encerrada.');return}
   if(d.del){if(!confirm('Tirar esta publicação do ar?'))return;MEUS=MEUS.filter(x=>x.id!==d.del);ALL=ALL.filter(x=>x.id!==d.del);salvarMeus();render();toast('Tirada do ar.');return}
   if(d.nota){(async()=>{const db=await chDb();if(!db||!CH.cur)return;try{await db.collection('ljchat').doc(CH.cur.id).set({nota:{[myUid()]:+d.nota}},{merge:true});{const c=chDoc(),ot=c&&(c.p||[]).find(x=>x!==myUid());if(ot)await repSet(ot,{n:+d.nota,ch:CH.cur.id})}toast('Obrigado pela avaliação!')}catch(e){}})();return}
   if(d.chit){const it=ALL.find(x=>x.id===d.chit);if(it)chOpen(it);return}
@@ -680,7 +682,7 @@ function tamTxt(it){const k=pkCalc(it),t=[];if(it.tam)t.push(it.tam+(it.tamIA?' 
 function pkRes(p){const k=pkCalc(p);if(!k.vol&&!k.kg)return 'Escolha o tamanho ou digite as medidas e o peso.';return (k.vol?'Volume: '+k.vol.toFixed(3).replace('.',',')+' m³ · peso cubado: '+String(k.cub).replace('.',',')+' kg · ':'')+'<b>peso para o frete: '+String(Math.round(k.frete*10)/10).replace('.',',')+' kg</b>'+(k.vol?' (o maior entre o peso real e o cubado)':'')}
 let PKBIG='';
 function pacoteH(p){const camp=(id,lb,v,ph)=>'<label class="f">'+lb+'<input id="'+id+'" value="'+esc(v||'')+'" inputmode="decimal" placeholder="'+(ph||'')+'"></label>';
- const pts=/coleta/i.test(p.ent||'')?ALL.filter(x=>x.pc&&!x.ex).sort((a,b)=>(norm(b.cid1).includes(norm(p.para||''))?1:0)-(norm(a.cid1).includes(norm(p.para||''))?1:0)).slice(0,8):[];
+ const pts=/coleta/i.test(p.ent||'')?ALL.filter(x=>x.pc&&!x.ex&&!x.fim).sort((a,b)=>(norm(b.cid1).includes(norm(p.para||''))?1:0)-(norm(a.cid1).includes(norm(p.para||''))?1:0)).slice(0,8):[];
  return '<div class="box" style="box-shadow:none;background:var(--soft);gap:10px"><b>📦 Tamanho da encomenda</b><div class="chips" style="flex-wrap:wrap">'+TAM.map(t=>'<button type="button" class="chip" data-tam="'+t[0]+'" aria-pressed="'+(p.tam===t[1])+'">'+t[1]+'</button>').join('')+'</div>'
   +'<div class="grid2">'+camp('pk_c','Comprimento (cm)',p.dc,'Ex.: 50')+camp('pk_l','Largura (cm)',p.dl,'Ex.: 40')+camp('pk_a','Altura (cm)',p.da,'Ex.: 30')+camp('pk_p','Peso que você pesou (kg)',p.kg,'Ex.: 8')+'</div>'
   +'<div id="pk_res" class="sm">'+pkRes(p)+'</div>'
@@ -704,7 +706,7 @@ const ALK='lj_alertas';let ALS=lsg(ALK,[]),DEMANDA=[];
 const mt=(a,b)=>{a=norm(a);b=norm(b);return !!a&&!!b&&(a.includes(b)||b.includes(a))};
 function alertaCard(){const q=S.q;if(!(q.de||q.para))return '';const ja=ALS.some(a=>norm(a.de)===norm(q.de)&&norm(a.para)===norm(q.para));
  return '<div class="box" style="gap:6px;border:2px dashed var(--acc)"><b>🔔 '+(lista().length?'Não achou o que precisava?':'Ainda não tem ninguém nessa rota.')+'</b><span class="sm">Deixe um aviso. Quando alguém cadastrar viagem '+(q.de?'de '+esc(q.de)+' ':'')+(q.para?'para '+esc(q.para):'')+', você fica sabendo. E os motoristas veem que tem gente querendo enviar nessa rota.</span>'+(ja?'<span class="sm" style="color:var(--ok);font-weight:700">✔ Aviso ligado para esta rota.</span>':'<button class="btn bp" data-act="al_add">🔔 Me avise quando aparecer</button>')+'</div>'}
-function achados(){return ALS.map(a=>({a,L:ALL.filter(x=>(x.tipo==='viagem'||x.tipo==='carona'||x.tipo==='livre')&&!x.ex&&x.dono!==myUid()&&(x.at||0)>a.at&&(!a.de||mt(x.de||x.cid1,a.de))&&(!a.para||mt(x.para||x.cid||x.cid1,a.para)))})).filter(o=>o.L.length)}
+function achados(){return ALS.map(a=>({a,L:ALL.filter(x=>!x.fim&&(x.tipo==='viagem'||x.tipo==='carona'||x.tipo==='livre')&&!x.ex&&x.dono!==myUid()&&(x.at||0)>a.at&&(!a.de||mt(x.de||x.cid1,a.de))&&(!a.para||mt(x.para||x.cid||x.cid1,a.para)))})).filter(o=>o.L.length)}
 function demandaMinha(){const me=myUid();return (MEUS||[]).filter(x=>x.tipo==='viagem'||x.tipo==='carona'||x.tipo==='livre').map(x=>({r:(x.de||x.cid1||'')+' → '+(x.para||x.cid||x.cid1||''),n:DEMANDA.filter(a=>a.u!==me&&(!a.de||mt(x.de||x.cid1,a.de))&&(!a.para||mt(x.para||x.cid||x.cid1,a.para))).length})).filter(d=>d.n)}
 function alertasIni(){let h='';const A=achados();
  if(A.length)h+='<div class="box" style="border:2px solid var(--ok);gap:8px"><b>🔔 Apareceu viagem na rota que você pediu</b>'+A.map(o=>o.L.slice(0,3).map(x=>'<button class="btn bo full" data-ver="'+esc(x.id)+'" style="justify-content:flex-start;text-align:left">'+esc((x.de||x.cid1||'')+' → '+(x.para||x.cid||''))+(x.data?' · '+dataBR(x.data):'')+'</button>').join('')).join('')+'</div>';

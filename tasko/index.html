@@ -3928,7 +3928,7 @@ function admAct(D){
   if(D.act==='admcalcreset'){if(!conf('calcreset'))return;spSaveAll('ms_calc',[{...calcOv(),id:'calc',m:{},s:{},at:new Date().toISOString()}]);toast('Preços voltaram ao padrão. Os serviços criados por você continuam.');return render()}
   if(D.act==='admsusp'){if(!conf('s'+D.em))return;const l=users(),u=l.find(x=>x.email===D.em);if(u&&!ADMINS.includes(D.em)){u.susp=!u.susp;saveUsers(l)}return render()}
   if(D.act==='admdel'){if(!conf('d'+D.em))return;if(String(D.em).toLowerCase()!==String((S.user&&S.user.email)||'').toLowerCase())admDelUser(D.em);return render()}
-  if(D.act==='admdelreq'){if(!conf('r'+D.rid))return;admDelReq(+D.rid);return render()}
+  if(D.act==='admdelreq'){{const q0=jget('ms_requests').find(x=>x&&+x.id===+D.rid);if(q0&&(q0.acc||q0.res||jget('ms_jobs').some(j=>j&&jget('ms_proposals').some(p=>p&&p.id===j.propId&&String(p.reqId)===String(q0.id))))){toast('Este pedido já tem serviço combinado. Ele não pode ser removido, porque guarda o que foi acertado entre as partes.');return}}if(!conf('r'+D.rid))return;admDelReq(+D.rid);return render()}
   if(D.act==='admrepok'){const l=jget('ms_reports'),x=l.find(y=>y&&String(y.id)===D.id);if(x){x.done=new Date().toISOString();spSaveAll('ms_reports',l)}return render()}
   if(D.act==='admrepdel'){if(!conf('x'+D.id))return;const l=jget('ms_reports'),x=l.find(y=>y&&String(y.id)===D.id);if(x){if(x.kind==='request')admDelReq(+x.target);x.done=new Date().toISOString();spSaveAll('ms_reports',l)}return render()}
   if(D.act==='admratedel'){if(!conf('t'+D.id))return;spSaveAll('ms_rates',jget('ms_rates').filter(x=>x&&String(x.id)!==D.id));return render()}
