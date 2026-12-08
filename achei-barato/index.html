@@ -4266,4 +4266,38 @@ document.addEventListener('change',async e=>{const i=e.target;if(!i||!i.files)re
 const f0=window.ofFill;if(typeof f0==='function')window.ofFill=function(x,q){const r=f0.apply(this,arguments);try{OFVID=null;OFVRM=0;const v=document.getElementById('of_vl');if(v)v.value=x.vl||'';if(!OFIMG&&!OFIMGU){OFIMG=x.img||'';OFIMGU=x.imu||'';ofImgShow()}vbox()}catch(_){}return r};
 })();
 </script>
+<style>
+.mdl.mdlfull{left:0;top:0;transform:none;width:100vw;height:100vh;height:100dvh;max-height:none!important;border-radius:0;border:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));align-content:start;z-index:90}
+.mdl.mdlfull+*{}
+.gdnav{position:fixed;left:0;right:0;bottom:0;z-index:92;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.gdnav button{min-height:48px;min-width:112px;font-weight:800}
+.gdnav span{font-size:13.5px;text-align:center;color:var(--mut,#666)}
+@keyframes gdL{from{transform:translateX(40%);opacity:.2}to{transform:none;opacity:1}}
+@keyframes gdR{from{transform:translateX(-40%);opacity:.2}to{transform:none;opacity:1}}
+.mdl.mdlfull.inL{animation:gdL .22s ease-out}.mdl.mdlfull.inR{animation:gdR .22s ease-out}
+</style>
+<script>
+/* tela da promoção em tela cheia; arrastar para o lado passa para a próxima */
+(function(){
+let SEQ=null,DIR='';
+function cur(){if(mem.gdk){const m=document.querySelector('#mdl .mdl[aria-labelledby="gdt"]');if(m)return{t:'gdk',k:mem.gdk,m}}
+  if(mem.pdk){const m=[...document.querySelectorAll('#mdl .mdl')].find(x=>x.getAttribute('aria-labelledby')!=='gdt');return m?{t:'pdk',k:mem.pdk,m}:null}return null}
+function keys(t){const L=[];document.querySelectorAll('#v [data-'+t+']').forEach(b=>{if(b.closest('.mdl'))return;const k=b.dataset[t];if(k&&L.indexOf(k)<0)L.push(k)});return L}
+function go(d){const c=cur();if(!c||!SEQ)return;const i=SEQ.indexOf(c.k),j=i+d;if(i<0||j<0||j>=SEQ.length){toast(d>0?'Essa é a última desta página.':'Essa é a primeira.');return}
+  DIR=d>0?'inL':'inR';mem[c.t]=SEQ[j];const y=scrollY;render();try{scrollTo(0,y)}catch(_){}}
+function deco(){const old=document.querySelector('.gdnav');if(old)old.remove();const c=cur();if(!c){SEQ=null;document.documentElement.style.overflow='';return}
+  const L=keys(c.t);if(L.indexOf(c.k)>=0)SEQ=L;else if(!SEQ||SEQ.indexOf(c.k)<0)SEQ=null;
+  c.m.classList.add('mdlfull');if(DIR){c.m.classList.add(DIR);DIR=''}document.documentElement.style.overflow='hidden';
+  if(!SEQ||SEQ.length<2)return;const i=SEQ.indexOf(c.k),n=document.createElement('div');n.className='gdnav';
+  n.innerHTML=`<button class="chip" type="button" data-gdnv="-1"${i<=0?' disabled style="opacity:.4"':''}>‹ Anterior</button><span>${i+1} de ${SEQ.length}<br>arraste para o lado</span><button class="chip" type="button" data-gdnv="1"${i>=SEQ.length-1?' disabled style="opacity:.4"':''} style="background:var(--pri);color:#fff;border-color:var(--pri)">Próxima ›</button>`;
+  document.body.appendChild(n)}
+const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{deco()}catch(_){}return r};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gdnv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();go(+b.dataset.gdnv)},true);
+let T0=null;
+document.addEventListener('touchstart',e=>{const m=e.target.closest&&e.target.closest('.mdl.mdlfull');if(!m||e.touches.length!==1||e.target.closest('input,textarea,select,video,.abfv,[data-noswipe]')){T0=null;return}T0={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+document.addEventListener('touchend',e=>{if(!T0)return;const t=e.changedTouches[0],dx=t.clientX-T0.x,dy=t.clientY-T0.y,dt=Date.now()-T0.t;T0=null;if(dt<800&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true});
+document.addEventListener('keydown',e=>{if(!cur()||!SEQ)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+try{deco()}catch(_){}
+})();
+</script>
 </body></html>
