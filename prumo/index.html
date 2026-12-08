@@ -4377,4 +4377,12 @@ document.addEventListener('change',async e=>{const i=e.target;if(!i||!i.dataset|
 try{paint()}catch(_){}
 })();
 </script>
+<script src="../estat.js?v=1"></script>
+<script>try{(function(){const G=()=>(window.S||S),gs=()=>((G().orc||{}).gastos||[]),ap=()=>(G().goals||[]).flatMap(g=>g.aportes||[]),rv=()=>((G().mei||{}).rev||[]),ex=()=>((G().mei||{}).exp||[]);
+EST.init({app:'pr',nome:'Prumo',cor:'#1f7a5c',url:'prumo91.com.br/prumo',titulo:'No Prumo',series:[
+ {k:'gas',t:'Gastos da casa',ic:'🧾',fmt:'brl',sum:mk=>EST.soma(gs(),mk,x=>x.d,x=>x.v),sub:mk=>{const c={};gs().forEach(x=>{if(EST.mkOf(x.d)===mk){const k=x.cat||x.c||'outros';c[k]=(c[k]||0)+(+x.v||0)}});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return t?'Onde mais gastou: '+t[0]:''}},
+ {k:'gua',t:'Guardado nas metas',ic:'🎯',fmt:'brl',sum:mk=>EST.soma(ap(),mk,x=>x.d,x=>x.v)},
+ {k:'fat',t:'Faturamento do MEI',ic:'💼',fmt:'brl',sum:mk=>EST.soma(rv(),mk,x=>x.d,x=>x.v)},
+ {k:'des',t:'Despesas do MEI',ic:'📉',fmt:'brl',sum:mk=>EST.soma(ex(),mk,x=>x.d,x=>x.v)}
+],curios:mk=>{const L=[];try{const n=gs().filter(x=>EST.mkOf(x.d)===mk).length;if(n)L.push('Você registrou '+n+' gastos neste mês.');const g=(G().goals||[]).filter(x=>x.guardado>=x.alvo&&x.alvo>0).length;if(g)L.push('Metas alcançadas até agora: '+g+'.');const d=(G().debts||[]).reduce((a,x)=>a+(+x.saldo||0),0);if(d>0)L.push('Saldo das dívidas hoje: R$ '+d.toLocaleString('pt-BR',{maximumFractionDigits:0})+'.')}catch(_){}return L}})})();}catch(e){console.warn("est",e)}</script>
 </body></html>

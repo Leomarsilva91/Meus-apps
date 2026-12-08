@@ -222,4 +222,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
 addEventListener('ia-perfil',conta);setInterval(conta,1500);
 render();if(!S.cid)setTimeout(shCidade,400);
 })();
-</script></body></html>
+</script><script src="../estat.js?v=1"></script>
+<script>try{(function(){const A=()=>{try{return itensAgenda()}catch(_){return []}},E=()=>{try{return (D.ev||[]).filter(e=>e.meu)}catch(_){return []}};
+EST.init({app:'ar',nome:'Arquibancada & Arena',cor:'#1b6e3a',url:'prumo91.com.br/arena',titulo:'No Arquibancada & Arena',series:[
+ {k:'ag',t:'Compromissos na agenda',ic:'📅',sum:mk=>EST.soma(A(),mk,x=>x.data)},
+ {k:'org',t:'Eventos que você organizou',ic:'📣',sum:mk=>EST.soma(E(),mk,x=>x.d)},
+ {k:'ent',t:'Vezes que entrou em um jogo',ic:'⚽',clicks:'[data-entrar]'},
+ {k:'chat',t:'Mensagens no grupo',ic:'💬',clicks:'[data-act="chtx"],[data-chenv],#chtx~button'}
+],curios:mk=>{const L=[];try{const c={};A().forEach(i=>{if(i.esp)c[i.esp]=(c[i.esp]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(t)L.push('Seu esporte mais frequente: '+t[0]+'.')}catch(_){}return L}})})();}catch(e){console.warn("est",e)}</script>
+</body></html>

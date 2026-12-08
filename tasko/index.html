@@ -4729,5 +4729,13 @@ document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest
   if(window.XADS)XADS.open(flat(a))},true);
 })();
 </script>
+<script src="../estat.js?v=1"></script>
+<script>try{(function(){const me=()=>(S.user&&S.user.email)||'',dt=x=>x.at||(+x.id>1e12?+x.id:null),mine=k=>jget(k).filter(x=>x&&x.email===me()&&dt(x));
+EST.init({app:'tk',nome:'Contratante&Trabalhador',cor:'#2457d6',url:'prumo91.com.br/tasko',titulo:'No Contratante&Trabalhador',series:[
+ {k:'srv',t:'Serviços feitos',ic:'🧰',sum:mk=>EST.soma(mine('ms_jobs'),mk,dt)},
+ {k:'gan',t:'Ganhos com serviços',ic:'💰',fmt:'brl',sum:mk=>EST.soma(mine('ms_jobs'),mk,dt,x=>x.price)},
+ {k:'prp',t:'Propostas enviadas',ic:'📨',sum:mk=>EST.soma(mine('ms_proposals'),mk,dt)},
+ {k:'ped',t:'Pedidos de serviço feitos',ic:'📝',sum:mk=>EST.soma(mine('ms_requests'),mk,dt)}
+],curios:mk=>{const L=[];try{const J=mine('ms_jobs');if(J.length){const c={};J.forEach(j=>{c[j.cat]=(c[j.cat]||0)+1});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(t)L.push('Seu tipo de serviço mais feito: '+t[0]+'.')}const r=jget('ms_rates').filter(x=>x&&(x.to===me()||x.pro===me()));if(r.length){const m=r.reduce((a,x)=>a+(+x.stars||+x.n||0),0)/r.length;if(m>0)L.push('Sua nota média: '+m.toFixed(1).replace('.',',')+' estrelas.')}}catch(_){}return L}})})();}catch(e){console.warn("est",e)}</script>
 </body>
 </html>
