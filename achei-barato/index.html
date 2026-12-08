@@ -2409,7 +2409,7 @@ document.addEventListener('click',e=>{
   if(D.mall){if(!adm||!DB)return;const L=pubL.filter(o=>o.rl==null);return Promise.all(L.map(o=>{const {id,...rest}=o;return DB.collection('pub').doc(id).set({...rest,id,rl:1})})).then(()=>toast(L.length+' itens marcados como reais.')).catch(()=>toast('Não foi possível alterar agora.'))}
   if(D.mclrno){mem.clc=0;return render()}
   if(D.mclr){if(!adm||!DB)return;if(!mem.clc){mem.clc=1;return render()}const L=pubL.filter(o=>o.rl===0);mem.clc=0;return Promise.all(L.flatMap(o=>[DB.collection('pub').doc(o.id).delete(),DB.collection('ph').doc(phidO(o)).delete().catch(()=>{})])).then(()=>{L.forEach(o=>delete PHS[phidO(o)]);toast(L.length+' itens de exemplo apagados.');render()}).catch(()=>{toast('Não foi possível apagar agora.');render()})}
-  if(D.mdel){if(!adm||!DB)return;return DB.collection('pub').doc(D.mdel).delete().then(()=>toast('Promoção retirada.')).catch(()=>toast('Não foi possível retirar agora.'))}
+  if(D.mdel){if(!adm||!DB)return;const _id=D.mdel;return DB.collection('pub').doc(_id).get().then(d=>{const v=d.exists?d.data():null;if(v&&window.LIX)return LIX.put(DB,v.uid||UID,{app:'acheibarato',tipo:'promocao',itens:[v],por:'admin'})}).catch(()=>{}).then(()=>DB.collection('pub').doc(_id).delete()).then(()=>toast('Promoção retirada.')).catch(()=>toast('Não foi possível retirar agora.'))}
   if(D.ofdel){if(!adm)return;return delOff(D.ofdel).then(render).catch(()=>toast('Não foi possível remover agora.'))}
   if(D.ir){boom(null,null,0);return toast('No app de verdade, este botão abre a oferta pelo seu link de afiliado.')}
   if(D.tgread){return readTag()}
@@ -4338,4 +4338,5 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  {k:'on',t:'Ofertas online abertas na loja',ic:'🛒',clicks:'a[rel~="sponsored"]'},
  {k:'env',t:'Fotos de preço, encarte ou nota enviadas',ic:'📸',clicks:'#tfc,#tf,#ff,#ffc,[data-nfimg],#lfc,#lf'}
 ],curios:mk=>{const L=[];try{const n=(typeof own!=='undefined'?own:[]).length;if(n)L.push('O app já tem '+n+' ofertas online cadastradas por você.')}catch(_){}return L}});}catch(e){console.warn("est",e)}</script>
+<script src="../lixeira.js?v=1"></script>
 </body></html>

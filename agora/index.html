@@ -360,7 +360,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if('ave' in d)return setAv({e:d.ave});
  if(d.den){if(!exigeLogin())return;return modalDen(d.den)}
  if(d.denm){const[m,id]=d.denm.split('|');if(!M.agdn.some(x=>x.id===id)){M.agdn.push({id,m,at:Date.now()});salvar('agdn')}$('#mdl').innerHTML='';toast('Denúncia enviada. Obrigado.');return render()}
- if(d.apagar){if(!confirm('Apagar este conteúdo?'))return;const id=d.apagar;M.agpo=M.agpo.filter(p=>p.id!==id&&p.re!==id&&p.rp!==id);salvar('agpo');if(S.v==='post'&&S.post===id)return voltar();return render()}
+ if(d.apagar){if(!confirm('Apagar este conteúdo?'))return;const id=d.apagar;try{window.LIX&&LIX.put(DB,UID,{app:'agora',tipo:'publicacao',itens:M.agpo.filter(p=>p.id===id||p.re===id||p.rp===id),por:'dono'})}catch(_){}M.agpo=M.agpo.filter(p=>p.id!==id&&p.re!==id&&p.rp!==id);salvar('agpo');if(S.v==='post'&&S.post===id)return voltar();return render()}
  if(d.resp){if(!exigeLogin()||!exigeApelido(b))return;const t=(($('#rt')||{}).value||'').trim();if(t.length<2)return toast('Escreva a resposta.');const rf=(($('#rf')||{}).value||'').trim();if(rf&&!linkOk(rf))return toast('O link precisa começar com http.');if(!ritmo())return;
   const pai=ALL.agpo.find(x=>x.id===d.resp),alvo=S.rpTo?ALL.agpo.find(x=>x.id===S.rpTo&&x.re===d.resp):null,rp=alvo?(alvo.rp||alvo.id):null,rn=alvo?(alvo.ap||'Anônimo'):'';return idade18(()=>{const o={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),re:d.resp,sala:pai?pai.sala:'',x:t.slice(0,2000),pos:S.pos||'n',ap:apelido(),at:Date.now()};if(rp){o.rp=rp;o.rn=rn;S.ab=S.ab||{};S.ab[rp]=1}Object.assign(o,anxF());if(rf)o.fonte=linkOk(rf);publicar(o);S.pos='n';S.rpTo=null;S.anx=null;['rt','rf'].forEach(k=>{const e=$('#'+k);if(e)e.value=''});toast('Resposta publicada.');render()})}
  if(d.act==='semear')return semear();
@@ -400,4 +400,5 @@ EST.init({app:'ag',nome:'Ágora',cor:'#1F2A44',url:'prumo91.com.br/agora',titulo
  {k:'res',t:'Respostas que você escreveu',ic:'💬',sum:mk=>EST.soma(P().filter(p=>p.re),mk,p=>p.at)},
  {k:'lid',t:'Debates que você leu',ic:'📖',clicks:'[data-top]'},
  {k:'cmp',t:'Debates compartilhados',ic:'📤',clicks:'[data-share],[data-copy]'}
-]})})()}catch(e){console.warn('est',e)}</script></body></html>
+]})})()}catch(e){console.warn('est',e)}</script><script src="../lixeira.js?v=1"></script>
+</body></html>
