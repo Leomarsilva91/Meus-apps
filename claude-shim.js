@@ -234,7 +234,8 @@
     d.addEventListener('click', function (e) { if (e.target === d) d.remove(); });
     monta(); document.body.appendChild(d);
   }
-  window.IA_AUTH = { logado: logado, entrar: entrar, sair: sair, perfil: perfil, bola: bola, foto: function () { var f = ls('g', 'ia_foto'); return fotoOk(f) ? f : ''; }, nome: function () { return ls('g', 'ia_nome') || ''; }, email: function () { return ls('g', 'ia_email') || ''; } };
+  function setFoto(f) { if (fotoOk(f)) ls('s', 'ia_foto', f); else ls('r', 'ia_foto'); gravaPerfil(); avisaPerfil(); }
+  window.IA_AUTH = { logado: logado, entrar: entrar, sair: sair, perfil: perfil, bola: bola, setFoto: setFoto, foto: function () { var f = ls('g', 'ia_foto'); return fotoOk(f) ? f : ''; }, nome: function () { return ls('g', 'ia_nome') || ''; }, email: function () { return ls('g', 'ia_email') || ''; } };
   var user = {
     isOwner: async function () { return isAdm() || await admMail(); },
     canEdit: async function () { return isAdm() || await admMail(); },
