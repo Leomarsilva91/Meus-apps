@@ -4325,4 +4325,47 @@ const _viN=VIEWS.inicio;VIEWS.inicio=function(){const h=_viN();try{
   return t.innerHTML}catch(_){return h}};
 try{render(true)}catch(_){}
 </script>
+<script>
+/* fotos e link do lugar nas metas */
+(function(){
+const GF={},MAXF=6;
+const gid=g=>String(g.id);
+const lsk=id=>'pr_gf_'+id;
+const ref=id=>PT&&PT.db&&PT.uid?PT.db.doc('data/users/'+PT.uid+'/gf_'+id):null;
+async function load(id){if(GF[id])return GF[id];let L=null;try{const r=ref(id);if(r){const s=await r.get();if(s.exists)L=(s.data().imgs||[]).filter(x=>typeof x==='string'&&/^data:image\/jpeg;base64,/.test(x))}}catch(_){}
+  if(!L){try{L=JSON.parse(localStorage.getItem(lsk(id))||'[]')}catch(_){L=[]}}GF[id]=L;return L}
+async function store(id,L){GF[id]=L;const g=S.goals.find(x=>String(x.id)===id);if(g){g.nf=L.length;save()}
+  try{const r=ref(id);if(r){if(L.length)await r.set({imgs:L});else await r.delete();try{localStorage.removeItem(lsk(id))}catch(_){}return}}catch(_){}
+  try{localStorage.setItem(lsk(id),JSON.stringify(L))}catch(_){toast('Sem espaço neste aparelho para mais fotos. Entre na sua conta para guardar na nuvem.')}}
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let mx=720,q=.7,d='';for(let i=0;i<5;i++){const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<=110000)break;mx=Math.round(mx*.85);q=Math.max(.45,q-.07)}URL.revokeObjectURL(u);ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+const okUrl=v=>/^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v||'');
+function box(g){const id=gid(g),n=g.nf||0,lk=okUrl(g.link)?g.link:'';
+  return `<details class="fold" data-gfd="${esc(id)}"${n||lk?' open':''}><summary>📸 Fotos e site do lugar${n?' ('+n+')':''}</summary>
+  <div style="display:grid;gap:8px;margin-top:8px"><div class="row" data-gfh="${esc(id)}" style="gap:8px;flex-wrap:wrap">${n?'<span class="muted small">Carregando as fotos…</span>':'<span class="muted small">Ponha fotos do lugar, da casa ou do que você quer conquistar. Ver a meta ajuda a manter o foco.</span>'}</div>
+  ${n<MAXF?`<label class="btn ghost sm" style="justify-self:start;position:relative;overflow:hidden">📷 Pôr foto (${n} de ${MAXF})<input type="file" accept="image/*" multiple data-gfadd="${esc(id)}" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Pôr foto na meta"></label>`:''}
+  <label class="small" style="display:grid;gap:4px">Site do lugar (hotel, casa, passeio…)<div class="row" style="flex-wrap:nowrap;gap:6px"><input type="url" inputmode="url" placeholder="https://…" value="${esc(lk)}" data-gflk="${esc(id)}" style="flex:1;min-width:0"><button type="button" class="btn ghost sm" data-gfls="${esc(id)}" style="flex:none">Salvar</button></div></label>
+  ${lk?`<a class="btn meta sm" href="${esc(lk)}" target="_blank" rel="noopener noreferrer" style="justify-self:start">🔗 Abrir o site do lugar</a>`:''}</div></details>`}
+const g0=window.goalCard;if(typeof g0==='function')window.goalCard=function(g){const h=g0.apply(this,arguments);try{const b=box(g),i=h.lastIndexOf('<div class="row"><button class="btn meta sm" data-plan=');const cov=g.nf?`<div data-gfc="${esc(gid(g))}" style="height:140px;border-radius:14px;background:var(--line) center/cover no-repeat;margin:-2px 0 2px"></div>`:'';
+  let x=i>=0?h.slice(0,i)+b+h.slice(i):h.replace(/<\/div>$/,b+'</div>');return cov?x.replace('<div class="card goal"','<div class="card goal"').replace(/(<div class="card goal"[^>]*>)/,'$1'+cov):x}catch(_){return h}};
+async function paint(){const els=document.querySelectorAll('[data-gfh],[data-gfc]');const ids=new Set();els.forEach(e=>ids.add(e.dataset.gfh||e.dataset.gfc));
+  for(const id of ids){const g=S.goals.find(x=>String(x.id)===id);if(!g||!g.nf)continue;const L=await load(id);
+    document.querySelectorAll('[data-gfc="'+id+'"]').forEach(c=>{if(L[0])c.style.backgroundImage='url('+L[0]+')';else c.remove()});
+    document.querySelectorAll('[data-gfh="'+id+'"]').forEach(h=>{h.innerHTML=L.length?L.map((z,k)=>`<span style="position:relative;display:inline-block"><img src="${z}" alt="Foto ${k+1} da meta" data-gfv="${esc(id)}:${k}" style="width:84px;height:84px;object-fit:cover;border-radius:12px;cursor:zoom-in"><button type="button" class="btn ghost sm" data-gfx="${esc(id)}:${k}" aria-label="Tirar foto ${k+1}" style="position:absolute;top:-6px;right:-6px;min-height:28px;min-width:28px;padding:0 6px;background:var(--card)">✕</button></span>`).join(''):'<span class="muted small">Nenhuma foto ainda.</span>'})}}
+const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{paint()}catch(_){}return r};
+function view(id,k){const L=GF[id]||[];if(!L[k])return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px';
+  const draw=()=>{o.innerHTML=`<img src="${L[k]}" alt="Foto ${k+1}" style="max-width:100%;max-height:74vh;border-radius:12px"><span style="color:#ddd">${k+1} de ${L.length}</span><div class="row" style="gap:8px">${L.length>1?'<button type="button" class="btn ghost" data-gvp="-1" style="background:#fff">‹</button>':''}<button type="button" class="btn" data-gvc="1" style="min-width:120px">Fechar</button>${L.length>1?'<button type="button" class="btn ghost" data-gvp="1" style="background:#fff">›</button>':''}</div>`};draw();
+  o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gvc)return o.remove();k=(k+ +b.dataset.gvp+L.length)%L.length;draw()});
+  let x0=null;o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});o.addEventListener('touchend',e=>{if(x0==null||L.length<2)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){k=(k+(dx<0?1:-1)+L.length)%L.length;draw()}},{passive:true});
+  document.body.appendChild(o)}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-gfv],[data-gfx],[data-gfls]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.gfv){const [id,k]=b.dataset.gfv.split(':');return view(id,+k)}
+  if(b.dataset.gfx){const [id,k]=b.dataset.gfx.split(':');const L=(await load(id)).slice();L.splice(+k,1);await store(id,L);return render(true)}
+  if(b.dataset.gfls){const id=b.dataset.gfls,inp=document.querySelector('[data-gflk="'+id+'"]'),v=(inp&&inp.value||'').trim(),g=S.goals.find(x=>String(x.id)===id);if(!g)return;
+    if(v&&!okUrl(v))return toast('O link precisa começar com https://');g.link=v?v.slice(0,500):'';save();toast(v?'Site do lugar salvo.':'Link tirado.');render(true)}},true);
+document.addEventListener('change',async e=>{const i=e.target;if(!i||!i.dataset||!i.dataset.gfadd||!i.files)return;const id=i.dataset.gfadd,F=[...i.files];i.value='';
+  const L=(await load(id)).slice();let n=0;for(const f of F){if(L.length>=MAXF)break;if(!/^image\//.test(f.type||'image/'))continue;try{L.push(await shrink(f));n++}catch(_){}}
+  if(!n)return toast('Não consegui usar essa foto. Tente outra.');toast('Guardando…');await store(id,L);toast(n>1?n+' fotos guardadas.':'Foto guardada.');render(true)},true);
+try{paint()}catch(_){}
+})();
+</script>
 </body></html>
