@@ -1,12 +1,12 @@
 // Servidor pequeno (Cloudflare Worker) que guarda a chave da IA em segredo.
 // Recebe pedidos dos apps, limita uso e repassa para a API da Anthropic.
-const ORIGENS = ['https://leomarsilva91.github.io', 'https://prumo91.com.br', 'https://www.prumo91.com.br'];          // só estes sites podem chamar
+const ORIGENS = ['https://leomarsilva91.github.io', 'https://prumo91.com.br', 'https://www.prumo91.com.br', 'https://agoradebate.com.br', 'https://www.agoradebate.com.br'];          // só estes sites podem chamar
 const MODELO = 'claude-haiku-5-5';                            // modelo barato
 const MAX_SAIDA = 1500;                                       // teto de tokens de resposta
 const MAX_TEXTO = 60000;                                      // teto de letras enviadas
 const MAX_IMAGENS = 3;
-const LIMITE_POR_PESSOA_DIA = 80;                             // pedidos por IP por dia (fase de teste)
-const LIMITE_GERAL_DIA = 300;                                 // pedidos de todos por dia (fase de teste; suba quando lançar)
+const LIMITE_POR_PESSOA_DIA = 60;                             // pedidos por IP por dia (fase de teste)
+const LIMITE_GERAL_DIA = 3000;                                 // pedidos de todos por dia (fase de teste; suba quando lançar)
 
 const cors = (o) => ({
   'Access-Control-Allow-Origin': ORIGENS.includes(o) ? o : ORIGENS[0],
