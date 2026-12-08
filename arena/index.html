@@ -1,0 +1,185 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arquibancada & Arena: esporte perto de você</title>
+<meta name="description" content="Arquibancada & Arena: agenda de eventos de todos os esportes perto de você, para assistir ou participar, caravanas para ir junto, escolinhas para crianças e avisos de venda de ingressos.">
+<script src="../config.js?v=5"></script><script>window.IA_SEM_CHIP=1;window.APP_NOME="arena"</script><script src="../claude-shim.js?v=38"></script><script src="../instalar.js?v=3" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#F4F7F5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#F4F7F5;--card:#fff;--ink:#14231B;--muted:#5A6B62;--line:#DCE5DF;--pri:#0F7B4F;--pri-ink:#fff;--soft:#E3F2EA;--acc:#FFB020;--acc-ink:#2B1A00;--arq:#2563C9;--are:#D9480F;--bad:#B3261E}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1713;--card:#17221C;--ink:#E6EFE9;--muted:#9FB3A7;--line:#2A3A31;--pri:#5BD39A;--pri-ink:#062014;--soft:#1D3127;--arq:#7FA9F5;--are:#FF9466}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px}
+header.top h1{flex:1;margin:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--pri);display:grid;place-items:center;font-size:19px;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:8px 12px 24px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.muted{color:var(--muted)}.sm{font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;font-size:14px;border:0;border-radius:10px;background:none;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true].arq{background:var(--arq);color:#fff}.seg button[aria-pressed=true].are{background:var(--are);color:#fff}.seg button[aria-pressed=true].tudo{background:var(--pri);color:var(--pri-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;cursor:pointer;display:grid;gap:4px;align-content:start}
+.ev .em{font-size:26px;line-height:1}.ev b{font-size:15px;line-height:1.25}.ev .m{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--soft)}
+.tag.arq{background:color-mix(in srgb,var(--arq) 15%,var(--card));color:var(--arq)}.tag.are{background:color-mix(in srgb,var(--are) 15%,var(--card));color:var(--are)}.tag.ex{background:#FFF0C7;color:#6B4500}
+.btn{min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}.btn.acc{background:var(--acc);color:var(--acc-ink)}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:46px}
+textarea{min-height:80px;resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+details.fold{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 12px}
+details.fold>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
+details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::after{content:"+";font-size:22px;color:var(--pri)}details.fold[open]>summary::after{content:"−"}
+details.fold>div{padding:0 0 12px;display:grid;gap:8px}
+.bar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+nav.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav.nav button{background:none;border:0;min-height:54px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
+nav.nav button span{font-size:21px;line-height:1}nav.nav button[aria-current=page]{color:var(--pri)}
+nav.nav button.mais span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink);font-size:28px}
+.sh{position:fixed;inset:0;z-index:50;background:rgba(5,15,10,.55);display:flex;align-items:flex-end;justify-content:center}
+.sh>div{background:var(--card);width:100%;max-width:640px;max-height:calc(100dvh - 20px - env(safe-area-inset-top));overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.shh{display:flex;justify-content:space-between;align-items:center;gap:8px}.shh h2{margin:0;font-size:19px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;text-align:center}
+.vazio{padding:16px;text-align:center;color:var(--muted)}
+h3.t{margin:4px 0 0;font-size:17px}
+</style></head><body>
+<header class="top"><button class="ib" data-act="voltar" aria-label="Voltar uma tela">←</button><button class="ib" data-act="inicio" aria-label="Ir para o início">⌂</button><h1 id="ttl">Arquibancada & Arena</h1><button class="ib" data-act="conta" id="cta" aria-label="Entrar ou ver sua conta">👤</button><button class="ib" data-act="cfg" aria-label="Configurações">⚙</button></header>
+<div id="app"></div>
+<nav class="nav" aria-label="Navegação"><button data-act="inicio" data-n="home"><span aria-hidden="true">🏟️</span>Agenda</button><button data-act="carav" data-n="carav"><span aria-hidden="true">🚌</span>Ir junto</button><button class="mais" data-act="novo" aria-label="Cadastrar"><span aria-hidden="true">+</span>Cadastrar</button><button data-act="esc" data-n="esc"><span aria-hidden="true">🧒</span>Escolinhas</button><button data-act="ing" data-n="ing"><span aria-hidden="true">🎟️</span>Ingressos</button></nav>
+<div id="sh"></div><div id="toast" role="status" hidden></div>
+<script>
+(function(){'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lsg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3000)}
+const ESP=[['futebol','⚽','Futebol'],['futsal','🥅','Futsal'],['corrida','🏃','Corrida'],['volei','🏐','Vôlei'],['basquete','🏀','Basquete'],['beach','🎾','Beach tennis'],['tenis','🎾','Tênis'],['natacao','🏊','Natação'],['lutas','🥋','Lutas'],['ciclismo','🚴','Ciclismo'],['skate','🛹','Skate'],['handebol','🤾','Handebol'],['motor','🏍️','Motor'],['equestre','🐎','Rodeio e hipismo'],['esports','🎮','E-sports'],['show','🎪','Show esportivo'],['outro','🏅','Outro']];
+const espOf=k=>ESP.find(e=>e[0]===k)||ESP[ESP.length-1];
+const hoje=new Date();const dd=n=>{const d=new Date(hoje);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+/* exemplos para ver o app funcionando (marcados como Exemplo) */
+const EX_EV=[
+ {id:'e1',t:'Final do campeonato amador da cidade',esp:'futebol',tipo:'arq',data:dd(3),hora:'16:00',local:'Estádio municipal',preco:'R$ 10',org:'Liga amadora',desc:'Decisão do campeonato amador. Meia-entrada para estudantes.'},
+ {id:'e2',t:'Corrida de rua 5 km e 10 km',esp:'corrida',tipo:'are',data:dd(10),hora:'07:00',local:'Parque da cidade',preco:'R$ 89 a inscrição',org:'Assessoria de corrida',desc:'Kit com camiseta e medalha. Percurso plano.'},
+ {id:'e3',t:'Torneio aberto de beach tennis',esp:'beach',tipo:'ambos',data:dd(5),hora:'08:00',local:'Arena de areia do clube',preco:'Inscrição R$ 120 a dupla · entrada grátis',org:'Clube local',desc:'Categorias iniciante, intermediária e avançada.'},
+ {id:'e4',t:'Jogo de vôlei da superliga',esp:'volei',tipo:'arq',data:dd(7),hora:'19:00',local:'Ginásio principal',preco:'R$ 20 a R$ 60',org:'Time da cidade',desc:'Venda oficial só no site do clube.'},
+ {id:'e5',t:'Copa de futsal de bairro',esp:'futsal',tipo:'are',data:dd(12),hora:'09:00',local:'Quadra do centro comunitário',preco:'R$ 150 por time',org:'Associação de moradores',desc:'Times de até 10 atletas. Inscrição até a véspera.'},
+ {id:'e6',t:'Etapa regional de jiu-jítsu',esp:'lutas',tipo:'ambos',data:dd(14),hora:'09:00',local:'Ginásio poliesportivo',preco:'Inscrição R$ 100 · entrada R$ 10',org:'Federação regional',desc:'Todas as faixas e idades.'},
+ {id:'e7',t:'Pedal noturno de 30 km',esp:'ciclismo',tipo:'are',data:dd(4),hora:'19:30',local:'Saída da praça central',preco:'Grátis',org:'Grupo de ciclismo',desc:'Uso de capacete e luz obrigatório.'},
+ {id:'e8',t:'Show de motocross freestyle',esp:'show',tipo:'arq',data:dd(20),hora:'20:00',local:'Parque de exposições',preco:'R$ 40',org:'Produtora de eventos',desc:'Manobras e apresentação com pilotos convidados.'}];
+const EX_CA=[{id:'c1',ev:'Jogo do time na capital (exemplo)',esp:'futebol',de:'Patos de Minas',ponto:'Praça central',para:'Belo Horizonte',data:dd(9),hora:'06:00',vagas:44,ocup:31,preco:'R$ 160 ida e volta',org:'Torcida local',empresa:'Empresa de ônibus regular (registro ANTT informado)',ing:'Ingresso não incluso: compre no site oficial do clube'},
+ {id:'c2',ev:'Corrida de rua 5 km e 10 km',esp:'corrida',de:'Cidade vizinha',ponto:'Rodoviária',para:'Cidade do evento',data:dd(10),hora:'05:00',vagas:15,ocup:9,preco:'R$ 45 ida e volta (van)',org:'Grupo de corrida',empresa:'Van de fretamento regular',ing:'Inscrição separada, pelo site da prova'}];
+const EX_ES=[{id:'s1',nome:'Escolinha de futebol do bairro',esp:'futebol',idade:'5 a 14 anos',bairro:'Centro',hor:'Ter e qui, 17h',preco:'R$ 90/mês',exp:true},
+ {id:'s2',nome:'Natação infantil no clube',esp:'natacao',idade:'4 a 12 anos',bairro:'Setor sul',hor:'Seg, qua e sex, 8h ou 15h',preco:'R$ 160/mês',exp:true},
+ {id:'s3',nome:'Judô no centro esportivo da prefeitura',esp:'lutas',idade:'6 a 15 anos',bairro:'Vila nova',hor:'Sáb, 9h',preco:'Gratuita',exp:false},
+ {id:'s4',nome:'Vôlei para meninas e meninos',esp:'volei',idade:'9 a 16 anos',bairro:'Setor norte',hor:'Qua e sex, 18h',preco:'R$ 70/mês',exp:true}];
+let D=lsg('ar_dados',{ev:[],ca:[],es:[],times:[]});const salvarD=()=>lss('ar_dados',D);
+const S={v:'home',modo:lsg('ar_modo','tudo'),esp:'',q:'',cid:lsg('ar_cid','')};let HIST=[];
+const evs=()=>D.ev.concat(EX_EV.map(e=>({...e,ex:1}))),cas=()=>D.ca.concat(EX_CA.map(e=>({...e,ex:1}))),ess=()=>D.es.concat(EX_ES.map(e=>({...e,ex:1})));
+const fData=s=>{if(!s)return '';const d=new Date(s+'T12:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})};
+const TIPO={arq:['Arquibancada','arq','para assistir'],are:['Arena','are','para participar'],ambos:['Assistir ou participar','arq','']};
+function tags(e){return e.tipo==='ambos'?'<span class="tag arq">🎟️ Assistir</span> <span class="tag are">🏅 Participar</span>':e.tipo==='are'?'<span class="tag are">🏅 Participar</span>':'<span class="tag arq">🎟️ Assistir</span>'}
+function espChips(){return '<div class="chips" role="group" aria-label="Esporte"><button class="chip" data-esp="" aria-pressed="'+(!S.esp)+'">Todos</button>'+ESP.map(e=>'<button class="chip" data-esp="'+e[0]+'" aria-pressed="'+(S.esp===e[0])+'">'+e[1]+' '+e[2]+'</button>').join('')+'</div>'}
+function cidCard(){return '<button class="chip" data-act="cidade" style="justify-self:start">📍 '+esc(S.cid||'Escolher cidade')+'</button>'}
+function titulo(t){$('#ttl').textContent=t}
+/* ---------- telas ---------- */
+function vHome(){titulo('Arquibancada & Arena');
+ const q=norm(S.q),L=evs().filter(e=>(S.modo==='tudo'||e.tipo===S.modo||e.tipo==='ambos')&&(!S.esp||e.esp===S.esp)&&(!q||norm(e.t+' '+e.local+' '+e.org).includes(q))).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+ return `<main>
+ <details class="fold"><summary>O que é o Arquibancada & Arena</summary><div><span class="muted">O esporte que acontece perto de você, de todos os esportes. <b>Arquibancada</b>: eventos para assistir. <b>Arena</b>: eventos para participar (corridas, torneios, peladas, campeonatos). Ache caravanas para ir junto, escolinhas para as crianças e avisos de quando abre a venda de ingressos. O app não vende ingresso: leva você ao canal oficial.</span></div></details>
+ ${cidCard()}
+ <div class="seg" role="group" aria-label="Para assistir ou participar"><button class="arq" data-modo="arq" aria-pressed="${S.modo==='arq'}">🎟️ Arquibancada</button><button class="tudo" data-modo="tudo" aria-pressed="${S.modo==='tudo'}">Tudo</button><button class="are" data-modo="are" aria-pressed="${S.modo==='are'}">🏅 Arena</button></div>
+ ${espChips()}
+ <label class="sr" for="bq" style="position:absolute;left:-9999px">Buscar</label><input id="bq" placeholder="🔍 Buscar evento, local ou organizador" value="${esc(S.q)}" autocomplete="off">
+ <div class="grid">${L.map(e=>{const s=espOf(e.esp);return `<button class="ev" data-ev="${esc(e.id)}"><span class="em" aria-hidden="true">${s[1]}</span><b>${esc(e.t)}</b><span class="m">${esc(fData(e.data))} · ${esc(e.hora||'')}</span><span class="m">📍 ${esc(e.local)}</span><span>${tags(e)}${e.ex?' <span class="tag ex">Exemplo</span>':''}</span></button>`}).join('')||'<div class="card vazio">Nenhum evento com esse filtro. Que tal cadastrar o primeiro?</div>'}</div>
+ </main>`}
+function vCarav(){titulo('Ir junto: caravanas');const L=cas().filter(c=>!S.esp||c.esp===S.esp);
+ return `<main><div class="card"><b>🚌 Vá junto com outros torcedores e atletas</b><span class="muted sm">Ônibus e vans para jogos e eventos. A viagem é feita por empresa regular de transporte; o ingresso ou a inscrição se compra no canal oficial.</span><button class="btn acc" data-act="novacar">+ Organizar uma caravana</button></div>${espChips()}
+ ${L.map(c=>{const s=espOf(c.esp),liv=Math.max(0,c.vagas-c.ocup);return `<div class="card"><div class="row" style="justify-content:space-between"><b>${s[1]} ${esc(c.ev)}</b>${c.ex?'<span class="tag ex">Exemplo</span>':''}</div><span>🚏 ${esc(c.de)} (${esc(c.ponto)}) → ${esc(c.para)}</span><span class="muted sm">${esc(fData(c.data))} · saída ${esc(c.hora)} · ${esc(c.preco)}</span><div class="bar" aria-label="${c.ocup} de ${c.vagas} vagas ocupadas"><i style="width:${Math.min(100,c.ocup/c.vagas*100)}%"></i></div><span class="sm"><b>${liv}</b> vaga${liv===1?'':'s'} livre${liv===1?'':'s'} de ${c.vagas}</span><div class="row"><button class="btn" data-ca="${esc(c.id)}">Ver e reservar</button></div></div>`}).join('')||'<div class="card vazio">Nenhuma caravana ainda.</div>'}</main>`}
+function vEsc(){titulo('Escolinhas');const L=ess().filter(c=>!S.esp||c.esp===S.esp);
+ return `<main><div class="card"><b>🧒 Esporte para as crianças</b><span class="muted sm">Escolinhas, clubes e projetos gratuitos da prefeitura, por esporte, idade e bairro. O app mostra só os dados da escolinha; nunca fotos ou dados das crianças.</span></div>${espChips()}
+ <div class="grid">${L.map(c=>{const s=espOf(c.esp);return `<button class="ev" data-es="${esc(c.id)}"><span class="em" aria-hidden="true">${s[1]}</span><b>${esc(c.nome)}</b><span class="m">👶 ${esc(c.idade)}</span><span class="m">📍 ${esc(c.bairro)}</span><span>${/gr[aá]t/i.test(c.preco)?'<span class="tag" style="background:#DDF3E5;color:#12803F">Gratuita</span>':'<span class="tag">'+esc(c.preco)+'</span>'}${c.ex?' <span class="tag ex">Exemplo</span>':''}</span></button>`}).join('')||'<div class="card vazio">Nenhuma escolinha ainda.</div>'}</div></main>`}
+function vIng(){titulo('Ingressos');
+ return `<main><div class="card"><b>🎟️ Saiba quando e onde comprar</b><span class="muted sm">Siga seus times e eventos. O app reúne o link oficial de venda, as datas de pré-venda e os avisos. Não vendemos nem revendemos ingressos: revender acima do valor é crime, e a transferência gratuita é feita pelo site oficial.</span></div>
+ <h3 class="t">Times e eventos que você segue</h3>
+ ${D.times.map((t,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(t.nome)}</b><button class="chip" data-tdel="${i}">Deixar de seguir</button></div>${t.link?`<a class="btn ghost" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">🔗 Site oficial de ingressos</a>`:'<span class="muted sm">Sem link oficial cadastrado.</span>'}${t.obs?`<span class="muted sm">${esc(t.obs)}</span>`:''}</div>`).join('')||'<div class="card vazio">Você ainda não segue nenhum time ou evento.</div>'}
+ <details class="fold"><summary>+ Seguir um time ou evento</summary><div><label class="f">Nome<input id="tn" maxlength="60" placeholder="Ex.: time da cidade, superliga de vôlei"></label><label class="f">Link oficial de venda<input id="tl" type="url" placeholder="https://"></label><label class="f">Anotação (pré-venda, sócio, meia-entrada)<input id="to" maxlength="120"></label><button class="btn" data-act="tadd">Seguir</button></div></details>
+ <h3 class="t">Avisos (exemplo de como vai ficar)</h3>
+ <div class="card"><span>🔔 <b>Abriu a pré-venda para sócios</b> · jogo de domingo</span><span class="muted sm">Público geral a partir de quarta, 10h. Setor popular a partir de R$ 30.</span></div>
+ <div class="card"><span>🔔 <b>Inscrições com desconto</b> · corrida de rua</span><span class="muted sm">Lote promocional até sexta.</span></div>
+ <details class="fold"><summary>Vale a pena ser sócio-torcedor?</summary><div><span class="muted sm">Compare a mensalidade com o que você gasta indo aos jogos.</span><div class="g2"><label class="f">Mensalidade do plano (R$)<input id="sm" inputmode="decimal" placeholder="Ex.: 50"></label><label class="f">Preço do ingresso (R$)<input id="sp" inputmode="decimal" placeholder="Ex.: 60"></label><label class="f">Desconto do plano (%)<input id="sd" inputmode="decimal" placeholder="Ex.: 50"></label><label class="f">Jogos por mês<input id="sj" inputmode="numeric" placeholder="Ex.: 2"></label></div><div id="sres" class="card" style="background:var(--soft)">Preencha para ver a conta.</div></div></details>
+ </main>`}
+const V={home:vHome,carav:vCarav,esc:vEsc,ing:vIng};
+function render(){const f=document.activeElement&&document.activeElement.id==='bq';$('#app').innerHTML=(V[S.v]||vHome)();document.querySelectorAll('nav.nav [data-n]').forEach(b=>b.setAttribute('aria-current',b.dataset.n===S.v?'page':'false'));conta();if(f){const e=$('#bq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
+function ir(v){if(S.v!==v)HIST.push(S.v);S.v=v;render();scrollTo(0,0)}
+function conta(){const b=$('#cta');if(!b)return;const on=window.IA_AUTH&&IA_AUTH.logado();if(on&&IA_AUTH.bola){const k='1'+(IA_AUTH.foto&&IA_AUTH.foto());if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=IA_AUTH.bola(30)}}else if(b.dataset.k!=='0'){b.dataset.k='0';b.textContent='👤'}}
+/* ---------- janelas ---------- */
+const fechar='<button class="btn ghost" data-act="fechar" style="min-height:40px">Fechar</button>';
+function sheet(h){$('#sh').innerHTML='<div class="sh" data-act="fundo"><div role="dialog" aria-modal="true">'+h+'</div></div>'}
+function shEv(id){const e=evs().find(x=>x.id===id);if(!e)return;const s=espOf(e.esp);
+ sheet(`<div class="shh"><h2>${s[1]} ${esc(e.t)}</h2>${fechar}</div><div>${tags(e)}${e.ex?' <span class="tag ex">Exemplo</span>':''}</div><dl class="kv"><dt>Quando</dt><dd>${esc(fData(e.data))} · ${esc(e.hora||'')}</dd><dt>Onde</dt><dd>${esc(e.local)}${S.cid?' · '+esc(S.cid):''}</dd><dt>Valor</dt><dd>${esc(e.preco||'A confirmar')}</dd><dt>Esporte</dt><dd>${esc(s[2])}</dd><dt>Organização</dt><dd>${esc(e.org||'')}</dd></dl>${e.desc?'<p style="margin:0">'+esc(e.desc)+'</p>':''}
+ <div class="row">${e.link?`<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">${e.tipo==='are'?'Inscrição oficial':'Ingresso no site oficial'}</a>`:`<button class="btn" data-act="semlink">${e.tipo==='are'?'Inscrição oficial':'Ingresso no site oficial'}</button>`}<button class="btn acc" data-irjunto="${esc(e.id)}">🚌 Ir junto</button></div>
+ <div class="row"><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.local+' '+(S.cid||''))}" target="_blank" rel="noopener noreferrer">📍 Como chegar</a><button class="btn ghost" data-share="${esc(e.id)}">📤 Compartilhar</button></div>`)}
+function shCa(id){const c=cas().find(x=>x.id===id);if(!c)return;const liv=Math.max(0,c.vagas-c.ocup);
+ sheet(`<div class="shh"><h2>🚌 ${esc(c.ev)}</h2>${fechar}</div><dl class="kv"><dt>Saída</dt><dd>${esc(c.de)} · ${esc(c.ponto)}</dd><dt>Destino</dt><dd>${esc(c.para)}</dd><dt>Quando</dt><dd>${esc(fData(c.data))} · ${esc(c.hora)}</dd><dt>Valor</dt><dd>${esc(c.preco)}</dd><dt>Vagas</dt><dd>${liv} livres de ${c.vagas}</dd><dt>Organização</dt><dd>${esc(c.org)}</dd><dt>Transporte</dt><dd>${esc(c.empresa||'A informar')}</dd></dl><div class="card" style="background:var(--soft)">🎟️ ${esc(c.ing||'Ingresso ou inscrição: compre no canal oficial.')}</div>
+ <button class="btn" data-act="reservar" ${liv?'':'disabled'}>${liv?'Reservar minha vaga':'Lotado'}</button><span class="muted sm">No protótipo a reserva é só uma simulação. Depois: pagamento pelo app, lista de quem vai e conversa com o organizador.</span>`)}
+function shEs(id){const c=ess().find(x=>x.id===id);if(!c)return;const s=espOf(c.esp);
+ sheet(`<div class="shh"><h2>${s[1]} ${esc(c.nome)}</h2>${fechar}</div><dl class="kv"><dt>Idade</dt><dd>${esc(c.idade)}</dd><dt>Bairro</dt><dd>${esc(c.bairro)}${S.cid?' · '+esc(S.cid):''}</dd><dt>Horários</dt><dd>${esc(c.hor)}</dd><dt>Valor</dt><dd>${esc(c.preco)}</dd></dl>${c.exp?'<button class="btn acc" data-act="exp">Marcar aula experimental</button>':''}<button class="btn ghost" data-act="semlink">💬 Falar com a escolinha</button>`)}
+function shCidade(){sheet(`<div class="shh"><h2>📍 Sua cidade</h2>${fechar}</div><span class="muted sm">Fica guardada até você mudar.</span><label class="f">Cidade<input id="cid" value="${esc(S.cid)}" placeholder="Ex.: Brasília - DF" autocomplete="address-level2"></label><button class="btn" data-act="cidok">Salvar</button>`);setTimeout(()=>{const i=$('#cid');if(i)i.focus()},50)}
+function shCfg(){sheet(`<div class="shh"><h2>⚙ Configurações</h2>${fechar}</div><button class="btn ghost" data-act="cidade">📍 Mudar a cidade</button><details class="fold"><summary>Regras do app</summary><div><span class="sm">O app não vende nem revende ingressos: leva ao canal oficial. Caravanas só com transporte regular. Escolinhas: nada de fotos ou dados de crianças. Conteúdo falso ou ofensivo pode ser denunciado e retirado.</span></div></details><details class="fold"><summary>Teve dificuldade ou sentiu falta de algo?</summary><div><span class="muted sm">Conte para a equipe do app.</span><textarea id="fb" maxlength="500"></textarea><button class="btn" data-act="fbok">Enviar</button></div></details><button class="btn ghost" data-act="limpar">Apagar o que cadastrei neste aparelho</button>`)}
+function shNovo(tipo){tipo=tipo||'ev';const espSel='<label class="f">Esporte<select id="ne">'+ESP.map(e=>'<option value="'+e[0]+'">'+e[1]+' '+e[2]+'</option>').join('')+'</select></label>';
+ const tabs=`<div class="chips"><button class="chip" data-novo="ev" aria-pressed="${tipo==='ev'}">🏟️ Evento</button><button class="chip" data-novo="ca" aria-pressed="${tipo==='ca'}">🚌 Caravana</button><button class="chip" data-novo="es" aria-pressed="${tipo==='es'}">🧒 Escolinha</button></div>`;
+ let f='';
+ if(tipo==='ev')f=`${espSel}<label class="f">Nome do evento<input id="nt" maxlength="80"></label><label class="f">É para<select id="np"><option value="arq">🎟️ Assistir (Arquibancada)</option><option value="are">🏅 Participar (Arena)</option><option value="ambos">Os dois</option></select></label><div class="g2"><label class="f">Data<input id="nd" type="date"></label><label class="f">Hora<input id="nh" type="time"></label></div><label class="f">Local<input id="nl" maxlength="80"></label><label class="f">Valor<input id="nv" maxlength="60" placeholder="Ex.: R$ 20 ou Grátis"></label><label class="f">Link oficial de ingresso ou inscrição<input id="nk" type="url" placeholder="https://"></label><label class="f">Quem organiza<input id="no" maxlength="60"></label><label class="f">Detalhes<textarea id="nx" maxlength="400"></textarea></label>`;
+ if(tipo==='ca')f=`${espSel}<label class="f">Para qual jogo ou evento<input id="nt" maxlength="80"></label><div class="g2"><label class="f">Saindo de (cidade)<input id="nde" maxlength="40"></label><label class="f">Ponto de saída<input id="npo" maxlength="60"></label><label class="f">Destino<input id="npa" maxlength="40"></label><label class="f">Vagas<input id="nva" inputmode="numeric"></label><label class="f">Data<input id="nd" type="date"></label><label class="f">Hora da saída<input id="nh" type="time"></label></div><label class="f">Valor por pessoa<input id="nv" maxlength="60" placeholder="Ex.: R$ 150 ida e volta"></label><label class="f">Empresa de transporte (regular)<input id="nem" maxlength="80" placeholder="Nome e registro na ANTT"></label>`;
+ if(tipo==='es')f=`${espSel}<label class="f">Nome da escolinha ou projeto<input id="nt" maxlength="80"></label><div class="g2"><label class="f">Idade<input id="nid" maxlength="30" placeholder="Ex.: 6 a 12 anos"></label><label class="f">Bairro<input id="nba" maxlength="40"></label></div><label class="f">Horários<input id="nho" maxlength="60"></label><label class="f">Valor<input id="nv" maxlength="40" placeholder="Ex.: R$ 90/mês ou Gratuita"></label><label class="row" style="font-size:14px"><input type="checkbox" id="nex" style="width:22px;height:22px;min-height:0" checked> Oferece aula experimental</label>`;
+ sheet(`<div class="shh"><h2>Cadastrar</h2>${fechar}</div>${tabs}${f}<button class="btn" data-salvar="${tipo}">Publicar</button><span class="muted sm">No protótipo, o que você cadastra fica só neste aparelho.</span>`)}
+const v=id=>(($('#'+id)||{}).value||'').trim();
+function salvarNovo(t){const id='u'+Date.now().toString(36),esp=v('ne');
+ if(v('nt').length<3)return toast('Escreva o nome.');
+ if(t==='ev'){if(!v('nd'))return toast('Informe a data.');const k=v('nk');D.ev.push({id,t:v('nt'),esp,tipo:v('np'),data:v('nd'),hora:v('nh'),local:v('nl')||'A definir',preco:v('nv'),link:/^https?:\/\//.test(k)?k:'',org:v('no'),desc:v('nx')})}
+ if(t==='ca'){const va=parseInt(v('nva'))||0;if(!va)return toast('Informe as vagas.');D.ca.push({id,ev:v('nt'),esp,de:v('nde'),ponto:v('npo'),para:v('npa'),data:v('nd'),hora:v('nh'),vagas:va,ocup:0,preco:v('nv'),org:(window.IA_AUTH&&IA_AUTH.nome&&IA_AUTH.nome())||'Você',empresa:v('nem')})}
+ if(t==='es')D.es.push({id,nome:v('nt'),esp,idade:v('nid'),bairro:v('nba'),hor:v('nho'),preco:v('nv')||'A confirmar',exp:$('#nex').checked});
+ salvarD();$('#sh').innerHTML='';toast('Publicado.');ir(t==='ev'?'home':t==='ca'?'carav':'esc')}
+function socio(){const n=x=>parseFloat(String(x).replace(/\./g,'').replace(',','.'))||0,m=n(v('sm')),p=n(v('sp')),d=n(v('sd')),j=n(v('sj')),e=$('#sres');if(!e)return;if(!m||!p||!j){e.textContent='Preencha para ver a conta.';return}
+ const sem=p*j,com=m+p*(1-d/100)*j,dif=sem-com,f=x=>x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});e.innerHTML=`Sem plano: <b>${f(sem)}</b> por mês · com plano: <b>${f(com)}</b>.<br>${dif>0?'✅ O plano compensa: economia de <b>'+f(dif)+'</b> por mês.':'❌ Não compensa: você gastaria <b>'+f(-dif)+'</b> a mais por mês.'}`}
+/* ---------- eventos ---------- */
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='bq'){S.q=t.value;clearTimeout(render.t);render.t=setTimeout(render,200)}if(['sm','sp','sd','sj'].includes(t.id))socio()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-esp],[data-modo],[data-ev],[data-ca],[data-es],[data-novo],[data-salvar],[data-irjunto],[data-share],[data-tdel]');if(!b)return;const d=b.dataset;
+ if(d.act==='fundo'&&e.target!==b)return;
+ if(d.esp!==undefined){S.esp=d.esp;return render()}
+ if(d.modo){S.modo=d.modo;lss('ar_modo',S.modo);return render()}
+ if(d.ev)return shEv(d.ev);if(d.ca)return shCa(d.ca);if(d.es)return shEs(d.es);
+ if(d.novo)return shNovo(d.novo);if(d.salvar)return salvarNovo(d.salvar);
+ if(d.irjunto){const ev=evs().find(x=>x.id===d.irjunto),L=cas().filter(c=>ev&&norm(c.ev)===norm(ev.t));$('#sh').innerHTML='';if(L.length){S.esp='';ir('carav');return}shNovo('ca');setTimeout(()=>{const i=$('#nt');if(i&&ev)i.value=ev.t;const s=$('#ne');if(s&&ev)s.value=ev.esp},30);toast('Ainda não há caravana para este evento. Que tal organizar?');return}
+ if(d.share){const ev=evs().find(x=>x.id===d.share);if(!ev)return;const tx=ev.t+' · '+fData(ev.data)+' · '+ev.local;if(navigator.share)navigator.share({title:ev.t,text:tx+' (Arquibancada & Arena)',url:location.href}).catch(()=>{});else{try{navigator.clipboard.writeText(tx+' '+location.href);toast('Copiado.')}catch(_){}}return}
+ if(d.tdel!==undefined){D.times.splice(+d.tdel,1);salvarD();return render()}
+ const a=d.act;
+ if(a==='fechar'||a==='fundo'){$('#sh').innerHTML='';return}
+ if(a==='voltar'){$('#sh').innerHTML='';const h=HIST.pop();S.v=h||'home';render();return scrollTo(0,0)}
+ if(a==='inicio'){HIST=[];S.v='home';S.esp='';S.q='';render();return scrollTo(0,0)}
+ if(a==='carav')return ir('carav');if(a==='esc')return ir('esc');if(a==='ing')return ir('ing');
+ if(a==='novo')return shNovo('ev');if(a==='novacar')return shNovo('ca');
+ if(a==='cidade')return shCidade();
+ if(a==='cidok'){S.cid=v('cid');lss('ar_cid',S.cid);$('#sh').innerHTML='';toast('Cidade salva.');return render()}
+ if(a==='cfg')return shCfg();
+ if(a==='conta'){if(!window.IA_AUTH)return toast('Login indisponível agora.');if(!IA_AUTH.logado())return IA_AUTH.entrar('Entre com seu e-mail para cadastrar eventos e reservar vagas.');return IA_AUTH.perfil()}
+ if(a==='tadd'){const n=v('tn');if(n.length<2)return toast('Escreva o nome.');const l=v('tl');D.times.push({nome:n,link:/^https?:\/\//.test(l)?l:'',obs:v('to')});salvarD();toast('Seguindo '+n+'.');return render()}
+ if(a==='reservar'){$('#sh').innerHTML='';return toast('Simulação: vaga reservada. No app de verdade, aqui entra o pagamento.')}
+ if(a==='exp'){$('#sh').innerHTML='';return toast('Simulação: pedido de aula experimental enviado.')}
+ if(a==='semlink')return toast('No protótipo este exemplo não tem link oficial.');
+ if(a==='fbok'){$('#sh').innerHTML='';return toast('Obrigado! Recebemos sua mensagem.')}
+ if(a==='limpar'){if(!confirm('Apagar tudo o que você cadastrou neste aparelho?'))return;D={ev:[],ca:[],es:[],times:[]};salvarD();$('#sh').innerHTML='';return render()}
+});
+addEventListener('ia-perfil',conta);setInterval(conta,1500);
+render();if(!S.cid)setTimeout(shCidade,400);
+})();
+</script></body></html>
