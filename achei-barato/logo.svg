@@ -1,1 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#E8590C"/><g transform="translate(-50 -200)"><circle cx="102" cy="252" r="34" fill="#FFF7EC"/><line x1="124" y1="274" x2="146" y2="296" stroke="#FFF7EC" stroke-width="12" stroke-linecap="round"/><path d="M86 240h22l10 12-10 12H86z" fill="#E8590C"/><circle cx="93" cy="252" r="3.5" fill="#FFF7EC"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12A15A"/><stop offset="1" stop-color="#0B6B3D"/></linearGradient>
+<radialGradient id="spot" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="cromo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#C9D1DA"/><stop offset=".55" stop-color="#8E99A6"/><stop offset="1" stop-color="#E4E9EE"/></linearGradient>
+<radialGradient id="maca" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FF8A8A"/><stop offset=".5" stop-color="#E5262E"/><stop offset="1" stop-color="#8E0E14"/></radialGradient>
+<linearGradient id="pao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C27A"/><stop offset="1" stop-color="#B9732E"/></linearGradient>
+<linearGradient id="leite" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D6E4F0"/></linearGradient>
+<linearGradient id="tag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD84A"/><stop offset="1" stop-color="#F2A900"/></linearGradient>
+<clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="512" height="512" fill="url(#bg)"/>
+<rect width="512" height="512" fill="url(#spot)"/>
+<ellipse cx="270" cy="452" rx="170" ry="18" fill="#000" opacity=".22"/>
+<!-- compras dentro do carrinho -->
+<rect x="196" y="150" width="58" height="96" rx="6" fill="url(#leite)"/><path d="M196 150 L225 124 L254 150Z" fill="#E9F1F8"/><rect x="196" y="178" width="58" height="26" fill="#2F80D1"/>
+<path d="M262 200 C262 160 330 150 352 180 C366 200 350 230 330 232 C300 236 262 236 262 200Z" fill="url(#pao)"/><path d="M285 180 L295 205 M310 172 L318 200 M332 176 L338 200" stroke="#9A5A22" stroke-width="5" stroke-linecap="round"/>
+<path d="M150 200 C140 160 170 140 182 170 C196 140 214 168 200 200Z" fill="#3BB54A"/><path d="M166 170 L172 220" stroke="#1E7A2C" stroke-width="5"/>
+<circle cx="372" cy="214" r="34" fill="url(#maca)"/><path d="M372 182 Q376 168 386 164" stroke="#5A3B22" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="362" cy="202" rx="9" ry="6" fill="#fff" opacity=".6"/>
+<!-- cesto do carrinho (grade) -->
+<path d="M120 196 H418 L392 330 H150Z" fill="#fff" opacity=".12"/>
+<g fill="none" stroke="url(#cromo)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60 130 H110 L150 330 H392 L420 196 H122"/>
+<path d="M134 240 H408 M142 285 H398"/>
+<path d="M200 196 L206 330 M262 196 L262 330 M324 196 L318 330 M380 196 L368 330"/>
+<path d="M150 330 L138 380 H400"/>
+</g>
+<g><circle cx="168" cy="412" r="24" fill="#2A2F36"/><circle cx="168" cy="412" r="10" fill="url(#cromo)"/><circle cx="372" cy="412" r="24" fill="#2A2F36"/><circle cx="372" cy="412" r="10" fill="url(#cromo)"/></g>
+<!-- etiqueta de preço -->
+<g transform="translate(350 64) rotate(14)"><path d="M0 0 H96 L120 34 L96 68 H0Z" fill="url(#tag)"/><circle cx="96" cy="34" r="8" fill="#0B6B3D"/><text x="44" y="47" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="36" text-anchor="middle" fill="#7A2E00">%</text></g>
+</g>
+</svg>

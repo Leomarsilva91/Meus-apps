@@ -1,1 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#FF6B35"/><g transform="translate(-50 -20)"><path d="M76 52h68a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8h-40l-16 14v-14h-12a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8z" fill="#FFF7EC"/><path d="M92 79l12 12 22-24" fill="none" stroke="#FF6B35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="146" cy="118" r="9" fill="#2EC4A6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D2B4F"/><stop offset="1" stop-color="#3A5591"/></linearGradient>
+<radialGradient id="halo" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#FF8A3D" stop-opacity=".55"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient>
+<radialGradient id="pele" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#E9B48A"/><stop offset="1" stop-color="#B9784E"/></radialGradient>
+<linearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE15A"/><stop offset=".6" stop-color="#F7B500"/><stop offset="1" stop-color="#C98A00"/></linearGradient>
+<linearGradient id="colete" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E5541C"/><stop offset=".5" stop-color="#FF7A2F"/><stop offset="1" stop-color="#D9481A"/></linearGradient>
+<linearGradient id="camisa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D6FB6"/><stop offset="1" stop-color="#244A80"/></linearGradient>
+<linearGradient id="refl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9D2DC"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D2DC"/></linearGradient>
+<clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="512" height="512" fill="url(#bg)"/>
+<circle cx="256" cy="220" r="230" fill="url(#halo)"/>
+<!-- ombros e camisa -->
+<path d="M70 512 C80 410 150 372 256 372 C362 372 432 410 442 512Z" fill="url(#camisa)"/>
+<!-- colete -->
+<path d="M120 512 C126 430 160 392 214 380 L256 470 L298 380 C352 392 386 430 392 512Z" fill="url(#colete)"/>
+<g fill="url(#refl)"><path d="M132 450 L222 444 L226 466 L128 474Z"/><path d="M290 444 L380 450 L384 474 L286 466Z"/></g>
+<!-- pescoço -->
+<path d="M222 330 H290 V385 C276 396 236 396 222 385Z" fill="#B47248"/>
+<!-- rosto -->
+<ellipse cx="256" cy="268" rx="78" ry="90" fill="url(#pele)"/>
+<ellipse cx="178" cy="272" rx="14" ry="22" fill="#C98A60"/><ellipse cx="334" cy="272" rx="14" ry="22" fill="#C98A60"/>
+<g fill="#2B1B12"><ellipse cx="226" cy="262" rx="8" ry="9"/><ellipse cx="286" cy="262" rx="8" ry="9"/></g>
+<g fill="#fff"><circle cx="229" cy="259" r="2.5"/><circle cx="289" cy="259" r="2.5"/></g>
+<path d="M212 242 Q226 234 240 241 M272 241 Q286 234 300 242" stroke="#3A2416" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M254 270 Q248 292 258 296" stroke="#9C6040" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M226 312 Q256 334 288 312" stroke="#7A3A22" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M230 316 Q256 330 284 316 Q256 322 230 316Z" fill="#fff"/>
+<!-- capacete -->
+<path d="M160 224 C160 150 204 116 256 116 C308 116 352 150 352 224Z" fill="url(#cap)"/>
+<rect x="244" y="118" width="24" height="106" rx="10" fill="#FFE97E" opacity=".7"/>
+<path d="M140 226 H372 C376 226 378 236 372 240 H140 C134 236 136 226 140 226Z" fill="#E0A000"/>
+<path d="M190 150 C206 132 226 126 240 126" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round" fill="none"/>
+<!-- chave inglesa -->
+<g transform="translate(372 300) rotate(35)"><rect x="-10" y="0" width="20" height="120" rx="8" fill="#AEB8C4"/><path d="M-28 -6 A30 30 0 1 1 28 -6 L14 -6 L14 14 L-14 14 L-14 -6Z" fill="#C9D2DC"/><rect x="-4" y="10" width="8" height="100" rx="4" fill="#fff" opacity=".5"/></g>
+</g>
+</svg>
