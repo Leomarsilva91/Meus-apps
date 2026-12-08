@@ -4377,7 +4377,7 @@ document.addEventListener('change',async e=>{const i=e.target;if(!i||!i.dataset|
 try{paint()}catch(_){}
 })();
 </script>
-<script src="../estat.js?v=1"></script>
+<script src="../estat.js?v=2"></script>
 <script>try{(function(){const G=()=>(window.S||S),gs=()=>((G().orc||{}).gastos||[]),ap=()=>(G().goals||[]).flatMap(g=>g.aportes||[]),rv=()=>((G().mei||{}).rev||[]),ex=()=>((G().mei||{}).exp||[]);
 EST.init({app:'pr',nome:'Prumo',cor:'#1f7a5c',url:'prumo91.com.br/prumo',titulo:'No Prumo',series:[
  {k:'gas',t:'Gastos da casa',ic:'🧾',fmt:'brl',sum:mk=>EST.soma(gs(),mk,x=>x.d,x=>x.v),sub:mk=>{const c={};gs().forEach(x=>{if(EST.mkOf(x.d)===mk){const k=x.cat||x.c||'outros';c[k]=(c[k]||0)+(+x.v||0)}});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return t?'Onde mais gastou: '+t[0]:''}},

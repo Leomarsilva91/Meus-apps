@@ -738,7 +738,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.id)return;
  if(t.id==='pk_foto'&&t.files&&t.files[0]&&S.pub){toast('Preparando a foto…');const f=t.files[0];const [mini,big]=await Promise.all([reduz(f,320,.55),reduz(f,900,.75)]);t.value='';if(!mini){toast('Não consegui usar essa foto.');return}lerPub();S.pub.foto=mini;PKBIG=big;render();toast('Foto pronta. Toque em "Estimar o tamanho pela foto" se quiser.');return}
  if(/^chfoto_(col|ent)$/.test(t.id))stAdd(t.id.slice(7));
 });
-</script><script src="../estat.js?v=1"></script>
+</script><script src="../estat.js?v=2"></script>
 <script>try{(function(){const M=()=>(typeof MEUS!=='undefined'?MEUS:[]);
 EST.init({app:'lj',nome:'Leva Junto',cor:'#12343B',url:'prumo91.com.br/leva-junto',titulo:'No Leva Junto',series:[
  {k:'pub',t:'Envios e viagens que você publicou',ic:'📦',sum:mk=>EST.soma(M(),mk,x=>x.at)},

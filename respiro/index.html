@@ -1761,7 +1761,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('keydown',function(e){if(e.key==='Escape')fecha()});
 })();
 </script>
-<script src="../estat.js?v=1"></script>
+<script src="../estat.js?v=2"></script>
 <script>try{(function(){const T=()=>(typeof TRL!=='undefined'?TRL:[]),km=t=>{let s=0;const p=t.pts||[];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],la1=(a[0]||a.lat)*Math.PI/180,la2=(b[0]||b.lat)*Math.PI/180,dl=la2-la1,dn=((b[1]||b.lng)-(a[1]||a.lng))*Math.PI/180,h=Math.sin(dl/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dn/2)**2;s+=12742*Math.asin(Math.min(1,Math.sqrt(h)))}return s},dt=t=>t.ini||t.fim;
 EST.init({app:'rs',nome:'Respiro',cor:'#2D6A4F',url:'prumo91.com.br/respiro',titulo:'No Respiro',series:[
  {k:'tr',t:'Trilhas e passeios gravados',ic:'🥾',sum:mk=>EST.soma(T(),mk,dt)},
