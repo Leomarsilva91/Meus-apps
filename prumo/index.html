@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><script src="../config.js?v=5"></script><script>window.IA_SEM_CHIP=1</script><script src="../claude-shim.js?v=35"></script><script src="../instalar.js?v=3" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}
+<!doctype html><html lang="pt-BR"><head><script src="../config.js?v=5"></script><script>window.IA_SEM_CHIP=1</script><script src="../claude-shim.js?v=36"></script><script src="../instalar.js?v=3" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}
 .seg.fit.casa{grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:4px;gap:4px}
 .seg.fit.casa button{border:0;background:transparent;font-size:13px;font-weight:700;padding:6px 2px;min-height:42px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg.fit.casa button[aria-pressed=true]{background:var(--mei);color:var(--on-mei)}
@@ -4101,13 +4101,14 @@ function lugar(){const nav=document.getElementById('navbar'),hd=document.querySe
  if(nav){if(box.parentNode!==nav){nav.insertBefore(box,nav.lastElementChild);box.classList.add('nv')}}
  else if(hd){if(box.parentNode!==hd){hd.appendChild(box);box.classList.remove('nv')}}
  const a=document.getElementById('pr-acc'),l=lg();if(a){a.setAttribute('aria-label',l?'Minha conta':'Entrar na conta');a.title=l?'Minha conta':'Entrar na conta';const t=document.getElementById('pr-acl');if(t)t.style.display=l?'none':''}
- document.body.classList.toggle('pr-in',l)}
+ document.body.classList.toggle('pr-in',l);
+ if(a){const k=l?((IA_AUTH.foto&&IA_AUTH.foto())||'')+'|'+((IA_AUTH.nome&&IA_AUTH.nome())||''):'-';if(a.dataset.k!==k){a.dataset.k=k;const ic=a.querySelector('.pr-ic');if(l&&IA_AUTH.bola){const h='<span class="pr-ic" style="display:grid">'+IA_AUTH.bola(26)+'</span>';if(ic)ic.outerHTML=h;else{const sv=a.querySelector('svg');if(sv)sv.outerHTML=h}}else if(ic)ic.outerHTML=PERS}}}
 window.PRLUGAR=lugar;setInterval(lugar,300);lugar();
 function nomeEmail(){let n='',e='';try{n=IA_AUTH.nome()||'';e=IA_AUTH.email()||''}catch(_){}return [String(n),String(e)]}
 function abreMenu(){const [n,e]=nomeEmail();const esc2=x=>x.replace(/[<>"&]/g,'');
  menu.innerHTML=`<div style="display:grid;gap:2px"><b style="font-size:16px">${esc2(n)||'Minha conta'}</b>${e?`<span class="muted small" style="word-break:break-all">${esc2(e)}</span>`:''}<span class="muted small">✓ Seus dados ficam salvos na conta</span></div><button type="button" class="btn ghost sm" data-cfg="abrir" data-pm="1">⚙️ Configurações</button><button type="button" class="btn ghost sm" data-pm="sair">Sair da conta</button><button type="button" class="btn ghost sm" data-pm="fechar">Fechar</button>`;menu.hidden=false}
 document.addEventListener('click',e=>{const t=e.target;
- if(t.closest&&t.closest('#pr-acc')){e.preventDefault();e.stopImmediatePropagation();if(!lg()){try{IA_AUTH.entrar('Entre para salvar seus dados e participar da comunidade.')}catch(_){}return}menu.hidden?abreMenu():menu.hidden=true;return}
+ if(t.closest&&t.closest('#pr-acc')){e.preventDefault();e.stopImmediatePropagation();if(!lg()){try{IA_AUTH.entrar('Entre para salvar seus dados e participar da comunidade.')}catch(_){}return}menu.hidden=true;if(IA_AUTH.perfil)IA_AUTH.perfil({botoes:[{t:'⚙️ Configurações',a:'data-cfg="abrir"'}]});else abreMenu();return}
  const m=t.closest&&t.closest('[data-pm]');if(m){const k=m.dataset.pm;if(k==='sair'){menu.hidden=true;e.preventDefault();e.stopImmediatePropagation();try{IA_AUTH.sair()}catch(_){}return}if(k==='fechar'){menu.hidden=true;e.preventDefault();e.stopImmediatePropagation();return}menu.hidden=true;return}
  if(!menu.hidden&&!(t.closest&&t.closest('#pr-menu')))menu.hidden=true},true);
 })();

@@ -128,7 +128,7 @@
       ls('s', 'ia_nome', a); ls('s', 'ia_email', m); ls('s', 'ia_conta', '1'); uid(); location.reload();
     };
   }
-  function sair() { ls('s', 'ia_conta', '0'); if (ls('g', 'ia_google') === '1') { ls('r', 'ia_google'); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} } location.reload(); }
+  function sair() { ls('s', 'ia_conta', '0'); ls('r', 'ia_foto'); if (ls('g', 'ia_google') === '1') { ls('r', 'ia_google'); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} } location.reload(); }
   function gOk(u) { if (!u) return; var nm = String(u.displayName || '').trim().split(/\s+/)[0] || String(u.email || '').split('@')[0].replace(/[^A-Za-zÀ-ÿ]/g, '') || ''; if (!ls('g', 'ia_nome') && nm) ls('s', 'ia_nome', nm.slice(0, 20)); if (u.email) ls('s', 'ia_email', u.email); ls('s', 'ia_conta', '1'); ls('s', 'ia_google', '1'); }
   function google() {
     return fbIni().then(function () {
@@ -197,7 +197,44 @@
   }
   stl();
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-iaauth]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (!logado()) return entrar(); if (confirm('Você está na sua conta. Quer sair dela neste aparelho?')) sair(); }, true);
-  window.IA_AUTH = { logado: logado, entrar: entrar, sair: sair, nome: function () { return ls('g', 'ia_nome') || ''; }, email: function () { return ls('g', 'ia_email') || ''; } };
+  /* ---- foto de perfil: reduz para 192x192 (fica leve) e guarda na conta, só o dono vê ---- */
+  function fotoOk(f) { return typeof f === 'string' && f.length < 90000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f); }
+  function reduzFoto(file) {
+    return new Promise(function (ok, no) {
+      if (!file || !/^image\//.test(file.type || '')) return no(new Error('tipo'));
+      var r = new FileReader();
+      r.onload = function () { var im = new Image(); im.onload = function () { var z = 192, c = document.createElement('canvas'); c.width = c.height = z; var s = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, z, z); var q = .82, d = c.toDataURL('image/jpeg', q); while (d.length > 85000 && q > .4) { q -= .12; d = c.toDataURL('image/jpeg', q); } ok(d); }; im.onerror = no; im.src = r.result; };
+      r.onerror = no; r.readAsDataURL(file);
+    });
+  }
+  window.IA_FOTO = { reduz: reduzFoto, ok: fotoOk };
+  function perfilRef() { if (!window.firebase || !firebase.auth || !firebase.firestore) return null; var u = firebase.auth().currentUser; if (!u || u.isAnonymous) return null; return firebase.firestore().doc('apps/geral/data/users/' + u.uid + '/perfil'); }
+  function avisaPerfil() { try { window.dispatchEvent(new Event('ia-perfil')); } catch (_) {} }
+  function gravaPerfil() { fbIni().then(function () { var r = perfilRef(); if (r) return r.set({ f: ls('g', 'ia_foto') || '', nome: ls('g', 'ia_nome') || '', at: Date.now() }); }).catch(function () {}); }
+  function lePerfil() { if (!logado()) return; fbIni().then(function () { var r = perfilRef(); return r ? r.get() : null; }).then(function (d) { if (!d || !d.exists) return; var o = d.data() || {}, mud = false; if (fotoOk(o.f) && o.f !== ls('g', 'ia_foto')) { ls('s', 'ia_foto', o.f); mud = true; } if (o.f === '' && ls('g', 'ia_foto')) { ls('r', 'ia_foto'); mud = true; } if (o.nome && typeof o.nome === 'string' && o.nome !== ls('g', 'ia_nome')) { ls('s', 'ia_nome', o.nome.slice(0, 30)); mud = true; } if (mud) avisaPerfil(); }).catch(function () {}); }
+  setTimeout(lePerfil, 1500);
+  function esc3(x) { return String(x || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function bola(tam) { var f = ls('g', 'ia_foto'), n = (ls('g', 'ia_nome') || ls('g', 'ia_email') || '?').trim(); return fotoOk(f) ? '<span style="display:block;width:' + tam + 'px;height:' + tam + 'px;border-radius:50%;background:#ddd url(' + f + ') center/cover"></span>' : '<span style="display:grid;place-items:center;width:' + tam + 'px;height:' + tam + 'px;border-radius:50%;background:#2e6b4f;color:#fff;font:700 ' + Math.round(tam * .45) + 'px system-ui,sans-serif">' + esc3(n.charAt(0).toUpperCase()) + '</span>'; }
+  /* tela de perfil igual para todos os apps; opts.botoes = [{t:'texto', a:'atributos extras'}] */
+  function perfil(opts) {
+    opts = opts || {}; if (!logado()) return entrar(); var old = document.getElementById('ia-perfil'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'ia-perfil';
+    d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;font:16px system-ui,sans-serif';
+    var B = 'min-height:48px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;';
+    function monta() {
+      var f = ls('g', 'ia_foto');
+      d.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Minha conta" style="background:#fff;color:#111;border-radius:18px;padding:18px;max-width:380px;width:100%;max-height:90vh;overflow:auto;display:grid;gap:10px"><b style="font-size:18px">Minha conta</b><div style="display:grid;justify-items:center;gap:8px">' + bola(96) + '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><label style="' + B + 'display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid #2e6b4f;color:#2e6b4f;background:#fff">📷 ' + (fotoOk(f) ? 'Trocar foto' : 'Colocar foto') + '<input type="file" accept="image/*" id="ia-pf-arq" style="position:absolute;left:-9999px"></label>' + (fotoOk(f) ? '<button type="button" id="ia-pf-tira" style="' + B + 'padding:0 14px;border:1.5px solid #bbb;background:#fff;color:#111">Tirar foto</button>' : '') + '</div><span id="ia-pf-msg" style="font-size:13px;color:#2e6b4f;min-height:1px"></span></div><label style="display:grid;gap:4px;font-weight:600;font-size:14px">Como quer ser chamado<input id="ia-pf-nome" maxlength="30" value="' + esc3(ls('g', 'ia_nome') || '') + '" style="font:inherit;border:1.5px solid #bbb;border-radius:10px;padding:10px"></label><button type="button" id="ia-pf-salva" style="' + B + 'border:0;background:#2e6b4f;color:#fff">Salvar nome</button>' + (ls('g', 'ia_email') ? '<span style="font-size:13px;color:#555;word-break:break-all">' + esc3(ls('g', 'ia_email')) + ' · só você vê</span>' : '') + '<span style="font-size:13px;color:#2e6b4f">✓ Seus dados ficam salvos na sua conta</span>' + (opts.botoes || []).map(function (b) { return '<button type="button" data-ia-pf-fecha="1" ' + (b.a || '') + ' style="' + B + 'border:1.5px solid #bbb;background:#fff;color:#111">' + esc3(b.t) + '</button>'; }).join('') + '<button type="button" id="ia-pf-sair" style="' + B + 'border:1.5px solid #b3261e;background:#fff;color:#b3261e">Sair da conta</button><button type="button" data-ia-pf-fecha="1" style="' + B + 'border:0;background:#222;color:#fff">Fechar</button></div>';
+      var msg = d.querySelector('#ia-pf-msg');
+      d.querySelector('#ia-pf-arq').onchange = function () { var fl = this.files && this.files[0]; if (!fl) return; msg.textContent = 'Preparando a foto…'; reduzFoto(fl).then(function (x) { ls('s', 'ia_foto', x); gravaPerfil(); avisaPerfil(); monta(); d.querySelector('#ia-pf-msg').textContent = 'Foto salva ✓'; }).catch(function () { msg.style.color = '#b3261e'; msg.textContent = 'Não consegui usar essa imagem. Tente outra foto.'; }); };
+      var t = d.querySelector('#ia-pf-tira'); if (t) t.onclick = function () { ls('r', 'ia_foto'); gravaPerfil(); avisaPerfil(); monta(); };
+      d.querySelector('#ia-pf-salva').onclick = function () { var v = d.querySelector('#ia-pf-nome').value.replace(/[<>]/g, '').trim(); if (v.length < 2) { msg.style.color = '#b3261e'; msg.textContent = 'Escreva pelo menos 2 letras.'; return; } ls('s', 'ia_nome', v.slice(0, 30)); gravaPerfil(); avisaPerfil(); monta(); d.querySelector('#ia-pf-msg').textContent = 'Nome salvo ✓'; };
+      d.querySelector('#ia-pf-sair').onclick = function () { if (confirm('Sair da sua conta neste aparelho?')) sair(); };
+      Array.prototype.forEach.call(d.querySelectorAll('[data-ia-pf-fecha]'), function (b) { b.addEventListener('click', function () { setTimeout(function () { d.remove(); }, 0); }); });
+    }
+    d.addEventListener('click', function (e) { if (e.target === d) d.remove(); });
+    monta(); document.body.appendChild(d);
+  }
+  window.IA_AUTH = { logado: logado, entrar: entrar, sair: sair, perfil: perfil, bola: bola, foto: function () { var f = ls('g', 'ia_foto'); return fotoOk(f) ? f : ''; }, nome: function () { return ls('g', 'ia_nome') || ''; }, email: function () { return ls('g', 'ia_email') || ''; } };
   var user = {
     isOwner: async function () { return isAdm() || await admMail(); },
     canEdit: async function () { return isAdm() || await admMail(); },
