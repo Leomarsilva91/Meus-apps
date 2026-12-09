@@ -233,7 +233,7 @@ function vPost(){const p=ALL.agpo.find(x=>x.id===S.post);if(!p||removido(p)){S.v
  return `<main><div class="card" style="--c:${s.c};border-top:6px solid var(--c)"><span class="tag" style="background:color-mix(in srgb,var(--c) 18%,var(--card))">${esc(s.e+' '+s.n)}</span>${cab(p)}<h2>${esc(p.t)}</h2><div class="txt">${esc(p.x)}</div>${imgsH(p)}
  ${f?`<span class="muted small">Fonte: <a href="${esc(f)}" target="_blank" rel="noopener noreferrer">${esc(f.replace(/^https?:\/\//,'').slice(0,60))}</a></span>`:''}
  ${acoes(p)}<button class="btn" data-rtop="1" style="margin-top:10px">✍️ Dar minha opinião sobre o tópico</button></div>
- <h3 style="margin:4px 0 0;font:700 17px var(--fd)">${R0.length} resposta${R0.length===1?'':'s'}</h3>
+ ${(()=>{const ids=new Set(R0.map(x=>x.id)),op=R0.filter(r=>!paiDe(r)||!ids.has(paiDe(r))).length,rr=R0.length-op;return `<h3 style="margin:4px 0 0;font:700 17px var(--fd)">${op} opini${op===1?'ão':'ões'} sobre o tópico${rr?` · ${rr} resposta${rr===1?'':'s'} entre pessoas`:''}</h3>`})()}
  ${tot?`<div class="card"><div class="lados" role="img" aria-label="${n('f')} a favor e ${n('c')} contra"><i style="flex:${n('f')||0.0001}" class="lf"></i><i style="flex:${n('c')||0.0001}" class="lc"></i></div><div class="row sp small"><span><b>${n('f')}</b> a favor</span><span><b>${n('c')}</b> contra</span></div></div>`:''}
  ${R0.length?`<div class="row" role="group" aria-label="Filtrar respostas">${[['all','Todas',R0.length],['f','👍 A favor',n('f')],['c','👎 Contra',n('c')],['p','❓ Perguntas',n('p')],['n','💬 Outras',n('n')]].map(a=>`<button class="chip" data-pf="${a[0]}" aria-pressed="${pf===a[0]}">${a[1]} ${a[2]}</button>`).join('')}</div>`:''}
  ${pf==='all'?arvH(R0):R.map(r=>`<div class="card"><div class="resp">${cab(r)}<span class="tag pos-${esc(r.pos||'n')}">${esc(POS[r.pos||'n'])}</span>${r.rn?`<span class="rpa">Respondendo a <b>${esc(r.rn)}</b></span>`:''}<div class="txt">${esc(r.x)}</div>${imgsH(r)}${fonteH(r)}${acoes(r,1)}</div></div>`).join('')}
@@ -243,7 +243,7 @@ function paiDe(x){return x.pa||x.rp||null}
 function descN(id,R0){let n=0;R0.filter(x=>paiDe(x)===id).forEach(x=>{n+=1+descN(x.id,R0)});return n}
 function arvH(R0){const ids=new Set(R0.map(x=>x.id)),raiz=R0.filter(r=>!paiDe(r)||!ids.has(paiDe(r))).sort((a,b)=>a.at-b.at);return raiz.map(r=>`<div class="card">${noH(r,R0,0)}</div>`).join('')}
 function noH(r,R0,dep){const fh=R0.filter(x=>paiDe(x)===r.id).sort((a,b)=>a.at-b.at),pai=dep?R0.find(x=>x.id===paiDe(r)):null;
- const corpo=`${cab(r)}<span class="tag pos-${esc(r.pos||'n')}">${esc(POS[r.pos||'n'])}</span>${dep?`<span class="rpa">Respondendo a <b>${esc((pai&&pai.ap)||r.rn||'Anônimo')}</b>${pai?`: “${esc(String(pai.x||'').slice(0,50))}${String(pai.x||'').length>50?'…':''}”`:''}</span>`:''}<div class="txt">${esc(r.x)}</div>${imgsH(r)}${fonteH(r)}${acoes(r,1)}`;
+ const corpo=`${cab(r)}<span class="tag pos-${esc(r.pos||'n')}">${esc(POS[r.pos||'n'])}</span>${dep?'':'<span class="rpa" style="color:var(--pri);font-weight:700">📌 Opinião sobre o tópico principal</span>'}${dep?`<span class="rpa">Respondendo a <b>${esc((pai&&pai.ap)||r.rn||'Anônimo')}</b>${pai?`: “${esc(String(pai.x||'').slice(0,50))}${String(pai.x||'').length>50?'…':''}”`:''}</span>`:''}<div class="txt">${esc(r.x)}</div>${imgsH(r)}${fonteH(r)}${acoes(r,1)}`;
  if(!fh.length)return `<div class="${dep?'filha':'resp'}">${corpo}</div>`;
  if(dep>=3)return `<div class="filha">${corpo}</div>`+fh.map(x=>noH(x,R0,dep+1)).join('');
  const tot=descN(r.id,R0);
