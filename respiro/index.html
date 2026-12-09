@@ -197,10 +197,10 @@ function go(v,o){o=o||{};if(v==='det'&&o.id)tkView(o.id);if(v!==S.v)tk(T=>{T.sec
 function back(){const h=S.hist.pop();if(!h){S.v='ex';S.id=null}else{const[v,t]=h.split('|');S.v=v;S.id=t||null}render();scrollTo(0,0)}
 const all=()=>[...P0,...S.mine];
 const byId=id=>all().find(p=>p.id===id);
-const center=()=>S.cll?fromLL(S.cll.lat,S.cll.lon):S.cx?S.cx:{x:CEN[S.c][1],y:CEN[S.c][2]};
+const center=()=>{if(!CEN[S.c])S.c=Object.keys(CEN)[0];return S.cll?fromLL(S.cll.lat,S.cll.lon):S.cx?S.cx:{x:CEN[S.c][1],y:CEN[S.c][2]}};
 const cLL=()=>S.cll?S.cll:toLL(center().x,center().y),pLL=p=>p.lat!=null?{lat:p.lat,lon:p.lon}:toLL(p.x,p.y);
 const dist=p=>hav(cLL(),pLL(p));
-const cNome=()=>S.cll?(S.cll.n==='você'?'Perto de você':'Perto de '+S.cll.n):S.cx?'Perto de você':'Perto de '+CEN[S.c][0];
+const cNome=()=>S.cll?(S.cll.n==='você'?'Perto de você':'Perto de '+S.cll.n):S.cx?'Perto de você':'Perto de '+(CEN[S.c]||CEN[Object.keys(CEN)[0]])[0];
 const kmTxt=d=>d<10?d.toFixed(1).replace('.',','):Math.round(d).toLocaleString('pt-BR');
 const HOJE=new Date().getDay();
 const abre=p=>p.dias.includes(HOJE);
@@ -676,7 +676,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-ope
  if(D.trv){return go('trv',{id:D.trv})}if(D.trs){return go('trs',{id:D.trs})}
  if(D.obs){const t=D.id==='cur'?TRC:TRL.find(x=>x.id===D.id);if(!t)return;const tx=String(dv('ob_t','')).trim();if(BAD.test(tx))return toast('Por segurança, não coloque telefone nem link.');let o={k:D.obs,txt:tx,t:Date.now()};if(D.id==='cur'){const l=t.pts[t.pts.length-1];if(!l)return toast('Espere o GPS marcar o primeiro ponto e toque de novo.');o.lat=l[0];o.lon=l[1]}else{o.lat=null;o.lon=null}
   t.obs=[...(t.obs||[]),o].slice(-60);S.dr.ob_t='';if(D.id==='cur')trCur();else{trSave();trSync(t)}toast((OBK[D.obs]||OBK.out)[0]+' Marcado.');return render()}if(D.lang){if(window.RSI18N&&RSI18N.lang!==D.lang)RSI18N.set(D.lang);return}if(D.cs){S.cs=D.cs;render();scrollTo(0,0);return}if(D.dm){if(!UID)return toast('Entre para mandar mensagem.');return go('dm',{id:D.dm})}if(D.dmp){S.dr.d_p=S.envp;S.op.dml=true;return go('dm',{id:D.dmp})}
- if(D.c){S.c=D.c;S.cx=null;S.cll=null;S.br=false;return render()}
+ if(D.c&&CEN[D.c]){S.c=D.c;S.cx=null;S.cll=null;S.br=false;return render()}
  if(D.tp){S.tp=S.tp.includes(D.tp)?S.tp.filter(x=>x!==D.tp):[...S.tp,D.tp];return render()}
  if(D.f){S[D.f]=!S[D.f];return render()}
  if(D.cd!==undefined){const a=S.cd||[6,0],i=+D.cd;S.cd=a.includes(i)?a.filter(x=>x!==i):[...a,i];const f={};document.querySelectorAll('#cf input,#cf select').forEach(el=>f[el.id]=(el.type==='checkbox'||el.type==='radio')?el.checked:el.value);render();for(const k in f){const el=$('#'+k);if(el){if(el.type==='checkbox'||el.type==='radio')el.checked=f[k];else el.value=f[k]}}const b=document.querySelector('[data-cd="'+i+'"]');if(b)b.focus();return}
