@@ -2101,14 +2101,16 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETA
 function collapseBoxes(){const v=$('#v');if(!v)return;mem.bxo=mem.bxo||{};dgoRestore();
   v.querySelectorAll('.box').forEach(bx=>{if(bx.dataset.nc||bx.closest('details')||bx.parentElement.closest('.box')||bx.querySelector('textarea,.box'))return;
     const h=bx.firstElementChild;if(!h||h.tagName!=='B')return;
-    const big=bx.textContent.length>380||bx.querySelectorAll('.line').length>=5;if(!big)return;
+    const big=bx.textContent.length>220||bx.querySelectorAll('.line').length>=3||bx.querySelectorAll('input,select,button,a').length>=3;if(!big)return;
     const key=(mem.tab||'')+'|'+h.textContent.replace(/[0-9()]+/g,'').trim().slice(0,50),open=!!mem.bxo[key];
     const body=document.createElement('div');body.style.cssText='display:grid;gap:8px';body.hidden=!open;
     while(h.nextSibling)body.appendChild(h.nextSibling);
     const bt=document.createElement('button');bt.type='button';bt.className='row sp';bt.dataset.bx=key;bt.setAttribute('aria-expanded',open);
     bt.style.cssText='background:none;border:0;padding:0;text-align:left;width:100%;cursor:pointer;color:inherit;min-height:44px;font:inherit;justify-content:flex-start;align-items:center;gap:6px';
     const sg=document.createElement('span');sg.setAttribute('aria-hidden','true');sg.textContent=open?'−':'+';sg.style.cssText='font-weight:800;font-size:1.3em;line-height:1;padding:0 4px;min-width:1.2ch;text-align:center;flex:none';
-    bt.appendChild(sg);bt.appendChild(h);bx.insertBefore(bt,bx.firstChild);bx.appendChild(body)})}
+    {const tx=h.textContent.trim(),em=(tx.match(/^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u)||[])[1]||'📌',fm=body.querySelector('.m'),sub=fm?fm.textContent.trim().replace(/\s+/g,' '):'';
+     if(em&&tx.indexOf(em)===0)h.textContent=tx.slice(em.length).trim();bt.classList.add('bxh');const ic=document.createElement('span');ic.className='bxi';ic.textContent=em;const tw=document.createElement('span');tw.className='bxt';tw.appendChild(h);if(sub){const ss=document.createElement('span');ss.className='bxs';ss.textContent=sub.length>80?sub.slice(0,78)+'…':sub;tw.appendChild(ss)}
+     bt.appendChild(ic);bt.appendChild(tw);bt.appendChild(sg);bx.classList.add('bxtile')}bx.insertBefore(bt,bx.firstChild);bx.appendChild(body)})}
 function rtbMove(){try{const top=document.getElementById('rtbtop');if(!top)return;const n=document.querySelector('#v nav.rtb');if(mem.tab==='plan'&&n){top.innerHTML='';top.appendChild(n)}else if(mem.tab!=='plan')top.innerHTML=''}catch(_){}}
 const kmTxt=d=>d<1?Math.round(d*1000)+' m':d.toFixed(1).replace('.',',')+' km';
 function homeV(){
@@ -2119,6 +2121,7 @@ function homeV(){
   const OC=['servico','saude'];let near=[];try{near=S.filter(s=>!!s.real===!!real&&!OC.includes(s.t)).map(s=>({s,d:dist(ref,s),o:PC[nz(s.n)]||0})).sort((a,b)=>a.d-b.d).slice(0,12)}catch(_){}
   const pc=top.map(o=>`<button type="button" class="hpc" data-srgo="${esc(o.x.n)}"><span class="hpt">${o.off>0?'−'+o.off+'%':'Promoção'}</span><span class="hpn">${esc(o.x.n)}</span><span class="hpp">${brl(o.x.p)}${o.x.old?` <s>${brl(o.x.old)}</s>`:''}</span><span class="m">${esc(o.x.s.n)} · a ${kmTxt(o.d)}</span></button>`).join('');
   return `<div class="hm"><div class="hsb"><label class="sr" for="hq">Quanto custa?</label><input id="hq" type="search" enterkeyhint="search" placeholder="Quanto custa? Ex.: arroz, café, leite" autocomplete="off"><button type="button" class="btn acc" data-hbusca="1">Buscar</button></div>
+  <div class="hbl" role="navigation" aria-label="Partes do app">${[['promo','🏷️','Promoções','Ofertas das lojas perto de você','#E8590C'],['stores','🏪','Lojas','Mercados, farmácias e comércios','#2563EB'],['plan','🗺️','Roteiro de economia','Sua lista e o caminho mais barato','#0B7A7A'],['online','🛒','Online','Mercado Livre, Shopee, Amazon…','#7C3AED'],['leilao','🔨','Leilões','Sites oficiais e conferidos','#CA8A04'],['tag','📸','Enviar preço','Etiqueta, encarte ou nota','#16A34A']].map(x=>`<button type="button" data-tab="${x[0]}" style="--c:${x[4]}"><span class="i" aria-hidden="true">${x[1]}</span><b>${x[2]}</b><span class="s">${x[3]}</span></button>`).join('')}</div>
   <div class="hh"><h2>Promoções perto de você</h2><button type="button" class="hlk" data-tab="promo">Ver todas</button></div>
   ${top.length?`<div class="hrow" tabindex="0" aria-label="Promoções, passe para o lado">${pc}</div><p class="m" style="margin:2px 0 0">Passe para o lado para ver a próxima.</p>`:'<div class="box"><span class="m">Ainda não há promoções por perto. Toque em Lojas para ver os comércios.</span></div>'}
   <div class="hh"><h2>Lojas mais perto</h2><button type="button" class="hlk" data-tab="stores">Ver todas</button></div>
@@ -4354,6 +4357,19 @@ details.aqd[open]{padding-bottom:12px}</style>
 <style>#v .bxc{border-left:6px solid var(--bxc)!important;background:color-mix(in srgb,var(--bxc) 9%,var(--card))!important}</style>
 <script>/* cada caixinha com uma cor suave, para separar os assuntos */
 (function(){const PAL=['#0B7A7A','#2563EB','#7C3AED','#E8590C','#16A34A','#DB2777','#0891B2','#CA8A04'];
-function pinta(){try{const v=document.getElementById('v');if(!v)return;let i=0;v.querySelectorAll('.box').forEach(b=>{if(b.parentElement&&b.parentElement.closest('.box,.card,.mdl'))return;const st=b.getAttribute('style')||'';if(/border|background/.test(st)){b.classList.remove('bxc');return}b.style.setProperty('--bxc',PAL[i++%PAL.length]);b.classList.add('bxc')})}catch(_){}}
+function pinta(){try{const v=document.getElementById('v');if(!v)return;let i=0;v.querySelectorAll('.box').forEach(b=>{if(b.parentElement&&b.parentElement.closest('.box,.card,.mdl'))return;const st=b.getAttribute('style')||'';if(/border|background/.test(st)){b.classList.remove('bxc');return}b.style.setProperty('--bxc',PAL[i++%PAL.length]);b.classList.add('bxc')});
+  v.querySelectorAll('details').forEach(d=>{if(d.parentElement&&d.parentElement.closest('.box,.card,.mdl,details'))return;const sm=d.querySelector(':scope>summary');if(!sm||sm.dataset.tl||sm.querySelector('.bxi,input,button'))return;const tx=sm.textContent.replace(/^[+−\-]\s*/,'').trim(),m=tx.match(/^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u);if(!m)return;sm.dataset.tl=1;
+   const ti=tx.slice(m[0].length);sm.innerHTML='<span class="bxi">'+m[1]+'</span><span class="bxt"><b>'+ti.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</b></span>';sm.style.display='flex';sm.style.alignItems='center';sm.style.gap='12px';sm.style.justifyContent='flex-start';sm.style.minHeight='56px';if(!d.style.getPropertyValue('--bxc'))d.style.setProperty('--bxc',PAL[i++%PAL.length])})}catch(_){}}
 const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);pinta();return r};pinta();})();</script>
+<style>
+#v .bxh{display:flex!important;align-items:center;gap:12px;min-height:56px!important}
+#v details>summary .bxi,#v .bxi{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--bxc,#0B7A7A) 18%,#fff)}
+#v .bxt{display:grid;gap:2px;min-width:0;flex:1}
+#v .bxt>b{font-size:16.5px}
+#v .bxs{font-size:13px;color:var(--mut,#5b6470);font-weight:400;line-height:1.3}
+#v .bxh>span[aria-hidden="true"]:last-child{order:3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--bxc,#0B7A7A) 14%,#fff)}
+.hbl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.hbl button{display:grid;gap:4px;justify-items:start;text-align:left;padding:14px;border-radius:18px;border:0;cursor:pointer;font:inherit;color:#13202b;min-height:104px;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:6px solid var(--c)}
+.hbl button .i{font-size:28px;line-height:1}.hbl button b{font-size:16px}.hbl button span.s{font-size:12.5px;color:#4c5663}
+</style>
 </body></html>
