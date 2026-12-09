@@ -2129,6 +2129,7 @@ function homeV(){
   const pc=top.map(o=>`<button type="button" class="hpc" data-srgo="${esc(o.x.n)}"><span class="hpt">${o.off>0?'−'+o.off+'%':'Promoção'}</span><span class="hpn">${esc(o.x.n)}</span><span class="hpp">${brl(o.x.p)}${o.x.old?` <s>${brl(o.x.old)}</s>`:''}</span><span class="m">${esc(o.x.s.n)} · a ${kmTxt(o.d)}</span></button>`).join('');
   return `<div class="hm"><div class="hsb"><label class="sr" for="hq">Quanto custa?</label><input id="hq" type="search" enterkeyhint="search" placeholder="Quanto custa? Ex.: arroz, café, leite" autocomplete="off"><button type="button" class="btn acc" data-hbusca="1">Buscar</button></div>
   <div class="hbl" role="navigation" aria-label="Partes do app">${[['promo','🏷️','Promoções','Ofertas das lojas perto de você','#E8590C'],['stores','🏪','Lojas','Mercados, farmácias e comércios','#2563EB'],['plan','🗺️','Roteiro de economia','Sua lista e o caminho mais barato','#0B7A7A'],['online','🛒','Online','Mercado Livre, Shopee, Amazon…','#7C3AED'],['leilao','🔨','Leilões','Sites oficiais e conferidos','#CA8A04'],['tag','📸','Enviar preço','Etiqueta, encarte ou nota','#16A34A']].map(x=>`<button type="button" data-tab="${x[0]}" style="--c:${x[4]}"><span class="i" aria-hidden="true">${x[1]}</span><b>${x[2]}</b><span class="s">${x[3]}</span></button>`).join('')}</div>
+  ${(()=>{try{return statStrip(L)}catch(_){return ''}})()}
   <div class="hh"><h2>Promoções perto de você</h2><button type="button" class="hlk" data-tab="promo">Ver todas</button></div>
   ${top.length?`<div class="hrow" tabindex="0" aria-label="Promoções, passe para o lado">${pc}</div><p class="m" style="margin:2px 0 0">Passe para o lado para ver a próxima.</p>`:'<div class="box"><span class="m">Ainda não há promoções por perto. Toque em Lojas para ver os comércios.</span></div>'}
   <div class="hh"><h2>Lojas mais perto</h2><button type="button" class="hlk" data-tab="stores">Ver todas</button></div>
@@ -4612,4 +4613,65 @@ setTimeout(async()=>{try{if(!navigator.geolocation)return;let ok=false;try{const
     for(let w=0;w<30&&osmBusy;w++)await new Promise(r=>setTimeout(r,1000));
     const keep=mem.osmMsg;let n=-1;try{n=await osmLoad(1,me)}catch(_){}mem.osmMsg=keep;if(n>=0){C[k]=now;LS.s('ab_osmc',C)}if(n>0){try{toast('📍 '+n+' loja'+(n>1?'s novas':' nova')+' perto de você foram adicionadas ao mapa.')}catch(_){}}try{render()}catch(_){}},()=>{try{osmLoad()}catch(_){}},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}catch(_){}},4000);
 </script>
+<script>
+/* "Você está num comércio?" — detecção ao abrir o app e lugares para dar nome depois */
+(function(){
+const TP=[['mercado','🛒 Mercado'],['farmacia','💊 Farmácia'],['comida','🍔 Lanche/restaurante'],['roupas','👕 Roupas'],['loja','🏬 Loja'],['construcao','🧱 Construção'],['posto','⛽ Posto'],['pet','🐾 Pet']];
+const km=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const cell=p=>(Math.round(p.lat*1000)/1000)+','+(Math.round(p.lng*1000)/1000);
+const PEN=()=>LS.g('ab_lugp',[]),setPEN=L=>{LS.s('ab_lugp',L.slice(-20));try{render()}catch(_){}};
+let AQ=null; // {p, s(store)|null, modo:'pergunta'|'nome', n, t, f, ia, pid}
+function near(p){let b=null,d=1e9;try{S.forEach(x=>{if(!x||!isFinite(x.lat)||!isFinite(x.lng))return;const k=km(p,x);if(k<d){d=k;b=x}})}catch(_){}return d<=0.06?b:null}
+function draw(){let o=document.getElementById('aqov');if(!AQ){if(o)o.remove();return}if(!o){o=document.createElement('div');o.id='aqov';document.body.appendChild(o)}
+  const s=AQ.s,inp='width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:#fff';
+  if(AQ.modo==='nome'){o.innerHTML=`<div class="aqin" role="dialog" aria-label="Dar nome ao comércio"><div class="row sp"><b>📍 Que comércio é este?</b><button class="chip" type="button" data-aqx="1">Fechar</button></div>
+    <label class="btn ghost" style="text-align:center;cursor:pointer">${AQ.ia?'Lendo a placa…':AQ.f?'📷 Tirar outra foto':'📷 Fotografar a fachada (a IA lê o nome)'}<input id="aqfo" type="file" accept="image/*" capture="environment" hidden></label>
+    ${AQ.f?`<img src="${AQ.f}" alt="Foto da fachada" style="width:100%;max-height:160px;object-fit:cover;border-radius:12px">`:''}
+    <input id="aqnm" maxlength="60" placeholder="Nome do comércio" value="${esc(AQ.n||'')}" style="${inp}">
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${TP.map(t=>`<button class="chip" type="button" data-aqt="${t[0]}" aria-pressed="${AQ.t===t[0]}">${t[1]}</button>`).join('')}</div>
+    <button class="btn acc" type="button" data-aqok="1">Salvar no mapa</button><span class="m" style="font-size:12px">${AQ.pid?'Local guardado em '+esc(AQ.quando||'')+'. ':''}A loja fica no app para todos verem e mandarem preços.</span></div>`;return}
+  o.innerHTML=s?`<div class="aqin" role="dialog" aria-label="Você está numa loja"><div class="row sp"><b>📍 Você está no ${esc(s.n)}?</b><button class="chip" type="button" data-aqno="1">Não</button></div>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn acc" type="button" data-aqver="1" style="flex:1">Ver promoções daqui</button><button class="btn ghost" type="button" data-aqpr="1" style="flex:1">Mandar preço</button></div></div>`
+   :`<div class="aqin" role="dialog" aria-label="Você está num comércio"><div class="row sp"><b>📍 Você está num comércio?</b><button class="chip" type="button" data-aqno="1">Não estou</button></div><span class="m">Ainda não temos este lugar no mapa. Ajude a cadastrar, leva 10 segundos.</span>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn acc" type="button" data-aqnome="1" style="flex:1">Sim, dar o nome</button><button class="btn ghost" type="button" data-aqdep="1" style="flex:1">Depois</button></div></div>`}
+function marca(p,v){const M=LS.g('ab_aqm',{}),n=Date.now();Object.keys(M).forEach(k=>{if(n-M[k].t>30*864e5)delete M[k]});M[cell(p)]={t:n,v};LS.s('ab_aqm',M)}
+function visto(p){const m=LS.g('ab_aqm',{})[cell(p)];if(!m)return false;const age=Date.now()-m.t;return m.v==='no'?age<30*864e5:age<864e5}
+window.AQOPEN=function(pid){const it=PEN().find(x=>x.id===pid);if(!it)return;AQ={p:{lat:it.lat,lng:it.lng},s:null,modo:'nome',pid,quando:new Date(it.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};draw()};
+function salvar(){const n=((document.getElementById('aqnm')||{}).value||'').trim().slice(0,60);if(n.length<2)return toast('Escreva o nome do comércio.');const p=AQ.p;
+  let u=findUst(n);if(u){u.lat=p.lat;u.lng=p.lng;if(AQ.t)u.t=AQ.t}else{u={id:'u'+Date.now().toString(36),n,lat:p.lat,lng:p.lng,pr:{},...(AQ.t?{t:AQ.t}:{})};ust.push(u)}
+  try{save();syncUst()}catch(_){}if(AQ.pid)setPEN(PEN().filter(x=>x.id!==AQ.pid));marca(p,'ok');AQ=null;draw();toast('✅ “'+n+'” salvo no mapa. Obrigado por ajudar!');try{render()}catch(_){}}
+async function lerFoto(f){AQ.ia=1;draw();try{const u=await new Promise(ok=>{const r=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k|0;c.height=im.height*k|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(r);ok(c.toDataURL('image/jpeg',.7))};im.src=r});AQ.f=u;draw();
+  const sp=await claude.use('sample'),b=await (await fetch(u)).blob(),r=await sp.json('Foto da fachada de um comércio no Brasil. Leia o nome do comércio na placa e diga o tipo. Responda só JSON: {"nome":"nome escrito na placa ou null","tipo":"mercado|farmacia|comida|loja|roupas|construcao|posto|pet"}. Não invente.',{images:[b],modelTier:'default',cache:false});
+  if(r&&r.nome)AQ.n=String(r.nome).slice(0,60);else toast('Não consegui ler a placa. Digite o nome.');if(r&&TP.some(t=>t[0]===r.tipo))AQ.t=r.tipo}catch(_){toast('A leitura pela IA não está disponível agora. Digite o nome.')}AQ.ia=0;if(AQ)draw()}
+document.addEventListener('change',e=>{const i=e.target;if(i&&i.id==='aqfo'&&i.files&&i.files[0]&&AQ){const n=document.getElementById('aqnm');if(n)AQ.n=n.value;lerFoto(i.files[0]);i.value=''}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aqx],[data-aqno],[data-aqver],[data-aqpr],[data-aqnome],[data-aqdep],[data-aqt],[data-aqok],[data-lugp],[data-lugdel]');if(!b)return;const D=b.dataset;e.preventDefault();e.stopImmediatePropagation();
+  if(D.lugp)return window.AQOPEN(D.lugp);
+  if(D.lugdel){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo';return}return setPEN(PEN().filter(x=>x.id!==D.lugdel))}
+  if(!AQ)return;const p=AQ.p;
+  if(D.aqx){AQ=null;return draw()}
+  if(D.aqno){marca(p,'no');AQ=null;return draw()}
+  if(D.aqver){marca(p,'ok');const s=AQ.s;AQ=null;draw();mem.tab='stores';mem.open=s.id;return render()}
+  if(D.aqpr){marca(p,'ok');const s=AQ.s;AQ=null;draw();mem.tab='tag';mem.envM='tag';mem.tgPlace=s.n;render();setTimeout(()=>{const t=document.getElementById('envbox');if(t)scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-90)})},120);return}
+  if(D.aqnome){AQ.modo='nome';return draw()}
+  if(D.aqdep){const L=PEN();if(!L.some(x=>km(x,p)<0.04))L.push({id:'p'+Date.now().toString(36),lat:p.lat,lng:p.lng,t:Date.now()});setPEN(L);marca(p,'dep');AQ=null;draw();return toast('Guardei este lugar. Dê o nome depois em Mais → Lugares para dar nome.')}
+  if(D.aqt){const n=document.getElementById('aqnm');if(n)AQ.n=n.value;AQ.t=AQ.t===D.aqt?null:D.aqt;return draw()}
+  if(D.aqok)return salvar()},true);
+// ao abrir o app (depois da busca automática de lojas)
+setTimeout(async()=>{try{if(!navigator.geolocation)return;let ok=false;try{ok=(await navigator.permissions.query({name:'geolocation'})).state==='granted'}catch(_){}if(!ok)return;
+  const busy=()=>{const x=document.getElementById('ia-intro');return (x&&!x.hidden&&getComputedStyle(x).display!=='none'&&getComputedStyle(x).visibility!=='hidden')||document.querySelector('.mdl,#hsov,#mapov,#estov')};let tries=0;const vai=()=>{if(busy()){if(++tries<30)setTimeout(vai,10000);return}navigator.geolocation.getCurrentPosition(g=>{if(g.coords.accuracy>100||AQ)return;const p={lat:g.coords.latitude,lng:g.coords.longitude};if(visto(p))return;
+    AQ={p,s:near(p),modo:'pergunta'};draw()},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:120000})};vai()}catch(_){}},14000);
+// "Lugares para dar nome" na aba Mais
+const _mv=maisV;maisV=function(){const h=_mv.apply(this,arguments);try{const L=PEN();if(!L.length)return h;
+  const box=`<div class="hsec">LUGARES PARA DAR NOME (${L.length})</div><div class="box" data-nc="1"><span class="m">Lugares onde você estava e disse “Depois”. Toque para dar o nome e ajudar a encher o mapa.</span>${L.slice().reverse().map(x=>`<div class="line" style="align-items:center"><button type="button" data-lugp="${x.id}" style="all:unset;cursor:pointer;flex:1">📍 <b>${new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b> <span class="m">· toque para dar o nome</span></button><button class="chip" type="button" data-lugdel="${x.id}">Remover</button></div>`).join('')}</div>`;
+  const i=h.lastIndexOf('</div>');return i>0?h.slice(0,i)+box+h.slice(i):h+box}catch(_){return h}};
+})();
+</script>
+<style>#aqov{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9998;display:flex;justify-content:center;padding:0 10px;pointer-events:none}.aqin{pointer-events:auto;width:100%;max-width:560px;max-height:75vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:14px;display:grid;gap:10px;border-left:6px solid #2563EB}.aqin b{font-size:16.5px}</style>
+<script>
+/* Números do app para todos verem */
+function statStrip(L){let lj=0;try{const K=new Set();S.forEach(x=>{if(x&&x.n)K.add(nk(x.n)+'|'+(+x.lat).toFixed(3))});((OSM&&OSM.L)||[]).forEach(x=>{if(x&&x.n)K.add(nk(x.n)+'|'+(+x.lat).toFixed(3))});lj=K.size}catch(_){lj=S.length}const pr=(L||[]).filter(x=>x.p>0&&(!x.ate||new Date(x.ate)>=NOW)).length;let pts=0,prod=new Set();try{Object.values(PHS).forEach(o=>{if(!o||!o.n)return;prod.add(nk(o.n));pts+=(o.h||[]).length})}catch(_){}try{(L||[]).forEach(x=>{if(x.n)prod.add(nk(x.n))})}catch(_){}
+  const f=n=>Number(n).toLocaleString('pt-BR'),it=[['🏪',lj,'lojas no mapa'],['🏷️',pr,'promoções no ar'],['🛒',prod.size,'produtos com preço'],['📈',pts,'preços guardados']].filter(x=>x[1]>0);if(!it.length)return '';
+  return `<button type="button" class="stst" data-hist="1" aria-label="Números do Achei Barato. Toque para ver o histórico de preços"><span class="stt">📊 O Achei Barato hoje</span><span class="stg">${it.map(x=>`<span><b>${x[0]} ${f(x[1])}</b><i>${x[2]}</i></span>`).join('')}</span><span class="stm">Cresce com cada loja, preço e nota que vocês mandam. Toque para ver a cesta básica e o histórico ›</span></button>`}
+</script>
+<style>.stst{display:grid;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0;border-left:6px solid #0F766E;border-radius:18px;padding:12px 14px;margin:12px 0 4px;background:color-mix(in srgb,#0F766E 8%,#fff);box-shadow:0 2px 12px rgba(0,0,0,.06)}.stst .stt{font-weight:800;font-size:15px}.stst .stg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stst .stg span{display:grid;background:#fff;border-radius:12px;padding:8px 10px}.stst .stg b{font-size:18px}.stst .stg i{font-style:normal;font-size:12.5px;color:#5b6470}.stst .stm{font-size:12.5px;color:#0F766E;font-weight:600}</style>
 </body></html>
