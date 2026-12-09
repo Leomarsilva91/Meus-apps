@@ -4421,4 +4421,30 @@ function poe(){try{if(!adm||mem.tab!=='stores')return;const v=document.getElemen
 const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);poe();return r};poe();
 })();
 </script>
+<style>
+.carf{position:relative;margin:6px 0 4px;padding:12px 10px;border-radius:20px;background:color-mix(in srgb,var(--pri,#0B7A7A) 8%,#fff);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.carf .hrow,.carf .hls{scroll-behavior:smooth;scroll-snap-type:x mandatory}
+.carf .hrow>*,.carf .hls>*{scroll-snap-align:start}
+.carb{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.95);box-shadow:0 3px 12px rgba(0,0,0,.18);font-size:24px;font-weight:800;cursor:pointer;z-index:2;color:#0b3d3d}
+.carb.l{left:-4px}.carb.r{right:-4px}.carb:disabled{opacity:.25}
+html.abhome .fblink,html.abhome .stxlink{display:none!important}
+</style>
+<script>
+/* Início: promoções e lojas num quadro com setas; o resto em blocos como os de cima */
+(function(){
+function setas(){document.querySelectorAll('#v .carf').forEach(f=>{const r=f.querySelector('.hrow,.hls'),l=f.querySelector('.carb.l'),d=f.querySelector('.carb.r');if(!r||!l||!d)return;l.disabled=r.scrollLeft<8;d.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-8})}
+function monta(){try{const home=mem.tab==='home';document.documentElement.classList.toggle('abhome',home);if(!home)return;const v=document.getElementById('v');if(!v)return;
+  v.querySelectorAll('.hrow,.hls').forEach(r=>{if(r.parentElement.classList.contains('carf'))return;const f=document.createElement('div');f.className='carf';r.parentNode.insertBefore(f,r);f.appendChild(r);
+    f.insertAdjacentHTML('beforeend','<button type="button" class="carb l" aria-label="Anterior">‹</button><button type="button" class="carb r" aria-label="Próxima">›</button>');r.addEventListener('scroll',()=>setas(),{passive:true})});
+  v.querySelectorAll('.carf+p.m').forEach(p=>{if(/Passe para o lado/.test(p.textContent))p.remove()});
+  const vb=[...document.querySelectorAll('.box')].find(b=>b.querySelector('[data-avtag]')&&!b.closest('.mdl'));
+  if(vb&&!document.querySelector('.hbl2')){const T=[['data-avtag="foto"','📷','Foto da etiqueta','Viu um preço bom? Fotografe','#16A34A'],['data-avtag="man"','✍️','Digitar preço','Mande o preço para todos','#2563EB'],['data-avtag="nf"','🧾','Nota fiscal','Os preços da sua compra','#CA8A04'],['data-fbx="open"','📱','Fale com a equipe','Dificuldade ou sugestão','#DB2777']];
+    if(typeof adm!=='undefined'&&adm)T.push(['data-stx="open"','📊','Painel do administrador','Estatísticas do app','#7C3AED']);
+    const g=document.createElement('div');g.className='hbl hbl2';g.innerHTML=T.map(x=>`<button type="button" ${x[0]} style="--c:${x[4]}"><span class="i" aria-hidden="true">${x[1]}</span><b>${x[2]}</b><span class="s">${x[3]}</span></button>`).join('');
+    const h=document.createElement('div');h.className='hh';h.innerHTML='<h2>Ajude e participe</h2>';vb.parentNode.insertBefore(h,vb);vb.parentNode.insertBefore(g,vb);vb.remove()}
+  setTimeout(setas,60)}catch(_){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.carb');if(!b)return;e.preventDefault();e.stopPropagation();const r=b.parentElement.querySelector('.hrow,.hls');if(r)r.scrollBy({left:(b.classList.contains('l')?-1:1)*Math.max(200,r.clientWidth*.85),behavior:'smooth'});setTimeout(setas,400)},true);
+const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);monta();return r};monta();addEventListener('resize',setas);
+})();
+</script>
 </body></html>
