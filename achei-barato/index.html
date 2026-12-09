@@ -1215,7 +1215,7 @@ function storesV(){
   const tk=(['servico','saude'].includes(mem.stT)||SL.slice(0,30).some(s=>OCULTO.includes(s.t)))?`<a class="box" style="text-decoration:none;color:inherit;margin-bottom:8px" href="https://prumo91.com.br/tasko/?origem=achei" target="_blank" rel="noopener"><b>🧰 Procura um profissional?</b><span class="m">Veja prestadores de serviço, com avaliação e orçamento, no Contratante&Trabalhador.</span></a>`:'';
   const ondeB=mem.ondeQ?`<div class="row" style="gap:6px;margin-bottom:8px"><span class="chip" aria-pressed="true">📍 ${esc(mem.ondeQ)}${mem.stT?' · '+esc(TN[mem.stT]):''}</span><button class="chip" type="button" data-ondex="1">✕ Ver todas</button></div>`:'';
   const nada=mem.stq&&!SL.length?`<div class="box"><span class="m">Nenhuma loja guardada com “${esc(mem.stq)}”.</span><button class="btn acc" type="button" data-stqmap="1">🗺️ Procurar no mapa</button></div>`:'';
-  return stqBox()+(mem.stq?compBox(mem.stq):'')+locBox()+ondeB+chipsT+tk+nada+viewTog()+pager('stores',SL,enc?6:30,enc?(s=>`<div class="card"><span class="tag" style="justify-self:start">${TN[s.t]}</span><b class="t">${esc(s.n)}</b><span class="m">${esc(s.end)}</span><span class="m">${km1(dist(hp(),s))} · ${esc(s.h)}</span>${dlTag(s)}<button class="btn ghost" data-store="${s.id}">Ver ofertas</button></div>`):(s=>`<button type="button" data-store="${s.id}" style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:${3+pzI()}px ${7+pzI()}px;background:var(--card);font-size:${(12.5*PZ[pzI()]).toFixed(1)}px;line-height:1.25"><b>${esc(s.n)}</b><br><span class="m" style="font-size:inherit">${TN[s.t]} · ${km1(dist(hp(),s))}${dlInfo(s)?' · entrega':''}</span></button>`),enc?(h=>`<div class="grid">${h}</div>`):CHW)}
+  return stqBox()+(mem.stq?compBox(mem.stq):'')+locBox()+ondeB+chipsT+tk+nada+viewTog()+pager('stores',SL,enc?6:30,enc?(s=>`<div class="card"><span class="tag" style="justify-self:start">${TN[s.t]}</span><b class="t">${esc(s.n)}</b><span class="m">${esc(s.end)}</span><span class="m">${km1(dist(hp(),s))} · ${esc(s.h)}</span>${dlTag(s)}<button class="btn ghost" data-store="${s.id}">Ver ofertas</button></div>`):(s=>`<button type="button" class="sqst" data-store="${s.id}" style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:${3+pzI()}px ${7+pzI()}px;background:var(--card);font-size:${(12.5*PZ[pzI()]).toFixed(1)}px;line-height:1.25"><span class="sqi" aria-hidden="true">${({mercado:'🛒',farmacia:'💊',comida:'🍔',roupas:'👕',loja:'🏬',construcao:'🧱',posto:'⛽',pet:'🐾',saude:'🩺',servico:'🔧',entidade:'🏛️'})[s.t]||'🏪'}</span><b>${esc(s.n)}</b><br><span class="m" style="font-size:inherit">${TN[s.t]} · ${km1(dist(hp(),s))}${dlInfo(s)?' · entrega':''}</span></button>`),enc?(h=>`<div class="grid">${h}</div>`):CHW)}
 function stPromos(s,soUser){const nn=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim(),k=nn(s.n);return allPromos().filter(x=>(!soUser||x.user)&&x.s&&(x.s.id===s.id||(k&&nn(x.s.n)===k)))}
 function storeV(s){
   const back=`<div style="margin-bottom:12px"><button class="btn ghost" data-store="">‹ Comércios</button></div>`;
@@ -4674,4 +4674,37 @@ function statStrip(L){let lj=0;try{const K=new Set();S.forEach(x=>{if(x&&x.n)K.a
   return `<button type="button" class="stst" data-hist="1" aria-label="Números do Achei Barato. Toque para ver o histórico de preços"><span class="stt">📊 O Achei Barato hoje</span><span class="stg">${it.map(x=>`<span><b>${x[0]} ${f(x[1])}</b><i>${x[2]}</i></span>`).join('')}</span><span class="stm">Cresce com cada loja, preço e nota que vocês mandam. Toque para ver a cesta básica e o histórico ›</span></button>`}
 </script>
 <style>.stst{display:grid;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0;border-left:6px solid #0F766E;border-radius:18px;padding:12px 14px;margin:12px 0 4px;background:color-mix(in srgb,#0F766E 8%,#fff);box-shadow:0 2px 12px rgba(0,0,0,.06)}.stst .stt{font-weight:800;font-size:15px}.stst .stg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stst .stg span{display:grid;background:#fff;border-radius:12px;padding:8px 10px}.stst .stg b{font-size:18px}.stst .stg i{font-style:normal;font-size:12.5px;color:#5b6470}.stst .stm{font-size:12.5px;color:#0F766E;font-weight:600}</style>
+<script>
+/* Quadradinhos: caixas de abrir/fechar lado a lado, em grade de 2 */
+(function(){const isT=el=>el&&el.nodeType===1&&(el.matches('button.ccent')||el.matches('.box.bxtile')||(el.matches('details.box')&&!!el.querySelector(':scope>summary .bxi')));
+function grade(){const v=document.getElementById('v');if(!v||mem.tab==='home')return;
+  const PS=new Set([v]);v.querySelectorAll('button.ccent,.box.bxtile,details.box').forEach(t=>{const pp=t.parentElement;if(pp&&!pp.classList.contains('tgrid')&&!pp.closest('.tgrid,.mdl,.aqin,.hsin'))PS.add(pp)});const runs=[];PS.forEach(par=>{let cur=null;[...par.children].forEach(c=>{if(c.classList.contains('tgrid'))return(cur=null);const pos=getComputedStyle(c).position;if(pos==='fixed'||pos==='sticky'||c.id==='navsub'||c.id==='navbar'){return}if(isT(c)){if(!cur){cur=[];runs.push(cur)}cur.push(c)}else cur=null})});
+  runs.forEach(r=>{const g=document.createElement('div');g.className='tgrid';r[0].before(g);r.forEach(x=>g.appendChild(x))});
+  v.querySelectorAll('button.sqst').forEach(b=>{const p=b.parentElement;if(p&&!p.classList.contains('sqg'))p.classList.add('sqg')})}
+const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{grade()}catch(_){}return r};try{grade()}catch(_){}})();
+</script>
+<style>
+#v .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#v .tgrid>*{margin:0!important;min-width:0}
+#v .tgrid>.bxtile:has(>.bxh[aria-expanded="true"]),#v .tgrid>details[open]{grid-column:1/-1}
+/* quadradinho fechado */
+#v .tgrid>.bxtile:not(:has(>.bxh[aria-expanded="true"])),#v .tgrid>details:not([open]),#v .tgrid>button.ccent{padding:12px!important;min-height:118px;position:relative}
+#v .tgrid>.bxtile:not(:has(>.bxh[aria-expanded="true"]))>.bxh,#v .tgrid>details:not([open])>summary{display:grid!important;grid-template-columns:1fr;justify-items:start;align-content:start;gap:6px;min-height:0}
+#v .tgrid>button.ccent{display:grid!important;grid-template-columns:1fr;justify-items:start;align-content:start;gap:6px}
+#v .tgrid .bxi,#v .tgrid>button.ccent>.i{width:40px!important;height:40px!important;font-size:22px!important;order:0}
+#v .tgrid>.bxtile:not(:has(>.bxh[aria-expanded="true"]))>.bxh>span:last-child,#v .tgrid>button.ccent>span:last-child{position:absolute;top:10px;right:10px;width:30px!important;height:30px!important;font-size:17px!important}
+#v .tgrid>details>summary::before{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.06);font-size:17px}#v .tgrid>details[open]>summary::before{position:static;width:auto;height:auto;background:none}
+#v .tgrid .bxt,#v .tgrid>button.ccent>.t{width:100%}
+#v .tgrid .bxt b,#v .tgrid>button.ccent>.t b,#v .tgrid>details:not([open]) .bxt{font-size:15px!important;line-height:1.2;display:block}
+#v .tgrid .bxs,#v .tgrid>button.ccent>.t>span{font-size:12px!important;line-height:1.3!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+#v .tgrid>button.ccent>.t>br{display:none}
+/* lojas em quadradinhos de 3 */
+#v .sqg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#v .sqg>button.sqst{display:grid!important;align-content:start;gap:3px;min-height:92px;margin:0!important;border-radius:14px!important;padding:8px!important}
+#v .sqg>button.sqst>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.2}
+#v .sqg>button.sqst>br{display:none}
+#v .sqg>button.sqst>.m{font-size:11.5px!important;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#v .sqg>button.sqst>.sqi{font-size:20px;line-height:1}
+@media(min-width:620px){#v .tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}#v .sqg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
 </body></html>
