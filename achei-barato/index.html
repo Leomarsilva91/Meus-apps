@@ -1500,8 +1500,7 @@ async function multiGo(){mRead();const err=t=>{mem.muErr=t;const e=document.getE
   attach(loja,ok);mem.multi=null;mem.muErr='';boom(null,null,1);toast(ok.length+' promoç'+(ok.length>1?'ões publicadas':'ão publicada')+' em '+loja+'.');render()}
 function tagV(){
   const t=mem.tag,pl=mem.tgPlace||'';
-  return `<div style="display:grid;gap:12px">${hereBox()}${repBox()}${nfBox()}<div class="box"><b>Achou um preço bom? Compartilhe</b><span class="m">Fotografe a etiqueta ou a placa de preço. A IA lê o produto e o valor, você confere e envia para outras pessoas verem.</span></div>
-  <div class="box"><label for="tl">Onde você viu?<input id="tl" list="tls" value="${esc(pl)}" placeholder="Nome do mercado ou loja" autocomplete="off"></label><datalist id="tls">${S.map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist>
+  return `<div style="display:grid;gap:12px">${hereBox()}${repBox()}${nfBox()}<div class="box" data-nc="1"><b>💲 Achou um preço bom? Compartilhe</b><span class="m">Fotografe a etiqueta ou a placa de preço. A IA lê o produto e o valor, você confere e envia para outras pessoas verem.</span><label for="tl">Onde você viu?<input id="tl" list="tls" value="${esc(pl)}" placeholder="Nome do mercado ou loja" autocomplete="off"></label><datalist id="tls">${S.map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist>
   <div class="row">${pick('tfc','Tirar foto da etiqueta',1)}${pick('tf','Foto da galeria')}</div>${TAGF?`<span class="m">Foto escolhida: ${esc(TAGF.name||'foto')}</span>`:''}
   <button class="btn acc" data-tgread="1" type="button">Ler a foto</button>
   ${t?'':'<button class="btn ghost" data-tgman="1" type="button">✍️ Digitar o preço sem foto</button>'}
