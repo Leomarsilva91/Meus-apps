@@ -2985,8 +2985,13 @@ const lk=document.getElementById('fblk');if(lk)lk.innerHTML=fbLink();
 <script>
 /* ---- Divulgação paga: pacotes, pedido, pagamento simulado, aprovação e faixa "Patrocinado" ---- */
 (()=>{
-const AK={sem:{n:'Destaque da semana',d:7,p:29.9,t:'Faixa “Patrocinado” na aba Promoções.'},quin:{n:'Vitrine da quinzena',d:15,p:59.9,t:'Promoções + Comunidade.'},mes:{n:'Mês completo',d:30,p:99.9,t:'Promoções + Comunidade, com prioridade na rotação.'}};
-const KS=['sem','quin','mes'],TX={...(typeof TN!=='undefined'?TN:{}),servico:'Serviços',outro:'Outro'};
+const AK={promo:{n:'Promoção patrocinada',d:7,p:9.9,t:'Nos destaques que giram no topo de Promoções e na lista (1 a cada 6), com a marca Patrocinado.',pl:['faixa']},
+  loja7:{n:'Loja em destaque · semana',d:7,p:19.9,t:'Sua loja aparece mais no carrossel “Lojas perto” e no topo da aba Lojas, para quem está a até 10 km.',pl:['loja']},
+  loja30:{n:'Loja em destaque · mês',d:30,p:49.9,t:'O mesmo destaque da loja, por 30 dias.',pl:['loja']},
+  enc:{n:'Encarte da semana',d:7,p:24.9,t:'A foto do seu encarte em destaque na tela inicial de quem está perto.',pl:['enc']},
+  pac:{n:'Pacote do mês',d:30,p:79.9,t:'Tudo junto por 30 dias: loja em destaque, promoção patrocinada e encarte.',pl:['loja','faixa','enc']},
+  sem:{n:'Destaque da semana',d:7,p:29.9,t:'Faixa “Patrocinado” na aba Promoções.',pl:['faixa'],old:1},quin:{n:'Vitrine da quinzena',d:15,p:59.9,t:'Promoções + Comunidade.',pl:['faixa'],old:1},mes:{n:'Mês completo',d:30,p:99.9,t:'Promoções + Comunidade, com prioridade na rotação.',pl:['faixa'],old:1}};
+const KS=['promo','loja7','loja30','enc','pac'],plOf=a=>(AK[a&&a.k]||{pl:['faixa']}).pl,TX={...(typeof TN!=='undefined'?TN:{}),servico:'Serviços',outro:'Outro'};
 let CFG={on:true,p:{}},ADS=[],ADQM=[],ADQ=[],MYV={},ADVALL=[],LQ=LS.g('ab_adq',[]),LA=LS.g('ab_ads',[]),SEEN=new Set(),vt=null,started=0,advAll=0;
 const adsOn=()=>CFG.on!==false;
 const price=k=>CFG.p&&CFG.p[k]>0?CFG.p[k]:AK[k].p;
@@ -2995,7 +3000,8 @@ const addDs=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);ret
 const fdl=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
 const mineL=()=>DB?ADQM:LQ;
 const allQ=()=>DB?ADQ:[{uid:'local',items:LQ}];
-const actAds=()=>{const t=stamp(),L=(DB?ADS:LA).filter(a=>a&&a.ad&&a.from<=t&&t<=a.to);const h=String(t)+Math.floor(Date.now()/36e5);return L.map(a=>({a,o:(a.k==='mes'?0:1)+hs(h+a.id)})).sort((x,y)=>x.o-y.o).map(x=>x.a)};
+const actAll=()=>{const t=stamp();return (DB?ADS:LA).filter(a=>a&&a.ad&&a.from<=t&&t<=a.to)};
+const actAds=()=>{const t=stamp(),L=actAll().filter(a=>plOf(a).includes('faixa'));const h=String(t)+Math.floor(Date.now()/36e5);return L.map(a=>({a,o:(a.k==='mes'||a.k==='pac'?0:1)+hs(h+a.id)})).sort((x,y)=>x.o-y.o).map(x=>x.a)};
 const stOf=i=>i.st==='No ar'&&i.to&&i.to<stamp()?'Encerrada':i.st;
 const sums=()=>{const m={};ADVALL.forEach(d=>{const o=d.m||{};Object.keys(o).forEach(id=>{const x=m[id]=m[id]||{v:0,c:0};x.v+=o[id].v||0;x.c+=o[id].c||0})});Object.keys(MYV).forEach(id=>{if(!ADVALL.length){const x=m[id]=m[id]||{v:0,c:0};x.v+=MYV[id].v||0;x.c+=MYV[id].c||0}});return m};
 const waNum=s=>{let d=String(s||'').replace(/\D/g,'');if(d.length<10||d.length>13)return '';if(d.length<=11)d='55'+d;return d};
@@ -3039,7 +3045,7 @@ async function saveMine(items){items=items.slice(-30);if(DB&&UID)await DB.doc('a
 async function submitOrder(){const A=ST(mem),k=A.k,d=A.dr;if(mineL().filter(i=>i.st==='Em análise').length>=3){A.err='Você já tem 3 pedidos em análise. Espere a aprovação ou cancele um.';A.s='form';toast(A.err);render();return}const it={id:'a'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),k,days:AK[k].d,price:price(k),t:stamp(),st:'Em análise',ad:{loja:d.loja,tp:d.tp,tt:d.tt,tx:d.tx,bairro:d.bairro||'',wa:d.wa||'',ln:d.ln||'',xa:Array.isArray(d.xa)?d.xa:[],...(IMGOK(d.img)?{img:d.img}:{})}};
   try{await saveMine([...mineL(),it]);A.s='';A.k='';A.dr={};A.err='';toast('Pedido enviado para análise (pagamento simulado).');render()}catch(_){A.err='Não consegui enviar agora. Tente de novo.';toast(A.err)}}
 function readDraft(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};return{loja:g('dv_loja'),tp:g('dv_tp')||'mercado',tt:g('dv_tt'),tx:g('dv_tx'),bairro:g('dv_bairro'),wa:g('dv_wa'),tel:g('dv_tel').replace(/\D/g,'').slice(0,13),ln:g('dv_ln'),xa:window.XADS?XADS.read():[],img:(mem.ad&&mem.ad.dr&&mem.ad.dr.img)||''}}
-function validate(d){if(d.loja.length<3)return 'Informe o nome do comércio.';if(d.tt.length<4)return 'Informe o título.';if(d.tx.length<10)return 'O texto precisa ter pelo menos 10 letras.';if(d.bairro.length<2)return 'Informe o bairro ou a cidade.';if(d.wa&&!waNum(d.wa))return 'WhatsApp inválido. Use DDD e número.';if(d.ln&&!/^https:\/\/[^\s]{4,}$/i.test(d.ln))return 'O link precisa começar com https://';if(!d.wa&&!d.ln&&String(d.tel||'').length<8)return 'Informe pelo menos um contato: WhatsApp, telefone ou link.';if(/(cpf|senha|cart[aã]o)/i.test(d.tx))return 'Não coloque dados pessoais ou sensíveis no anúncio.';return ''}
+function validate(d){if(d.loja.length<3)return 'Informe o nome do comércio.';try{const A=ST(mem),P=AK[A.k];if(P&&P.pl.includes('enc')&&!IMGOK((A.dr||{}).img))return 'Para o encarte da semana, escolha a foto do encarte.'}catch(_){}if(d.tt.length<4)return 'Informe o título.';if(d.tx.length<10)return 'O texto precisa ter pelo menos 10 letras.';if(d.bairro.length<2)return 'Informe o bairro ou a cidade.';if(d.wa&&!waNum(d.wa))return 'WhatsApp inválido. Use DDD e número.';if(d.ln&&!/^https:\/\/[^\s]{4,}$/i.test(d.ln))return 'O link precisa começar com https://';if(!d.wa&&!d.ln&&String(d.tel||'').length<8)return 'Informe pelo menos um contato: WhatsApp, telefone ou link.';if(/(cpf|senha|cart[aã]o)/i.test(d.tx))return 'Não coloque dados pessoais ou sensíveis no anúncio.';return ''}
 document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('#dvf'))return;const A=ST(mem);A.dr=readDraft();const p=document.getElementById('dvprev');if(p)p.innerHTML=adCard(A.dr,{pv:1})});
 document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='dv_img')return;const f=e.target.files&&e.target.files[0];if(!f)return;const A=ST(mem);A.dr=readDraft();A.ierr='';
   if(!/^image\//.test(f.type)||f.size>15e6){A.ierr='Escolha uma imagem de até 15 MB.';render();return}
@@ -3055,15 +3061,15 @@ document.addEventListener('click',async e=>{
   if(D.adact==='cancel'){const L=mineL().map(i=>i.id===D.id&&i.st==='Em análise'?{...i,st:'Cancelada',why:'Cancelado por você. Valor devolvido (simulado).',ad:noImg(i.ad)}:i);try{await saveMine(L);toast('Pedido cancelado.');render()}catch(_){toast('Não consegui cancelar agora.')}return}
   if(D.adtg){CFG={...CFG,on:!adsOn()};try{if(DB)await DB.doc('config/ads').set({on:CFG.on,p:CFG.p||{}});else LS.s('ab_adcfg',CFG)}catch(_){toast('Não consegui salvar.')}render();return}
   if(D.aga){const [act,uid,id]=D.aga.split('|'),why=(document.getElementById('dvw_'+id)||{value:''}).value.trim();
-    if(act!=='ok'&&why.length<4){toast('Escreva o motivo (pelo menos 4 letras).');return}
-    try{await admDo(act,uid,id,why);toast(act==='ok'?'Anúncio aprovado e no ar.':act==='no'?'Pedido recusado (valor devolvido, simulado).':'Anúncio retirado.');render()}catch(_){toast('Não consegui salvar agora.')}}
+    if(act!=='ok'&&act!=='free'&&why.length<4){toast('Escreva o motivo (pelo menos 4 letras).');return}
+    try{await admDo(act,uid,id,why);toast(act==='free'?'🎁 Aprovado grátis por 30 dias (degustação).':act==='ok'?'Anúncio aprovado e no ar.':act==='no'?'Pedido recusado (valor devolvido, simulado).':'Anúncio retirado.');render()}catch(_){toast('Não consegui salvar agora.')}}
 },true);
 document.addEventListener('submit',async e=>{if(e.target.id!=='dvpf')return;e.preventDefault();const p={};for(const k of KS){const v=Number(String((document.getElementById('dvp_'+k)||{}).value||'').replace(/\./g,'').replace(',','.'));if(!(v>0&&v<100000))return toast('Informe um valor válido para cada pacote.');p[k]=Math.round(v*100)/100}
   CFG={...CFG,p};try{if(DB)await DB.doc('config/ads').set({on:adsOn(),p});else LS.s('ab_adcfg',CFG);toast('Preços salvos.');render()}catch(_){toast('Não consegui salvar.')}});
 /* ---------- administrador ---------- */
 async function admDo(act,uid,id,why){
   const g=allQ().find(x=>x.uid===uid),it=g&&g.items.find(i=>i.id===id);if(!it)throw 0;let n;
-  if(act==='ok'){const from=stamp(),to=addDs(from,it.days-1);n={...it,st:'No ar',from,to,why:''};const ad={id,uid,k:it.k,from,to,ad:it.ad};
+  if(act==='ok'||act==='free'){const fr=act==='free',days=fr?Math.max(30,it.days):it.days,from=stamp(),to=addDs(from,days-1);n={...it,st:'No ar',from,to,why:'',...(fr?{price:0,free:1,days}:{})};const ad={id,uid,k:it.k,from,to,ad:it.ad};
     if(DB){await DB.doc('ads/'+id).set(ad)}else{LA=[...LA.filter(x=>x.id!==id),ad]}}
   else{n={...it,st:act==='no'?'Recusada':'Retirada',why:why+' Valor devolvido (simulado).',ad:noImg(it.ad)};if(DB){try{await DB.doc('ads/'+id).delete()}catch(_){}}else LA=LA.filter(x=>x.id!==id)}
   const items=g.items.map(i=>i.id===id?n:i);
@@ -3077,7 +3083,7 @@ function adsAdmin(){
   return `<div class="box" data-nc="1"><b>Venda de divulgação: ${adsOn()?'ligada':'desligada'}</b><span class="m">Desligada, a área “Divulgue seu comércio” some para os comerciantes e a faixa de anúncios deixa de aparecer. Os pedidos continuam guardados.</span><div class="row"><button type="button" class="chip" data-adtg="1" aria-pressed="${adsOn()}">${adsOn()?'Desligar venda':'Ligar venda'}</button></div></div>
 <form class="f box" id="dvpf" novalidate data-nc="1"><b>Preços dos pacotes (R$)</b>${KS.map(k=>`<label for="dvp_${k}">${esc(AK[k].n)} · ${AK[k].d} dias<input id="dvp_${k}" inputmode="decimal" value="${String(price(k).toFixed(2)).replace('.',',')}"></label>`).join('')}<button class="btn" type="submit">Salvar preços</button></form>
 <div class="box" data-nc="1"><b>Resumo (simulado)</b><div class="line"><span>Pedidos em análise</span><b>${pend.length}</b></div><div class="line"><span>No ar agora</span><b>${on.length}</b></div><div class="line"><span>Valor dos pedidos aprovados</span><b>${brl(paid)}</b></div></div>
-${dtl('dvpd','Pedidos em análise ('+pend.length+')',pend.length?pend.map(i=>actRow(i,[['ok','Aprovar e publicar'],['no','Recusar']])).join(''):'<span class="m">Nenhum pedido em análise.</span>',pend.length>0)}
+${dtl('dvpd','Pedidos em análise ('+pend.length+')',pend.length?pend.map(i=>actRow(i,[['ok','Aprovar e publicar'],['free','🎁 Aprovar grátis 30 dias (degustação)'],['no','Recusar']])).join(''):'<span class="m">Nenhum pedido em análise.</span>',pend.length>0)}
 ${dtl('dvon','No ar agora ('+on.length+')',on.length?on.map(i=>actRow(i,[['rm','Retirar do ar']])).join(''):'<span class="m">Nenhum anúncio no ar.</span>')}
 ${dtl('dvhs','Histórico ('+old.length+')',old.length?old.map(i=>actRow(i,null)).join(''):'<span class="m">Sem histórico ainda.</span>')}`}
 /* ---------- vitrine ---------- */
@@ -3113,7 +3119,7 @@ let tries=0;const iv=setInterval(()=>{if(started)return;if(typeof HASCL==='undef
     if(UID){DB.doc('adq/'+UID).onSnapshot(d=>{ADQM=d.exists&&Array.isArray(d.data().items)?d.data().items:[];rs()},()=>{});
       DB.doc('adv/'+UID).onSnapshot(d=>{if(d.exists&&d.data().m&&typeof d.data().m==='object'){const m=d.data().m;Object.keys(m).forEach(id=>{const x=MYV[id]=MYV[id]||{v:0,c:0};x.v=Math.max(x.v,m[id].v||0);x.c=Math.max(x.c,m[id].c||0)})}},()=>{})}
     if(adm)DB.collection('adq').onSnapshot(sn=>{ADQ=sn.docs.map(d=>({uid:d.id,items:Array.isArray(d.data().items)?d.data().items:[]}));rs()},()=>{})}catch(_){}},500);
-window.AB_ADS={xs:()=>(DB?ADS:LA).filter(a=>a&&a.ad&&a.to>=stamp()).map(a=>({sid:a.id,tt:a.ad.tt,loja:a.ad.loja,cid:a.ad.bairro,tx:a.ad.tx,wa:a.ad.wa,tel:a.ad.tel||'',ln:a.ad.ln,from:a.from,to:a.to,xa:a.ad.xa})),adm:()=>!!(DB&&adm),act:()=>{try{return adsOn()?actAds():[]}catch(_){return[]}},card:a=>adCard(a.ad,{id:a.id})};
+window.AB_ADS={kind:(pl)=>{try{return adsOn()?actAll().filter(a=>plOf(a).includes(pl)):[]}catch(_){return []}},bump:(id,w)=>{try{bump(id,w)}catch(_){}},xs:()=>(DB?ADS:LA).filter(a=>a&&a.ad&&a.to>=stamp()).map(a=>({sid:a.id,tt:a.ad.tt,loja:a.ad.loja,cid:a.ad.bairro,tx:a.ad.tx,wa:a.ad.wa,tel:a.ad.tel||'',ln:a.ad.ln,from:a.from,to:a.to,xa:a.ad.xa})),adm:()=>!!(DB&&adm),act:()=>{try{return adsOn()?actAds():[]}catch(_){return[]}},card:a=>adCard(a.ad,{id:a.id})};
 })();
 </script>
 <style>
@@ -4676,7 +4682,7 @@ function nmCard(o){return `<button type="button" data-lfgo="${esc(o.s.id)}"><b>$
 function nearMini(){try{const ref=hp(),OC=['servico','saude'],PC={};try{allPromos().forEach(x=>{if(x.s){const k=nz(x.s.n);PC[k]=(PC[k]||0)+1}})}catch(_){}NMA=S.filter(x=>x&&x.n&&!!x.real===!!real&&!OC.includes(x.t)&&isFinite(x.lat)).map(x=>({s:x,d:dist(ref,x),o:PC[nz(x.n)]||0})).sort((a,b)=>a.d-b.d)}catch(_){NMA=[]}
   if(!NMA.length)return '';const np=Math.ceil(NMA.length/6);if(NMP>=np)NMP=0;const L=NMA.slice(NMP*6,NMP*6+6);
   return `<div class="nmini"><div class="nmh"><b>🏪 Lojas perto</b><button type="button" class="hlk" data-tab="stores">Ver todas ›</button></div><div class="nmr" aria-label="Lojas perto de você">${L.map(nmCard).join('')}</div>${np>1?`<div class="nmd"><span>${(NMP*6+1).toLocaleString('pt-BR')}–${Math.min(NMA.length,NMP*6+6).toLocaleString('pt-BR')} de ${NMA.length.toLocaleString('pt-BR')} · da mais perto para a mais longe</span></div>`:''}</div>`}
-setInterval(()=>{const r=document.querySelector('#v .nmr');if(!r||document.hidden||NMA.length<=6||Date.now()-(r._t||0)<8000)return;const np=Math.ceil(NMA.length/6);NMP=(NMP+1)%np;r.classList.add('fade');setTimeout(()=>{r.innerHTML=NMA.slice(NMP*6,NMP*6+6).map(nmCard).join('');const d=r.parentElement.querySelector('.nmd span');if(d)d.textContent=(NMP*6+1).toLocaleString('pt-BR')+'–'+Math.min(NMA.length,NMP*6+6).toLocaleString('pt-BR')+' de '+NMA.length.toLocaleString('pt-BR')+' · da mais perto para a mais longe';r.classList.remove('fade')},250)},5000);
+setInterval(()=>{const r=document.querySelector('#v .nmr');if(!r||document.hidden||NMA.length<=6||Date.now()-(r._t||0)<8000)return;const np=Math.ceil(NMA.length/6);NMP=(NMP+1)%np;r.classList.add('fade');setTimeout(()=>{r.innerHTML=window.nmPageH?nmPageH():NMA.slice(NMP*6,NMP*6+6).map(nmCard).join('');const d=r.parentElement.querySelector('.nmd span');if(d)d.textContent=(NMP*6+1).toLocaleString('pt-BR')+'–'+Math.min(NMA.length,NMP*6+6).toLocaleString('pt-BR')+' de '+NMA.length.toLocaleString('pt-BR')+' · da mais perto para a mais longe';r.classList.remove('fade')},250)},5000);
 document.addEventListener('touchstart',e=>{const r=e.target.closest&&e.target.closest('.nmr');if(r)r._t=Date.now()},{passive:true});
 </script>
 <style>.stst{display:grid;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0;border-left:6px solid #0F766E;border-radius:18px;padding:12px 14px;margin:12px 0 4px;background:color-mix(in srgb,#0F766E 8%,#fff);box-shadow:0 2px 12px rgba(0,0,0,.06)}.stst .stt{font-weight:800;font-size:15px}.stst .stg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stst .stg span{display:grid;background:#fff;border-radius:12px;padding:8px 10px}.stst .stg b{font-size:18px}.stst .stg i{font-style:normal;font-size:12.5px;color:#5b6470}.stst .stm{font-size:12.5px;color:#0F766E;font-weight:600}</style>
@@ -4737,4 +4743,32 @@ function hsVar(){const A=hsAll(),STOP=/^(kit|cx|caixa|pct|pacote|com|de|o|a|leve
 #v .chips{scrollbar-width:none}#v .chips::-webkit-scrollbar{display:none}#v .chips .chip{min-height:34px;padding:4px 11px;font-size:13.5px}
 @media(min-width:620px){#v .tgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 </style>
+<script>
+/* Destaques pagos: loja em destaque e encarte da semana */
+function adLojas(){try{if(!window.AB_ADS)return [];const ref=hp(),out=[],seen=new Set();AB_ADS.kind('loja').forEach(a=>{const n=nk((a.ad||{}).loja||'');if(!n||seen.has(n))return;const st=S.find(x=>x&&nk(x.n)===n&&isFinite(x.lat));if(!st)return;const d=dist(ref,st);if(d>10)return;seen.add(n);out.push({a,s:st,d})});
+  const h=Math.floor(Date.now()/36e5);return out.sort((x,y)=>((hs(h+x.a.id)%97)-(hs(h+y.a.id)%97)))}catch(_){return []}}
+function adCardLoja(o){try{AB_ADS.bump(o.a.id,'v')}catch(_){}return `<button type="button" class="adlj" data-lfgo="${esc(o.s.id)}" data-adlc="${esc(o.a.id)}"><span class="tag warn">Patrocinado</span><b>${esc(o.s.n)}</b><span>${kmTxt(o.d)}${(o.a.ad||{}).tt?' · '+esc(o.a.ad.tt):''}</span></button>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adlc]');if(b)try{AB_ADS.bump(b.dataset.adlc,'c')}catch(_){}},true);
+{const _nm=nearMini;nearMini=function(){const h=_nm.apply(this,arguments);try{const F=adLojas();if(!F.length||!h)return h;const o=F[NMP%F.length];const k=h.indexOf('<div class="nmr" aria-label="Lojas perto de você">');const e=h.indexOf('</div>',k);let mid=h.slice(k,e);const li=mid.lastIndexOf('<button');if(NMA.length>=6&&li>0)mid=mid.slice(0,li);return h.slice(0,k)+mid.replace('<div class="nmr" aria-label="Lojas perto de você">','<div class="nmr" aria-label="Lojas perto de você">'+adCardLoja(o).replace('class="adlj"','class="adlj nmad"'))+h.slice(e)}catch(_){return h}}}
+window.nmPageH=()=>{let L=NMA.slice(NMP*6,NMP*6+6);let h='';try{const F=adLojas();if(F.length){const o=F[NMP%F.length];h=adCardLoja(o).replace('class="adlj"','class="adlj nmad"');if(L.length>=6)L=L.slice(0,5)}}catch(_){}return h+L.map(nmCard).join('')};
+function encHome(){try{if(!window.AB_ADS)return '';const L=AB_ADS.kind('enc').filter(a=>a.ad&&a.ad.img);if(!L.length)return '';const a=L[Math.floor(Date.now()/36e5)%L.length];AB_ADS.bump(a.id,'v');const st=S.find(x=>x&&nk(x.n)===nk(a.ad.loja||''));
+  return `<div class="encw"><div class="nmh"><b>📰 Encarte da semana</b><span class="tag warn">Patrocinado</span></div><button type="button" class="encb" ${st?`data-lfgo="${esc(st.id)}"`:''} data-adlc="${esc(a.id)}" data-encimg="${esc(a.id)}"><img src="${a.ad.img}" alt="Encarte de ${esc(a.ad.loja)}"><span><b>${esc(a.ad.loja)}</b>${a.ad.tt?' · '+esc(a.ad.tt):''}${st?' · '+kmTxt(dist(hp(),st)):''} ›</span></button></div>`}catch(_){return ''}}
+{const _hv=homeV;homeV=function(){const h=_hv.apply(this,arguments);try{const e=encHome();if(!e)return h;return h.replace('<div class="hbl" role="navigation"',e+'<div class="hbl" role="navigation"')}catch(_){return h}}}
+{const _sv=storesV;storesV=function(){const h=_sv.apply(this,arguments);try{if(mem.open)return h;const F=adLojas().slice(0,3);if(!F.length)return h;const box=`<div class="adtop"><b>⭐ Em destaque perto de você</b><div class="adtg">${F.map(adCardLoja).join('')}</div></div>`;const i=h.indexOf('<div class="chips"');return i>0?h.slice(0,i)+box+h.slice(i):box+h}catch(_){return h}}}
+</script>
+<style>.adlj{display:grid;gap:2px;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1.5px solid #E8B10088;background:#FFF8E1;border-radius:12px;padding:7px 9px;min-width:0}.adlj .tag{justify-self:start;font-size:10px;padding:1px 6px}.adlj b{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.adlj span:last-child{font-size:11px;color:#5b6470;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.adtop{display:grid;gap:6px;margin:8px 0}.adtop>b{font-size:14px}.adtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.encw{margin:4px 0 10px}.encb{display:grid;gap:6px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1.5px solid #E8B10088;background:#FFF8E1;border-radius:14px;padding:8px}.encb img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:block}.encb span{font-size:13px}</style>
+<script>
+/* Lojas: categorias viram um botão "▾" na mesma linha de Resumido/Completo */
+(function(){function junta(){const v=document.getElementById('v');if(!v)return;const ch=[...v.querySelectorAll('.chips')].find(c=>c.querySelector('[data-stt]'));const ns=document.querySelector('#navsub .nb-sub');if(!ch||!ns||ns.querySelector('.segb'))return;
+  const at=ch.querySelector('[data-stt][aria-pressed="true"]')||ch.querySelector('[data-stt]');ch.hidden=true;
+  const b=document.createElement('button');b.type='button';b.className='segb';b.setAttribute('aria-expanded','false');b.innerHTML=`<span>${at?at.textContent.trim():'Tudo'}</span> <span aria-hidden="true">▾</span>`;ns.appendChild(b);
+  const pop=document.createElement('div');pop.className='segpop';pop.hidden=true;pop.setAttribute('role','menu');pop.innerHTML=[...ch.querySelectorAll('[data-stt]')].map(x=>x.outerHTML.replace('style="flex:none"','')).join('');ns.parentElement.appendChild(pop);
+  b.addEventListener('click',()=>{pop.hidden=!pop.hidden;b.setAttribute('aria-expanded',String(!pop.hidden))});
+  pop.addEventListener('click',()=>{pop.hidden=true})}
+const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{junta()}catch(_){}return r};try{junta()}catch(_){}
+document.addEventListener('click',e=>{const p=document.querySelector('.segpop');if(p&&!p.hidden&&!e.target.closest('.segpop,.segb'))p.hidden=true});})();
+</script>
+<style>#navsub .segb{min-height:32px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:999px;background:#fff;color:inherit;cursor:pointer;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}#navsub{position:relative}.segpop{position:absolute;left:50%;transform:translateX(-50%);top:100%;z-index:60;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(92vw,420px)}.segpop[hidden]{display:none}.segpop .chip{justify-content:flex-start}</style>
 </body></html>
