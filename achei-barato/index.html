@@ -4438,7 +4438,7 @@ html.abhome .fblink,html.abhome .stxlink{display:none!important}
 /* Início: promoções e lojas num quadro com setas; o resto em blocos como os de cima */
 (function(){
 function setas(){document.querySelectorAll('#v .carf').forEach(f=>{const r=f.querySelector('.hrow,.hls'),l=f.querySelector('.carb.l'),d=f.querySelector('.carb.r');if(!r||!l||!d)return;l.disabled=r.scrollLeft<8;d.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-8})}
-function monta(){try{const home=mem.tab==='home';document.documentElement.classList.toggle('abhome',home);document.documentElement.classList.toggle('abmais',mem.tab==='mais');if(!home)return;const v=document.getElementById('v');if(!v)return;
+function monta(){try{const home=mem.tab==='home';document.documentElement.classList.toggle('abhome',home);document.documentElement.classList.toggle('abmais',mem.tab==='mais');document.documentElement.classList.toggle('abgrid',!!document.querySelector('.hbl2'));{const g=document.querySelector('.hbl2');if(g&&typeof adm!=='undefined'&&adm&&!g.querySelector('[data-stx]'))g.insertAdjacentHTML('beforeend','<button type="button" data-stx="open" style="--c:#7C3AED"><span class="i" aria-hidden="true">📊</span><b>Painel do administrador</b><span class="s">Estatísticas do app</span></button>')}document.querySelectorAll('.hbl2 [data-stx]').forEach(t=>{t.style.display=home?'':'none'});if(!home)return;const v=document.getElementById('v');if(!v)return;
   v.querySelectorAll('.hrow,.hls').forEach(r=>{if(r.parentElement.classList.contains('carf'))return;const f=document.createElement('div');f.className='carf';r.parentNode.insertBefore(f,r);f.appendChild(r);
     f.insertAdjacentHTML('beforeend','<button type="button" class="carb l" aria-label="Anterior">‹</button><button type="button" class="carb r" aria-label="Próxima">›</button>');r.addEventListener('scroll',()=>setas(),{passive:true})});
   v.querySelectorAll('.carf+p.m').forEach(p=>{if(/Passe para o lado/.test(p.textContent))p.remove()});
@@ -4454,6 +4454,7 @@ const r0=window.render;window.render=function(){const r=r0.apply(this,arguments)
 </script>
 <style>
 html:not(.abmais) .stxlink{display:none!important}
+html.abgrid .fblink{display:none!important}
 #v .ccent{border-left:6px solid #16A34A!important;background:color-mix(in srgb,#16A34A 8%,#fff)!important;border-radius:18px!important}
 #v .ccent>.i{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,#16A34A 18%,#fff);font-size:24px}
 button[data-gps][aria-label*="Toque para atualizar"]{border-left:6px solid #2563EB!important;background:color-mix(in srgb,#2563EB 7%,#fff)!important;border-radius:18px!important;min-height:64px!important}
