@@ -4844,4 +4844,10 @@ function recentPrices(){const R=prodsOf((o,st,d)=>!(d!=null&&d>15)&&!(mem.cat&&s
   const box=`<details class="box" data-nc="1"><summary style="font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer">📦 Produtos desta loja (${R.length})</summary><span class="m">Preço com mais de 7 dias some até alguém mandar o atual.</span>${R.slice(0,60).map(r=>prodRow(r,false)).join('')}</details>`;
   const k=h.lastIndexOf('</div>');return k>0?h.slice(0,k)+box+h.slice(k):h+box}catch(_){return h}}}
 </script>
+<script>
+/* No mercado: o nome do produto já aparece pronto ao digitar (produtos que o app já conhece, primeiro os da loja) */
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.id!=='tn')return;try{const loja=nk(((document.getElementById('tl')||{}).value||mem.tgPlace||'')),A=hsAll(),seen=new Set(),L=[];
+  A.filter(o=>loja&&nk(o.loja||'')===loja).concat(A).forEach(o=>{const k=nk(o.n);if(seen.has(k))return;seen.add(k);const l=o.h[o.h.length-1];L.push({n:o.n,i:loja&&nk(o.loja||'')===loja&&l?'último: '+brl(l.p)+' em '+l.d.slice(8,10)+'/'+l.d.slice(5,7):''})});
+  let dl=document.getElementById('tnlist');if(!dl){dl=document.createElement('datalist');dl.id='tnlist';document.body.appendChild(dl)}dl.innerHTML=L.slice(0,400).map(x=>`<option value="${esc(x.n)}">${esc(x.i)}</option>`).join('');t.setAttribute('list','tnlist');t.setAttribute('autocomplete','off')}catch(_){}});
+</script>
 </body></html>
