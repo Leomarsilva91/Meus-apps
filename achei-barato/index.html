@@ -4108,6 +4108,11 @@ function normT(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[
 function saveL(){try{LS.s('ab_leil',LL)}catch(_){}if(typeof DB!=='undefined'&&DB)return DB.doc('config/leiloes').set({v:LL});return Promise.resolve()}
 function listen(n){if(typeof DB!=='undefined'&&DB){try{DB.doc('config/leiloes').onSnapshot(function(d){if(d.exists&&Array.isArray(d.data().v)){LL=d.data().v;try{LS.s('ab_leil',LL)}catch(_){}paintL()}},function(){})}catch(_){}return}if(n<40)setTimeout(function(){listen(n+1)},500)}
 listen(0);
+function injG(base){try{var t=isoT(),GOV=/(\bpm\b|pmdf|pol[ií]cia|detran|receita|tribunal|\btj|\btrf|\btrt|justi[cç]a|prefeitura|governo|caixa|banco do brasil|terracap|\.gov|\.jus|ex[eé]rcito|marinha|aeron[aá]utica|minist[eé]rio|secretaria|der\b|dnit|correios|bombeiro)/i,R={g:[],p:[]};
+  LL.filter(function(x){return x.ok&&(!x.d||x.d>=t)}).forEach(function(x){R[GOV.test([x.t,x.o,x.u].join(' '))?'g':'p'].push(x)});
+  ['g','p'].forEach(function(k){if(!R[k].length)return;var h='<span class="m" style="font-weight:800;color:var(--ok)">✅ Leilões conferidos pela equipe</span>'+R[k].map(function(x){return '<a class="hmr" href="'+E(x.u||'#')+'" target="_blank" rel="noopener noreferrer" style="border-left:4px solid var(--ok)"><span class="hrt"><b>'+E(x.t)+'</b><span>'+(x.d?'📅 '+brD(x.d)+' · ':'')+E(catN(x.c))+(x.o?' · '+E(x.o):'')+'</span></span><span aria-hidden="true">↗</span></a>'}).join('')+'<span class="m" style="font-weight:800;margin-top:6px">Sites oficiais</span>';
+   base=base.replace('data-k="leil_'+k+'"','data-k="leil_'+k+'" open').replace(new RegExp('(data-k="leil_'+k+'"[^>]*>[\\s\\S]*?<div class="hm" style="margin-top:6px">)'),'$1'+h.replace(/\$/g,'$$$$'))});
+  return base}catch(_){return base}}
 function cardL(x,a){
   var past=x.d&&x.d<isoT();
   return '<div class="box" style="gap:6px;'+(past?'opacity:.6':'')+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>'+E(x.t)+'</b><span class="m" style="white-space:nowrap">'+E(catN(x.c))+'</span></div>'
@@ -4177,7 +4182,7 @@ var L0=window.leilaoV;
 window.leilaoV=leilaoV=function(){
   var base=L0.apply(this,arguments);
   setTimeout(boot,0);
-  return selo()+pubBox()+admBox()+calcHtml()+chkHtml()+base;
+  return selo()+pubBox()+admBox()+calcHtml()+chkHtml()+injG(base);
 };
 /* aba pequena na lateral, só na tela inicial */
 function leiTab(){
@@ -4346,4 +4351,9 @@ details.aqd>summary::-webkit-details-marker{display:none}
 details.aqd>summary::before{content:"+";font-size:1.3em;font-weight:800;width:1.2ch}
 details.aqd[open]>summary::before{content:"−"}
 details.aqd[open]{padding-bottom:12px}</style>
+<style>#v .bxc{border-left:6px solid var(--bxc)!important;background:color-mix(in srgb,var(--bxc) 9%,var(--card))!important}</style>
+<script>/* cada caixinha com uma cor suave, para separar os assuntos */
+(function(){const PAL=['#0B7A7A','#2563EB','#7C3AED','#E8590C','#16A34A','#DB2777','#0891B2','#CA8A04'];
+function pinta(){try{const v=document.getElementById('v');if(!v)return;let i=0;v.querySelectorAll('.box').forEach(b=>{if(b.parentElement&&b.parentElement.closest('.box,.card,.mdl'))return;const st=b.getAttribute('style')||'';if(/border|background/.test(st)){b.classList.remove('bxc');return}b.style.setProperty('--bxc',PAL[i++%PAL.length]);b.classList.add('bxc')})}catch(_){}}
+const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);pinta();return r};pinta();})();</script>
 </body></html>
