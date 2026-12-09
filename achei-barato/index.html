@@ -4603,4 +4603,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 {const _pv=promoV;promoV=function(){const h=_pv.apply(this,arguments);try{const q=(mem.q||'').trim();if(q.length>=3)return `<button class="btn ghost" type="button" data-hist="${esc(q)}" style="width:100%;margin-bottom:10px">📊 Ver como o preço de “${esc(q)}” variou</button>`+h}catch(_){}return h}}
 </script>
 <style>.hsov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}.hsin{background:var(--bg,#f6f7f4);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}.hsin .box{margin:0}</style>
+<script>
+/* Busca automática de lojas ao abrir o app (só se a localização já estiver liberada) */
+setTimeout(async()=>{try{if(!navigator.geolocation)return;let ok=false;try{const st=await navigator.permissions.query({name:'geolocation'});ok=st.state==='granted'}catch(_){}
+  if(!ok){try{osmLoad()}catch(_){}return}
+  navigator.geolocation.getCurrentPosition(async g=>{const me={lat:g.coords.latitude,lng:g.coords.longitude},C=LS.g('ab_osmc',{}),k=(Math.round(me.lat*50)/50)+','+(Math.round(me.lng*50)/50),now=Date.now();
+    Object.keys(C).forEach(x=>{if(now-C[x]>30*864e5)delete C[x]});if(C[k]){try{osmLoad()}catch(_){}return}
+    for(let w=0;w<30&&osmBusy;w++)await new Promise(r=>setTimeout(r,1000));
+    const keep=mem.osmMsg;let n=-1;try{n=await osmLoad(1,me)}catch(_){}mem.osmMsg=keep;if(n>=0){C[k]=now;LS.s('ab_osmc',C)}if(n>0){try{toast('📍 '+n+' loja'+(n>1?'s novas':' nova')+' perto de você foram adicionadas ao mapa.')}catch(_){}}try{render()}catch(_){}},()=>{try{osmLoad()}catch(_){}},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}catch(_){}},4000);
+</script>
 </body></html>
