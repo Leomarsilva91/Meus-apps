@@ -4494,4 +4494,17 @@ async function locPick(x){LSUG=[];mem.locqV='';mem.ondeQ=x.n+(x.uf?' – '+x.uf:
   let tot=0,fal=0;for(let i=0;i<P.length;i++){if(P.length>1){mem.osmMsg='Buscando lojas em '+mem.ondeQ+' (parte '+(i+1)+' de '+P.length+')…';render()}const n=await osmLoad(1,P[i]);if(n<0){fal++;if(i===0)break}else tot+=n}
   mem.osmMsg=fal&&!tot?'O mapa público está sobrecarregado agora. Tente de novo em 1 minuto.':tot?tot+' loja'+(tot>1?'s novas':' nova')+' em '+mem.ondeQ+'. As lojas da cidade aparecem logo abaixo.':'Nenhuma loja nova em '+mem.ondeQ+'. As que já existiam aparecem logo abaixo.';render()}
 </script>
+<script>
+/* Enviar preço: etiqueta, encarte e nota fiscal numa caixa só */
+{const _tg2=tagV;tagV=function(){const h=_tg2.apply(this,arguments);try{
+  const t=document.createElement('template');t.innerHTML=h;const R=t.content,tl=R.querySelector('#tl'),tb=tl&&tl.closest('.box'),fly=R.querySelector('#flytag');
+  const nf=[...R.querySelectorAll('.box')].find(b=>{const x=b.querySelector('b');return x&&/Mande a nota fiscal/.test(x.textContent)});if(!tb||!fly||!nf)return h;
+  const m=mem.envM||'tag',W=document.createElement('div');W.className='box';W.dataset.nc='1';W.id='envbox';
+  W.innerHTML=`<b>📤 Enviar preço</b><span class="m">Escolha como você quer mandar. Todas ajudam outras pessoas a economizar.</span><div class="envm" role="group" aria-label="Como enviar o preço">${[['tag','🏷️','Etiqueta','Um produto: foto da etiqueta ou placa na loja'],['enc','📄','Encarte ou PDF','Vários produtos de uma vez: panfleto, anúncio, print'],['nf','🧾','Nota fiscal','O que você já comprou: QR code do cupom']].map(o=>`<button type="button" data-envm="${o[0]}" aria-pressed="${m===o[0]}"><span class="ei">${o[1]}</span><b>${o[2]}</b><span>${o[3]}</span></button>`).join('')}</div>`;
+  const lab=tl.closest('label'),dl=R.querySelector('#tls'),top=document.createElement('div');top.className='envloja';top.dataset.envs='tag enc';if(m==='nf')top.hidden=true;if(lab)top.appendChild(lab);if(dl)top.appendChild(dl);W.appendChild(top);
+  [[tb,'tag'],[fly,'enc'],[nf,'nf']].forEach(([b,k])=>{const x=b.querySelector(':scope>b');if(x)x.remove();if(k==='tag'){const d=b.querySelector(':scope>.m');if(d)d.remove()}b.classList.remove('box');b.classList.add('envsec');b.dataset.envs=k;b.hidden=m!==k});
+  tb.before(W);W.appendChild(tb);W.appendChild(fly);W.appendChild(nf);return t.innerHTML}catch(_){return h}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-envm]');if(!b)return;const m=mem.envM=b.dataset.envm,W=document.getElementById('envbox');if(!W)return;W.querySelectorAll('[data-envm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.envm===m));W.querySelectorAll('[data-envs]').forEach(x=>{x.hidden=!x.dataset.envs.split(' ').includes(m)})});
+</script>
+<style>#v .envm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}#v .envm button{display:grid;gap:2px;justify-items:center;text-align:center;font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 6px}#v .envm button b{font-size:14px}#v .envm button span:last-child{font-size:11.5px;color:#5b6470;line-height:1.25}#v .envm .ei{font-size:24px}#v .envm button[aria-pressed=true]{border-color:#7C3AED;background:color-mix(in srgb,#7C3AED 10%,#fff)}#v .envsec,#v .envloja{display:grid;gap:10px}#v .envsec[hidden],#v .envloja[hidden]{display:none!important}</style>
 </body></html>
