@@ -61,14 +61,16 @@ const dias=x=>{const d=x.dataEncerramentoProposta?new Date(x.dataEncerramentoPro
 const prazoTag=x=>{const n=dias(x);if(n==null)return '<span class="tag">prazo no edital</span>';if(n<0)return '<span class="tag bad">encerrado</span>';if(n<=3)return `<span class="tag bad">encerra em ${n<=0?'hoje':n+' dia'+(n>1?'s':'')}</span>`;if(n<=10)return `<span class="tag warn">encerra em ${n} dias</span>`;return `<span class="tag ok">encerra em ${n} dias</span>`};
 
 /* ---- consulta ao PNCP (direto e, se o navegador bloquear, pelo nosso servidor) ---- */
-async function pncpGet(path,params){const qs=new URLSearchParams(params).toString();
-  try{const r=await fetch('https://pncp.gov.br/api/consulta'+path+'?'+qs,{headers:{Accept:'application/json'}});if(r.status===204)return {data:[]};if(r.ok)return await r.json()}catch(_){}
-  const base=(window.IA_URL||'').replace(/\/$/,'');if(!base)throw new Error('sem servidor');
-  const r=await fetch(base+'/pncp?p='+encodeURIComponent(path)+'&'+qs);if(!r.ok)throw new Error('servidor');return await r.json()}
+let DIAG='';
+async function pncpGet(path,params){const qs=new URLSearchParams(params).toString();let e1='';
+  try{const r=await fetch('https://pncp.gov.br/api/consulta'+path+'?'+qs,{headers:{Accept:'application/json'}});if(r.status===204){DIAG='direto';return {data:[]}}if(r.ok){DIAG='direto';return await r.json()}e1='PNCP respondeu '+r.status}catch(_){e1='o navegador não deixou acessar o PNCP direto'}
+  const base=(window.IA_URL||'').replace(/\/$/,'');if(!base)throw new Error(e1);
+  let r;try{r=await fetch(base+'/pncp?p='+encodeURIComponent(path)+'&'+qs)}catch(_){throw new Error(e1+'; servidor fora do ar')}
+  if(!r.ok){let j={};try{j=await r.json()}catch(_){}throw new Error(e1+'; servidor: '+(j.erro==='metodo'?'precisa ser publicado de novo no Cloudflare':(j.motivo||j.erro||r.status)))}DIAG='servidor';return await r.json()}
 async function buscar(){S.carregando=true;S.erro='';S.res=null;draw();
   const fim=new Date(Date.now()+120*864e5),all=[],seen=new Set();
-  try{await Promise.all(S.mods.map(async m=>{for(let p=1;p<=3;p++){const j=await pncpGet('/v1/contratacoes/proposta',{dataFinal:ymd(fim),codigoModalidadeContratacao:m,uf:S.uf,pagina:p,tamanhoPagina:500});(j.data||[]).forEach(x=>{const k=idOf(x);if(!seen.has(k)){seen.add(k);all.push(x)}});if(!j.paginasRestantes)break}}))}
-  catch(e){S.erro='Não consegui falar com o PNCP agora. Tente de novo em instantes.'}
+  let fal=0,ult='';await Promise.all(S.mods.map(async m=>{try{for(let p=1;p<=8;p++){const j=await pncpGet('/v1/contratacoes/proposta',{dataFinal:ymd(fim),codigoModalidadeContratacao:m,uf:S.uf,pagina:p,tamanhoPagina:50});(j.data||[]).forEach(x=>{const k=idOf(x);if(!seen.has(k)){seen.add(k);all.push(x)}});if(!(j.paginasRestantes>0))break}}catch(e){fal++;ult=e&&e.message||''}}));
+  if(fal===S.mods.length)S.erro='Não consegui buscar no PNCP ('+ult+').';else if(fal)S.erro='Parte da busca falhou ('+ult+'). Mostrando o que veio.'
   S.carregando=false;S.res=all;draw()}
 function filtra(L){const W=nz(S.q).split(/\s+/).filter(w=>w.length>1),c=nz(S.cid).trim();
   return L.filter(x=>{if(c&&!nz((x.unidadeOrgao||{}).municipioNome).includes(c))return false;if(!W.length)return true;const t=nz([x.objetoCompra,x.informacaoComplementar,(x.orgaoEntidade||{}).razaosocial,(x.unidadeOrgao||{}).nomeUnidade].join(' '));return W.every(w=>t.includes(w))})
@@ -103,7 +105,7 @@ function buscaV(){const L=S.res?filtra(S.res):null;
   <div class="row"><button class="btn" type="button" data-go="1" style="flex:1">🔎 Buscar licitações abertas</button><button class="btn gh" type="button" data-salvar="1">🔔 Criar alerta</button></div></div>
   ${S.carregando?'<div class="box"><b>Buscando no PNCP…</b><span class="m">Portal Nacional de Contratações Públicas, com os editais de todo o país.</span></div>':''}
   ${S.erro?`<div class="box"><b>⚠️ ${esc(S.erro)}</b></div>`:''}
-  ${L?`<p class="m">${L.length} contratação${L.length===1?'':'ões'} com propostas abertas${S.q?' para “'+esc(S.q)+'”':''} em ${esc(S.cid||S.uf)}.</p>${L.length?L.slice(0,80).map(cardV).join(''):'<div class="box"><b>Nada encontrado agora.</b><span class="m">Tente outra palavra (ex.: “manutenção” em vez de “conserto”), tire a cidade ou marque mais tipos de contratação.</span></div>'}`:''}
+  ${L?`<p class="m sm">Recebidas do PNCP: ${S.res.length}${DIAG?' · via '+DIAG:''}</p><p class="m">${L.length} contratação${L.length===1?'':'ões'} com propostas abertas${S.q?' para “'+esc(S.q)+'”':''} em ${esc(S.cid||S.uf)}.</p>${L.length?L.slice(0,80).map(cardV).join(''):'<div class="box"><b>Nada encontrado agora.</b><span class="m">Tente outra palavra (ex.: “manutenção” em vez de “conserto”), tire a cidade ou marque mais tipos de contratação.</span></div>'}`:''}
   ${!S.res&&!S.carregando?`<div class="box"><b>Como funciona</b><span class="m">1. Diga o que você faz e onde. 2. O app mostra as compras públicas com prazo aberto. 3. Toque em “Explicar” para entender o edital e veja os documentos que costumam pedir. 4. Acompanhe os prazos e crie alertas.</span></div>`:''}
   <p class="m sm">Os dados vêm do PNCP (portal oficial). O Edital Fácil não é órgão público: confira sempre o edital oficial antes de participar.</p>`}
 
