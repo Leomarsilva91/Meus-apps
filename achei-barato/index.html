@@ -4845,7 +4845,7 @@ function recentPrices(){const R=prodsOf((o,st,d)=>!(d!=null&&d>15)&&!(mem.cat&&s
   R.sort((a,b)=>((Date.now()-b.t<=PV7)-(Date.now()-a.t<=PV7))||(b.t-a.t)||((a.d||99)-(b.d||99)));const L=R.slice(0,12);
   return `<div class="box" data-nc="1" style="gap:4px"><b>🧾 Preços vistos perto de você</b><span class="m">Não são promoções: são preços que o pessoal mandou. O preço some depois de 7 dias sem atualização, para não ficar valor velho; o produto continua aqui.</span>${L.map(r=>prodRow(r,true)).join('')}</div>`}
 /* página da loja: produtos dessa loja */
-{const _sv2=storeV;storeV=function(s){const h=_sv2.apply(this,arguments);try{if(!s)return h;const R=prodsOf(o=>nk(o.loja||'')===nk(s.n));if(!R.length)return h;R.sort((a,b)=>((Date.now()-b.t<=PV7)-(Date.now()-a.t<=PV7))||a.o.n.localeCompare(b.o.n));
+{const _sv2=storeV;storeV=function(s){const h=_sv2.apply(this,arguments);try{if(!s||window.vitBox)return h;const R=prodsOf(o=>nk(o.loja||'')===nk(s.n));if(!R.length)return h;R.sort((a,b)=>((Date.now()-b.t<=PV7)-(Date.now()-a.t<=PV7))||a.o.n.localeCompare(b.o.n));
   const box=`<details class="box" data-nc="1"><summary style="font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer">📦 Produtos desta loja (${R.length})</summary><span class="m">Preço com mais de 7 dias some até alguém mandar o atual.</span>${R.slice(0,60).map(r=>prodRow(r,false)).join('')}</details>`;
   const k=h.lastIndexOf('</div>');return k>0?h.slice(0,k)+box+h.slice(k):h+box}catch(_){return h}}}
 </script>
@@ -4916,7 +4916,7 @@ setTimeout(function anpAuto(){try{if(!adm||!DB){return setTimeout(anpAuto,60000)
 /* ---- Suas paradas: a pessoa anota aonde precisa ir e o que fazer em cada lugar; o app escolhe as lojas e a melhor ordem ---- */
 (()=>{
 window.LOF={by:{},mine:{},dono:{}};
-(function lofGo(){if(typeof DB==='undefined'||!DB)return setTimeout(lofGo,1500);let L={},D={};const mix=()=>{const by={};Object.keys(L).forEach(u=>{const ok=new Set(((D[u]||{}).lojas||[]).map(x=>x.sid));Object.keys(L[u]||{}).forEach(sid=>{if(ok.has(sid)&&typeof L[u][sid]==='string')by[sid]=L[u][sid]})});LOF.by=by;LOF.mine=(typeof UID!=='undefined'&&UID&&L[UID])||{};try{if(mem.tab==='plan'&&mem.rt==='par'||mem.tab==='merch')render()}catch(_){}};
+(function lofGo(){if(typeof DB==='undefined'||!DB)return setTimeout(lofGo,1500);let L={},D={};const mix=()=>{const by={};Object.keys(L).forEach(u=>{const ok=new Set(((D[u]||{}).lojas||[]).map(x=>x.sid));Object.keys(L[u]||{}).forEach(sid=>{if(ok.has(sid)&&typeof L[u][sid]==='string')by[sid]=L[u][sid]})});LOF.by=by;LOF.dono=D;LOF.mine=(typeof UID!=='undefined'&&UID&&L[UID])||{};try{if(mem.tab==='plan'&&mem.rt==='par'||mem.tab==='merch')render()}catch(_){}};
   try{DB.collection('lof').onSnapshot(sn=>{L={};sn.docs.forEach(d=>L[d.id]=d.data()||{});mix()},()=>{});DB.collection('dono').onSnapshot(sn=>{D={};sn.docs.forEach(d=>D[d.id]=d.data()||{});mix()},()=>{})}catch(_){}})();
 const STOPW=new Set(['quero','queria','preciso','procuro','fazer','comprar','compra','loja','lojas','de','do','da','dos','das','para','pra','um','uma','uns','umas','o','a','os','as','e','em','no','na','com','que','onde','tem','vende','venda','servico','servicos','ir','ver']);
 const qWords=q=>nz(q).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOPW.has(w)).map(w=>w.length>5?w.slice(0,w.length>7?6:5):w.replace(/s$/,''));
@@ -4941,6 +4941,7 @@ function monta(){const o=hp(),C=P.st.map(st=>cand(st,o));const ix=P.st.map((st,i
   return{o,R,pick,ix,sem:P.st.map((st,i)=>C[i].length?null:i).filter(i=>i!==null),C}}
 function addStop(q,t){q=String(q||'').trim();q=q.charAt(0).toUpperCase()+q.slice(1);if(!t){const z=nz(q);t=(GUESS.find(g=>g[0].test(z))||[0,'busca'])[1]}
   P.st.push({id:'s'+Date.now()+Math.random().toString(36).slice(2,5),q,t,itens:[],ok:{}});sv()}
+window.parAdd=(s,item)=>{let st=P.st.find(x=>x.sid===s.id);if(!st){P.st.push(st={id:'s'+Date.now()+Math.random().toString(36).slice(2,5),q:s.n,t:s.t||'loja',sid:s.id,itens:[],ok:{}})}st.itens=st.itens||[];if(!st.itens.some(x=>nz(x)===nz(item)))st.itens.push(item);sv()};
 const mapsUrl=(o,L,volta)=>{const ll=s=>s.lat.toFixed(6)+','+s.lng.toFixed(6);if(!L.length)return '';const dest=volta?o:L[L.length-1],wp=(volta?L:L.slice(0,-1)).slice(0,9);
   return 'https://www.google.com/maps/dir/?api=1&origin='+ll(o)+'&destination='+ll(dest)+(wp.length?'&waypoints='+encodeURIComponent(wp.map(ll).join('|')):'')+'&travelmode='+(fuel.mode==='walk'?'walking':fuel.mode==='bike'?'bicycling':fuel.mode==='bus'?'transit':'driving')};
 const kmT=k=>(k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
@@ -4981,6 +4982,69 @@ document.addEventListener('change',e=>{const t=e.target;if(!t)return;const y=scr
   if(t.id==='parv'){P.volta=t.checked;sv();return re()}
   if(t.dataset&&t.dataset.pita){addItens(t.dataset.pita,1)}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t)return;if(t.id==='parq'){e.preventDefault();const b=document.querySelector('[data-padd]');if(b)b.click()}});
+})();
+</script>
+<script>
+/* ---- Vitrine da loja: todos os produtos de uma loja, com busca, seções e preço (do dono da loja e dos clientes) ---- */
+(()=>{
+window.VIT={own:{},adm:{}};
+(function vitGo(){if(typeof DB==='undefined'||!DB)return setTimeout(vitGo,1500);
+  const rr=()=>{try{if(mem.tab==='stores'&&mem.open)render()}catch(_){}};
+  try{DB.collection('vit').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=(d.data()||{}).lojas||{});VIT.own=o;rr()},()=>{});
+    DB.collection('vita').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data()||{});VIT.adm=o;rr()},()=>{})}catch(_){}})();
+const SEC=[['Hortifrúti',/fruta|verdura|legume|banana|maca|laranja|tomate|batata|cebola|alho|alface|cenoura|limao|mamao|uva|abacaxi|melancia|ovo/],['Açougue',/carne|frango|bife|picanha|alcatra|linguica|costela|acem|patinho|file|peixe|porco|bacon|salsicha/],['Padaria',/pao|bolo|biscoito|bolacha|torrada|rosca/],['Frios e laticínios',/leite|queijo|iogurte|manteiga|margarina|requeijao|presunto|mortadela|creme de leite/],['Bebidas',/refri|cerveja|suco|agua|vinho|cachaca|energet|guarana|coca|refrigerante|whisky|vodka/],['Mercearia',/arroz|feijao|acucar|cafe|oleo|macarrao|farinha|sal|molho|extrato|milho|aveia|fuba|tempero|achocolat|leite em po|enlatad|sardinha|atum/],['Limpeza',/sabao|detergente|amaciante|desinfet|agua sanit|esponja|vassoura|limpador|alvejante|multiuso/],['Higiene e beleza',/shampoo|sabonete|creme dental|pasta de dente|desodor|papel higien|absorvente|fralda|escova|condicionador|perfume/],['Pet',/racao|pet|areia de gato|petisco/],['Remédios e saúde',/dipirona|paracetamol|ibuprofeno|vitamina|curativo|remedio|xarope/],['Construção',/cimento|areia|brita|tijolo|bloco|tinta|massa|argamassa|piso|azulejo|cano|tubo|registro|fio|cabo|disjuntor|parafuso|prego|telha|cal\b/],['Roupas e calçados',/camisa|camiseta|calca|bermuda|vestido|tenis|sapato|sandalia|chinelo|meia|blusa/]];
+const secOf=(n,s)=>{const z=nz(n);const f=SEC.find(x=>x[1].test(z));return f?f[0]:(s&&s.t==='construcao'?'Construção':s&&s.t==='farmacia'?'Remédios e saúde':s&&s.t==='roupas'?'Roupas e calçados':'Outros')};
+const SECN=SEC.map(x=>x[0]).concat(['Outros']);
+const okDono=(uid,sid)=>((LOF&&LOF.dono&&LOF.dono[uid]&&LOF.dono[uid].lojas)||[]).some(x=>x.sid===sid);
+const souDono=s=>{try{return !!(UID&&okDono(UID,s.id))}catch(_){return false}};
+const donoIt=s=>{let L=null;Object.keys(VIT.own).forEach(u=>{const v=VIT.own[u][s.id];if(v&&okDono(u,s.id))L=v.it||[]});if(!L&&VIT.adm[s.id])L=VIT.adm[s.id].it||[];return L||[]};
+window.vitItems=function(s){const M={},put=(o)=>{const k=nz(o.n);if(!k)return;const c=M[k];if(!c||(o.src==='loja'&&c.src!=='loja')||(o.src===c.src&&(o.at||0)>(c.at||0)))M[k]={...c,...o}};
+  try{(typeof prodList==='function'?prodList(s):[]).forEach(i=>put({n:i.n,p:i.p,pc:i.pc,un:i.un,at:i.at||0,src:'cli'}))}catch(_){}
+  try{prodsOf(o=>nk(o.loja||'')===nk(s.n)).forEach(r=>put({n:r.o.n,p:r.l.p,at:r.t,src:'cli'}))}catch(_){}
+  donoIt(s).forEach(i=>put({n:i.n,p:i.p,un:i.un,sec:i.sec,tem:i.tem!==false,at:i.at||0,src:'loja'}));
+  return Object.values(M).map(i=>({...i,sec:i.sec||secOf(i.n,s),velho:i.src==='cli'&&Date.now()-(i.at||0)>PV7})).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'))};
+const card=(i,s,k)=>`<button type="button" data-vit="${esc(s.id)}|${k}" style="all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;align-content:start;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:86px;${i.tem===false?'opacity:.6':''}"><span style="font-size:13px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(i.n)}</span>${i.tem===false?'<span class="tag off" style="justify-self:start">Em falta</span>':i.p&&!i.velho?`<b style="font-size:15px;color:var(--pri)">${brl(i.p)}</b><span class="m" style="font-size:11px">${[esc(i.un||''),i.src==='loja'?'✓ loja':''].filter(Boolean).join(' · ')}</span>`:'<span class="m" style="font-size:11.5px">Sem preço atual</span>'}</button>`;
+window.vitBox=function(s){const L=vitItems(s),dono=souDono(s)||(typeof adm!=='undefined'&&adm);mem.vsec=mem.vsec||{};mem.vall=mem.vall||{};mem.vq=mem.vq||{};
+  if(mem.ved===s.id&&dono)return vitEd(s);
+  const q=nz(mem.vq[s.id]||''),sec=mem.vsec[s.id]||'',secs=SECN.filter(x=>L.some(i=>i.sec===x));
+  let F=L.map((i,k)=>({i,k})).filter(x=>(!sec||x.i.sec===sec)&&(!q||nz(x.i.n).includes(q)));const tot=F.length,all=mem.vall[s.id]||q;if(!all)F=F.slice(0,12);
+  const op=mem.vop&&mem.vop.sid===s.id?L[mem.vop.k]:null;
+  let h=`<div class="box" data-nc="1" id="vitb_${esc(s.id)}" style="gap:10px;border-left:5px solid var(--pri)"><div class="row sp" style="flex-wrap:nowrap;gap:8px"><b style="font-size:17px">🛒 Produtos da loja${L.length?' ('+L.length+')':''}</b>${dono?`<button class="chip" type="button" data-ved="${esc(s.id)}" style="flex:none">✏️ ${souDono(s)?'Seus produtos':'Editar'}</button>`:''}</div>`;
+  if(!L.length)return h+`<span class="m">Ainda não há produtos desta loja no app. Quando a loja cadastrar, ou alguém mandar a nota fiscal, o encarte ou o preço, eles aparecem aqui.</span>${souDono(s)?'':'<span class="m">É o dono? Toque em “Esta loja é minha” para cadastrar os seus produtos.</span>'}</div>`;
+  h+=`<input id="vq_${esc(s.id)}" data-vq="${esc(s.id)}" value="${esc(mem.vq[s.id]||'')}" placeholder="🔎 Esta loja tem…? Ex.: arroz, cimento, ração" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;font:inherit;background:var(--card);color:var(--ink)">`;
+  if(secs.length>1)h+=`<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px"><button type="button" class="chip" data-vsec="${esc(s.id)}|" style="flex:none;${!sec?'background:var(--pri);color:#fff;border-color:var(--pri)':''}">Tudo</button>${secs.map(x=>`<button type="button" class="chip" data-vsec="${esc(s.id)}|${esc(x)}" style="flex:none;${sec===x?'background:var(--pri);color:#fff;border-color:var(--pri)':''}">${esc(x)}</button>`).join('')}</div>`;
+  h+=F.length?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${F.map(x=>card(x.i,s,x.k)).join('')}</div>`:`<div class="card" style="border-left-color:var(--warn,#E0A100)"><b>Não achei “${esc(mem.vq[s.id]||'')}” nesta loja</b><span class="m">Pode ser que ainda não tenha sido cadastrado. Pergunte na loja ou veja se outra loja tem.</span><button class="chip" type="button" data-hist="${esc(mem.vq[s.id]||'')}">📊 Ver em outras lojas</button></div>`;
+  if(!all&&tot>12)h+=`<button class="btn ghost" type="button" data-vall="${esc(s.id)}">Ver todos os ${tot} produtos</button>`;
+  if(op)h+=`<div class="card" style="border-left-color:var(--pri);gap:6px" id="vop"><b style="font-size:16px">${esc(op.n)}</b><span>${op.tem===false?'<span class="tag off">Em falta na loja</span>':op.p&&!op.velho?`<b style="font-size:18px">${brl(op.p)}</b> <span class="m">${esc(op.un||'')}</span>`:'<span class="m">Sem preço atual (mais de 7 dias)</span>'}</span><span class="m">${op.src==='loja'?'Informado pela loja':'Visto por clientes'}${op.at?' · '+quando(op.at):''} · ${esc(op.sec)}</span><div class="row" style="gap:6px"><button class="btn acc" type="button" data-vpar="${esc(s.id)}">📝 Pôr na minha lista desta loja</button><button class="chip" type="button" data-hist="${esc(op.n)}">📊 Preço em outras lojas</button><button class="chip" type="button" data-vx="1">Fechar</button></div></div>`;
+  return h+`<span class="m sm">✓ loja = preço informado pela própria loja. Os outros vêm de notas e fotos dos clientes; confira na etiqueta.</span></div>`};
+function vitEd(s){const E=mem.vedD||(mem.vedD=donoIt(s).map(i=>({...i})));const inp='border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);min-width:0;font:inherit';
+  return `<div class="box" data-nc="1" style="gap:8px;border:2px solid var(--pri)" id="vedbox"><b>✏️ Produtos de ${esc(s.n)} (${E.length})</b><span class="m">Cadastre o que a loja vende. O cliente vê, procura e põe na lista dele. Desmarque “Tem” quando faltar.</span>
+  ${E.map((i,k)=>`<div style="display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--line)"><input data-ve="${k}|n" value="${esc(i.n)}" placeholder="Nome do produto" style="${inp}"><div style="display:grid;grid-template-columns:1fr 70px;gap:6px"><input data-ve="${k}|p" value="${i.p?String(i.p).replace('.',','):''}" inputmode="decimal" placeholder="Preço R$" style="${inp}"><input data-ve="${k}|un" value="${esc(i.un||'')}" placeholder="un, kg" style="${inp}"></div><div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center"><select data-ve="${k}|sec" style="${inp}"><option value="">Seção automática</option>${SECN.map(x=>`<option${i.sec===x?' selected':''}>${x}</option>`).join('')}</select><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-ve="${k}|tem" ${i.tem!==false?'checked':''} style="width:22px;height:22px">Tem</label><button class="chip" type="button" data-verm="${k}" aria-label="Tirar">✕</button></div></div>`).join('')}
+  <button class="btn ghost" type="button" data-veadd="1">＋ Produto</button>
+  ${dtl('vedtx','✍️ Colar uma lista de uma vez',`<span class="m">Um produto por linha, com o preço no fim. Ex.:<br>Arroz Tio João 5 kg 27,90<br>Cimento CP II 50 kg 38,50</span><textarea id="vedtx" rows="6" style="${inp};width:100%"></textarea><button class="btn ghost" type="button" data-vetx="1">Pôr na lista</button>`)}
+  ${(()=>{let n=0;try{n=vitItems(s).filter(i=>i.src==='cli').length}catch(_){}return n?`<button class="btn ghost" type="button" data-veimp="${esc(s.id)}">📥 Trazer ${n} produto(s) que os clientes já mandaram</button>`:''})()}
+  <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn acc" type="button" data-vesave="${esc(s.id)}" style="flex:1">💾 Salvar produtos</button><button class="btn ghost" type="button" data-vex="1">Cancelar</button></div></div>`}
+const num=v=>{const x=Number(String(v||'').replace(/[^\d,.]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(x)&&x>0?Math.round(x*100)/100:null};
+const vitUp=sid=>{const el=document.getElementById('vitb_'+sid),s=S.find(x=>x.id===sid);if(!el||!s){render();return}el.outerHTML=vitBox(s)};
+const lerEd=()=>{const E=mem.vedD||[];document.querySelectorAll('[data-ve]').forEach(el=>{const [k,f]=el.dataset.ve.split('|'),i=E[+k];if(!i)return;if(f==='tem')i.tem=el.checked;else if(f==='p')i.p=num(el.value);else i[f]=el.value.trim()})};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,y=scrollY,re=()=>{render();scrollTo(0,y)};
+  if(D.vsec!=null){const [sid,x]=D.vsec.split('|');mem.vsec[sid]=x;mem.vop=null;return vitUp(sid)}
+  if(D.vall){mem.vall[D.vall]=1;return vitUp(D.vall)}
+  if(D.vit){const [sid,k]=D.vit.split('|');mem.vop={sid,k:+k};vitUp(sid);setTimeout(()=>{const o=document.getElementById('vop');if(o)o.scrollIntoView({behavior:'smooth',block:'nearest'})},40);return}
+  if(D.vx){const sid=mem.vop&&mem.vop.sid;mem.vop=null;return sid?vitUp(sid):re()}
+  if(D.vpar){const s=S.find(x=>x.id===D.vpar),L=s?vitItems(s):[],i=mem.vop&&L[mem.vop.k];if(!s||!i)return;if(typeof window.parAdd==='function'){window.parAdd(s,i.n);toast('Posto na sua lista desta loja, em Roteiro › Suas paradas.')}return}
+  if(D.ved){const s=S.find(x=>x.id===D.ved);mem.ved=D.ved;mem.vedD=null;if(s)mem.vedD=donoIt(s).map(i=>({...i}));return re()}
+  if(D.vex){mem.ved=null;mem.vedD=null;return re()}
+  if(D.veadd){lerEd();mem.vedD.push({n:'',p:null,un:'',tem:true});re();setTimeout(()=>{const l=document.querySelectorAll('[data-ve$="|n"]');if(l.length)l[l.length-1].focus()},40);return}
+  if(D.verm!=null){lerEd();mem.vedD.splice(+D.verm,1);return re()}
+  if(D.vetx){lerEd();const t=(document.getElementById('vedtx')||{}).value||'';let n=0;t.split(/\n+/).forEach(l=>{l=l.trim();if(!l)return;const m=l.match(/^(.*?)[\s:;-]*(?:R\$\s*)?(\d+(?:[.,]\d{1,2})?)\s*$/);const nm=(m?m[1]:l).trim();if(nm.length<2)return;mem.vedD.push({n:nm.slice(0,80),p:m?num(m[2]):null,un:'',tem:true});n++});toast(n+' produto(s) postos. Confira e salve.');return re()}
+  if(D.veimp){lerEd();const s=S.find(x=>x.id===D.veimp);if(!s)return;const ja=new Set(mem.vedD.map(i=>nz(i.n)));let n=0;vitItems(s).filter(i=>i.src==='cli'&&!ja.has(nz(i.n))).forEach(i=>{mem.vedD.push({n:i.n,p:i.velho?null:i.p,un:i.un||'',sec:i.sec,tem:true});n++});toast(n+' produto(s) trazidos. Confira os preços e salve.');return re()}
+  if(D.vesave){lerEd();const s=S.find(x=>x.id===D.vesave);if(!s||!DB||!UID)return toast('Entre na sua conta.');const at=Date.now(),it=mem.vedD.filter(i=>(i.n||'').trim().length>=2).slice(0,500).map(i=>{const o={n:i.n.trim().slice(0,80),tem:i.tem!==false,at};if(i.p)o.p=i.p;if(i.un)o.un=String(i.un).slice(0,6);if(i.sec)o.sec=i.sec;return o});
+    try{if(souDono(s)){const ref=DB.collection('vit').doc(UID);let L={};try{const d=await ref.get();L=(d.exists&&d.data().lojas)||{}}catch(_){}L[s.id]={n:s.n,it,at};await ref.set({lojas:L})}else if(adm){await DB.collection('vita').doc(s.id).set({n:s.n,it,at})}else return toast('Só o dono da loja pode salvar.');
+      mem.ved=null;mem.vedD=null;toast('Produtos salvos. Os clientes já veem na loja.');re()}catch(_){toast('Não consegui salvar agora.')}return}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.vq)return;const sid=t.dataset.vq;mem.vq[sid]=t.value;clearTimeout(window._vqt);window._vqt=setTimeout(()=>{const pos=t.selectionStart;mem.vop=null;vitUp(sid);const n=document.getElementById('vq_'+sid);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(_){}}},350)},true);
+/* na página da loja, a vitrine vem logo depois do cabeçalho */
+{const _sv=storeV;storeV=function(s){const h=_sv.apply(this,arguments);try{if(!s||!s.id)return h;const mk='<div style="display:grid;gap:12px">',k=h.indexOf(mk);const box=vitBox(s);return k>=0?h.slice(0,k+mk.length)+box+h.slice(k+mk.length):box+h}catch(_){return h}}}
 })();
 </script>
 </body></html>
