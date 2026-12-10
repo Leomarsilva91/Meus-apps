@@ -4850,4 +4850,17 @@ document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.id!=='tn')retu
   A.filter(o=>loja&&nk(o.loja||'')===loja).concat(A).forEach(o=>{const k=nk(o.n);if(seen.has(k))return;seen.add(k);const l=o.h[o.h.length-1];L.push({n:o.n,i:loja&&nk(o.loja||'')===loja&&l?'último: '+brl(l.p)+' em '+l.d.slice(8,10)+'/'+l.d.slice(5,7):''})});
   let dl=document.getElementById('tnlist');if(!dl){dl=document.createElement('datalist');dl.id='tnlist';document.body.appendChild(dl)}dl.innerHTML=L.slice(0,400).map(x=>`<option value="${esc(x.n)}">${esc(x.i)}</option>`).join('');t.setAttribute('list','tnlist');t.setAttribute('autocomplete','off')}catch(_){}});
 </script>
+<style>
+#navbar .nb-mid{gap:2px!important;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent);scrollbar-width:none}
+#navbar .nb-mid::-webkit-scrollbar{display:none}
+#navbar .nb-mid>button{flex:0 0 60px!important;width:60px!important;min-width:0!important;padding:4px 2px!important;scroll-snap-align:start;display:grid!important;justify-items:center;gap:2px;border-radius:14px!important}
+#navbar .nb-mid>button .mkt,#navbar .nb-mid>button>span:first-child{width:34px!important;height:34px!important;font-size:13px!important;display:grid;place-items:center}
+#navbar .nb-mid>button .mkn,#navbar .nb-mid>button>span:last-child:not(:first-child){font-size:10.5px!important;line-height:1.15;max-width:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center}
+#navbar .nb-mid>button[aria-pressed="true"]{outline:2px solid var(--pri,#0F766E);outline-offset:-2px;background:color-mix(in srgb,var(--pri,#0F766E) 8%,#fff)!important;border:0!important}
+</style>
+<script>
+/* nomes curtos na barra flutuante */
+(function(){const C={'Mercado Livre':'M. Livre','Construção':'Obra','Farmácia':'Farmácia'};function curto(){document.querySelectorAll('#navbar .nb-mid .mkn').forEach(e=>{const t=e.textContent.trim();if(C[t]&&t!==C[t])e.textContent=C[t]})}
+const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{curto()}catch(_){}return r};try{curto()}catch(_){}})();
+</script>
 </body></html>
