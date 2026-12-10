@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F4F6F2">
-<title>Edital Fácil · licitações e fomento</title>
+<title>Edital Fácil · licitações, crédito e fomento</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
 <style>
 :root{--bg:#F4F6F2;--card:#fff;--ink:#1d2421;--m:#5b6470;--line:#e3e7e1;--pri:#1D4ED8;--ok:#15803D;--bad:#B3261E;--acc:#EA580C;--r:16px}
@@ -15,7 +15,7 @@ button,input,select{font:inherit;color:inherit}
 .top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;pointer-events:none}
 .top button{pointer-events:auto;width:48px;height:48px;border-radius:16px;border:1px solid var(--line);background:#fffffff0;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:20px;cursor:pointer}
 .hd{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.hd .lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#DBEAFE;font-size:26px}.hd h1{margin:0;font-size:24px}.hd p{margin:0;color:var(--m);font-size:13.5px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:#F4F6F2f2;border-top:1px solid var(--line)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:#F4F6F2f2;border-top:1px solid var(--line)}
 .tabs button{display:grid;justify-items:center;gap:2px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px 2px;cursor:pointer;font-size:12.5px;font-weight:700}.tabs button span{font-size:20px}.tabs button[aria-current="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px;margin:10px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .m{color:var(--m);font-size:13.5px}.sm{font-size:12px}
@@ -98,7 +98,7 @@ function cardV(x){const k=idOf(x),u=x.unidadeOrgao||{},o=x.orgaoEntidade||{},fav
   ${docsV(x)}`:''}</div>`}
 
 function buscaV(){const L=S.res?filtra(S.res):null;
-  return `<div class="hd"><span class="lg">📜</span><div><h1>Edital Fácil</h1><p>Licitações abertas e dinheiro público para quem empreende e pesquisa</p></div></div>
+  return `<div class="hd"><span class="lg">📜</span><div><h1>Edital Fácil</h1><p>Licitações, crédito e fomento para quem empreende e pesquisa</p></div></div>
   <div class="box"><label>O que você faz ou vende?<input id="q" type="search" placeholder="Ex.: limpeza, pintura, merenda, software" value="${esc(S.q)}"></label>
   <div class="grid2"><label>Estado<select id="uf">${UFS.map(u=>`<option${u===S.uf?' selected':''}>${u}</option>`).join('')}</select></label><label>Cidade (opcional)<input id="cid" placeholder="Ex.: Patos de Minas" value="${esc(S.cid)}"></label></div>
   <details><summary>Tipos de contratação (${S.mods.length})</summary><div class="row">${Object.keys(MOD).map(m=>`<button class="chip" type="button" data-mod="${m}" aria-pressed="${S.mods.includes(+m)}">${MOD[m]}</button>`).join('')}</div><span class="m sm">Dispensa costuma ser a porta de entrada mais simples para MEI e pequena empresa.</span></details>
@@ -120,8 +120,34 @@ function fomV(){const F=[['FINEP','Subvenção e financiamento para inovação e
   return `<div class="hd"><span class="lg">🧪</span><div><h1>Fomento</h1><p>Dinheiro público para pesquisa, tecnologia e inovação</p></div></div>
   <div class="box"><b>Onde estão os editais</b><span class="m">Cada órgão publica do seu jeito, quase sempre em PDF. A próxima etapa do app é a equipe conferir e listar aqui os editais abertos, com resumo, prazo e quem pode participar.</span>${F.map(f=>`<a class="card" href="${esc(f[2])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;border-left-color:#7C3AED"><b>${f[0]} ↗</b><span class="m">${f[1]}</span></a>`).join('')}</div>`}
 
-function draw(){const v={busca:buscaV,fav:favV,alr:alrV,fom:fomV}[S.tab]();$('#app').innerHTML=v;
-  $('#tabs').innerHTML=[['busca','🔎','Buscar'],['fav','★','Acompanho'],['alr','🔔','Alertas'],['fom','🧪','Fomento']].map(t=>`<button type="button" data-tab="${t[0]}" aria-current="${S.tab===t[0]}"><span>${t[1]}</span>${t[2]}${t[0]==='fav'&&FAV.length?' ('+FAV.length+')':''}</button>`).join('')}
+
+/* ---- Crédito para pequenos negócios: qual linha combina comigo (conferido pela equipe) ---- */
+const CRED_CONF='10/12/2026';
+const LINHAS=[
+ {id:'pronampe',n:'Pronampe',ic:'🏛️',q:'Microempresa e empresa de pequeno porte, inclusive MEI (faturamento até R$ 4,8 milhões por ano).',ok:p=>p.t!=='pf'&&p.f<=4800000,val:p=>p.f*0.5,vt:p=>'até 50% do faturamento do ano anterior, pela lei; cada banco pode liberar menos',onde:'Banco do Brasil, Caixa, Banco do Nordeste, Banco da Amazônia, bancos estaduais e privados, cooperativas de crédito e fintechs que operam o programa.',jur:'Juros com teto definido pelo governo; a garantia é do fundo da União (FGO).',para:['giro','maq','reforma']},
+ {id:'procred',n:'ProCred 360',ic:'💼',q:'MEI e microempresa com faturamento de até R$ 360 mil por ano.',ok:p=>p.t!=='pf'&&p.f<=360000,val:p=>p.f*(p.mu?0.5:0.3),vt:p=>'até '+(p.mu?'50%':'30%')+' do faturamento anual',onde:'Banco do Brasil, Caixa e outros bancos parceiros do programa.',jur:'Juros reduzidos (no Banco do Brasil, Selic + 5% ao ano, segundo o banco).',para:['giro','maq','reforma']},
+ {id:'micro',n:'Microcrédito produtivo orientado',ic:'🌱',q:'Quem trabalha por conta própria, MEI e pequeno negócio, inclusive quem ainda não tem CNPJ, em alguns programas.',ok:p=>p.f<=360000,val:()=>0,vt:()=>'valores menores, com acompanhamento de um agente de crédito',onde:'Programas de microcrédito de bancos públicos (como o Crediamigo, do Banco do Nordeste), agências de fomento estaduais, cooperativas e organizações de microcrédito.',jur:'Juros baixos e um agente que ajuda a planejar o uso do dinheiro.',para:['giro','maq','comecar']},
+ {id:'regional',n:'Bancos regionais e de desenvolvimento',ic:'🗺️',q:'Pequenos negócios do Norte, Nordeste e Centro-Oeste e dos estados com agência de fomento.',ok:p=>['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','PA','PB','PE','PI','RN','RO','RR','SE','TO','MG'].includes(p.uf),val:()=>0,vt:()=>'depende da linha e do projeto',onde:'Banco do Nordeste, Banco da Amazônia, BRB (DF), BDMG (MG), Desenvolve SP e as agências de fomento do seu estado. Fundos constitucionais (FNE, FNO, FCO) têm juros menores para quem está nessas regiões.',jur:'Costumam ter prazos maiores para máquinas e obras.',para:['maq','reforma','giro']},
+ {id:'coop',n:'Cooperativas de crédito',ic:'🤝',q:'Qualquer pessoa ou empresa que se associe.',ok:()=>true,val:()=>0,vt:()=>'depende do relacionamento com a cooperativa',onde:'Sicoob, Sicredi, Cresol e cooperativas da sua região.',jur:'Juros geralmente menores que os de banco comum; parte do resultado volta para os associados.',para:['giro','maq','reforma','comecar']},
+ {id:'bndes',n:'BNDES (por meio dos bancos)',ic:'🏗️',q:'Empresas de todos os portes que querem comprar máquinas, equipamentos ou investir.',ok:p=>p.t!=='pf',val:()=>0,vt:()=>'depende do bem financiado',onde:'Você não pede no BNDES: pede no seu banco ou cooperativa credenciada (linhas como o BNDES Finame para máquinas e o Cartão BNDES).',jur:'Prazos longos; bom para equipamentos.',para:['maq','reforma']}
+];
+function credV(){const p=S.cr=S.cr||LS.g('ed_cr',{t:'mei',f:'',para:'giro',mu:false,uf:S.uf});const f=Number(String(p.f).replace(/\./g,'').replace(',','.'))||0,P={...p,f};
+  const L=f>0?LINHAS.filter(l=>l.ok(P)).sort((a,b)=>(b.para.includes(p.para)-a.para.includes(p.para))):[];
+  return `<div class="hd"><span class="lg">💰</span><div><h1>Crédito para pequenos negócios</h1><p>Linhas públicas e privadas que combinam com você</p></div></div>
+  <div class="box"><b>Qual crédito combina comigo?</b>
+  <div class="grid2"><label>Você é<select id="cr_t">${[['mei','MEI'],['me','Microempresa (ME)'],['epp','Empresa de pequeno porte (EPP)'],['pf','Autônomo sem CNPJ']].map(o=>`<option value="${o[0]}"${p.t===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+  <label>Faturamento por ano (R$)<input id="cr_f" inputmode="decimal" placeholder="Ex.: 60000" value="${esc(p.f)}"></label></div>
+  <div class="grid2"><label>Para que é o dinheiro?<select id="cr_p">${[['giro','Capital de giro (estoque, contas)'],['maq','Máquinas e equipamentos'],['reforma','Reforma ou obra do ponto'],['comecar','Começar ou ampliar o negócio']].map(o=>`<option value="${o[0]}"${p.para===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+  <label>Estado<select id="cr_uf">${UFS.map(u=>`<option${u===(p.uf||S.uf)?' selected':''}>${u}</option>`).join('')}</select></label></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="cr_mu" ${p.mu?'checked':''} style="width:22px;height:22px;min-height:0;flex:none"> Tem mulher como sócia ou dirigente</label></div>
+  ${f>0?(p.t==='pf'?`<div class="box" style="border-left:5px solid var(--acc)"><b>💡 Dica: virar MEI abre mais portas</b><span class="m">Sem CNPJ, só o microcrédito e as cooperativas costumam atender. Como MEI você entra no Pronampe e no ProCred 360. Abrir o MEI é gratuito no portal oficial (gov.br/mei).</span></div>`:'')+L.map(l=>{const v=l.val(P);return `<div class="card" style="border-left-color:${l.para.includes(p.para)?'var(--ok)':'var(--line)'}"><div class="row" style="justify-content:space-between"><b style="font-size:16px">${l.ic} ${l.n}</b>${l.para.includes(p.para)?'<span class="tag ok">combina com o seu objetivo</span>':''}</div><span class="m"><b>Para quem:</b> ${esc(l.q)}</span>${v>0?`<span class="vl">Até cerca de ${brl(v)}</span><span class="m sm">${esc(l.vt(P))}</span>`:`<span class="m"><b>Quanto:</b> ${esc(l.vt(P))}</span>`}<details><summary>Onde pedir e condições</summary><span class="m"><b>Onde:</b> ${esc(l.onde)}</span><br><span class="m"><b>Condições:</b> ${esc(l.jur)}</span></details></div>`}).join(''):'<div class="box"><span class="m">Preencha o faturamento para ver as linhas.</span></div>'}
+  <details class="box"><summary>📁 Documentos que os bancos costumam pedir</summary><ul class="ck"><li>CNPJ ou Certificado do MEI (CCMEI) e documento com foto</li><li>Comprovante de faturamento: declaração anual do MEI (DASN-SIMEI), extratos ou notas fiscais</li><li>Comprovante de endereço do negócio</li><li>Autorização para o banco consultar seu histórico de crédito (SCR do Banco Central)</li><li>Para máquinas: orçamento ou nota do equipamento</li></ul></details>
+  <div class="box" style="background:#FFFBEB"><b>Antes de pegar dinheiro</b><span class="m">Compare o custo efetivo total (CET) entre 2 ou 3 instituições, veja se a parcela cabe no que o negócio sobra por mês e desconfie de quem cobra taxa antecipada para liberar empréstimo: é golpe. A garantia do governo não significa aprovação automática; cada banco faz a sua análise.</span></div>
+  <p class="m sm">Linhas conferidas pela equipe em ${CRED_CONF}. Regras e juros mudam: confirme sempre na instituição. O Edital Fácil não empresta dinheiro nem cobra para indicar.</p>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!/^cr_/.test(t.id))return;const p=S.cr=S.cr||{};if(t.id==='cr_t')p.t=t.value;if(t.id==='cr_p')p.para=t.value;if(t.id==='cr_uf')p.uf=t.value;if(t.id==='cr_mu')p.mu=t.checked;if(t.id==='cr_f')p.f=t.value;LS.s('ed_cr',p);draw()});
+
+function draw(){const v={busca:buscaV,fav:favV,alr:alrV,fom:fomV,cred:credV}[S.tab]();$('#app').innerHTML=v;
+  $('#tabs').innerHTML=[['busca','🔎','Licitações'],['cred','💰','Crédito'],['fom','🧪','Fomento'],['fav','★','Acompanho'],['alr','🔔','Alertas']].map(t=>`<button type="button" data-tab="${t[0]}" aria-current="${S.tab===t[0]}"><span>${t[1]}</span>${t[2]}${t[0]==='fav'&&FAV.length?' ('+FAV.length+')':''}</button>`).join('')}
 const lerCampos=()=>{const q=$('#q'),u=$('#uf'),c=$('#cid');if(q){S.q=q.value.trim();LS.s('ed_q',S.q)}if(u){S.uf=u.value;LS.s('ed_uf',S.uf)}if(c){S.cid=c.value.trim();LS.s('ed_cid',S.cid)}};
 const ir=t=>{S.hist.push({tab:S.tab,y:scrollY});S.tab=t;draw();scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-tab]');if(!b)return;const D=b.dataset;
@@ -140,6 +166,8 @@ $('#bk').onclick=()=>{const h=S.hist.pop();if(!h){S.tab='busca';draw();return}S.
 $('#hm').onclick=()=>{S.hist=[];S.tab='busca';draw();scrollTo(0,0)};
 /* alertas: confere o que há de novo ao abrir (no máximo 3 buscas) */
 async function confereAlertas(){for(const a of ALR.slice(0,3)){try{const keep={q:S.q,uf:S.uf,cid:S.cid,mods:S.mods};Object.assign(S,{q:a.q,uf:a.uf,cid:a.cid,mods:a.mods||MODDEF});const fim=new Date(Date.now()+120*864e5),all=[];for(const m of S.mods){const j=await pncpGet('/v1/contratacoes/proposta',{dataFinal:ymd(fim),codigoModalidadeContratacao:m,uf:a.uf,pagina:1,tamanhoPagina:500});all.push(...(j.data||[]))}const ids=filtra(all).map(idOf);a.novos=ids.filter(i=>!(a.seen||[]).includes(i)).length;Object.assign(S,keep)}catch(_){}}LS.s('ed_alr',ALR);if(S.tab==='alr')draw();const n=ALR.reduce((s,a)=>s+(a.novos||0),0);if(n)toast('🔔 '+n+' edital'+(n>1?'is novos':' novo')+' nos seus alertas.')}
+try{const u=new URLSearchParams(location.search);if(u.get('q')){S.q=u.get('q').slice(0,60);if(u.get('uf')&&UFS.includes(u.get('uf')))S.uf=u.get('uf');setTimeout(buscar,300)}}catch(_){}
+if(/credito/.test(location.hash))S.tab='cred';else if(/fomento/.test(location.hash))S.tab='fom';
 draw();if(ALR.length)setTimeout(confereAlertas,1500);
 </script>
 </body>
