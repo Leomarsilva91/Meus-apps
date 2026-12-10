@@ -4906,4 +4906,9 @@ async function anpUpdate(){const base=(()=>{try{return IA_URL?String(IA_URL).rep
   catch(e){msg('Não consegui baixar a pesquisa da ANP agora. Tente mais tarde (o servidor precisa estar atualizado).')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-anp]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();anpUpdate()},true);
 </script>
+<script>
+/* ANP automático: no aparelho do administrador, se a média tiver mais de 7 dias, atualiza sozinho (1 tentativa por dia) */
+setTimeout(function anpAuto(){try{if(!adm||!DB){return setTimeout(anpAuto,60000)}const last=Object.values(FUo).filter(o=>o&&o.src==='ANP').map(o=>o.at).sort().pop()||'';const t=LS.g('ab_anpT',0);
+  if((!last||Date.now()-new Date(last+'T12:00:00').getTime()>7*864e5)&&Date.now()-t>864e5){LS.s('ab_anpT',Date.now());anpUpdate()}}catch(_){}},30000);
+</script>
 </body></html>
