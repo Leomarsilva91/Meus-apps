@@ -149,27 +149,32 @@ async function lerArquivo(file){const n=(file.name||'').toLowerCase(),t=file.typ
     const im=[];for(let k=1;k<=Math.min(pdf.numPages,4);k++){const pg=await pdf.getPage(k),vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;im.push(await toJpeg(cv))}return{images:im,text:''}}
   if(t.startsWith('text/')||n.endsWith('.txt'))return{images:[],text:(await file.text()).slice(0,45000)};throw new Error('tipo')}
 
+const prEdital=d=>`Você ajuda pequenos empresários, pesquisadores, ONGs e produtores culturais brasileiros a entender editais de fomento (dinheiro público ou privado sem precisar devolver, ou financiamento). Leia o edital e responda SOMENTE um JSON:
+{"titulo":"","orgao":"","resumo":"até 6 linhas em português simples","quem_pode":["..."],"quem_nao_pode":["..."],"valor":"valor por projeto e total do edital","contrapartida":"se exige e quanto, ou 'não exige'","prazos":[{"etapa":"","data":"dd/mm/aaaa ou texto"}],"documentos":["..."],"pode_pagar":["itens financiáveis"],"nao_pode_pagar":["itens vedados"],"criterios":[{"criterio":"","peso":""}],"como_enviar":"plataforma e forma de envio","secoes_projeto":["seções que o edital pede no projeto, na ordem"],"limite_paginas":"","prestacao_contas":"o que o edital exige para prestar contas e em que prazo","contato":"","alertas":["pegadinhas e motivos comuns de eliminação neste edital"]}
+Use "não informado" quando não aparecer; nunca invente datas ou valores. `+(d.text?'Texto do edital:\n"""\n'+d.text+'\n"""':d.fora?'O edital vem logo abaixo desta mensagem (texto colado ou arquivo anexado).':'O edital está nas imagens.');
+const jsonDe=t=>{t=String(t||'').replace(/```(json)?/gi,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('sem json');return JSON.parse(t.slice(a,b+1))};
+function criarPJ(r,nome){const p={id:'p'+Date.now(),nome:r.titulo||nome||'Edital',ed:r,passos:{},txt:{},ideia:'',orc:[],gastos:[],criado:Date.now()};PJ.unshift(p);svPJ();S.hist.push({tab:'fom',y:0,pj:null});S.pj=p.id;S.fmsg='';S.fopen={};draw();scrollTo(0,0)}
+const IAS=[['ChatGPT','https://chatgpt.com'],['Gemini','https://gemini.google.com'],['Copilot','https://copilot.microsoft.com'],['Claude','https://claude.ai']];
 async function analisar(d,nome){S.fmsg='Lendo o edital… pode levar até 1 minuto.';draw();
   try{const sp=await claude.use('sample');let im=d.images;if(im.length){let lim=null;try{lim=(await sp.limits()).images}catch(_){}if(!lim){S.fmsg='Este aparelho não consegue ler o edital por foto. Envie o PDF com texto ou cole o texto.';return draw()}im=im.slice(0,lim.maxCount||3)}
-    const pr=`Você ajuda pequenos empresários, pesquisadores, ONGs e produtores culturais brasileiros a entender editais de fomento (dinheiro público ou privado sem precisar devolver, ou financiamento). Leia o edital e responda SOMENTE um JSON:
-{"titulo":"","orgao":"","resumo":"até 6 linhas em português simples","quem_pode":["..."],"quem_nao_pode":["..."],"valor":"valor por projeto e total do edital","contrapartida":"se exige e quanto, ou 'não exige'","prazos":[{"etapa":"","data":"dd/mm/aaaa ou texto"}],"documentos":["..."],"pode_pagar":["itens financiáveis"],"nao_pode_pagar":["itens vedados"],"criterios":[{"criterio":"","peso":""}],"como_enviar":"plataforma e forma de envio","secoes_projeto":["seções que o edital pede no projeto, na ordem"],"limite_paginas":"","prestacao_contas":"o que o edital exige para prestar contas e em que prazo","contato":"","alertas":["pegadinhas e motivos comuns de eliminação neste edital"]}
-Use "não informado" quando não aparecer; nunca invente datas ou valores. `+(d.text?'Texto do edital:\n"""\n'+d.text+'\n"""':'O edital está nas imagens.');
+    const pr=prEdital(d);
     const r=await sp.json(pr,im.length?{images:im,modelTier:'default'}:{modelTier:'default'});
     if(!r||!r.titulo&&!r.resumo)throw new Error('vazio');
-    const p={id:'p'+Date.now(),nome:r.titulo||nome||'Edital',ed:r,passos:{},txt:{},ideia:'',orc:[],gastos:[],criado:Date.now()};PJ.unshift(p);svPJ();S.hist.push({tab:'fom',y:0,pj:null});S.pj=p.id;S.fmsg='';S.fopen={};draw();scrollTo(0,0)}
+    criarPJ(r,nome)}
   catch(e){S.fmsg='Não consegui ler este edital agora. Tente de novo, envie o PDF com texto (não escaneado) ou cole o texto.';draw()}}
 
+const prProj=(p,sec)=>`Escreva um RASCUNHO de projeto em português claro para este edital de fomento. Use só o que a pessoa contou; onde faltar dado, escreva [COMPLETE: ...] em vez de inventar números, nomes ou parcerias. Siga os critérios de avaliação para pontuar bem.
+Edital: ${JSON.stringify({titulo:p.ed.titulo,orgao:p.ed.orgao,resumo:p.ed.resumo,pode_pagar:p.ed.pode_pagar,criterios:p.ed.criterios,valor:p.ed.valor,limite_paginas:p.ed.limite_paginas})}
+Ideia da pessoa: """${p.ideia}"""
+Responda SOMENTE JSON com as chaves ${JSON.stringify(SECOES.map(s=>s[0]))}${sec?', e respeite estas seções do edital dentro dos textos: '+JSON.stringify(sec):''}, mais "orcamento":[{"item":"","categoria":"","valor":0}] com itens que o edital permite (valores estimados, marque como estimativa).`;
+const secDe=p=>(p.ed.secoes_projeto&&p.ed.secoes_projeto.length&&p.ed.secoes_projeto[0]!=='não informado')?p.ed.secoes_projeto:null;
+function aplicaProj(p,r,forca){SECOES.forEach(([k])=>{if(r&&r[k]&&(forca||!p.txt[k]))p.txt[k]=String(r[k])});if(r&&Array.isArray(r.orcamento)&&(forca||!p.orc.length))p.orc=r.orcamento.slice(0,30).map(o=>({item:String(o.item||''),cat:String(o.categoria||''),v:Number(o.valor)||0}));svPJ()}
 async function escrever(){const p=pjAt();if(!p)return;const id=$('#fm_ideia');if(id){p.ideia=id.value.trim();svPJ()}
   if(p.ideia.length<30){toast('Conte sua ideia com um pouco mais de detalhe (o que, para quem, onde).');return}
   S.fescr=true;draw();
-  try{const sp=await claude.use('sample');const sec=(p.ed.secoes_projeto&&p.ed.secoes_projeto.length&&p.ed.secoes_projeto[0]!=='não informado')?p.ed.secoes_projeto:null;
-    const r=await sp.json(`Escreva um RASCUNHO de projeto em português claro para este edital de fomento. Use só o que a pessoa contou; onde faltar dado, escreva [COMPLETE: ...] em vez de inventar números, nomes ou parcerias. Siga os critérios de avaliação para pontuar bem.
-Edital: ${JSON.stringify({titulo:p.ed.titulo,orgao:p.ed.orgao,resumo:p.ed.resumo,pode_pagar:p.ed.pode_pagar,criterios:p.ed.criterios,valor:p.ed.valor,limite_paginas:p.ed.limite_paginas})}
-Ideia da pessoa: """${p.ideia}"""
-Responda SOMENTE JSON com as chaves ${JSON.stringify(SECOES.map(s=>s[0]))}${sec?', e respeite estas seções do edital dentro dos textos: '+JSON.stringify(sec):''}, mais "orcamento":[{"item":"","categoria":"","valor":0}] com itens que o edital permite (valores estimados, marque como estimativa).`,{modelTier:'default'});
-    SECOES.forEach(([k])=>{if(r&&r[k]&&!p.txt[k])p.txt[k]=String(r[k])});
-    if(r&&Array.isArray(r.orcamento)&&!p.orc.length)p.orc=r.orcamento.slice(0,30).map(o=>({item:String(o.item||''),cat:String(o.categoria||''),v:Number(o.valor)||0}));
-    svPJ();S.fopen['pj_proj']=true;S.fopen['pj_orc']=true;toast('Rascunho pronto. Revise e complete os campos [COMPLETE].')}
+  try{const sp=await claude.use('sample');const sec=secDe(p);
+    const r=await sp.json(prProj(p,sec),{modelTier:'default'});
+    aplicaProj(p,r);S.fopen['pj_proj']=true;S.fopen['pj_orc']=true;toast('Rascunho pronto. Revise e complete os campos [COMPLETE].')}
   catch(_){toast('A IA não está disponível agora. Você pode escrever direto nos campos.')}S.fescr=false;draw()}
 
 async function relatorio(){const p=pjAt();if(!p)return;S.frel='…';draw();
@@ -183,7 +188,8 @@ function fomLista(){return `<div class="hd"><span class="lg">🧪</span><div><h1
   <div class="box" style="border-left:5px solid #7C3AED"><b>📄 Achou um edital? Mande para o app</b><span class="m">O app lê o edital, faz o resumo, mostra os passos até o dinheiro, ajuda a escrever o projeto e o orçamento e, depois, a prestar contas.</span>
   <label class="btn" style="text-align:center;display:grid;place-items:center">📎 Enviar o PDF ou foto do edital<input type="file" id="fm_arq" accept="application/pdf,image/*,.txt" hidden></label>
   ${dt('colar','Ou colar o texto do edital',`<textarea id="fm_txt" rows="6" placeholder="Cole aqui o texto do edital" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit"></textarea><button class="btn gh" type="button" data-fm="colar">Ler este texto</button>`)}
-  ${S.fmsg?`<div class="ia">${esc(S.fmsg)}</div>`:''}</div>
+  ${S.fmsg?`<div class="ia">${esc(S.fmsg)}</div>`:''}
+  ${dt('fora','🆓 Usar uma IA grátis de outro site',`<span class="m">1. Copie o pedido. 2. Abra uma IA, cole o pedido e, logo abaixo, cole o edital ou anexe o PDF. 3. Copie a resposta inteira dela e cole aqui.</span><button class="btn gh" type="button" data-fm="cped">📋 1. Copiar o pedido</button><div class="row">${IAS.map(a=>`<a class="chip" href="${a[1]}" target="_blank" rel="noopener" style="text-decoration:none">${a[0]} ↗</a>`).join('')}</div><textarea id="fm_resp" rows="5" placeholder="3. Cole aqui a resposta da IA" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit"></textarea><button class="btn" type="button" data-fm="sresp">Salvar no app</button>`)}</div>
   ${PJ.length?`<div class="box"><b>Seus editais (${PJ.length})</b>${PJ.map(p=>{const f=PASSOS.filter(s=>p.passos[s[0]]).length;return `<button type="button" class="card" data-pj="${p.id}" style="text-align:left;cursor:pointer;border-left-color:#7C3AED"><b>${esc(p.nome)}</b><span class="m">${esc(p.ed.orgao||'')} · ${f} de ${PASSOS.length} passos feitos</span><span style="height:6px;border-radius:9px;background:#EDE9FE;display:block"><span style="display:block;height:6px;border-radius:9px;background:#7C3AED;width:${Math.round(f/PASSOS.length*100)}%"></span></span></button>`}).join('')}</div>`:''}
   <div class="box">${dt('fontes','🔎 Onde procurar editais abertos',`<span class="m">Cada órgão publica no próprio site, quase sempre em PDF, e não há um cadastro único para o app buscar sozinho. Abra a fonte, baixe o PDF e mande aqui.</span>`+FONTES.map(f=>`<a class="card" href="${esc(f[2])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;border-left-color:#7C3AED"><b>${f[0]} ↗</b><span class="m">${f[1]}</span></a>`).join(''),!PJ.length)}</div>
   <p class="m sm">O app ajuda a entender e organizar; quem decide é o órgão. Confira sempre o edital oficial. Os seus projetos ficam guardados só neste aparelho.</p>`}
@@ -204,6 +210,7 @@ function fomProj(p){const e=p.ed,L=a=>Array.isArray(a)&&a.length?`<ul style="mar
    ${e.criterios&&e.criterios.length?`<b>Como a nota é dada</b>${L(e.criterios.map(c=>(c.criterio||'')+(c.peso&&c.peso!=='não informado'?' ('+c.peso+')':'')))}`:''}
    <textarea id="fm_ideia" rows="4" placeholder="Ex.: Quero comprar uma máquina para produzir ração com resíduo de feira em Patos de Minas, empregando 3 pessoas..." style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit">${esc(p.ideia)}</textarea>
    <button class="btn" type="button" data-fm="escrever" ${S.fescr?'disabled':''}>${S.fescr?'Escrevendo…':'🤖 Escrever rascunho do projeto'}</button>
+   ${dt('pj_fora','🆓 Ou usar uma IA grátis de outro site',`<span class="m">Escreva a ideia acima, copie o pedido, cole numa IA e traga a resposta inteira.</span><button class="btn gh" type="button" data-fm="cpedp">📋 Copiar o pedido</button><div class="row">${IAS.map(a=>`<a class="chip" href="${a[1]}" target="_blank" rel="noopener" style="text-decoration:none">${a[0]} ↗</a>`).join('')}</div><textarea id="fm_respp" rows="4" placeholder="Cole aqui a resposta da IA" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit"></textarea><button class="btn" type="button" data-fm="srespp">Colocar no projeto</button>`)}
    ${SECOES.map(([k,t])=>`<label><b>${t}</b><textarea data-tx="${k}" rows="${k==='titulo'?2:5}" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit">${esc(p.txt[k]||'')}</textarea></label>`).join('')}
    ${e.limite_paginas&&e.limite_paginas!=='não informado'?`<span class="m sm">Limite do edital: ${esc(e.limite_paginas)}</span>`:''}
    <button class="btn gh" type="button" data-fm="copiar">📋 Copiar o projeto todo</button>`)}</div>
@@ -235,7 +242,11 @@ const copia=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copiado.'),
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,p=pjAt();
   if(D.pj){S.hist.push({tab:S.tab,y:scrollY,pj:S.pj});S.pj=D.pj;S.frel='';S.fopen={};draw();scrollTo(0,0);return}
   if(D.fm==='colar'){const v=($('#fm_txt')||{}).value||'';if(v.trim().length<200)return toast('Cole o texto completo do edital.');return analisar({images:[],text:v.slice(0,45000)},'')}
+  if(D.fm==='cped')return copia(prEdital({fora:1}));
+  if(D.fm==='sresp'){try{const r=jsonDe(($('#fm_resp')||{}).value);if(!r.titulo&&!r.resumo)throw 0;criarPJ(r,'');toast('Edital salvo no app.')}catch(_){toast('Não reconheci a resposta. Copie a resposta inteira da IA, com as chaves { }.')}return}
   if(!p)return;
+  if(D.fm==='cpedp'){const id=$('#fm_ideia');if(id){p.ideia=id.value.trim();svPJ()}if(p.ideia.length<30)return toast('Conte sua ideia no campo acima primeiro.');return copia(prProj(p,secDe(p)))}
+  if(D.fm==='srespp'){try{const r=jsonDe(($('#fm_respp')||{}).value);const n=SECOES.filter(([k])=>p.txt[k]).length;aplicaProj(p,r,!n||confirm('Trocar o que já está escrito pela resposta da IA?'));S.fopen['pj_orc']=true;toast('Projeto preenchido. Revise os campos [COMPLETE].');draw()}catch(_){toast('Não reconheci a resposta. Copie a resposta inteira da IA.')}return}
   if(D.fm==='escrever')return escrever();
   if(D.fm==='copiar')return copia(SECOES.map(([k,t])=>t.toUpperCase()+'\n'+(p.txt[k]||'')).join('\n\n')+(p.orc.length?'\n\nORÇAMENTO\n'+p.orc.map(o=>o.item+': '+brl2(o.v)).join('\n')+'\nTotal: '+brl2(p.orc.reduce((a,o)=>a+(+o.v||0),0)):''));
   if(D.fm==='oadd'){p.orc.push({item:'',cat:'',v:0});svPJ();return draw()}
