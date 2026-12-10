@@ -112,7 +112,7 @@ service cloud.firestore {
       allow read: if entrou() && !col.matches('sync_ms_.*') && (
         !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct', 'ljchat', 'ljcad', 'lix', 'posse']) || request.auth.uid == uid || adm());
       allow write: if entrou() && !col.matches('sync_ms_.*') && (
-        (!(col in ['config', 'comx', 'pts', 'offers', 'pub', 'news', 'stores', 'ph', 'tips', 'ads', 'radok', 'dono']) && request.auth.uid == uid) || adm());
+        (!(col in ['config', 'comx', 'pts', 'offers', 'pub', 'news', 'stores', 'ph', 'tips', 'ads', 'radok', 'dono', 'fom']) && request.auth.uid == uid) || adm());
     }
   }
 }

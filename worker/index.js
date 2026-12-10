@@ -248,6 +248,52 @@ async function anp(req, o, ctx) {
   return new Response(b, { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', ...cors(o) } });
 }
 
+// Fomento: lê as páginas de editais abertos dos órgãos e devolve só os links de chamadas/editais (cache de 6 horas).
+const FONTES_FOM = [
+  ['FINEP', 'http://www.finep.gov.br/chamadas-publicas?situacao=aberta'],
+  ['CNPq', 'https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao'],
+  ['FAPEMIG', 'https://fapemig.br/oportunidades/chamadas-e-editais'],
+  ['FAPESP', 'https://fapesp.br/oportunidades'],
+  ['FAPDF', 'https://www.fap.df.gov.br/editais/'],
+  ['EMBRAPII', 'https://embrapii.org.br/chamadas-publicas/'],
+  ['Sebrae', 'https://sebrae.com.br/sites/PortalSebrae/editais'],
+  ['Ministério da Cultura', 'https://www.gov.br/cultura/pt-br/assuntos/editais']
+];
+function linksFom(html, base, fonte) {
+  const out = [], vistos = new Set(), re = /<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html)) && out.length < 40) {
+    let url; try { url = new URL(m[1].replace(/&amp;/g, '&'), base).href; } catch (_) { continue; }
+    const t = m[2].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#?\w+;/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t.length < 12 || t.length > 260) continue;
+    if (!/(chamada|edital|editais|programa|sele[cç][aã]o|pr[eê]mio|bolsa|subven|fomento|apoio)/i.test(t + ' ' + url)) continue;
+    if (/(encerrad|resultado|errata|retifica|login|facebook|twitter|instagram|youtube|whatsapp|linkedin)/i.test(t + ' ' + url)) continue;
+    if (/^(chamadas?( públicas?)?|editais|programas?|oportunidades)$/i.test(t)) continue;
+    if (vistos.has(url)) continue; vistos.add(url);
+    out.push({ fonte, titulo: t.slice(0, 200), url, pdf: /\.pdf(\?|$)/i.test(url) });
+  }
+  return out;
+}
+async function fomento(req, o, ctx) {
+  if (!ORIGENS.includes(o)) return resp({ erro: 'origem' }, 403, o);
+  const cache = caches.default, chave = new Request('https://cache.local/fomento-v1');
+  const hit = await cache.match(chave);
+  if (hit) return new Response(await hit.text(), { status: 200, headers: { 'Content-Type': 'application/json', ...cors(o) } });
+  const fontes = await Promise.all(FONTES_FOM.map(async ([nome, url]) => {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+    try {
+      const r = await fetch(url, { signal: ac.signal, headers: { 'User-Agent': UA, 'Accept': 'text/html' } }); clearTimeout(tm);
+      if (!r.ok) return { nome, url, ok: false, motivo: 'HTTP ' + r.status, itens: [] };
+      const html = (await r.text()).slice(0, 1500000);
+      return { nome, url, ok: true, itens: linksFom(html, r.url || url, nome) };
+    } catch (_) { clearTimeout(tm); return { nome, url, ok: false, motivo: 'rede', itens: [] }; }
+  }));
+  const t = JSON.stringify({ quando: new Date().toISOString(), fontes });
+  const res = new Response(t, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=21600' } });
+  ctx && ctx.waitUntil ? ctx.waitUntil(cache.put(chave, res.clone())) : await cache.put(chave, res.clone());
+  return new Response(t, { status: 200, headers: { 'Content-Type': 'application/json', ...cors(o) } });
+}
+
 // PNCP (licitações abertas): repassa a consulta pública ao app, com cache de 30 minutos.
 async function pncp(req, o, ctx) {
   if (!ORIGENS.includes(o)) return resp({ erro: 'origem' }, 403, o);
@@ -433,6 +479,7 @@ export default {
       try { return await osm(req, o, ctx); } catch (_) { return resp({ erro: 'osm' }, 502, o); }
     }
     if (req.method === 'GET' && pth === '/pncp') { try { return await pncp(req, o, ctx); } catch (_) { return resp({ erro: 'pncp' }, 502, o); } }
+    if (req.method === 'GET' && pth === '/fomento') { try { return await fomento(req, o, ctx); } catch (_) { return resp({ erro: 'fomento' }, 502, o); } }
     if (req.method === 'GET' && pth === '/anp') { try { return await anp(req, o, ctx); } catch (_) { return resp({ erro: 'anp' }, 502, o); } }
     if (req.method === 'POST' && new URL(req.url).pathname === '/mp/pix') {
       try { return await mpPix(req, o, env); } catch (_) { return resp({ erro: 'mp' }, 502, o); }
