@@ -4860,7 +4860,13 @@ document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.id!=='tn')retu
 </style>
 <script>
 /* nomes curtos na barra flutuante */
-(function(){const C={'Mercado Livre':'M. Livre','Construção':'Obra','Farmácia':'Farmácia'};function curto(){document.querySelectorAll('#navbar .nb-mid .mkn').forEach(e=>{const t=e.textContent.trim();if(C[t]&&t!==C[t])e.textContent=C[t]})}
+(function(){const C={'Mercado Livre':'M. Livre','Construção':'Obra','Farmácia':'Farmácia'};function curto(){const m=document.querySelector('#navbar .nb-mid');if(m){const n=m.querySelectorAll(':scope>button').length;m.classList.toggle('fit',n>0&&n<=7);m.querySelectorAll(':scope>button').forEach(x=>{x.style.transform='';x.style.marginTop=''})}document.querySelectorAll('#navbar .nb-mid .mkn').forEach(e=>{const t=e.textContent.trim();if(C[t]&&t!==C[t])e.textContent=C[t]})}
 const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{curto()}catch(_){}return r};try{curto()}catch(_){}})();
 </script>
+<style>
+#navbar .nb-mid.fit{overflow:hidden!important;-webkit-mask-image:none;mask-image:none;justify-content:space-between;align-items:flex-start!important}
+#navbar .nb-mid.fit>button{flex:1 1 0!important;width:auto!important;min-width:0!important;padding:3px 0!important;transform:none!important;align-self:flex-start!important;margin:0!important}
+#navbar .nb-mid.fit>button .mkt,#navbar .nb-mid.fit>button>span:first-child{width:30px!important;height:30px!important;font-size:12px!important}
+#navbar .nb-mid.fit>button .mkn,#navbar .nb-mid.fit>button>span:last-child:not(:first-child){font-size:9px!important;max-width:100%;letter-spacing:-.35px;text-overflow:clip}#navbar .nb-mid.fit{gap:0!important;padding-left:2px!important;padding-right:2px!important}
+</style>
 </body></html>
