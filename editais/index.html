@@ -189,8 +189,8 @@ let FDB=null,FADM=false;S.fe=null;S.fpub=[];S.fq='';
 (async()=>{try{if(typeof claude==='undefined'||!claude||!claude.use)return;try{const u=await claude.use('user');FADM=u?!!(await u.canEdit()):false}catch(_){}
   try{FDB=await claude.use('db')}catch(_){}if(FDB)FDB.collection('fom').onSnapshot(sn=>{S.fpub=sn.docs.map(d=>({...d.data(),id:d.id})).filter(x=>!x.off).sort((a,b)=>(b.t||0)-(a.t||0));if(S.tab==='fom'&&!S.pj)draw()},()=>{});if(S.tab==='fom'&&!S.pj)draw()}catch(_){}})();
 async function buscaFom(){if(S.fe&&S.fe.load)return;S.fe={load:1};draw();
-  try{const base=(window.IA_URL||'').replace(/\/$/,'');const r=await fetch(base+'/fomento');const j=await r.json();if(!j.fontes)throw new Error(j.erro||'x');S.fe=j}
-  catch(_){S.fe={erro:1}}if(S.tab==='fom'&&!S.pj)draw()}
+  try{const base=(window.IA_URL||'').replace(/\/$/,'');const r=await fetch(base+'/fomento');let j={};try{j=await r.json()}catch(_){}if(!j.fontes)throw new Error(j.erro==='metodo'?'velho':(j.erro||'HTTP '+r.status));S.fe=j}
+  catch(e){S.fe={erro:1,motivo:String(e&&e.message||'')}}if(S.tab==='fom'&&!S.pj)draw()}
 const pubFom=async(ed,url,fonte)=>{if(!FDB||!FADM)return toast('Só o administrador publica.');try{await FDB.collection('fom').doc('f'+Date.now()).set({ed,url:url||'',fonte:fonte||ed.orgao||'',t:Date.now()});toast('Publicado para todos.')}catch(_){toast('Não consegui publicar agora.')}};
 function feV(){const q=nz(S.fq).trim(),ok=x=>!q||nz(x.titulo+' '+x.fonte).includes(q);
   const pub=S.fpub.filter(x=>!q||nz(JSON.stringify(x.ed)).includes(q));
@@ -200,7 +200,7 @@ function feV(){const q=nz(S.fq).trim(),ok=x=>!q||nz(x.titulo+' '+x.fonte).includ
   const F=S.fe;
   h+=`<b>🔎 Encontrados agora nos sites dos órgãos</b>`;
   if(!F||F.load)h+=`<span class="m">${F?'Procurando nos sites…':''}</span>${F?'':'<button class="btn gh" type="button" data-fm="fbusca">Procurar editais agora</button>'}`;
-  else if(F.erro)h+=`<span class="m">Não consegui procurar agora (o servidor do app precisa estar atualizado). Use a lista “Onde procurar” abaixo.</span><button class="btn gh" type="button" data-fm="fbusca2">Tentar de novo</button>`;
+  else if(F.erro)h+=`<span class="m">${F.motivo==='velho'?'O servidor do app ainda está na versão antiga: falta publicar de novo o worker no Cloudflare. Enquanto isso, use a lista “Onde procurar” abaixo.':'Não consegui procurar agora ('+esc(F.motivo||'sem resposta')+'). Use a lista “Onde procurar” abaixo.'}</span><button class="btn gh" type="button" data-fm="fbusca2">Tentar de novo</button>`;
   else{h+=F.fontes.map(f=>{const L=f.itens.filter(ok);return dt('fe_'+f.nome,`${esc(f.nome)} (${f.ok?L.length:'não abriu'})`,f.ok?(L.length?L.map(x=>`<div class="card" style="border-left-color:#7C3AED"><b style="font-size:14.5px">${esc(x.titulo)}${x.pdf?' <span class="tag">PDF</span>':''}</b><div class="row"><a class="btn gh" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Abrir ↗</a><button class="btn gh" type="button" data-falvo="${esc(x.url)}" data-fnome="${esc(f.nome)}">${FADM?'Resumir e publicar':'Resumir para mim'}</button></div></div>`).join(''):'<span class="m">Nada encontrado aqui agora.</span>'):`<span class="m">O site não respondeu. <a href="${esc(f.url)}" target="_blank" rel="noopener">Abrir o site ↗</a></span>`)}).join('')+`<span class="m sm">Atualizado ${new Date(F.quando).toLocaleString('pt-BR')}. Os títulos vêm dos sites oficiais; abra o edital para conferir se ainda está aberto.</span>`}
   return h+'</div>'}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='fm_q'){S.fq=e.target.value;clearTimeout(S._fqt);S._fqt=setTimeout(()=>{const pos=e.target.selectionStart;draw();const n=$('#fm_q');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},500)}});
