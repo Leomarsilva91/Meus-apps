@@ -1185,8 +1185,8 @@ function planV(){
   ${mem.lbusy?'<span class="m">Lendo a foto…</span>':''}${mem.lmsg?`<div class="err" role="alert" style="color:var(--ink)">${mem.lmsg}</div>`:''}
   <span class="m">O app compara estes itens em todos os mercados e mostra o roteiro mais barato. O app procura pelo nome do produto nas promoções cadastradas. Escreva de forma simples, como maionese, molho de tomate, costela.</span></div>`;
   const nconf=fuel.conf===today()?'':confirmV();
-  if(real){const RV=realView(planReal());return rtShow({rot:Object.keys(list).length?RV.rot:rotVazio(),val:RV.val,lis:lbox+items+goBtn,des:originFold()+confirmV()+set})}
-  if(!P)return rtShow({lis:lbox+`<div class="box"><b>Ou escolha os produtos</b><span class="m">Escolha os produtos e quantidades. O app mostra em quais mercados comprar cada item e se compensa passar em mais de um.</span></div>`+items+goBtn,des:originFold()+confirmV()+set});
+  if(real){const RV=realView(planReal());return rtShow({rot:Object.keys(list).length?RV.rot:rotVazio(),val:RV.val,lis:lbox+items+goBtn,des:originFold()+set+confirmV()})}
+  if(!P)return rtShow({lis:lbox+`<div class="box"><b>Ou escolha os produtos</b><span class="m">Escolha os produtos e quantidades. O app mostra em quais mercados comprar cada item e se compensa passar em mais de um.</span></div>`+items+goBtn,des:originFold()+set+confirmV()});
   const good=P.net>0.5,one=P.stops.length===1;__net=good?P.net:null;
   const rb=(()=>{const R=P.rank,w=R[0],top=good&&!one?`<span class="m">O roteiro acima ainda é mais barato que qualquer loja sozinha. Veja abaixo a comparação, caso prefira ir a um só lugar.</span>`:`<span class="m"><b>${esc(w.s.n)}</b> é onde sai mais barato levar tudo: ${brl(w.t)} em produtos + ${brl(w.tr)} de deslocamento = <b>${brl(w.sum)}</b>.</span>`;
   return `<div class="box"${good?'':' style="border:2px solid var(--pri)"'}><b>${good?'Se preferir um só mercado':'Onde sai mais barato a sua lista'}: ${esc(w.s.n)} (${brl(w.sum)})</b>${top}${(L=>L.slice(0,3).join('')+(L.length>3?dtl('rbm','Ver mais '+(L.length-3)+' mercado'+(L.length>4?'s':''),L.slice(3).join('')):''))(R.map((r,k)=>`<div class="line"><span>${k+1}. ${esc(r.s.n)} <span class="m">${km1(dist(hp(),r.s))} · produtos ${brl(r.t)} + ida e volta ${brl(r.tr)}</span>${k===0?' <span class="tag ok">Mais barato</span>':''}<br><span class="m">${dlRk(r,null)}</span></span><b>${brl(r.sum)}</b></div>`))}</div>`})();
@@ -1203,7 +1203,7 @@ function planV(){
    ${dtl('st'+k+st.s.n,'Ver produtos ('+st.items.length+')',st.items.map(it=>`<div class="line"><span>${it.q}× ${esc(it.i.n)} <span class="m">${esc(it.i.un)}</span>${it.x.promo?` <span class="tag off">Promoção até ${fd(it.x.ate)}</span>`:''}</span><span>${brl(it.x.p*it.q)}</span></div>`).join(''))}
    ${st.save>0.01?`<span class="tag ok" style="justify-self:start">Aqui você economiza ${brl(st.save)} nesta parada</span>`:''}</div>`).join(''))}
   ${good?rb:''}<p class="m">Os preços são de exemplo e mudam. Confira a etiqueta no mercado antes de levar. Promoção tem validade e estoque limitado.</p>`;
-  return rtShow({rot:rotH,val:good?costBox(P):'',lis:lbox+items,des:originFold()+confirmV()+set})}
+  return rtShow({rot:rotH,val:good?costBox(P):'',lis:lbox+items,des:originFold()+set+confirmV()})}
 /* ---- comércios ---- */
 function storesV(){
   setTimeout(()=>osmLoad(),50);
@@ -4879,8 +4879,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script>
 <style>#navbar .segpop{top:calc(100% + 4px)}</style>
 <script>
-function rotVazio(){return `<div class="box" data-nc="1" style="gap:10px;border-left:6px solid var(--c-plan,#0F766E)"><b style="font-size:18px">🗺️ Seu roteiro de economia</b><span class="m">Aqui aparece por quais mercados passar, o que comprar em cada um, quanto você gasta e quanto economiza, já contando o deslocamento.</span>
-  <div class="rtpas"><button type="button" data-rt="lis"><span>1</span><b>Monte sua lista</b><i>Digite, cole ou use uma lista pronta</i></button><button type="button" data-rt="des"><span>2</span><b>Confira o deslocamento</b><i>De onde sai, carro, moto, ônibus ou a pé</i></button><button type="button" data-rt="lis"><span>3</span><b>Toque em “Analisar”</b><i>O app monta o roteiro mais barato</i></button></div></div>`}
+function rotVazio(){return `<div class="box rtvz" data-nc="1"><b>🗺️ Seu roteiro de economia</b><span class="m">Mostra por quais mercados passar e quanto você economiza, já com o deslocamento.</span>
+  <div class="rtpas"><button type="button" data-rt="lis"><span>1</span><b>Monte a lista</b></button><button type="button" data-rt="des"><span>2</span><b>Confira o deslocamento</b></button><button type="button" data-rt="lis"><span>3</span><b>Toque em Analisar</b></button></div></div>`}
 </script>
 <style>.rtpas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rtpas button{display:grid;gap:3px;align-content:start;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px}.rtpas span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--c-plan,#0F766E);color:#fff;font-weight:800}.rtpas b{font-size:13.5px;line-height:1.2}.rtpas i{font-style:normal;font-size:11.5px;color:#5b6470;line-height:1.25}</style>
+<style>.rtvz{gap:8px!important;padding:12px!important}.rtvz>b{font-size:15.5px}.rtvz>.m{font-size:12.5px;line-height:1.35}.rtpas{gap:6px!important}.rtpas button{padding:8px!important;gap:4px!important;align-items:center}.rtpas span{width:22px!important;height:22px!important;font-size:12px}.rtpas b{font-size:12px!important}
+#v .vban{padding:10px 12px!important;gap:10px!important}#v .vban svg{width:26px!important;height:26px!important}#v .vban>span{font-size:13.5px;line-height:1.35}#v .vban .m{font-size:12px!important;line-height:1.35!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}</style>
 </body></html>
