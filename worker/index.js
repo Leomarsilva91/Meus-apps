@@ -248,6 +248,27 @@ async function anp(req, o, ctx) {
   return new Response(b, { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', ...cors(o) } });
 }
 
+// PNCP (licitações abertas): repassa a consulta pública ao app, com cache de 30 minutos.
+async function pncp(req, o, ctx) {
+  if (!ORIGENS.includes(o)) return resp({ erro: 'origem' }, 403, o);
+  const u = new URL(req.url), p = u.searchParams.get('p') || '';
+  if (!/^\/v1\/(contratacoes\/(proposta|publicacao)|orgaos\/[0-9]{14}\/compras\/[0-9]{4}\/[0-9]+(\/itens|\/arquivos)?)$/.test(p)) return resp({ erro: 'caminho' }, 400, o);
+  u.searchParams.delete('p');
+  const alvo = (/\/compras\//.test(p) ? 'https://pncp.gov.br/api/pncp' : 'https://pncp.gov.br/api/consulta') + p + (u.search || '');
+  const cache = caches.default, chave = new Request('https://cache.local/pncp-v1?' + encodeURIComponent(alvo));
+  const hit = await cache.match(chave);
+  if (hit) return new Response(await hit.text(), { status: 200, headers: { 'Content-Type': 'application/json', ...cors(o) } });
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
+  let r; try { r = await fetch(alvo, { signal: ac.signal, headers: { 'Accept': 'application/json', 'User-Agent': UA } }); } catch (_) { clearTimeout(tm); return resp({ erro: 'rede' }, 502, o); }
+  clearTimeout(tm);
+  if (r.status === 204) return resp({ data: [], totalRegistros: 0, totalPaginas: 0 }, 200, o);
+  if (!r.ok) return resp({ erro: 'pncp', motivo: 'HTTP ' + r.status }, 502, o);
+  const t = await r.text();
+  const res = new Response(t, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=1800' } });
+  ctx && ctx.waitUntil ? ctx.waitUntil(cache.put(chave, res.clone())) : await cache.put(chave, res.clone());
+  return new Response(t, { status: 200, headers: { 'Content-Type': 'application/json', ...cors(o) } });
+}
+
 // Reforço com o Google (Places API New). A chave fica só no servidor: variável GOOGLE_PLACES_KEY.
 // Pago depois da cota grátis: limite o uso por dia no painel do Google Cloud (Cotas).
 const GTIPOS = ['park', 'national_park', 'state_park', 'hiking_area', 'campground'];
@@ -411,6 +432,7 @@ export default {
     if (req.method === 'GET' && new URL(req.url).pathname === '/osm') {
       try { return await osm(req, o, ctx); } catch (_) { return resp({ erro: 'osm' }, 502, o); }
     }
+    if (req.method === 'GET' && pth === '/pncp') { try { return await pncp(req, o, ctx); } catch (_) { return resp({ erro: 'pncp' }, 502, o); } }
     if (req.method === 'GET' && pth === '/anp') { try { return await anp(req, o, ctx); } catch (_) { return resp({ erro: 'anp' }, 502, o); } }
     if (req.method === 'POST' && new URL(req.url).pathname === '/mp/pix') {
       try { return await mpPix(req, o, env); } catch (_) { return resp({ erro: 'mp' }, 502, o); }

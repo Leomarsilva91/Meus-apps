@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F6F2">
+<title>Edital Fácil · licitações e fomento</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+<style>
+:root{--bg:#F4F6F2;--card:#fff;--ink:#1d2421;--m:#5b6470;--line:#e3e7e1;--pri:#1D4ED8;--ok:#15803D;--bad:#B3261E;--acc:#EA580C;--r:16px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 64px) 12px calc(env(safe-area-inset-bottom) + 96px)}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;pointer-events:none}
+.top button{pointer-events:auto;width:48px;height:48px;border-radius:16px;border:1px solid var(--line);background:#fffffff0;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:20px;cursor:pointer}
+.hd{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.hd .lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#DBEAFE;font-size:26px}.hd h1{margin:0;font-size:24px}.hd p{margin:0;color:var(--m);font-size:13.5px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:#F4F6F2f2;border-top:1px solid var(--line)}
+.tabs button{display:grid;justify-items:center;gap:2px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px 2px;cursor:pointer;font-size:12.5px;font-weight:700}.tabs button span{font-size:20px}.tabs button[aria-current="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px;margin:10px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.m{color:var(--m);font-size:13.5px}.sm{font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+.btn{min-height:46px;border:0;border-radius:12px;padding:8px 16px;font-weight:800;cursor:pointer;background:var(--pri);color:#fff}.btn.gh{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.acc{background:linear-gradient(180deg,#FB923C,#EA580C);color:#1d0f05}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;font-size:13.5px}.chip[aria-pressed="true"]{background:#DBEAFE;border-color:var(--pri);font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:14px;padding:12px;display:grid;gap:6px}
+.card b.o{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.open b.o{-webkit-line-clamp:unset}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#EEF2FF;color:#3730A3}.tag.ok{background:#DCFCE7;color:#166534}.tag.warn{background:#FFEDD5;color:#9A3412}.tag.bad{background:#FEE2E2;color:#991B1B}
+.vl{font-size:17px;font-weight:800;color:var(--ok)}
+details>summary{cursor:pointer;list-style:none;font-weight:800;min-height:40px;display:flex;align-items:center;gap:8px}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"+";width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#EEF2FF;font-weight:900;flex:none}details[open]>summary::before{content:"−"}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ia{background:#F5F3FF;border:1px solid #DDD6FE;border-radius:12px;padding:10px;font-size:14px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:#1d2421;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;max-width:90vw;font-size:14px}
+ul.ck{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+a{color:var(--pri)}
+</style>
+<script src="../config.js?v=5"></script>
+<script src="../claude-shim.js?v=38"></script>
+</head>
+<body>
+<div class="top"><button type="button" id="bk" aria-label="Voltar para a tela anterior">←</button><button type="button" id="hm" aria-label="Início">⌂</button></div>
+<main class="wrap" id="app"></main>
+<nav class="tabs" id="tabs" aria-label="Seções"></nav>
+<script>
+/* Edital Fácil (protótipo): licitações abertas do PNCP e caminhos para editais de fomento. */
+const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const nz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const brl=v=>v>0?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:v>=1000?0:2}):'valor não informado';
+const UFS=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+const MOD={6:'Pregão eletrônico',8:'Dispensa de licitação',4:'Concorrência eletrônica',12:'Credenciamento',9:'Inexigibilidade',3:'Concurso',1:'Leilão eletrônico',10:'Manifestação de interesse'};
+const MODDEF=[6,8,4,12];
+let S={tab:'busca',q:LS.g('ed_q',''),uf:LS.g('ed_uf','DF'),cid:LS.g('ed_cid',''),mods:LS.g('ed_mods',MODDEF),res:null,carregando:false,erro:'',aberto:null,ia:{},hist:[]};
+let FAV=LS.g('ed_fav',[]),ALR=LS.g('ed_alr',[]);
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+const idOf=x=>x.numeroControlePNCP||((x.orgaoEntidade||{}).cnpj+'-'+x.anoCompra+'-'+x.sequencialCompra);
+const linkOf=x=>{const c=(x.orgaoEntidade||{}).cnpj;return c&&x.anoCompra&&x.sequencialCompra?`https://pncp.gov.br/app/editais/${c}/${x.anoCompra}/${x.sequencialCompra}`:(x.linkSistemaOrigem||'https://pncp.gov.br')};
+const dias=x=>{const d=x.dataEncerramentoProposta?new Date(x.dataEncerramentoProposta):null;return d&&isFinite(d)?Math.ceil((d-Date.now())/864e5):null};
+const prazoTag=x=>{const n=dias(x);if(n==null)return '<span class="tag">prazo no edital</span>';if(n<0)return '<span class="tag bad">encerrado</span>';if(n<=3)return `<span class="tag bad">encerra em ${n<=0?'hoje':n+' dia'+(n>1?'s':'')}</span>`;if(n<=10)return `<span class="tag warn">encerra em ${n} dias</span>`;return `<span class="tag ok">encerra em ${n} dias</span>`};
+
+/* ---- consulta ao PNCP (direto e, se o navegador bloquear, pelo nosso servidor) ---- */
+async function pncpGet(path,params){const qs=new URLSearchParams(params).toString();
+  try{const r=await fetch('https://pncp.gov.br/api/consulta'+path+'?'+qs,{headers:{Accept:'application/json'}});if(r.status===204)return {data:[]};if(r.ok)return await r.json()}catch(_){}
+  const base=(window.IA_URL||'').replace(/\/$/,'');if(!base)throw new Error('sem servidor');
+  const r=await fetch(base+'/pncp?p='+encodeURIComponent(path)+'&'+qs);if(!r.ok)throw new Error('servidor');return await r.json()}
+async function buscar(){S.carregando=true;S.erro='';S.res=null;draw();
+  const fim=new Date(Date.now()+120*864e5),all=[],seen=new Set();
+  try{await Promise.all(S.mods.map(async m=>{for(let p=1;p<=3;p++){const j=await pncpGet('/v1/contratacoes/proposta',{dataFinal:ymd(fim),codigoModalidadeContratacao:m,uf:S.uf,pagina:p,tamanhoPagina:500});(j.data||[]).forEach(x=>{const k=idOf(x);if(!seen.has(k)){seen.add(k);all.push(x)}});if(!j.paginasRestantes)break}}))}
+  catch(e){S.erro='Não consegui falar com o PNCP agora. Tente de novo em instantes.'}
+  S.carregando=false;S.res=all;draw()}
+function filtra(L){const W=nz(S.q).split(/\s+/).filter(w=>w.length>1),c=nz(S.cid).trim();
+  return L.filter(x=>{if(c&&!nz((x.unidadeOrgao||{}).municipioNome).includes(c))return false;if(!W.length)return true;const t=nz([x.objetoCompra,x.informacaoComplementar,(x.orgaoEntidade||{}).razaosocial,(x.unidadeOrgao||{}).nomeUnidade].join(' '));return W.every(w=>t.includes(w))})
+  .filter(x=>{const n=dias(x);return n==null||n>=0}).sort((a,b)=>(dias(a)??999)-(dias(b)??999))}
+
+/* ---- documentos: lista geral da Lei 14.133 (arts. 62 a 70) ---- */
+function docsV(x){const mod=x.modalidadeId||x.codigoModalidadeContratacao;
+  return `<details><summary>📁 Documentos que costumam pedir</summary><span class="m">Lista geral da Lei 14.133 (habilitação). O edital diz exatamente quais valem neste caso.</span>
+  <ul class="ck"><li><b>Jurídica:</b> contrato social ou certificado de MEI, documento do responsável</li><li><b>Fiscal e trabalhista:</b> CNPJ, certidões federal, estadual e municipal, FGTS (CRF) e trabalhista (CNDT)</li><li><b>Técnica:</b> atestados de serviços parecidos já feitos (quando o edital pedir)</li><li><b>Econômico-financeira:</b> balanço e certidão de falência (em contratos maiores)</li><li><b>Declarações:</b> que é ME/EPP (se for), que não emprega menor, que cumpre as cotas</li>${String((x.orgaoEntidade||{}).esferaId)==='F'?'<li><b>Órgão federal:</b> cadastro no SICAF ajuda muito</li>':''}${mod==8?'<li><b>Dispensa:</b> geralmente é mais simples: proposta + certidões</li>':''}</ul></details>`}
+
+/* ---- resumo em linguagem simples (IA) ---- */
+async function resumir(x){const k=idOf(x);S.ia[k]='…';draw();
+  try{const sp=await claude.use('sample');const r=await sp.json(`Responda só JSON {"texto":"..."}. Explique em português simples, para um pequeno empresário ou MEI, esta contratação pública. Responda em até 120 palavras, em tópicos curtos: 1) O que o órgão quer comprar ou contratar; 2) Quem pode se interessar; 3) Prazo e valor; 4) Primeiro passo prático. Não invente o que não estiver escrito; quando faltar, diga "veja no edital".\n\nÓrgão: ${(x.orgaoEntidade||{}).razaosocial||''} (${(x.unidadeOrgao||{}).municipioNome||''}/${(x.unidadeOrgao||{}).ufSigla||''})\nModalidade: ${x.modalidadeNome||''}\nObjeto: ${x.objetoCompra||''}\nInformação complementar: ${x.informacaoComplementar||''}\nValor estimado: ${x.valorTotalEstimado||'não informado'}\nPropostas até: ${x.dataEncerramentoProposta||'não informado'}`,{modelTier:'default',cache:true});
+    S.ia[k]=String((r&&r.texto)||'').trim()||'Não consegui resumir agora.'}catch(_){S.ia[k]='O resumo pela IA não está disponível agora. Abra o edital no PNCP.'}draw()}
+
+function cardV(x){const k=idOf(x),u=x.unidadeOrgao||{},o=x.orgaoEntidade||{},fav=FAV.some(f=>idOf(f)===k),op=S.aberto===k;
+  return `<div class="card${op?' open':''}"><div class="row" style="justify-content:space-between"><span class="tag">${esc(x.modalidadeNome||MOD[x.modalidadeId]||'Contratação')}</span>${prazoTag(x)}</div>
+  <b class="o">${esc(x.objetoCompra||'Sem descrição')}</b>
+  <span class="m">🏛️ ${esc(o.razaosocial||u.nomeUnidade||'Órgão')} · 📍 ${esc(u.municipioNome||'')}/${esc(u.ufSigla||'')}</span>
+  <span class="vl">${brl(x.valorTotalEstimado)}</span>
+  <div class="row"><button class="chip" type="button" data-open="${esc(k)}">${op?'− Menos':'+ Detalhes'}</button><button class="chip" type="button" data-fav="${esc(k)}" aria-pressed="${fav}">${fav?'★ Acompanhando':'☆ Acompanhar'}</button><a class="chip" href="${esc(linkOf(x))}" target="_blank" rel="noopener">Ver edital ↗</a></div>
+  ${op?`<span class="m">Propostas: ${x.dataAberturaProposta?new Date(x.dataAberturaProposta).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—'} até ${x.dataEncerramentoProposta?new Date(x.dataEncerramentoProposta).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—'} · Processo ${esc(x.processo||'—')}</span>
+  ${x.informacaoComplementar?`<span class="m">${esc(String(x.informacaoComplementar).slice(0,600))}</span>`:''}
+  ${S.ia[k]?`<div class="ia">${S.ia[k]==='…'?'Resumindo…':esc(S.ia[k])}</div>`:`<button class="btn gh" type="button" data-ia="${esc(k)}">🤖 Explicar em linguagem simples</button>`}
+  ${docsV(x)}`:''}</div>`}
+
+function buscaV(){const L=S.res?filtra(S.res):null;
+  return `<div class="hd"><span class="lg">📜</span><div><h1>Edital Fácil</h1><p>Licitações abertas e dinheiro público para quem empreende e pesquisa</p></div></div>
+  <div class="box"><label>O que você faz ou vende?<input id="q" type="search" placeholder="Ex.: limpeza, pintura, merenda, software" value="${esc(S.q)}"></label>
+  <div class="grid2"><label>Estado<select id="uf">${UFS.map(u=>`<option${u===S.uf?' selected':''}>${u}</option>`).join('')}</select></label><label>Cidade (opcional)<input id="cid" placeholder="Ex.: Patos de Minas" value="${esc(S.cid)}"></label></div>
+  <details><summary>Tipos de contratação (${S.mods.length})</summary><div class="row">${Object.keys(MOD).map(m=>`<button class="chip" type="button" data-mod="${m}" aria-pressed="${S.mods.includes(+m)}">${MOD[m]}</button>`).join('')}</div><span class="m sm">Dispensa costuma ser a porta de entrada mais simples para MEI e pequena empresa.</span></details>
+  <div class="row"><button class="btn" type="button" data-go="1" style="flex:1">🔎 Buscar licitações abertas</button><button class="btn gh" type="button" data-salvar="1">🔔 Criar alerta</button></div></div>
+  ${S.carregando?'<div class="box"><b>Buscando no PNCP…</b><span class="m">Portal Nacional de Contratações Públicas, com os editais de todo o país.</span></div>':''}
+  ${S.erro?`<div class="box"><b>⚠️ ${esc(S.erro)}</b></div>`:''}
+  ${L?`<p class="m">${L.length} contratação${L.length===1?'':'ões'} com propostas abertas${S.q?' para “'+esc(S.q)+'”':''} em ${esc(S.cid||S.uf)}.</p>${L.length?L.slice(0,80).map(cardV).join(''):'<div class="box"><b>Nada encontrado agora.</b><span class="m">Tente outra palavra (ex.: “manutenção” em vez de “conserto”), tire a cidade ou marque mais tipos de contratação.</span></div>'}`:''}
+  ${!S.res&&!S.carregando?`<div class="box"><b>Como funciona</b><span class="m">1. Diga o que você faz e onde. 2. O app mostra as compras públicas com prazo aberto. 3. Toque em “Explicar” para entender o edital e veja os documentos que costumam pedir. 4. Acompanhe os prazos e crie alertas.</span></div>`:''}
+  <p class="m sm">Os dados vêm do PNCP (portal oficial). O Edital Fácil não é órgão público: confira sempre o edital oficial antes de participar.</p>`}
+
+function favV(){const L=FAV.slice().sort((a,b)=>(dias(a)??999)-(dias(b)??999));
+  return `<div class="hd"><span class="lg">★</span><div><h1>Acompanhando</h1><p>Os editais que você marcou, por prazo</p></div></div>${L.length?L.map(cardV).join(''):'<div class="box"><span class="m">Nada ainda. Na busca, toque em ☆ Acompanhar.</span></div>'}`}
+
+function alrV(){return `<div class="hd"><span class="lg">🔔</span><div><h1>Alertas</h1><p>Buscas salvas: o app confere o que é novo quando você abre</p></div></div>
+  ${ALR.length?ALR.map((a,i)=>`<div class="box"><b>“${esc(a.q||'tudo')}” em ${esc(a.cid||a.uf)}</b><span class="m">${a.novos!=null?(a.novos?`🆕 ${a.novos} novo${a.novos>1?'s':''} desde a última vez`:'Nada novo desde a última vez'):'Ainda não conferido'}</span><div class="row"><button class="btn" type="button" data-alr="${i}">Ver resultados</button><button class="chip" type="button" data-alrdel="${i}">Excluir</button></div></div>`).join(''):'<div class="box"><span class="m">Nenhum alerta. Na busca, preencha o que você faz e toque em 🔔 Criar alerta.</span></div>'}
+  <p class="m sm">Em breve: aviso no celular e por e-mail quando sair edital novo.</p>`}
+
+function fomV(){const F=[['FINEP','Subvenção e financiamento para inovação em empresas','http://www.finep.gov.br/chamadas-publicas'],['CNPq','Chamadas para pesquisa, bolsas e eventos','https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao'],['BNDES','Crédito e apoio a projetos e inovação','https://www.bndes.gov.br'],['EMBRAPII','Projetos de inovação com institutos de pesquisa','https://embrapii.org.br'],['Sebrae','Programas e editais para pequenos negócios','https://sebrae.com.br'],['FAP do seu estado','FAPDF, FAPEMIG, FAPESP e outras: editais estaduais','https://www.google.com/search?q=FAP+editais+abertos+'+S.uf]];
+  return `<div class="hd"><span class="lg">🧪</span><div><h1>Fomento</h1><p>Dinheiro público para pesquisa, tecnologia e inovação</p></div></div>
+  <div class="box"><b>Onde estão os editais</b><span class="m">Cada órgão publica do seu jeito, quase sempre em PDF. A próxima etapa do app é a equipe conferir e listar aqui os editais abertos, com resumo, prazo e quem pode participar.</span>${F.map(f=>`<a class="card" href="${esc(f[2])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;border-left-color:#7C3AED"><b>${f[0]} ↗</b><span class="m">${f[1]}</span></a>`).join('')}</div>`}
+
+function draw(){const v={busca:buscaV,fav:favV,alr:alrV,fom:fomV}[S.tab]();$('#app').innerHTML=v;
+  $('#tabs').innerHTML=[['busca','🔎','Buscar'],['fav','★','Acompanho'],['alr','🔔','Alertas'],['fom','🧪','Fomento']].map(t=>`<button type="button" data-tab="${t[0]}" aria-current="${S.tab===t[0]}"><span>${t[1]}</span>${t[2]}${t[0]==='fav'&&FAV.length?' ('+FAV.length+')':''}</button>`).join('')}
+const lerCampos=()=>{const q=$('#q'),u=$('#uf'),c=$('#cid');if(q){S.q=q.value.trim();LS.s('ed_q',S.q)}if(u){S.uf=u.value;LS.s('ed_uf',S.uf)}if(c){S.cid=c.value.trim();LS.s('ed_cid',S.cid)}};
+const ir=t=>{S.hist.push({tab:S.tab,y:scrollY});S.tab=t;draw();scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-tab]');if(!b)return;const D=b.dataset;
+  if(D.tab){return ir(D.tab)}
+  if(D.go){lerCampos();return buscar()}
+  if(D.mod){const m=+D.mod;S.mods=S.mods.includes(m)?S.mods.filter(x=>x!==m):[...S.mods,m];if(!S.mods.length)S.mods=[6];LS.s('ed_mods',S.mods);S.res=null;return draw()}
+  if(D.open){S.aberto=S.aberto===D.open?null:D.open;return draw()}
+  if(D.fav){const all=(S.res||[]).concat(FAV),x=all.find(y=>idOf(y)===D.fav);if(FAV.some(f=>idOf(f)===D.fav))FAV=FAV.filter(f=>idOf(f)!==D.fav);else if(x){FAV.push(x);toast('Acompanhando. Veja na aba ★.')}LS.s('ed_fav',FAV);return draw()}
+  if(D.ia){const x=(S.res||[]).concat(FAV).find(y=>idOf(y)===D.ia);if(x)resumir(x);return}
+  if(D.salvar){lerCampos();if(ALR.some(a=>a.q===S.q&&a.uf===S.uf&&a.cid===S.cid))return toast('Esse alerta já existe.');ALR.push({q:S.q,uf:S.uf,cid:S.cid,mods:S.mods,seen:(S.res?filtra(S.res).map(idOf):[]),novos:null});LS.s('ed_alr',ALR);return toast('Alerta criado. Veja na aba 🔔.')}
+  if(D.alr!=null){const a=ALR[+D.alr];S.q=a.q;S.uf=a.uf;S.cid=a.cid;S.mods=a.mods||MODDEF;ir('busca');buscar().then(()=>{a.seen=filtra(S.res||[]).map(idOf);a.novos=0;LS.s('ed_alr',ALR)});return}
+  if(D.alrdel!=null){ALR.splice(+D.alrdel,1);LS.s('ed_alr',ALR);return draw()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['q','cid'].includes(e.target.id)){lerCampos();buscar()}});
+$('#bk').onclick=()=>{const h=S.hist.pop();if(!h){S.tab='busca';draw();return}S.tab=h.tab;draw();setTimeout(()=>scrollTo(0,h.y),0)};
+$('#hm').onclick=()=>{S.hist=[];S.tab='busca';draw();scrollTo(0,0)};
+/* alertas: confere o que há de novo ao abrir (no máximo 3 buscas) */
+async function confereAlertas(){for(const a of ALR.slice(0,3)){try{const keep={q:S.q,uf:S.uf,cid:S.cid,mods:S.mods};Object.assign(S,{q:a.q,uf:a.uf,cid:a.cid,mods:a.mods||MODDEF});const fim=new Date(Date.now()+120*864e5),all=[];for(const m of S.mods){const j=await pncpGet('/v1/contratacoes/proposta',{dataFinal:ymd(fim),codigoModalidadeContratacao:m,uf:a.uf,pagina:1,tamanhoPagina:500});all.push(...(j.data||[]))}const ids=filtra(all).map(idOf);a.novos=ids.filter(i=>!(a.seen||[]).includes(i)).length;Object.assign(S,keep)}catch(_){}}LS.s('ed_alr',ALR);if(S.tab==='alr')draw();const n=ALR.reduce((s,a)=>s+(a.novos||0),0);if(n)toast('🔔 '+n+' edital'+(n>1?'is novos':' novo')+' nos seus alertas.')}
+draw();if(ALR.length)setTimeout(confereAlertas,1500);
+</script>
+</body>
+</html>
