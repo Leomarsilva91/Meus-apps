@@ -525,7 +525,7 @@ async function lookupPlace(){
     const bairro=a.suburb||a.neighbourhood||a.quarter||a.city_district||'',cid=a.city||a.town||a.village||a.municipality||'',uf=a['ISO3166-2-lvl4']?String(a['ISO3166-2-lvl4']).split('-').pop():'';
     const nm=[a.road&&bairro?a.road:'',bairro,cid].filter(Boolean).join(', ')||String(j.display_name||'').split(',').slice(0,3).join(',').trim();
     if(!nm||!pos||pos.lat!==la||pos.lng!==lo)return;
-    pos.nm=nm.slice(0,90)+(uf&&!/-/.test(nm)?' - '+uf:'');pos.k=k;try{if(uf&&UF[uf]&&!fuel.rMan){if(fuel.r!==uf){fuel.r=uf;fuel.c=null;fuel.px=null;fuel.conf=null}if(cid&&FUo[uf+'|'+cid]&&fuel.c!==cid&&!(fuel.px>0)){fuel.c=cid;fuel.conf=null}}}catch(_){}save();try{render()}catch(_){}}
+    pos.nm=nm.slice(0,90)+(uf&&!/-/.test(nm)?' - '+uf:'');pos.k=k;try{if(uf&&UF[uf]&&!fuel.rMan){if(fuel.r!==uf){fuel.r=uf;fuel.c=null;fuel.px=null;fuel.conf=null}const ck=cid?Object.keys(FUo).find(k=>k.startsWith(uf+'|')&&nz(k.slice(3))===nz(cid)):null;if(ck&&fuel.c!==ck.slice(3)&&!(fuel.px>0)){fuel.c=ck.slice(3);fuel.conf=null}}}catch(_){}save();try{render()}catch(_){}}
   catch(_){}}
 const hp=()=>home==='g'&&pos?{lat:pos.lat,lng:pos.lng}:{lat:PLACES[home==='g'?0:home][1],lng:PLACES[home==='g'?0:home][2]};
 const placeOpts=()=>PLACES.map((p,i)=>`<option value="${i}"${i===home?' selected':''}>${esc(p[0])}</option>`).join('')+(pos?`<option value="g"${home==='g'?' selected':''}>${pos&&pos.nm?esc('Você está em: '+pos.nm):'Minha localização (GPS)'}</option>`:'');
@@ -1164,6 +1164,7 @@ function planV(){
   <label for="md" class="fl">Como você vai<select id="md">${Object.keys(MODES).map(k=>`<option value="${k}"${k===(fuel.mode||'car')?' selected':''}>${MODES[k].n}</option>`).join('')}</select></label>
   ${MD().fuel?`<label for="fr" class="fl">Seu estado<select id="fr">${Object.keys(UF).map(k=>`<option value="${k}"${k===fuel.r?' selected':''}>${UF[k][0]}</option>`).join('')}</select></label>
   ${(()=>{const cs=Object.keys(FUo).filter(k=>k.startsWith(fuel.r+'|')).map(k=>k.slice(3));return cs.length?`<label for="fc" class="fl">Sua cidade<select id="fc"><option value="">Média do estado</option>${cs.map(c=>`<option value="${esc(c)}"${c===fuel.c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''})()}
+  ${(()=>{try{return adm?`<div class="row" style="gap:8px;align-items:center"><button class="btn ghost" type="button" data-anp="1" style="width:auto">⛽ Atualizar preços pela ANP</button>${mem.anpMsg?`<span class="m">${esc(mem.anpMsg)}</span>`:''}</div>`:''}catch(_){return ''}})()}
   <label for="ft" class="fl">Combustível<select id="ft">${Object.keys(FT).map(k=>`<option value="${k}"${k===fuel.t?' selected':''}>${FT[k]}</option>`).join('')}</select></label>
   <label for="fp" class="fl">Preço do litro (R$)<input id="fp" inputmode="decimal" value="${fpx().toFixed(2).replace('.',',')}"></label>
   <span class="m" style="grid-column:1/-1">⛽ ${fuel.px>0?'Preço digitado por você. Para voltar à média da ANP, apague o valor e escolha o estado de novo.':'Média da ANP em '+esc(fuel.c?fuel.c+' ('+fuel.r+')':UF[fuel.r][0])+(FU[fuel.r]&&FU[fuel.r].at?' · atualizada em '+esc(String(FU[fuel.r].at).split('-').reverse().join('/')):'')+'. Pagou outro preço? Digite acima.'}${fuel.rMan?'':' O estado é escolhido pela sua localização.'}</span>
@@ -4885,4 +4886,24 @@ function rotVazio(){return `<div class="box rtvz" data-nc="1"><b>🗺️ Seu rot
 <style>.rtpas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rtpas button{display:grid;gap:3px;align-content:start;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px}.rtpas span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--c-plan,#0F766E);color:#fff;font-weight:800}.rtpas b{font-size:13.5px;line-height:1.2}.rtpas i{font-style:normal;font-size:11.5px;color:#5b6470;line-height:1.25}</style>
 <style>.rtvz{gap:8px!important;padding:12px!important}.rtvz>b{font-size:15.5px}.rtvz>.m{font-size:12.5px;line-height:1.35}.rtpas{gap:6px!important}.rtpas button{padding:8px!important;gap:4px!important;align-items:center}.rtpas span{width:22px!important;height:22px!important;font-size:12px}.rtpas b{font-size:12px!important}
 #v .vban{padding:10px 12px!important;gap:10px!important}#v .vban svg{width:26px!important;height:26px!important}#v .vban>span{font-size:13.5px;line-height:1.35}#v .vban .m{font-size:12px!important;line-height:1.35!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}</style>
+<script>
+/* ANP: o administrador atualiza as médias de gasolina, etanol e diesel (por estado e cidade) com a pesquisa semanal oficial */
+async function anpUpdate(){const base=(()=>{try{return IA_URL?String(IA_URL).replace(/\/$/,''):''}catch(_){return ''}})();if(!base||!DB||!adm)return;
+  const msg=t=>{mem.anpMsg=t;try{render()}catch(_){}};msg('Baixando a pesquisa da ANP… (pode levar 1 minuto)');
+  const txt=async f=>{const r=await fetch(base+'/anp?f='+f);if(!r.ok)throw 0;const b=await r.arrayBuffer();let t=new TextDecoder('utf-8').decode(b);if(t.includes('�'))t=new TextDecoder('windows-1252').decode(b);return t};
+  try{const T=[await txt('ge'),await txt('dg')],A={},CC={};let maxD='';const rows=[];
+    T.forEach(t=>{const L=t.split(/\r?\n/);const H=(L[0]||'').split(';').map(x=>nz(x));const ix=re=>H.findIndex(h=>re.test(h));const iU=ix(/^estado/),iM=ix(/^munic/),iP=ix(/^produto/),iD=ix(/^data/),iV=ix(/valor de venda/);if([iU,iM,iP,iD,iV].some(i=>i<0))return;
+      for(let k=1;k<L.length;k++){const c=L[k].split(';');if(c.length<=iV)continue;const d=c[iD].trim().split('/');if(d.length!==3)continue;const iso=d[2]+'-'+d[1].padStart(2,'0')+'-'+d[0].padStart(2,'0');const v=Number(String(c[iV]).replace(/\./g,'').replace(',','.'));if(!(v>1&&v<20))continue;
+        const p=nz(c[iP]);const t2=/^gasolina$|^gasolina comum/.test(p)&&!/aditiv/.test(p)?'gas':/^etanol/.test(p)?'eth':/diesel s ?10/.test(p)?'die':null;if(!t2)continue;if(iso>maxD)maxD=iso;rows.push([c[iU].trim().toUpperCase(),c[iM].trim(),t2,iso,v])}});
+    if(!rows.length)throw 1;const lim=new Date(new Date(maxD+'T12:00:00').getTime()-6*864e5).toISOString().slice(0,10);
+    const tc=x=>x.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E)\s/g,m=>m.toLowerCase());
+    rows.forEach(([u,m,t2,iso,v])=>{if(iso<lim||!UF[u])return;[u,u+'|'+tc(m)].forEach(k=>{const o=A[k]=A[k]||{};const z=o[t2]=o[t2]||[0,0];z[0]+=v;z[1]++})});
+    const V={};Object.keys(A).forEach(k=>{const o={};['gas','eth','die'].forEach(t2=>{const z=A[k][t2];if(z&&z[1])o[t2]=Math.round(z[0]/z[1]*1000)/1000});if(Object.keys(o).length){o.at=maxD;o.src='ANP';V[k]=o}});
+    const nC=Object.keys(V).filter(k=>k.includes('|')).length,nU=Object.keys(V).length-nC;
+    const old={};Object.keys(FUo).forEach(k=>{if(!(FUo[k]&&FUo[k].src==='ANP'))old[k]=FUo[k]});
+    await DB.doc('config/fuel').set({v:{...old,...V},src:'ANP',de:lim,ate:maxD});FUo={...old,...V};try{LS.s('ab_fuo',FUo)}catch(_){}
+    msg('✅ ANP: semana de '+lim.split('-').reverse().join('/')+' a '+maxD.split('-').reverse().join('/')+' · '+nU+' estados e '+nC+' cidades.')}
+  catch(e){msg('Não consegui baixar a pesquisa da ANP agora. Tente mais tarde (o servidor precisa estar atualizado).')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-anp]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();anpUpdate()},true);
+</script>
 </body></html>

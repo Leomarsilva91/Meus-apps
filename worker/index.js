@@ -228,6 +228,26 @@ async function osm(req, o, ctx) {
 }
 
 
+// Preços da ANP (últimas 4 semanas, por posto), repassados ao app com cache de 12 horas.
+const ANPF = { ge: 'ultimas-4-semanas-gasolina-etanol.csv', dg: 'ultimas-4-semanas-diesel-gnv.csv', glp: 'ultimas-4-semanas-glp.csv' };
+async function anp(req, o, ctx) {
+  if (!ORIGENS.includes(o)) return resp({ erro: 'origem' }, 403, o);
+  const f = new URL(req.url).searchParams.get('f') || '';
+  if (!ANPF[f]) return resp({ erro: 'arquivo' }, 400, o);
+  const url = 'https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/qus/' + ANPF[f];
+  const cache = caches.default, chave = new Request('https://cache.local/anp-v1-' + f);
+  const hit = await cache.match(chave);
+  if (hit) return new Response(hit.body, { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', ...cors(o) } });
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
+  let r; try { r = await fetch(url, { signal: ac.signal, headers: { 'User-Agent': UA } }); } catch (_) { clearTimeout(tm); return resp({ erro: 'rede' }, 502, o); }
+  clearTimeout(tm);
+  if (!r.ok) return resp({ erro: 'anp', motivo: 'HTTP ' + r.status }, 502, o);
+  const b = await r.arrayBuffer();
+  const res = new Response(b, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'max-age=43200' } });
+  ctx && ctx.waitUntil ? ctx.waitUntil(cache.put(chave, res.clone())) : await cache.put(chave, res.clone());
+  return new Response(b, { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', ...cors(o) } });
+}
+
 // Reforço com o Google (Places API New). A chave fica só no servidor: variável GOOGLE_PLACES_KEY.
 // Pago depois da cota grátis: limite o uso por dia no painel do Google Cloud (Cotas).
 const GTIPOS = ['park', 'national_park', 'state_park', 'hiking_area', 'campground'];
@@ -391,6 +411,7 @@ export default {
     if (req.method === 'GET' && new URL(req.url).pathname === '/osm') {
       try { return await osm(req, o, ctx); } catch (_) { return resp({ erro: 'osm' }, 502, o); }
     }
+    if (req.method === 'GET' && pth === '/anp') { try { return await anp(req, o, ctx); } catch (_) { return resp({ erro: 'anp' }, 502, o); } }
     if (req.method === 'POST' && new URL(req.url).pathname === '/mp/pix') {
       try { return await mpPix(req, o, env); } catch (_) { return resp({ erro: 'mp' }, 502, o); }
     }
