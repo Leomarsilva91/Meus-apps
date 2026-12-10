@@ -67,18 +67,18 @@ let ROTA='';
 async function pncpGet(path,params){const qs=new URLSearchParams(params).toString();let e1='o navegador não deixou acessar o PNCP direto';
   if(ROTA!=='servidor')try{const r=await fetchT('https://pncp.gov.br/api/consulta'+path+'?'+qs,{headers:{Accept:'application/json'}},12000);if(r.status===204){DIAG='direto';return {data:[]}}if(r.ok){DIAG='direto';ROTA='direto';return await r.json()}e1='PNCP respondeu '+r.status}catch(e){e1=e&&e.name==='AbortError'?'o PNCP demorou demais':'o navegador não deixou acessar o PNCP direto';if(ROTA!=='direto')ROTA='servidor'}
   const base=(window.IA_URL||'').replace(/\/$/,'');if(!base)throw new Error(e1);
-  let r;try{r=await fetchT(base+'/pncp?p='+encodeURIComponent(path)+'&'+qs,{},25000)}catch(e){throw new Error(e1+(e&&e.name==='AbortError'?'; o servidor demorou demais':'; servidor fora do ar'))}
+  let r;try{r=await fetchT(base+'/pncp?p='+encodeURIComponent(path)+'&'+qs,{},40000)}catch(e){throw new Error(e1+(e&&e.name==='AbortError'?'; o servidor demorou demais':'; servidor fora do ar'))}
   if(!r.ok){let j={};try{j=await r.json()}catch(_){}throw new Error(e1+'; servidor: '+(j.erro==='metodo'?'precisa ser publicado de novo no Cloudflare':(j.motivo||j.erro||r.status)))}DIAG='servidor';return await r.json()}
 async function buscar(){const id=Date.now();S.bid=id;S.carregando=true;S.erro='';S.res=null;S.prog=0;draw();
   const fim=new Date(Date.now()+120*864e5),all=[],seen=new Set();let acabou=false;
-  const lim=setTimeout(()=>{if(S.bid!==id||acabou)return;acabou=true;S.carregando=false;S.res=all.slice();S.erro=all.length?'A busca estava demorando; mostrando o que já chegou. Toque em Buscar de novo para tentar mais.':'O PNCP não respondeu a tempo. Tente de novo em alguns minutos.';draw()},45000);
+  const lim=setTimeout(()=>{if(S.bid!==id||acabou)return;acabou=true;S.carregando=false;S.res=all.slice();S.erro=all.length?'A busca estava demorando; mostrando o que já chegou. Toque em Buscar de novo para tentar mais.':'O PNCP não respondeu a tempo. Tente de novo em alguns minutos.';draw()},70000);
   const vivo=()=>S.bid===id&&!acabou;
   let fal=0,ult='';await Promise.all(S.mods.map(async m=>{try{for(let p=1;p<=5&&vivo();p++){const j=await pncpGet('/v1/contratacoes/proposta',{dataFinal:ymd(fim),codigoModalidadeContratacao:m,uf:S.uf,pagina:p,tamanhoPagina:50});(j.data||[]).forEach(x=>{const k=idOf(x);if(!seen.has(k)){seen.add(k);all.push(x)}});if(vivo()){S.prog=all.length;const el=document.getElementById('bprog');if(el)el.textContent=all.length+' licitações recebidas até agora…'}if(!(j.paginasRestantes>0))break}}catch(e){fal++;ult=e&&e.message||''}}));
   clearTimeout(lim);if(!vivo())return;acabou=true;
   if(fal===S.mods.length)S.erro='Não consegui buscar no PNCP ('+ult+').';else if(fal)S.erro='Parte da busca falhou ('+ult+'). Mostrando o que veio.'
   S.carregando=false;S.res=all;draw()}
-function filtra(L){const W=nz(S.q).split(/\s+/).filter(w=>w.length>1),c=nz(S.cid).trim();
-  return L.filter(x=>{if(c&&!nz((x.unidadeOrgao||{}).municipioNome).includes(c))return false;if(!W.length)return true;const t=nz([x.objetoCompra,x.informacaoComplementar,(x.orgaoEntidade||{}).razaosocial,(x.unidadeOrgao||{}).nomeUnidade].join(' '));return W.every(w=>t.includes(w))})
+function filtra(L){const W=nz(S.q).split(/\s+/).filter(w=>w.length>1),c=nz(S.cid).replace(/[-–,\/()]/g,' ').replace(new RegExp('\\s('+UFS.join('|').toLowerCase()+')\\s*$'),'').replace(/\s+/g,' ').trim();
+  return L.filter(x=>{if(c){const mu=nz((x.unidadeOrgao||{}).municipioNome).trim();if(!mu||!(mu.includes(c)||c.includes(mu)))return false}if(!W.length)return true;const t=nz([x.objetoCompra,x.informacaoComplementar,(x.orgaoEntidade||{}).razaosocial,(x.unidadeOrgao||{}).nomeUnidade].join(' '));return W.every(w=>t.includes(w))})
   .filter(x=>{const n=dias(x);return n==null||n>=0}).sort((a,b)=>(dias(a)??999)-(dias(b)??999))}
 
 /* ---- documentos: lista geral da Lei 14.133 (arts. 62 a 70) ---- */
@@ -108,9 +108,9 @@ function buscaV(){const L=S.res?filtra(S.res):null;
   <div class="grid2"><label>Estado<select id="uf">${UFS.map(u=>`<option${u===S.uf?' selected':''}>${u}</option>`).join('')}</select></label><label>Cidade (opcional)<input id="cid" placeholder="Ex.: Patos de Minas" value="${esc(S.cid)}"></label></div>
   <details><summary>Tipos de contratação (${S.mods.length})</summary><div class="row">${Object.keys(MOD).map(m=>`<button class="chip" type="button" data-mod="${m}" aria-pressed="${S.mods.includes(+m)}">${MOD[m]}</button>`).join('')}</div><span class="m sm">Dispensa costuma ser a porta de entrada mais simples para MEI e pequena empresa.</span></details>
   <div class="row"><button class="btn" type="button" data-go="1" style="flex:1">🔎 Buscar licitações abertas</button><button class="btn gh" type="button" data-salvar="1">🔔 Criar alerta</button></div></div>
-  ${S.carregando?'<div class="box"><b>Buscando no PNCP…</b><span class="m" id="bprog">'+(S.prog?S.prog+' licitações recebidas até agora…':'Portal Nacional de Contratações Públicas. Pode levar até 45 segundos.')+'</span></div>':''}
+  ${S.carregando?'<div class="box"><b>Buscando no PNCP…</b><span class="m" id="bprog">'+(S.prog?S.prog+' licitações recebidas até agora…':'Portal Nacional de Contratações Públicas. Pode levar até 1 minuto.')+'</span></div>':''}
   ${S.erro?`<div class="box"><b>⚠️ ${esc(S.erro)}</b></div>`:''}
-  ${L?`<p class="m sm">Recebidas do PNCP: ${S.res.length}${DIAG?' · via '+DIAG:''}</p><p class="m">${L.length} contratação${L.length===1?'':'ões'} com propostas abertas${S.q?' para “'+esc(S.q)+'”':''} em ${esc(S.cid||S.uf)}.</p>${L.length?L.slice(0,80).map(cardV).join(''):'<div class="box"><b>Nada encontrado agora.</b><span class="m">Tente outra palavra (ex.: “manutenção” em vez de “conserto”), tire a cidade ou marque mais tipos de contratação.</span></div>'}`:''}
+  ${L?`<p class="m sm">Recebidas do PNCP: ${S.res.length}${DIAG?' · via '+DIAG:''}</p><p class="m">${L.length} ${L.length===1?'contratação':'contratações'} com propostas abertas${S.q?' para “'+esc(S.q)+'”':''} em ${esc(S.cid||S.uf)}.</p>${L.length?L.slice(0,80).map(cardV).join(''):'<div class="box"><b>Nada encontrado agora.</b><span class="m">Tente outra palavra (ex.: “manutenção” em vez de “conserto”), tire a cidade ou marque mais tipos de contratação.</span></div>'}`:''}
   ${!S.res&&!S.carregando?`<div class="box"><b>Como funciona</b><span class="m">1. Diga o que você faz e onde. 2. O app mostra as compras públicas com prazo aberto. 3. Toque em “Explicar” para entender o edital e veja os documentos que costumam pedir. 4. Acompanhe os prazos e crie alertas.</span></div>`:''}
   <p class="m sm">Os dados vêm do PNCP (portal oficial). O Edital Fácil não é órgão público: confira sempre o edital oficial antes de participar.</p>`}
 
