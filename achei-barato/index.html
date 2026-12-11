@@ -859,7 +859,7 @@ function destList(){
   if(o.length<3&&p.length&&P.length>p.length)p=p.concat(take(P,5-o.length-p.length));
   if(p.length<2&&O.length>o.length)o=o.concat(take(O,5-o.length-p.length));
   return [...o,...p].sort(byPct).slice(0,5)}
-function destV(){if(mem.tab==='online')return '';const L=destList();if(!L.length)return '';const open=mem.dst!==0;
+function destV(){if(mem.tab==='online'||(mem.tab==='stores'&&mem.open))return '';const L=destList();if(!L.length)return '';const open=mem.dst!==0;
   const rows=L.map(i=>{const x=i.x,store=i.online?MK[x.m].n:x.s.n,key=i.online?'on'+x.id:x.s.n+'|'+x.n,at=i.online?`data-dso="${esc(key)}"`:`data-pdk="${esc(key)}"`,f=Math.max(1,PZ[pzI()]);if(i.online)DET[key]={t:x.n,b:()=>onlineCard(x)};
     return `<button type="button" ${at} style="display:grid;gap:3px;width:100%;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:56px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)" aria-label="Ver: ${esc(x.n)}, ${esc(store)}"><span class="m">${i.online?'Online':'Loja física'} · ${esc(store)}</span><b style="font-size:${(18*f).toFixed(1)}px;line-height:1.2;overflow-wrap:break-word;word-break:normal">${esc(x.n)}</b><span style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px"><b style="font-size:${(20*f).toFixed(1)}px;color:var(--pri)">${brl(x.p)}</b><span style="color:var(--ok);font-weight:800;font-size:13.5px">−${i.s.pct}% · economiza ${brl(i.s.save)}</span></span></button>`}).join('');
   return `<section class="box" style="gap:8px;margin:12px 0 0" aria-label="Melhores promoções agora"><button type="button" data-dst="1" aria-expanded="${open}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font-family:inherit;cursor:pointer;text-align:left"><b style="font-family:var(--f-d);font-size:19px">Melhores promoções agora</b><span class="chip" aria-hidden="true">${open?'−':'+'}</span></button>${open?`<div style="display:grid;gap:7px">${rows}</div><span class="m">Toque para ver os detalhes. Descontos conforme os preços informados e verificados nos comércios; online, comparados ao preço anterior da loja.</span>`:''}</section>`}
@@ -5118,7 +5118,7 @@ function topo(){const C=ranking(CERV),P=ranking(PET),n=S.filter(s=>s.t==='bar').
 const _st=storesV;storesV=function(){const h=_st.apply(this,arguments);try{if(mem.open||mem.stT!=='bar')return h;return topo()+h}catch(_){return h}};
 })();
 </script>
-<script src="../voz.js?v=6"></script>
+<script src="../voz.js?v=7"></script>
 <script>
 /* Falar com o Achei Barato: entende pedidos comuns sem usar IA */
 (function(){

@@ -28,6 +28,7 @@
   function mostra(t, r) {
     if (r === true) { fecha(); return; }
     if (r) painel('<b>🎤 Você disse:</b><span class="vt">' + esc(t) + '</span><span class="vm">✅ ' + esc(r) + '</span>' + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar de novo</button>'));
+    if (r && String(r).length < 70) { var pp = p; setTimeout(function () { if (p === pp && !ouvindo) fecha(); }, 2200); }
     else painel('<b>🎤 Você disse:</b><span class="vt">' + esc(t) + '</span><span class="vm">Não entendi o que fazer com isso. Tente de outro jeito.</span>' + dicas() + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar de novo</button><button type="button" data-vz="esc">✍️ Escrever</button>'));
   }
   var destino = null;
