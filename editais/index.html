@@ -360,5 +360,24 @@ try{const u=new URLSearchParams(location.search);if(u.get('q')){S.q=u.get('q').s
 if(/credito/.test(location.hash))S.tab='cred';else if(/fomento/.test(location.hash))S.tab='fom';
 draw();if(ALR.length)setTimeout(confereAlertas,1500);
 </script>
+<script src="../voz.js?v=2"></script>
+<script>
+/* Falar com o Edital Fácil */
+(function(){
+const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+const EST={acre:'AC',alagoas:'AL',amapa:'AP',amazonas:'AM',bahia:'BA',ceara:'CE','distrito federal':'DF',brasilia:'DF','espirito santo':'ES',goias:'GO',maranhao:'MA','mato grosso do sul':'MS','mato grosso':'MT','minas gerais':'MG',minas:'MG',para:'PA',paraiba:'PB',parana:'PR',pernambuco:'PE',piaui:'PI','rio de janeiro':'RJ','rio grande do norte':'RN','rio grande do sul':'RS',rondonia:'RO',roraima:'RR','santa catarina':'SC','sao paulo':'SP',sergipe:'SE',tocantins:'TO'};
+window.VOZ_DICAS=['licitação de limpeza no DF','licitação de pintura em Minas Gerais','abrir crédito','abrir fomento','minhas licitações'];
+window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,'');let m;
+  if(/credito|emprestimo|financiamento|pronampe|microcredito/.test(t)){ir('cred');return 'Abrindo Crédito.'}
+  if(/fomento|edital de pesquisa|subvencao|finep|cnpq/.test(t)){ir('fom');return 'Abrindo Fomento.'}
+  if(/acompanh|favorit|guardad|minhas licita/.test(t)){ir('fav');return 'Abrindo o que você acompanha.'}
+  if(/alerta/.test(t)){ir('alr');return 'Abrindo Alertas.'}
+  if((m=t.match(/^(?:procurar |buscar |quero |ver )?(?:licitac\w*|compras? publicas?|pregao|pregoes|edital|editais)\s*(?:de |para |sobre |com )?(.*)$/))||(m=t.match(/^(?:procurar|buscar)\s+(.+)$/))){let q=m[1]||'',uf='';
+    Object.keys(EST).sort((a,b)=>b.length-a.length).some(k=>{const r=new RegExp('\\s*(?:no|na|em|do|da|de)?\\s*'+k+'$');if(r.test(q)){uf=EST[k];q=q.replace(r,'');return true}return false});
+    const u2=q.match(/\s*(?:no|na|em)\s+([a-z]{2})$/);if(!uf&&u2&&UFS.includes(u2[1].toUpperCase())){uf=u2[1].toUpperCase();q=q.replace(u2[0],'')}
+    q=q.trim();S.q=q;LS.s('ed_q',q);if(uf){S.uf=uf;LS.s('ed_uf',uf);S.cid='';LS.s('ed_cid','')}S.tab='busca';S.pj=null;draw();buscar();return 'Buscando licitações abertas'+(q?' de “'+q+'”':'')+(uf?' em '+uf:'')+'.'}
+  return false};
+})();
+</script>
 </body>
 </html>

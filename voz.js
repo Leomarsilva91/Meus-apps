@@ -21,6 +21,7 @@
   function executa(t) {
     t = String(t || '').trim(); if (!t) return;
     var r = false; try { r = window.VOZ_ACAO ? window.VOZ_ACAO(t) : false; } catch (e) { r = false; }
+    if (r === false) { try { r = window.VOZ_GERAL(t); } catch (e) { r = false; } }
     if (r && typeof r.then === 'function') { painel('<b>🎤 Você disse:</b><span class="vt">' + esc(t) + '</span><span class="vm">Fazendo…</span>' + rodape()); r.then(function (m) { mostra(t, m); }, function () { mostra(t, false); }); return; }
     mostra(t, r);
   }
@@ -45,6 +46,19 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'vozi') { e.preventDefault(); executa(e.target.value); } if (e.key === 'Escape' && p) fecha(); });
   function poe() { if (document.body && !document.getElementById('vozb')) document.body.appendChild(b); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); else poe();
+
+  /* ajuda geral para qualquer app: tocar no botão falado ou escrever na busca da tela */
+  window.VOZ_GERAL = function (t) {
+    var raw = String(t || '').trim(), low = raw.toLowerCase();
+    var bt = window.VOZ_BOTAO(raw); if (bt && !/^(procurar|buscar|pesquisar|procura|busca)\b/.test(low)) { bt.click(); return 'Abrindo “' + (bt.getAttribute('aria-label') || bt.textContent || '').trim().slice(0, 40) + '”.'; }
+    var q = raw.replace(/^(procurar|procura|buscar|busca|pesquisar|pesquisa|achar|acha|quero|preciso de|preciso|estou procurando|tem)\s+(um |uma |uns |umas |o |a |por |de )?/i, '').trim();
+    var ins = Array.prototype.slice.call(document.querySelectorAll('input[type=search],input[placeholder]')).filter(function (i) { return i.offsetParent && !i.closest('#vozp') && /busc|procur|pesquis|search|o que|quem|servi/i.test((i.placeholder || '') + ' ' + (i.getAttribute('aria-label') || '') + ' ' + i.type); });
+    var bq = q && q !== raw ? window.VOZ_BOTAO(q) : null; if (bq) { bq.click(); return 'Abrindo “' + (bq.getAttribute('aria-label') || bq.textContent || '').trim().slice(0, 40) + '”.'; }
+    if (!ins.length && q && q !== raw) ins = Array.prototype.slice.call(document.querySelectorAll('input[type=text],input:not([type])')).filter(function (i) { return i.offsetParent && !i.closest('#vozp'); });
+    if (ins.length && q) { var i = ins[0], set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, q); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); try { i.scrollIntoView({ block: 'center' }); } catch (_) {} return 'Procurando “' + q + '”.'; }
+    if (bt) { bt.click(); return 'Abrindo “' + (bt.getAttribute('aria-label') || bt.textContent || '').trim().slice(0, 40) + '”.'; }
+    return false;
+  };
   /* ajuda comum: achar e tocar num botão pelo nome falado */
   window.VOZ_BOTAO = function (t) {
     var nz = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); };
