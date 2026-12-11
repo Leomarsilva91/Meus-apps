@@ -2592,7 +2592,8 @@ function comportCard(ym,L){
   return `<details class="card fold" style="border-left:4px solid var(--sky)"><summary>🧠 Seu jeito de gastar</summary><p class="muted small" style="margin:4px 0 8px">Análise do seu comportamento neste mês, refeita a cada lançamento.</p><ul class="steps small" style="margin:0">${ins.map(t=>'<li>'+t+'</li>').join('')}</ul></details>`}
 /* ===== Meses salvos e sobra que passa para o mês seguinte ===== */
 function cMs(){const c=cD();if(!c.meses||typeof c.meses!=='object')c.meses={};return c.meses}
-function cRendaM(k){const m=cMs()[k];return m&&+m.renda>0?+m.renda:(S.orc&&+S.orc.renda)||0}
+function cIni(){try{if(!S.orc)return MKEY;if(S.orc.ini)return S.orc.ini;let k=MKEY;Object.keys(cMs()).forEach(x=>{const m=cMs()[x];if(/^\d{4}-\d{2}$/.test(x)&&m&&(+m.renda>0||(m.ent||[]).length)&&x<k)k=x});cD().gastos.forEach(g=>{if(g.d){const x=cKeyOf(g.d);if(x<k)k=x}});S.orc.ini=k;return k}catch(_){return MKEY}}
+function cRendaM(k){const m=cMs()[k];if(m&&m.rz)return 0;if(m&&+m.renda>0)return +m.renda;return k>=cIni()?((S.orc&&+S.orc.renda)||0):0}
 function cExtra(k){const m=cMs()[k];return m&&+m.extra>0?+m.extra:0}
 function cEntL(k){const m=cMs()[k];return m&&Array.isArray(m.ent)?m.ent:[]}
 function cEnt(k){return cEntL(k).reduce((a,x)=>a+(+x.v||0),0)}
@@ -4439,25 +4440,33 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='seg
 </script>
 <script>
 /* ---- Economia doméstica: corrigir ou apagar o que foi lançado num mês ---- */
-function mesFixCard(ym){const m=cMs()[ym]||{},G=cD().gastos.filter(g=>cIn(g.d,ym)),tg=G.reduce((a,g)=>a+(+g.v||0),0),E=cEntL(ym),te=cEnt(ym),ex=cExtra(ym),rp=+m.renda>0;
+function mesFixCard(ym){const m=cMs()[ym]||{},rz=!!m.rz,G=cD().gastos.filter(g=>cIn(g.d,ym)),tg=G.reduce((a,g)=>a+(+g.v||0),0),E=cEntL(ym),te=cEnt(ym),ex=cExtra(ym),rp=+m.renda>0;
   const OG=((S.orc&&S.orc.gastos)||[]).filter(g=>cIn(g.d||'',ym)),to=OG.reduce((a,g)=>a+(+g.v||0),0);
-  const nada=!rp&&!E.length&&!ex&&!G.length&&!OG.length;
+  const nada=!rz&&!E.length&&!ex&&!G.length&&!OG.length;
   return `<details class="card fold"${UI.mfx?' open':''} data-mfxf="1"><summary>✏️ Corrigir ou apagar o que lancei em ${esc(cMesN(ym))}</summary><div style="display:grid;gap:10px;margin-top:8px">
   ${nada?'<p class="muted small">Nada lançado neste mês ainda.</p>':''}
-  <form id="f-mfx" style="display:grid;gap:6px"><b class="small">💵 Dinheiro disponível (renda) deste mês</b><div class="row" style="flex-wrap:nowrap;gap:6px"><input id="mfx-r" inputmode="decimal" value="${rp?String(+m.renda).replace('.',','):''}" placeholder="${S.orc&&+S.orc.renda>0?'Usa o padrão: '+brl0(+S.orc.renda):'Ex.: 3.500'}" style="flex:1" aria-label="Renda deste mês"><button class="btn sm" type="submit">Salvar</button></div>${rp&&S.orc&&+S.orc.renda>0?`<button class="btn ghost sm" type="button" data-mfx="renda" style="justify-self:start">Voltar a usar o padrão (${brl0((S.orc&&+S.orc.renda)||0)})</button>`:''}<span class="muted small">Muda só este mês. O padrão dos próximos meses fica em Orçamento › Seu mês.</span></form>
+  <form id="f-mfx" style="display:grid;gap:6px"><b class="small">💵 Dinheiro disponível (renda) deste mês</b><div class="row" style="flex-wrap:nowrap;gap:6px"><input id="mfx-r" inputmode="decimal" value="${rz?'0':rp?String(+m.renda).replace('.',','):''}" placeholder="${S.orc&&+S.orc.renda>0?'Usa o padrão: '+brl0(+S.orc.renda):'Ex.: 3.500'}" style="flex:1" aria-label="Renda deste mês"><button class="btn sm" type="submit">Salvar</button></div>${(rp||rz)&&S.orc&&+S.orc.renda>0?`<button class="btn ghost sm" type="button" data-mfx="renda" style="justify-self:start">Voltar a usar o padrão (${brl0((S.orc&&+S.orc.renda)||0)})</button>`:''}${!rp&&!rz&&S.orc&&+S.orc.renda>0?`<span class="small">Este mês está usando a renda padrão: <b>${brl0(+S.orc.renda)}</b>. Se nesse mês não entrou esse valor, escreva o certo (ou 0) e toque em Salvar.</span>`:''}${rz?`<span class="small">Renda deste mês: <b>zerada</b>.</span>`:''}<span class="muted small">Muda só este mês. O padrão dos próximos meses fica em Orçamento › Seu mês.</span></form>
   ${E.length?`<div style="display:grid;gap:6px"><b class="small">➕ Entradas extras (${E.length} · ${brl0(te)})</b>${E.map(x=>`<div class="item"><div class="l"><b>${esc(x.t||'Entrada extra')}</b><span class="muted small">${x.d?fd(x.d):''}</span></div><b class="num r">${brl(+x.v||0)}</b><button class="btn ghost sm" data-ent="del:${x.id}">Apagar</button></div>`).join('')}</div>`:''}
   ${ex?`<div class="row sp" style="gap:8px"><span class="small">Valor tirado do guardado neste mês: <b>${brl(ex)}</b></span><button class="btn ghost sm" type="button" data-mfx="extra">Desfazer</button></div>`:''}
   ${G.length||OG.length?`<div class="row sp" style="gap:8px;flex-wrap:wrap"><span class="small">Gastos lançados: <b>${G.length+OG.length}</b> · ${brl(tg+to)}</span><span class="row" style="gap:6px"><button class="btn ghost sm" type="button" data-cs="tab:lanc">Ver e corrigir um por um</button><button class="btn danger sm" type="button" data-mfx="gastos">Apagar todos os gastos do mês</button></span></div>`:''}
-  ${nada?'':`<button class="btn danger" type="button" data-mfx="tudo">🗑️ Apagar este mês inteiro</button><span class="muted small">Apaga a renda deste mês, as entradas extras e todos os gastos lançados nele. Os outros meses não mudam.</span>`}
+  ${nada?'':`<button class="btn danger" type="button" data-mfx="tudo">🗑️ Apagar este mês inteiro</button><span class="muted small">Zera a renda deste mês e apaga as entradas extras e todos os gastos lançados nele. Os outros meses não mudam.</span>`}
   </div></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.mfxf)UI.mfx=d.open?1:0},true);
 document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='f-mfx')return;e.preventDefault();e.stopImmediatePropagation();const v=num(($('#mfx-r')||{}).value||''),ym=cMes();
-  if(!(v>0))return toast('Digite o valor do mês.');const m=cMs()[ym]=Object.assign(cMs()[ym]||{},{});m.renda=Math.round(v*100)/100;UI.mfx=1;save();render(true);toast('Renda de '+cMesN(ym)+' corrigida para '+brl0(v)+'.')},true);
+  const raw=String(($('#mfx-r')||{}).value||'').trim();if(!raw)return toast('Digite o valor do mês (pode ser 0).');const m=cMs()[ym]=Object.assign(cMs()[ym]||{},{});if(v>0){m.renda=Math.round(v*100)/100;delete m.rz}else{delete m.renda;m.rz=1}UI.mfx=1;save();render(true);toast(v>0?'Renda de '+cMesN(ym)+' corrigida para '+brl0(v)+'.':'Renda de '+cMesN(ym)+' zerada.')},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mfx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.mfx,ym=cMes(),N=cMesN(ym),m=cMs()[ym];UI.mfx=1;
   const tiraG=()=>{const c=cD();c.gastos=c.gastos.filter(g=>!cIn(g.d,ym));try{if(S.orc&&Array.isArray(S.orc.gastos))S.orc.gastos=S.orc.gastos.filter(g=>!cIn(g.d||'',ym))}catch(_){}};
-  if(a==='renda'){if(m){delete m.renda;save();render(true);toast('Este mês volta a usar a renda padrão.')}return}
+  if(a==='renda'){if(m){delete m.renda;delete m.rz;save();render(true);toast('Este mês volta a usar a renda padrão.')}return}
   if(a==='extra'){if(m){m.extra=0;save();render(true);toast('Valor devolvido para o guardado.')}return}
   if(a==='gastos'){if(!confirm('Apagar TODOS os gastos lançados em '+N+'? Não dá para desfazer.'))return;tiraG();save();render(true);toast('Gastos de '+N+' apagados.');return}
-  if(a==='tudo'){if(!confirm('Apagar o mês inteiro ('+N+')? Some a renda do mês, as entradas extras e todos os gastos lançados nele. Não dá para desfazer.'))return;tiraG();delete cMs()[ym];UI.mfx=0;save();render(true);toast(N+' apagado.');return}},true);
+  if(a==='tudo'){if(!confirm('Apagar o mês inteiro ('+N+')? Some a renda do mês, as entradas extras e todos os gastos lançados nele. Não dá para desfazer.'))return;tiraG();cMs()[ym]={rz:1};UI.mfx=0;save();render(true);toast(N+' apagado.');return}},true);
+</script>
+<script>/* ---- Mais: mostra de onde vem o número vermelho (publicações novas e mensagens) ---- */
+{const _vmN=VIEWS.mais;VIEWS.mais=function(){let h=_vmN.apply(this,arguments);try{if(UI.pofe||UI.pof||UI.pofv)return h;const me=PT.uid;if(!me)return h;
+  let seen=0;try{seen=+localStorage.getItem('prumo_com_seen')||0}catch(_){}const ts=p=>typeof p.at==='number'?p.at:(Date.parse(p.ts||p.at||'')||0);
+  const nc=seen?((window.cmPosts?cmPosts():[])||[]).filter(p=>p&&p.uid!==me&&!p.hid&&ts(p)>seen).length:0,nd=(window.DM&&DM.unread)?(+DM.unread()||0):0;
+  if(!nc&&!nd)return h;
+  const c=`<div class="card" style="gap:8px;border:2px solid #E0262B"><h3 style="margin:0">🔔 Novidades para você</h3>${nc?`<div class="row sp" style="gap:8px"><span>${nc} ${nc===1?'publicação nova':'publicações novas'} na Comunidade</span><button class="btn sm" data-go="comunidade">Ver</button></div>`:''}${nd?`<div class="row sp" style="gap:8px"><span>${nd} ${nd===1?'mensagem não lida':'mensagens não lidas'}</span><button class="btn sm" type="button" data-dml="1">Abrir conversas</button></div>`:''}<span class="muted small">O número vermelho no botão Mais some quando você vê essas novidades.</span></div>`;
+  const mk='<h2>Mais</h2></div>';return h.includes(mk)?h.replace(mk,mk+c):c+h}catch(_){return h}}}
 </script>
 </body></html>
