@@ -1,0 +1,61 @@
+/* Falar com o app: botão de microfone flutuante. Usa o reconhecimento de voz do próprio navegador (grátis, sem IA).
+   Cada app define window.VOZ_ACAO(texto) -> mensagem (string) ou false se não entendeu; window.VOZ_DICAS = ['exemplo', ...]. */
+(function () {
+  if (window.__voz) return; window.__voz = 1;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var css = document.createElement('style');
+  css.textContent = '#vozb{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:rgba(15,118,110,.92);color:#fff;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}#vozb:active{transform:scale(.95)}#vozb.on{background:#DC2626;animation:vozp 1.2s infinite}@keyframes vozp{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 18px rgba(220,38,38,0)}}' +
+    '#vozp{position:fixed;left:10px;right:10px;bottom:calc(164px + env(safe-area-inset-bottom));z-index:61;max-width:520px;margin:0 auto;background:#fff;color:#1f2937;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px;display:grid;gap:8px;font:16px/1.4 system-ui,sans-serif;max-height:60vh;overflow:auto}#vozp b{font-size:17px}#vozp .vt{font-size:18px;font-weight:700;min-height:26px}#vozp .vm{font-size:14px;color:#4b5563}#vozp .vr{display:flex;gap:8px;flex-wrap:wrap}#vozp button{min-height:44px;border-radius:12px;border:1px solid #d1d5db;background:#fff;padding:0 14px;font:600 15px system-ui,sans-serif;color:#111}#vozp button.pri{background:#0F766E;color:#fff;border-color:#0F766E}#vozp input{min-height:44px;border:1.5px solid #d1d5db;border-radius:12px;padding:0 12px;font:16px system-ui,sans-serif;flex:1;min-width:0}#vozp .vd{display:flex;flex-wrap:wrap;gap:6px}#vozp .vd span{font-size:13px;background:#F3F4F6;border-radius:999px;padding:4px 10px}@media (prefers-color-scheme:dark){#vozp{background:#1f2937;color:#f9fafb}#vozp button{background:#374151;color:#f9fafb;border-color:#4b5563}#vozp input{background:#111827;color:#f9fafb;border-color:#4b5563}#vozp .vm{color:#d1d5db}#vozp .vd span{background:#374151}}';
+  document.head.appendChild(css);
+  var b = document.createElement('button'); b.id = 'vozb'; b.type = 'button'; b.setAttribute('aria-label', 'Falar com o app'); b.title = 'Falar com o app'; b.textContent = '🎤';
+  var p = null, rec = null, ouvindo = false;
+  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fecha() { try { rec && rec.abort(); } catch (_) {} ouvindo = false; b.classList.remove('on'); if (p) { p.remove(); p = null; } }
+  function painel(html) { if (!p) { p = document.createElement('div'); p.id = 'vozp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Falar com o app'); document.body.appendChild(p); } p.innerHTML = html; }
+  function dicas() { var d = window.VOZ_DICAS || []; return d.length ? '<span class="vm">Você pode dizer, por exemplo:</span><div class="vd">' + d.map(function (x) { return '<span>“' + esc(x) + '”</span>'; }).join('') + '</div>' : ''; }
+  function rodape(extra) { return '<div class="vr">' + (extra || '') + '<button type="button" data-vz="fechar">Fechar</button></div>'; }
+  function escrever(msg) {
+    painel('<b>✍️ Escreva o que você quer</b>' + (msg ? '<span class="vm">' + esc(msg) + '</span>' : '') + '<div class="vr" style="flex-wrap:nowrap"><input id="vozi" placeholder="Ex.: procurar academia" autocomplete="off"><button type="button" class="pri" data-vz="ok">Ir</button></div>' + dicas() + rodape());
+    setTimeout(function () { var i = document.getElementById('vozi'); if (i) i.focus(); }, 50);
+  }
+  function executa(t) {
+    t = String(t || '').trim(); if (!t) return;
+    var r = false; try { r = window.VOZ_ACAO ? window.VOZ_ACAO(t) : false; } catch (e) { r = false; }
+    if (r && typeof r.then === 'function') { painel('<b>🎤 Você disse:</b><span class="vt">' + esc(t) + '</span><span class="vm">Fazendo…</span>' + rodape()); r.then(function (m) { mostra(t, m); }, function () { mostra(t, false); }); return; }
+    mostra(t, r);
+  }
+  function mostra(t, r) {
+    if (r === true) { fecha(); return; }
+    if (r) painel('<b>🎤 Você disse:</b><span class="vt">' + esc(t) + '</span><span class="vm">✅ ' + esc(r) + '</span>' + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar de novo</button>'));
+    else painel('<b>🎤 Você disse:</b><span class="vt">' + esc(t) + '</span><span class="vm">Não entendi o que fazer com isso. Tente de outro jeito.</span>' + dicas() + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar de novo</button><button type="button" data-vz="esc">✍️ Escrever</button>'));
+  }
+  function ouvir() {
+    if (!SR) { escrever('Este navegador não tem o reconhecimento de voz. No celular, use o Chrome.'); return; }
+    try { rec && rec.abort(); } catch (_) {}
+    rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    var fim = '';
+    painel('<b>🎤 Pode falar…</b><span class="vt" id="vozt"></span>' + dicas() + rodape('<button type="button" data-vz="esc">✍️ Escrever</button>'));
+    rec.onresult = function (e) { var s = ''; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; fim = s; var el = document.getElementById('vozt'); if (el) el.textContent = s; };
+    rec.onerror = function (e) { ouvindo = false; b.classList.remove('on'); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') escrever('O microfone está bloqueado. Libere o microfone para este site nas configurações do navegador, ou escreva aqui.'); else if (e.error === 'no-speech') painel('<b>Não ouvi nada</b><span class="vm">Toque em Falar e diga o que você quer.</span>' + dicas() + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar</button><button type="button" data-vz="esc">✍️ Escrever</button>')); };
+    rec.onend = function () { ouvindo = false; b.classList.remove('on'); if (fim) executa(fim); };
+    try { rec.start(); ouvindo = true; b.classList.add('on'); } catch (_) { escrever(''); }
+  }
+  b.addEventListener('click', function () { if (ouvindo) { try { rec.stop(); } catch (_) {} return; } ouvir(); });
+  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-vz]'); if (!x) return; var a = x.dataset.vz; if (a === 'fechar') fecha(); else if (a === 'falar') ouvir(); else if (a === 'esc') { try { rec && rec.abort(); } catch (_) {} escrever(''); } else if (a === 'ok') { var i = document.getElementById('vozi'); executa(i && i.value); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'vozi') { e.preventDefault(); executa(e.target.value); } if (e.key === 'Escape' && p) fecha(); });
+  function poe() { if (document.body && !document.getElementById('vozb')) document.body.appendChild(b); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); else poe();
+  /* ajuda comum: achar e tocar num botão pelo nome falado */
+  window.VOZ_BOTAO = function (t) {
+    var nz = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); };
+    var q = nz(t).replace(/^(abrir|abre|ir para|ir pra|ir no|ir na|vai para|vai pra|tocar em|clicar em|mostrar|ver|quero ver|botao|o botao)\s+/, '').trim(); if (q.length < 3) return null;
+    var best = null, bs = 0;
+    document.querySelectorAll('button,a,summary,[role=button]').forEach(function (el) {
+      if (el.id === 'vozb' || el.closest('#vozp') || !el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
+      var tx = nz(el.getAttribute('aria-label') || el.textContent || el.title); if (!tx || tx.length > 80) return;
+      var sc = tx === q ? 100 : tx.indexOf(q) === 0 ? 80 : tx.indexOf(q) >= 0 ? 60 : q.split(' ').filter(function (w) { return w.length > 2 && tx.indexOf(w) >= 0; }).length * 15;
+      if (sc > bs) { bs = sc; best = el; }
+    });
+    return bs >= 30 ? best : null;
+  };
+})();
