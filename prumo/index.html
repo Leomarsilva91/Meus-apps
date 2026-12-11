@@ -2654,7 +2654,7 @@ function casaView(){const sub=UI.cs||'resumo',ym=cMes(),G=cD().gastos,GM=G.filte
   if(sub==='importar')b+=limpaCard(ym);
   if(sub==='orc')b=vOrc();
   if(sub==='lanc'){const L=[...GM].sort((a,b)=>b.d.localeCompare(a.d));
-    b=`${estCard()}<form class="card" id="f-cm"><h3>Lançar gasto à mão</h3><div class="grid2"><label>Data<input id="cm-d" type="date" value="${TODAYISO}" required></label><label>Valor (R$)<input id="cm-v" inputmode="decimal" placeholder="0,00" required></label></div><label>O que foi<input id="cm-s" maxlength="60" required></label><label>Categoria<select id="cm-c">${GR.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label><div class="note" id="cm-e" hidden></div><button class="btn" type="submit">Salvar gasto</button></form>
+    b=`${estCard()}<form class="card" id="f-cm"><h3>Lançar gasto à mão</h3><button class="btn" type="button" data-cmvoz="1" style="min-height:52px;font-size:17px">🎤 Falar a compra</button><span class="muted small" style="margin-top:-4px">Ex.: “60 reais no mercado Dia a Dia” ou “30 na padaria e 100 no posto ontem”.</span><div class="grid2"><label>Data<input id="cm-d" type="date" value="${TODAYISO}" required></label><label>Valor (R$)<input id="cm-v" inputmode="decimal" placeholder="0,00" required></label></div><label>O que foi<input id="cm-s" maxlength="60" required></label><label>Categoria<select id="cm-c">${GR.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label><div class="note" id="cm-e" hidden></div><button class="btn" type="submit">Salvar gasto</button></form>
     ${ccBar(L)}<div class="card"><h3>Lançamentos ${cDia()===1?'de '+MES[+ym.slice(5,7)-1]:'do mês'}</h3><div class="list">${L.filter(g=>UI.cf==='c'?!g.cc:UI.cf==='k'?!!g.cc:true).map(g=>UI.ced===g.id?cedForm(g):`<div class="item"><div class="l"><b>${esc(g.desc)}</b><span class="muted small">${fd(g.d)}${g.cc?ccTag(g):(g.card?' · '+esc(g.card):'')}</span><select data-ccg="${g.id}" aria-label="Categoria de ${esc(g.desc)}" style="font-size:13px;margin-top:4px">${GR.map(x=>`<option value="${x[0]}"${(g.cat||'outros')===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></div><div class="r"><b class="num">${brl(g.v)}</b><br><span class="row" style="gap:6px;justify-content:flex-end"><button class="btn ghost sm" data-ced="${g.id}" aria-label="Editar ${esc(g.desc)}">Editar</button><button class="btn danger sm" data-cs="del:${g.id}" aria-label="Apagar ${esc(g.desc)}">Apagar</button></span></div></div>`).join('')||'<p class="muted">Nada lançado neste mês.</p>'}</div></div>`}
   return `${demoBar()}<div style="display:grid;gap:12px;max-width:640px">${back}<div class="card" style="border:0;background:transparent;padding:4px 0"><h2>Economia doméstica</h2></div>${casaTabs()}${sub==='resumo'?heroCard(ym,GM)+entreMesesCard(ym)+(window.mesFixCard?mesFixCard(ym):'')+(window.ccCard?ccCard():'')+grpCard():''}${sub==='orc'?entCard():''}${sub==='importar'||sub==='orc'||sub==='resumo'?'':nav}${b}${sub==='resumo'?assuntosCard(ym):''}</div>`}
 VIEWS.casa=()=>casaView();
@@ -4469,8 +4469,22 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const c=`<div class="card" style="gap:8px;border:2px solid #E0262B"><h3 style="margin:0">🔔 Novidades para você</h3>${nc?`<div class="row sp" style="gap:8px"><span>${nc} ${nc===1?'publicação nova':'publicações novas'} na Comunidade</span><button class="btn sm" data-go="comunidade">Ver</button></div>`:''}${nd?`<div class="row sp" style="gap:8px"><span>${nd} ${nd===1?'mensagem não lida':'mensagens não lidas'}</span><button class="btn sm" type="button" data-dml="1">Abrir conversas</button></div>`:''}<span class="muted small">O número vermelho no botão Mais some quando você vê essas novidades.</span></div>`;
   const mk='<h2>Mais</h2></div>';return h.includes(mk)?h.replace(mk,mk+c):c+h}catch(_){return h}}}
 </script>
-<script src="../voz.js?v=5"></script>
+<script src="../voz.js?v=6"></script>
 <script>
+/* Prumo: entender gastos falados ("gastei 60 no mercado tal", "60 no mercado e 20 na padaria ontem") */
+window.prGastos=function(texto){
+  const nzz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let t=String(texto||'').replace(/\s+/g,' ').trim().replace(/[.!?]+$/,'');
+  let d=TODAYISO;const z=nzz(t);const sh=n=>{const x=new Date(TODAYISO+'T12:00:00');x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
+  if(/\banteontem\b/.test(z))d=sh(2);else if(/\bontem\b/.test(z))d=sh(1);else{const m=z.match(/\bdia (\d{1,2})\b/);if(m){const dd=+m[1];if(dd>=1&&dd<=31){const x=new Date(TODAYISO+'T12:00:00');if(dd>x.getDate())x.setMonth(x.getMonth()-1);x.setDate(dd);d=x.toISOString().slice(0,10)}}}
+  t=t.replace(/\b(hoje|ontem|anteontem|agora|agorinha)\b/gi,'').replace(/(^|\s)(?:no )?dia \d{1,2}\b/gi,'$1');
+  t=t.replace(/^(eu )?(gastei|gasto|gastar|paguei|pago|comprei|compra de|compra|lanc[ae]r?|lança|coloca|coloque|anota|anote|registra|registre)( um| uma)?( gasto| compra)?( de)?\s*/i,'');
+  const parts=t.split(/\s*(?:(?<!\d),|,(?!\d)|;|\s+e\s+(?=(?:r\$\s*)?\d)(?!\d{1,2}\s*centavos?)|\s+mais\s+(?=(?:r\$\s*)?\d))\s*/i).filter(Boolean),R=[];
+  parts.forEach(p=>{const m=p.match(/(?:r\$\s*)?(\d+(?:[.,]\d{1,2})?)(?:\s*(?:reais|real|conto|pila))?(?:\s*e\s*(\d{1,2})\s*centavos?)?/i);if(!m)return;let v=Number(m[1].replace(/\.(?=\d{3}\b)/,'').replace(',','.'));if(m[2])v+=Number(m[2])/100;if(!(v>0))return;
+    let desc=(p.slice(0,m.index)+' '+p.slice(m.index+m[0].length)).replace(/^\s*(?:no|na|nos|nas|em|com|de|do|da|pro|pra|para|o|a)\s+/i,'').replace(/\s+(?:no|na|em|com)\s+/i,' ').replace(/\b(no cart[aã]o|no cr[eé]dito|no d[eé]bito|no pix|em dinheiro)\b/gi,'').replace(/\s+/g,' ').trim();
+    desc=desc.replace(/^(?:no|na|nos|nas|em|com|de|do|da|pro|pra|para)\s+/i,'').trim()||'Gasto falado';desc=desc.charAt(0).toUpperCase()+desc.slice(1);R.push({v:Math.round(v*100)/100,desc:desc.slice(0,60),d})});
+  return R};
+
 /* Falar com o Prumo */
 (function(){
 const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
@@ -4478,12 +4492,17 @@ window.VOZ_DICAS=['gastei 50 reais no mercado','recebi 300 de um bico','quanto s
 const valor=t=>{const m=t.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:reais|real|conto|pila|r\$)?/);if(!m)return 0;return Number(m[1].replace(',','.'))||0};
 const TABS=[[/inicio|comeco/,'inicio'],[/meta|viagem|sonho/,'metas'],[/economia|casa|orcamento|domestic/,'casa'],[/negocio|mei|empresa|vendas/,'negocio'],[/divida|limpa nome|acordo|negocia/,'dividas'],[/cofr|guardad|poupan/,'cofre'],[/comunidade/,'comunidade'],[/\bmais\b|configura/,'mais']];
 window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=String(texto||'').trim();let m;
-  if((m=t.match(/^(?:gastei|paguei|comprei|lanca(?:r)?(?: um)? gasto(?: de)?)\s+(.+)$/))){const v=valor(m[1]);if(!(v>0))return 'Fale o valor, por exemplo: gastei 50 reais no mercado.';let d=(tl.match(/\b(?:no|na|em|com|de|do|da)\s+(.+)$/i)||[])[1]||'Gasto falado';d=d.replace(/^\d+([.,]\d+)?\s*(reais|real)?\s*/i,'').trim()||'Gasto falado';d=d.charAt(0).toUpperCase()+d.slice(1);
-    cD().gastos.push({id:uid(),d:TODAYISO,desc:d.slice(0,60),v:Math.round(v*100)/100,cat:autoCat(d)});save();UI.tab='casa';UI.cs='lanc';render();return 'Gasto de '+brl(v)+' em “'+d+'” lançado hoje, na categoria '+cCat(autoCat(d))+'. Dá para corrigir em Economia › Lançamentos.'}
+  if(/^(eu )?(gastei|gasto|paguei|comprei|compra|lanca|lancar|coloca|anota|registra)\b/.test(t)||/^(r\$ ?)?\d+([.,]\d+)?( reais| real)? (no|na|em|de|do|da|com) /.test(t)){const L=prGastos(tl);if(!L.length)return 'Fale o valor, por exemplo: gastei 60 reais no mercado.';L.forEach(x=>cD().gastos.push({id:uid(),d:x.d,desc:x.desc,v:x.v,cat:autoCat(x.desc),src:'voz'}));save();UI.tab='casa';UI.cs='lanc';render();const fdd=x=>x.d===TODAYISO?'hoje':fd(x.d);return (L.length>1?L.length+' gastos lançados: ':'Gasto lançado: ')+L.map(x=>brl(x.v)+' em “'+x.desc+'” ('+fdd(x)+', '+cCat(autoCat(x.desc))+')').join('; ')+'. Dá para corrigir em Economia › Lançamentos.'}
   if((m=t.match(/^(?:recebi|ganhei|entrou)\s+(.+)$/))){const v=valor(m[1]);if(!(v>0))return 'Fale o valor, por exemplo: recebi 300 reais.';let d=(tl.match(/\b(?:de|do|da|com)\s+(.+)$/i)||[])[1]||'Entrada falada';d=d.replace(/^\d+([.,]\d+)?\s*(reais|real)?\s*/i,'').trim()||'Entrada falada';const k=cKeyOf(TODAYISO),M=cMs()[k]=cMs()[k]||{};M.ent=M.ent||[];M.ent.push({id:uid(),t:d.slice(0,60),v:Math.round(v*100)/100,d:TODAYISO});save();UI.tab='casa';UI.cs='resumo';render();return 'Entrada de '+brl(v)+' (“'+d+'”) lançada neste mês.'}
   if(/quanto (sobrou|sobra|tenho|resta|falta)|como (esta|ta) (o|meu) mes|saldo/.test(t)){const k=cKeyOf(TODAYISO),b=mesBase(k),sd=b.en-b.gs;UI.tab='casa';UI.cs='resumo';render();return 'Neste mês entrou '+brl(b.en)+' e saiu '+brl(b.gs)+'. '+(sd>=0?'Sobram '+brl(sd)+'.':'Faltam '+brl(-sd)+'.')}
   if((m=t.match(/^(?:abrir|abre|ir para|ir pra|vai para|vai pra|mostrar|ver|tela de|tela)?\s*(?:a |o |as |os |minhas? |meus? )?(.+)$/))){const tb=TABS.find(x=>x[0].test(m[1]));if(tb&&m[1].split(' ').length<=4){UI.tab=tb[1];render();scrollTo(0,0);return 'Abrindo '+({inicio:'o Início',metas:'Metas',casa:'Economia doméstica',negocio:'Negócio',dividas:'Dívidas',cofre:'o Cofrinho',comunidade:'a Comunidade',mais:'Mais'})[tb[1]]+'.'}}
   return false};
 })();
+</script>
+<script>
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cmvoz]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(!window.VOZ_OUVIR)return toast('O microfone ainda está carregando.');
+  VOZ_OUVIR(function(txt){const L=prGastos(txt);if(!L.length)return false;
+    if(L.length===1){const x=L[0],set=(id,v)=>{const el=document.getElementById(id);if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};set('cm-v',String(x.v).replace('.',','));set('cm-s',x.desc);set('cm-d',x.d);const c=document.getElementById('cm-c');if(c){c.value=autoCat(x.desc);}const f=document.getElementById('f-cm');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return 'Preenchi: '+brl(x.v)+' em “'+x.desc+'”, '+(x.d===TODAYISO?'hoje':fd(x.d))+', categoria '+cCat(autoCat(x.desc))+'. Confira e toque em Salvar gasto.'}
+    L.forEach(x=>cD().gastos.push({id:uid(),d:x.d,desc:x.desc,v:x.v,cat:autoCat(x.desc),src:'voz'}));save();render(true);return L.length+' gastos lançados: '+L.map(x=>brl(x.v)+' em “'+x.desc+'”').join('; ')+'.'},'Fale a compra: valor e onde');},true);
 </script>
 </body></html>

@@ -30,15 +30,18 @@
     if (r) painel('<b>🎤 Você disse:</b><span class="vt">' + esc(t) + '</span><span class="vm">✅ ' + esc(r) + '</span>' + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar de novo</button>'));
     else painel('<b>🎤 Você disse:</b><span class="vt">' + esc(t) + '</span><span class="vm">Não entendi o que fazer com isso. Tente de outro jeito.</span>' + dicas() + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar de novo</button><button type="button" data-vz="esc">✍️ Escrever</button>'));
   }
-  function ouvir() {
+  var destino = null;
+  /* outros pedaços do app podem pedir para ouvir uma vez e receber o texto */
+  window.VOZ_OUVIR = function (cb, titulo) { destino = cb; ouvir(titulo); };
+  function ouvir(titulo) {
     if (!SR) { escrever('Este navegador não tem o reconhecimento de voz. No celular, use o Chrome.'); return; }
     try { rec && rec.abort(); } catch (_) {}
     rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
     var fim = '';
-    painel('<b>🎤 Pode falar…</b><span class="vt" id="vozt"></span>' + dicas() + rodape('<button type="button" data-vz="esc">✍️ Escrever</button>'));
+    painel('<b>🎤 ' + (titulo ? esc(titulo) : 'Pode falar…') + '</b><span class="vt" id="vozt"></span>' + dicas() + rodape('<button type="button" data-vz="esc">✍️ Escrever</button>'));
     rec.onresult = function (e) { var s = ''; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; fim = s; var el = document.getElementById('vozt'); if (el) el.textContent = s; };
-    rec.onerror = function (e) { ouvindo = false; b.classList.remove('on'); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') escrever('O microfone está bloqueado para este site. Para liberar: no Chrome, toque nos 3 pontinhos › Configurações › Configurações do site › Microfone › prumo91.com.br › Permitir. Se já estiver permitido, libere no celular: Configurações › Apps › Chrome › Permissões › Microfone › Permitir. Enquanto isso, toque no campo abaixo e use o 🎤 do próprio teclado para falar.'); else if (e.error === 'no-speech') painel('<b>Não ouvi nada</b><span class="vm">Toque em Falar e diga o que você quer.</span>' + dicas() + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar</button><button type="button" data-vz="esc">✍️ Escrever</button>')); };
-    rec.onend = function () { ouvindo = false; b.classList.remove('on'); if (fim) executa(fim); };
+    rec.onerror = function (e) { ouvindo = false; destino = null; b.classList.remove('on'); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') escrever('O microfone está bloqueado para este site. Para liberar: no Chrome, toque nos 3 pontinhos › Configurações › Configurações do site › Microfone › prumo91.com.br › Permitir. Se já estiver permitido, libere no celular: Configurações › Apps › Chrome › Permissões › Microfone › Permitir. Enquanto isso, toque no campo abaixo e use o 🎤 do próprio teclado para falar.'); else if (e.error === 'no-speech') painel('<b>Não ouvi nada</b><span class="vm">Toque em Falar e diga o que você quer.</span>' + dicas() + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar</button><button type="button" data-vz="esc">✍️ Escrever</button>')); };
+    rec.onend = function () { ouvindo = false; b.classList.remove('on'); var cb = destino; destino = null; if (fim) { if (cb) { var r = cb(fim); mostra(fim, r === undefined ? true : r); } else executa(fim); } };
     try { rec.start(); ouvindo = true; b.classList.add('on'); } catch (_) { escrever(''); }
   }
   window.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#vozb')) return; e.stopPropagation(); e.preventDefault(); if (ouvindo) { try { rec.stop(); } catch (_) {} return; } ouvir(); }, true);
