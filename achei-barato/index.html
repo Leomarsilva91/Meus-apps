@@ -5052,10 +5052,10 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 <script>
 /* Online: os grupos de promoções ganham a sua própria tela (botão Grupos na barra de lojas) */
 (function(){const _on=onlineV;onlineV=function(){const mk=mem.mk||'';
-  if(mk==='grp'){window.__noGrp=false;const a=grpBox(),b=window.ugBox?ugBox():'';return `<div style="display:grid;gap:12px"><div class="box" data-nc="1" style="gap:4px;border-left-color:var(--c-online)"><b style="font-family:var(--f-d);font-size:19px">👥 Grupos de promoções</b><span class="m">Canais e grupos (WhatsApp, Telegram) que divulgam promoções. Siga os que você gostar para receber as ofertas no celular.</span></div>${a}${b}${!a&&!b?'<div class="box" data-nc="1"><span class="m">Ainda não há grupos publicados.</span></div>':''}</div>`}
+  if(mk==='grp'){window.__noGrp=false;const flat=h=>{if(!h)return h;const i=h.indexOf('<details'),j=h.indexOf('</summary>',i),k=h.lastIndexOf('</details>');if(i<0||j<0||k<0)return h;return '<div class="box" data-nc="1" style="gap:8px;border-left-color:var(--c-online)">'+h.slice(j+10,k)+'</div>'+h.slice(k+10)};const a=flat(grpBox()),b=flat(window.ugBox?ugBox():'');return `<div style="display:grid;gap:12px"><div class="box" data-nc="1" style="gap:4px;border-left-color:var(--c-online)"><b style="font-family:var(--f-d);font-size:19px">👥 Grupos de promoções</b><span class="m">Canais e grupos (WhatsApp, Telegram) que divulgam promoções. Siga os que você gostar para receber as ofertas no celular.</span></div>${a}${b}${!a&&!b?'<div class="box" data-nc="1"><span class="m">Ainda não há grupos publicados.</span></div>':''}</div>`}
   window.__noGrp=true;let h;try{h=_on.apply(this,arguments)}finally{window.__noGrp=false}
   let n=0;try{n=(typeof GRP!=='undefined'?GRP.length:0)+(window.ugCount?ugCount():0)}catch(_){}
   const lk=n?`<button type="button" class="box" data-nc="1" data-mk="grp" style="all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;padding:12px 14px;border-radius:16px;border:1px solid var(--line);border-left:5px solid var(--c-online);background:var(--card)"><span><b>👥 Grupos de promoções (${n})</b><br><span class="m">Canais e grupos que divulgam ofertas</span></span><span class="chip" aria-hidden="true">Ver ›</span></button>`:'';
-  const k='<div style="display:grid;gap:12px">';return h.startsWith(k)?k+lk+h.slice(k.length):lk+h}})();
+  return h}})();
 </script>
 </body></html>
