@@ -1,0 +1,82 @@
+/* 🖼️ Papel de parede para todos os apps: a pessoa escolhe uma foto para o fundo.
+   A foto fica só no celular da pessoa (localStorage), uma por app.
+   O cartão de escolha aparece sozinho dentro da tela ou caixa de "Configurações". */
+(function () {
+  if (window.__wpCarregado) return; window.__wpCarregado = 1;
+  var APP = (location.pathname.split('/').filter(Boolean).slice(-2, -1)[0] || location.pathname.split('/').filter(Boolean)[0] || 'app').replace(/\W/g, '');
+  var K = 'wp_' + APP;
+  var PR = [['sol', '🌅 Pôr do sol', 'linear-gradient(160deg,#FDBA74,#FB7185 55%,#7C3AED)'], ['mar', '🌊 Mar', 'linear-gradient(160deg,#BAE6FD,#38BDF8 50%,#0E7490)'], ['mata', '🌿 Mata', 'linear-gradient(160deg,#D9F99D,#4ADE80 50%,#166534)'], ['noite', '🌙 Noite', 'linear-gradient(160deg,#1E3A8A,#312E81 55%,#0F172A)'], ['cerrado', '🌾 Cerrado', 'linear-gradient(160deg,#FEF3C7,#F59E0B 55%,#92400E)']];
+  function g() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (_) { return null; } }
+  function sv(o) { try { if (o) localStorage.setItem(K, JSON.stringify(o)); else localStorage.removeItem(K); return true; } catch (_) { return false; } }
+  function msg(t) { try { if (typeof toast === 'function') return toast(t); } catch (_) {} var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:90px;z-index:9999;background:#111827;color:#fff;padding:12px 14px;border-radius:14px;font:15px system-ui;text-align:center'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
+
+  var css = document.createElement('style');
+  css.textContent = '#wpbg{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;pointer-events:none}#wpbg::after{content:"";position:absolute;inset:0;background:var(--wpc,#fff);opacity:var(--wpv,.55)}' +
+    'html.wp,html.wp body{background-color:transparent!important;background-image:none!important}html.wp .wpT{background-color:transparent!important;background-image:none!important}' +
+    'html.wp .card,html.wp .box,html.wp .panel{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
+    '#wpcard{display:grid;gap:8px;text-align:left;margin:12px 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.92);color:#1f2937;border:1px solid rgba(0,0,0,.08)}#wpcard .wpr{display:flex;flex-wrap:wrap;gap:8px}#wpcard button{font:inherit;font-size:14px;padding:8px 12px;border-radius:999px;border:1.5px solid rgba(0,0,0,.15);background:#fff;color:#1f2937;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#wpcard button[aria-pressed=true]{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.25)}#wpcard .m{color:#6b7280;font-size:13px}';
+  (document.head || document.documentElement).appendChild(css);
+  var bg = document.createElement('div'); bg.id = 'wpbg'; bg.setAttribute('aria-hidden', 'true');
+  var corBase = null;
+
+  function cor(el) { var c = getComputedStyle(el).backgroundColor; return c && c !== 'transparent' && !/rgba\(0, 0, 0, 0\)/.test(c) ? c : null; }
+  function limpa() { /* deixa transparentes os fundos grandes que têm a cor do app */
+    if (!document.body) return; var W = innerWidth, H = innerHeight;
+    var L = [document.body].concat(Array.prototype.slice.call(document.querySelectorAll('body > *, #app, main, #v, .wrap, #root, .app, .page, .scr, .screen')));
+    L.forEach(function (e) { if (!e || e.id === 'wpbg' || e.classList.contains('wpT')) return; var st = getComputedStyle(e); if (st.position === 'fixed' && e !== document.body) return; var r = e.getBoundingClientRect(); if (r.width < W * .8 || (r.height < H * .4 && e !== document.body)) return; var c = cor(e); if (c && corBase && c === corBase) e.classList.add('wpT'); });
+  }
+  function aplica() {
+    var w = g(); var de = document.documentElement;
+    if (!w) { de.classList.remove('wp'); bg.remove(); document.querySelectorAll('.wpT').forEach(function (e) { e.classList.remove('wpT'); }); return; }
+    if (!corBase) { de.classList.remove('wp'); corBase = cor(document.body) || cor(de) || 'rgb(255, 255, 255)'; }
+    de.classList.add('wp'); if (!bg.isConnected && document.body) document.body.prepend(bg);
+    var pr = w.pr && PR.filter(function (x) { return x[0] === w.pr; })[0];
+    bg.style.backgroundImage = pr ? pr[2] : 'url("' + w.img + '")';
+    bg.style.setProperty('--wpv', String(w.v == null ? .55 : w.v)); bg.style.setProperty('--wpc', corBase);
+    limpa();
+  }
+  function fotoPerfil() { try { if (typeof fotoU === 'function' && fotoU()) return fotoU(); } catch (_) {} var i = document.querySelector('#pr-acc img, .pr-av img, header img[src^="data:"], header img[src^="http"]'); return i && i.src ? i.src : ''; }
+  function cardHtml() {
+    var w = g(), v = w && w.v != null ? w.v : .55, f = fotoPerfil();
+    return '<b>🖼️ Papel de parede</b><span class="m">Escolha uma foto para o fundo do app: uma paisagem, a família, um lugar especial. A foto fica só no seu celular.</span>' +
+      '<div class="wpr"><button type="button" data-wpf="1">📷 Escolher foto do celular</button>' + (f ? '<button type="button" data-wpu="1">👤 Usar a foto do perfil</button>' : '') + (w ? '<button type="button" data-wpx="1">✕ Voltar ao fundo normal</button>' : '') + '</div>' +
+      '<span class="m">Ou uma das prontas:</span><div class="wpr">' + PR.map(function (p) { return '<button type="button" data-wpp="' + p[0] + '" aria-pressed="' + !!(w && w.pr === p[0]) + '"><span aria-hidden="true" style="width:18px;height:18px;border-radius:50%;background:' + p[2] + '"></span>' + p[1] + '</button>'; }).join('') + '</div>' +
+      (w ? '<label for="wpv"><b>Véu sobre a foto</b> <span class="m">(mais foto ← → mais fácil de ler)</span></label><input id="wpv" type="range" min="0.15" max="0.85" step="0.05" value="' + v + '" style="width:100%">' : '') +
+      '<input type="file" id="wpin" accept="image/*" hidden>';
+  }
+  function poeCard() { /* procura um título "Configurações" visível e põe o cartão no fim daquela tela ou caixa */
+    var pb = document.querySelector('#pr-pop:not([hidden]) .pr-box');
+    if (pb && !pb.querySelector('[data-wpopen]')) { var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'pr-b'; bt.setAttribute('data-wpopen', '1'); bt.textContent = '🖼️ Papel de parede'; var ul = pb.querySelector('[data-pp="fechar"]'); pb.insertBefore(bt, ul || null); }
+    if (document.getElementById('wpcard')) return;
+    var hs = document.querySelectorAll('h1,h2,h3,b,strong,.shh,.ttl,.title');
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i], t = (h.textContent || '').replace(/[⚙️️]/g, '').trim();
+      if (!/^Configura[çc][õo]es$/i.test(t) || !h.offsetParent) continue;
+      if (h.closest('header,nav,button,a,#wpcard')) continue;
+      var box = h.closest('[role=dialog],.sheet,.sh,.mdl,#pr-pop,.modal,.pop') || h.closest('main,#app,#v') || h.parentElement;
+      if (!box) continue;
+      var c = document.createElement('div'); c.id = 'wpcard'; c.innerHTML = cardHtml(); box.appendChild(c); return;
+    }
+  }
+  function atualizaCard() { var c = document.getElementById('wpcard'); if (c) c.innerHTML = cardHtml(); }
+  function comprime(src, cb) { var im = new Image(); im.onload = function () { var M = 1400, k = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var q = .78, d = c.toDataURL('image/jpeg', q); while (d.length > 900000 && q > .4) { q -= .12; d = c.toDataURL('image/jpeg', q); } cb(d); }; im.onerror = function () { cb(null); }; im.crossOrigin = 'anonymous'; im.src = src; }
+  function pronto(t) { aplica(); atualizaCard(); msg(t); }
+
+  window.addEventListener('click', function (e) {
+    var o = e.target.closest && e.target.closest('[data-wpopen]');
+    if (o) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); var ex = document.getElementById('wpcard'); if (ex) { ex.remove(); o.textContent = '🖼️ Papel de parede'; return; } var c = document.createElement('div'); c.id = 'wpcard'; c.innerHTML = cardHtml(); o.after(c); o.textContent = '🖼️ Papel de parede −'; return; }
+    var b = e.target.closest && e.target.closest('#wpcard [data-wpf],#wpcard [data-wpu],#wpcard [data-wpx],#wpcard [data-wpp]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    var D = b.dataset, w = g() || {};
+    if (D.wpf) { var i = document.getElementById('wpin'); if (i) { i.value = ''; i.click(); } return; }
+    if (D.wpx) { sv(null); return pronto('Fundo normal de volta.'); }
+    if (D.wpp) { if (!sv({ pr: D.wpp, v: w.v == null ? .45 : w.v })) return msg('Não consegui guardar.'); return pronto('Papel de parede trocado.'); }
+    if (D.wpu) comprime(fotoPerfil(), function (d) { if (!d || !sv({ img: d, v: w.v == null ? .55 : w.v })) return msg('Não consegui usar essa foto.'); pronto('Sua foto do perfil virou o papel de parede.'); });
+  }, true);
+  window.addEventListener('change', function (e) { if (e.target.id !== 'wpin') return; var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { comprime(r.result, function (d) { var w = g() || {}; if (!d || !sv({ img: d, v: w.v == null ? .55 : w.v })) return msg('Não consegui guardar essa foto. Tente outra menor.'); pronto('Papel de parede trocado.'); }); }; r.readAsDataURL(f); }, true);
+  window.addEventListener('input', function (e) { if (e.target.id !== 'wpv') return; var w = g(); if (!w) return; w.v = +e.target.value; sv(w); bg.style.setProperty('--wpv', String(w.v)); }, true);
+
+  var tm = 0; function cuida() { clearTimeout(tm); tm = setTimeout(function () { poeCard(); if (g()) limpa(); }, 120); }
+  function inicia() { aplica(); poeCard(); try { new MutationObserver(cuida).observe(document.body, { childList: true, subtree: true }); } catch (_) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
+})();
