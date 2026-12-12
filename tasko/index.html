@@ -178,6 +178,7 @@ header.top .hb:not([data-p=perfil])::after{background:color-mix(in srgb,var(--pr
 <link rel="manifest" href="manifest.webmanifest?v=2"><link rel="icon" href="logo.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="icon3-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="../xads.js?v=6"></script>
 <script src="../mover.js?v=5"></script>
+<style>.fblink{padding:8px 12px!important;min-height:0!important;gap:8px!important}.fblink b{font-size:14px!important;line-height:1.25}.fblink .fbsm{font-size:12px!important}.fblink .fbi{font-size:18px!important}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -4747,7 +4748,7 @@ EST.init({app:'tk',nome:'Contratante&Trabalhador',cor:'#2457d6',url:'prumo91.com
 (function(){const r0=window.render;if(typeof r0!=='function')return;window.render=function(){const r=r0.apply(this,arguments);try{const u=S.user;if(!u||!u.pk||!ROLE[u.pk])return r;const pro=u.role==='pro',cor=pro?'#15803D':'#1D4ED8';
   document.querySelectorAll('.hb[data-p="perfil"]').forEach(h=>{if(h.querySelector('.pft'))return;h.style.position='relative';h.style.boxShadow='inset 0 0 0 2px '+cor;h.setAttribute('aria-label','Você está no perfil '+ROLE[u.pk]+'. Toque para trocar de perfil');h.title='Perfil '+ROLE[u.pk]+' · toque para trocar';const t=document.createElement('b');t.className='pft';t.setAttribute('aria-hidden','true');t.textContent='⇄';t.style.cssText='position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:'+cor+';color:#fff;border:2px solid #fff;border-radius:50%;font:900 13px/1 inherit;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)';h.appendChild(t)});if(S.v==='home'){const m=document.querySelector('#app main'),hc=m&&m.querySelector('.card.hello');if(hc&&m.firstElementChild!==hc){hc.style.marginTop='0';m.insertBefore(hc,m.firstElementChild)}}}catch(_){}return r}})();
 /* Trabalhador: atalho para o demonstrativo de ganhos por período */
-(function(){const r0=window.render;if(typeof r0!=='function')return;window.render=function(){const r=r0.apply(this,arguments);try{if(S.v!=='home'||!S.user||S.user.role!=='pro')return r;const app=document.getElementById('app');if(!app||app.querySelector('#ganhocard'))return r;const d=document.createElement('button');d.id='ganhocard';d.type='button';d.className='pick';d.setAttribute('data-go','earnings');d.style.cssText='text-align:left;margin:12px 0;border-left:6px solid #15803D';d.innerHTML='<b>📄 Demonstrativo de ganhos por período</b><span>Seu “contracheque” dos serviços feitos pelo app: escolha o mês ou o período e baixe em PDF.</span>';const m=app.querySelector('main');(m||app).insertBefore(d,(m||app).querySelector('details.mm')||null)}catch(_){}return r}})();
+
 /* Edital Fácil: crédito e licitações para quem contrata e para quem trabalha */
 (function(){const r0=window.render;if(typeof r0!=='function')return;window.render=function(){const r=r0.apply(this,arguments);try{if(S.v!=='home')return r;const app=document.getElementById('app');if(!app||app.querySelector('#edcard'))return r;
   const cat='';
