@@ -1,5 +1,6 @@
 /* 🖼️ Papel de parede para todos os apps: a pessoa escolhe uma foto para o fundo.
-   A foto fica só no celular da pessoa (localStorage), uma por app.
+   A foto fica só no celular da pessoa (IndexedDB, que aguenta fotos grandes), uma por app;
+   no localStorage fica só um bilhete pequeno, para não encher a memória e derrubar o login.
    O cartão de escolha aparece sozinho dentro da tela ou caixa de "Configurações". */
 (function () {
   if (window.__wpCarregado) return; window.__wpCarregado = 1;
@@ -7,7 +8,15 @@
   var K = 'wp_' + APP;
   var PR = [['sol', '🌅 Pôr do sol', 'linear-gradient(160deg,#FDBA74,#FB7185 55%,#7C3AED)'], ['mar', '🌊 Mar', 'linear-gradient(160deg,#BAE6FD,#38BDF8 50%,#0E7490)'], ['mata', '🌿 Mata', 'linear-gradient(160deg,#D9F99D,#4ADE80 50%,#166534)'], ['noite', '🌙 Noite', 'linear-gradient(160deg,#1E3A8A,#312E81 55%,#0F172A)'], ['cerrado', '🌾 Cerrado', 'linear-gradient(160deg,#FEF3C7,#F59E0B 55%,#92400E)']];
   function g() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (_) { return null; } }
-  function sv(o) { try { if (o) localStorage.setItem(K, JSON.stringify(o)); else localStorage.removeItem(K); return true; } catch (_) { return false; } }
+  function sv(o) { try { if (o) { var c = {}; for (var x in o) if (x !== 'img') c[x] = o[x]; localStorage.setItem(K, JSON.stringify(c)); } else { localStorage.removeItem(K); idb('delete', K); IMG = null; } return true; } catch (_) { return false; } }
+  /* guarda de fotos (IndexedDB) */
+  var IMG = null, DBP = null;
+  function abreDB() { if (DBP) return DBP; DBP = new Promise(function (ok) { try { var r = indexedDB.open('wpfotos', 1); r.onupgradeneeded = function () { r.result.createObjectStore('f'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ok(null); }; } catch (_) { ok(null); } }); return DBP; }
+  function idb(op, k, v) { return abreDB().then(function (db) { if (!db) return null; return new Promise(function (ok) { try { var t = db.transaction('f', op === 'get' ? 'readonly' : 'readwrite'), st = t.objectStore('f'), r = op === 'get' ? st.get(k) : op === 'put' ? st.put(v, k) : st.delete(k); r.onsuccess = function () { ok(op === 'get' ? r.result : true); }; r.onerror = function () { ok(null); }; } catch (_) { ok(null); } }); }); }
+  function svImg(d, meta) { return idb('put', K, d).then(function (okk) { if (!okk) return false; IMG = d; meta.foto = 1; delete meta.pr; return sv(meta); }); }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
+  /* fotos antigas que estavam no localStorage passam para o IndexedDB e liberam espaço */
+  (function migra() { try { var antigo = APP === 'tasko' && !localStorage.getItem(K) && localStorage.getItem('tk_wp'); if (antigo) { localStorage.setItem(K, antigo); localStorage.removeItem('tk_wp'); } var w = g(); if (w && w.img) { var d = w.img; idb('put', K, d).then(function (okk) { if (okk) { IMG = d; delete w.img; w.foto = 1; sv(w); } }); IMG = d; } } catch (_) {} })();
   function msg(t) { try { if (typeof toast === 'function') return toast(t); } catch (_) {} var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:90px;z-index:9999;background:#111827;color:#fff;padding:12px 14px;border-radius:14px;font:15px system-ui;text-align:center'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
 
   var css = document.createElement('style');
@@ -31,7 +40,9 @@
     if (!corBase) { de.classList.remove('wp'); corBase = cor(document.body) || cor(de) || 'rgb(255, 255, 255)'; }
     de.classList.add('wp'); if (!bg.isConnected && document.body) document.body.prepend(bg);
     var pr = w.pr && PR.filter(function (x) { return x[0] === w.pr; })[0];
-    bg.style.backgroundImage = pr ? pr[2] : 'url("' + w.img + '")';
+    if (pr) bg.style.backgroundImage = pr[2];
+    else if (IMG) bg.style.backgroundImage = 'url("' + IMG + '")';
+    else if (w.foto || w.img) { if (w.img) IMG = w.img; else idb('get', K).then(function (d) { if (d) { IMG = d; bg.style.backgroundImage = 'url("' + d + '")'; } }); }
     bg.style.setProperty('--wpv', String(w.v == null ? .55 : w.v)); bg.style.setProperty('--wpc', corBase);
     limpa();
   }
@@ -72,10 +83,10 @@
     var D = b.dataset, w = g() || {};
     if (D.wpf) { var i = document.getElementById('wpin'); if (i) { i.value = ''; i.click(); } return; }
     if (D.wpx) { sv(null); return pronto('Fundo normal de volta.'); }
-    if (D.wpp) { if (!sv({ pr: D.wpp, v: w.v == null ? .45 : w.v })) return msg('Não consegui guardar.'); return pronto('Papel de parede trocado.'); }
-    if (D.wpu) comprime(fotoPerfil(), function (d) { if (!d || !sv({ img: d, v: w.v == null ? .55 : w.v })) return msg('Não consegui usar essa foto.'); pronto('Sua foto do perfil virou o papel de parede.'); });
+    if (D.wpp) { IMG = null; idb('delete', K); if (!sv({ pr: D.wpp, v: w.v == null ? .45 : w.v })) return msg('Não consegui guardar.'); return pronto('Papel de parede trocado.'); }
+    if (D.wpu) comprime(fotoPerfil(), function (d) { if (!d) return msg('Não consegui usar essa foto.'); svImg(d, { v: w.v == null ? .55 : w.v }).then(function (okk) { if (!okk) return msg('Não consegui guardar essa foto.'); pronto('Sua foto do perfil virou o papel de parede.'); }); });
   }, true);
-  window.addEventListener('change', function (e) { if (e.target.id !== 'wpin') return; var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { comprime(r.result, function (d) { var w = g() || {}; if (!d || !sv({ img: d, v: w.v == null ? .55 : w.v })) return msg('Não consegui guardar essa foto. Tente outra menor.'); pronto('Papel de parede trocado.'); }); }; r.readAsDataURL(f); }, true);
+  window.addEventListener('change', function (e) { if (e.target.id !== 'wpin') return; var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { comprime(r.result, function (d) { var w = g() || {}; if (!d) return msg('Não consegui usar essa foto.'); svImg(d, { v: w.v == null ? .55 : w.v }).then(function (okk) { if (!okk) return msg('Não consegui guardar essa foto. Tente outra.'); pronto('Papel de parede trocado.'); }); }); }; r.readAsDataURL(f); }, true);
   window.addEventListener('input', function (e) { if (e.target.id !== 'wpv') return; var w = g(); if (!w) return; w.v = +e.target.value; sv(w); bg.style.setProperty('--wpv', String(w.v)); }, true);
 
   var tm = 0; function cuida() { clearTimeout(tm); tm = setTimeout(function () { poeCard(); if (g()) limpa(); }, 120); }
