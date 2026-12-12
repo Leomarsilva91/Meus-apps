@@ -22,7 +22,7 @@
   var css = document.createElement('style');
   css.textContent = '#wpbg{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;pointer-events:none}#wpbg::after{content:"";position:absolute;inset:0;background:var(--wpc,#fff);opacity:var(--wpv,.55)}' +
     'html.wp,html.wp body{background-color:transparent!important;background-image:none!important}html.wp .wpT{background-color:transparent!important;background-image:none!important}' +
-    'html.wp .card,html.wp .box,html.wp .panel{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
+    
     '#wpcard{box-sizing:border-box;width:100%;flex-basis:100%;display:grid;gap:8px;text-align:left;margin:12px 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.92);color:#1f2937;border:1px solid rgba(0,0,0,.08)}#wpcard .wpr{display:flex;flex-wrap:wrap;gap:8px}#wpcard button{font:inherit;font-size:14px;padding:8px 12px;border-radius:999px;border:1.5px solid rgba(0,0,0,.15);background:#fff;color:#1f2937;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#wpcard button[aria-pressed=true]{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.25)}#wpcard .m{color:#6b7280;font-size:13px}';
   (document.head || document.documentElement).appendChild(css);
   var bg = document.createElement('div'); bg.id = 'wpbg'; bg.setAttribute('aria-hidden', 'true');
@@ -60,7 +60,7 @@
     if (pb && !pb.querySelector('[data-wpopen]')) { var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'pr-b'; bt.setAttribute('data-wpopen', '1'); bt.textContent = '🖼️ Papel de parede'; var ul = pb.querySelector('[data-pp="fechar"]'); pb.insertBefore(bt, ul || null); }
     if (document.getElementById('wpcard')) return;
     var aq = document.querySelector('[data-wp-aqui]'); if (aq && aq.offsetParent !== null) { var c0 = document.createElement('div'); c0.id = 'wpcard'; c0.innerHTML = cardHtml(); aq.appendChild(c0); return; }
-    var hs = document.querySelectorAll('h1,h2,h3,b,strong,.shh,.ttl,.title');
+    var hs = document.querySelectorAll('h1,h2,h3,.shh,.ttl,.title');
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i], t = (h.textContent || '').replace(/[⚙️️]/g, '').trim();
       if (!/^Configura[çc][õo]es$/i.test(t) || !h.offsetParent) continue;
@@ -89,7 +89,7 @@
   window.addEventListener('change', function (e) { if (e.target.id !== 'wpin') return; var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { comprime(r.result, function (d) { var w = g() || {}; if (!d) return msg('Não consegui usar essa foto.'); svImg(d, { v: w.v == null ? .55 : w.v }).then(function (okk) { if (!okk) return msg('Não consegui guardar essa foto. Tente outra.'); pronto('Papel de parede trocado.'); }); }); }; r.readAsDataURL(f); }, true);
   window.addEventListener('input', function (e) { if (e.target.id !== 'wpv') return; var w = g(); if (!w) return; w.v = +e.target.value; sv(w); bg.style.setProperty('--wpv', String(w.v)); }, true);
 
-  var tm = 0; function cuida() { clearTimeout(tm); tm = setTimeout(function () { poeCard(); if (g()) limpa(); }, 120); }
+  var tm = 0; function cuida() { clearTimeout(tm); tm = setTimeout(function () { var f = function () { poeCard(); if (g()) limpa(); }; if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 800 }); else f(); }, 250); }
   document.addEventListener('toggle', cuida, true);
   function inicia() { aplica(); poeCard(); try { new MutationObserver(cuida).observe(document.body, { childList: true, subtree: true }); } catch (_) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
