@@ -14,7 +14,7 @@
   css.textContent = '#wpbg{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;pointer-events:none}#wpbg::after{content:"";position:absolute;inset:0;background:var(--wpc,#fff);opacity:var(--wpv,.55)}' +
     'html.wp,html.wp body{background-color:transparent!important;background-image:none!important}html.wp .wpT{background-color:transparent!important;background-image:none!important}' +
     'html.wp .card,html.wp .box,html.wp .panel{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
-    '#wpcard{display:grid;gap:8px;text-align:left;margin:12px 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.92);color:#1f2937;border:1px solid rgba(0,0,0,.08)}#wpcard .wpr{display:flex;flex-wrap:wrap;gap:8px}#wpcard button{font:inherit;font-size:14px;padding:8px 12px;border-radius:999px;border:1.5px solid rgba(0,0,0,.15);background:#fff;color:#1f2937;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#wpcard button[aria-pressed=true]{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.25)}#wpcard .m{color:#6b7280;font-size:13px}';
+    '#wpcard{box-sizing:border-box;width:100%;flex-basis:100%;display:grid;gap:8px;text-align:left;margin:12px 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.92);color:#1f2937;border:1px solid rgba(0,0,0,.08)}#wpcard .wpr{display:flex;flex-wrap:wrap;gap:8px}#wpcard button{font:inherit;font-size:14px;padding:8px 12px;border-radius:999px;border:1.5px solid rgba(0,0,0,.15);background:#fff;color:#1f2937;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#wpcard button[aria-pressed=true]{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.25)}#wpcard .m{color:#6b7280;font-size:13px}';
   (document.head || document.documentElement).appendChild(css);
   var bg = document.createElement('div'); bg.id = 'wpbg'; bg.setAttribute('aria-hidden', 'true');
   var corBase = null;
@@ -55,6 +55,7 @@
       if (h.closest('header,nav,button,a,#wpcard')) continue;
       var box = h.closest('[role=dialog],.sheet,.sh,.mdl,#pr-pop,.modal,.pop') || h.closest('main,#app,#v') || h.parentElement;
       if (!box) continue;
+      var k = 0; while (box.parentElement && k++ < 4) { var cs = getComputedStyle(box); if (/flex/.test(cs.display) && !/column/.test(cs.flexDirection)) box = box.parentElement; else break; }
       var c = document.createElement('div'); c.id = 'wpcard'; c.innerHTML = cardHtml(); box.appendChild(c); return;
     }
   }
