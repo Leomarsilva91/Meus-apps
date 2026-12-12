@@ -4758,5 +4758,31 @@ EST.init({app:'tk',nome:'Contratante&Trabalhador',cor:'#2457d6',url:'prumo91.com
 </script>
 <script>window.VOZ_DICAS=["preciso de um eletricista", "procurar pintor", "abrir conversas", "abrir agenda"];</script>
 <script src="../voz.js?v=9"></script>
+<script>
+/* 🖼️ Papel de parede: a pessoa escolhe uma foto para o fundo do app (fica só no celular dela) */
+(function(){const K='tk_wp',PR=[['sol','🌅 Pôr do sol','linear-gradient(160deg,#FDBA74,#FB7185 55%,#7C3AED)'],['mar','🌊 Mar','linear-gradient(160deg,#BAE6FD,#38BDF8 50%,#0E7490)'],['mata','🌿 Mata','linear-gradient(160deg,#D9F99D,#4ADE80 50%,#166534)'],['noite','🌙 Noite','linear-gradient(160deg,#1E3A8A,#312E81 55%,#0F172A)'],['cerrado','🌾 Cerrado','linear-gradient(160deg,#FEF3C7,#F59E0B 55%,#92400E)']];
+ const g=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(_){return null}},sv=o=>{try{o?localStorage.setItem(K,JSON.stringify(o)):localStorage.removeItem(K);return true}catch(_){return false}};
+ let bg=document.createElement('div');bg.id='wpbg';bg.setAttribute('aria-hidden','true');
+ function aplica(){const w=g();document.documentElement.classList.toggle('wp',!!w);if(!w){bg.remove();return}if(!bg.isConnected)document.body.prepend(bg);const pr=w.pr&&PR.find(x=>x[0]===w.pr);bg.style.backgroundImage=pr?pr[2]:'url("'+w.img+'")';bg.style.setProperty('--wpv',String(w.v==null?.55:w.v))}
+ function card(){const w=g(),v=w&&w.v!=null?w.v:.55,f=typeof fotoU==='function'&&fotoU();
+  return `<div class="card" id="wpcard"><b>🖼️ Papel de parede</b><p class="muted" style="margin:6px 0 10px">Escolha uma foto para o fundo do app: uma paisagem, a família, um lugar especial ou um trabalho que você fez. A foto fica só no seu celular.</p>
+  <div class="row" style="flex-wrap:wrap;gap:8px"><button class="chip" type="button" data-wpf="1">📷 Escolher foto do celular</button>${f?'<button class="chip" type="button" data-wpu="1">👤 Usar a foto do perfil</button>':''}${w?'<button class="chip" type="button" data-wpx="1">✕ Voltar ao fundo normal</button>':''}</div>
+  <p class="muted" style="margin:10px 0 6px">Ou uma das prontas:</p><div class="row" style="flex-wrap:wrap;gap:8px">${PR.map(p=>`<button class="chip" type="button" data-wpp="${p[0]}" aria-pressed="${!!(w&&w.pr===p[0])}" style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:18px;height:18px;border-radius:50%;background:${p[2]}"></span>${p[1]}</button>`).join('')}</div>
+  ${w?`<label for="wpv" style="display:block;margin:12px 0 4px"><b>Véu sobre a foto</b> <span class="muted">(mais foto ← → mais fácil de ler)</span></label><input id="wpv" type="range" min="0.15" max="0.85" step="0.05" value="${v}" style="width:100%">`:''}
+  <input type="file" id="wpin" accept="image/*" hidden></div>`}
+ const o0=window.themeCard;if(typeof o0==='function')window.themeCard=function(){let h='';try{h=o0.apply(this,arguments)}catch(_){}return h+card()};
+ function comprime(src,cb){const im=new Image();im.onload=()=>{const M=1400,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}cb(d)};im.onerror=()=>cb(null);im.src=src}
+ const msg=t=>{try{toast(t)}catch(_){alert(t)}},re=()=>{aplica();try{render()}catch(_){}};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wpf],[data-wpu],[data-wpx],[data-wpp]');if(!b)return;e.preventDefault();e.stopPropagation();const D=b.dataset,w=g()||{};
+  if(D.wpf){const i=document.getElementById('wpin');if(i){i.value='';i.click()}return}
+  if(D.wpx){sv(null);re();return msg('Fundo normal de volta.')}
+  if(D.wpp){if(!sv({pr:D.wpp,v:w.v==null?.45:w.v}))return msg('Não consegui guardar.');re();return msg('Papel de parede trocado.')}
+  if(D.wpu){comprime(fotoU(),d=>{if(!d||!sv({img:d,v:w.v==null?.55:w.v}))return msg('Não consegui usar essa foto.');re();msg('Sua foto do perfil virou o papel de parede.')})}},true);
+ document.addEventListener('change',e=>{if(e.target.id!=='wpin')return;const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>comprime(r.result,d=>{const w=g()||{};if(!d||!sv({img:d,v:w.v==null?.55:w.v}))return msg('Não consegui guardar essa foto. Tente outra menor.');re();msg('Papel de parede trocado.')});r.readAsDataURL(f)},true);
+ document.addEventListener('input',e=>{if(e.target.id!=='wpv')return;const w=g();if(!w)return;w.v=+e.target.value;sv(w);bg.style.setProperty('--wpv',String(w.v))},true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aplica);else aplica();
+})();
+</script>
+<style>#wpbg{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;pointer-events:none}#wpbg::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:var(--wpv,.55)}html.wp body,html.wp #app{background:transparent!important}html.wp{background:var(--bg)}html.wp .card{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}</style>
 </body>
 </html>
