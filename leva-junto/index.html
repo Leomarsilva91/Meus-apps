@@ -355,7 +355,7 @@ const myUid=()=>window.IA_NUVEM_UID||'';
 const chSeen=()=>lsg('lj_seen',{});
 const chUnread=c=>c.last&&c.last.by!==myUid()&&(c.last.at||0)>(chSeen()[c.id]||0);
 async function chDb(){if(!window.claude||!logado())return null;try{return await claude.use('db')}catch(e){return null}}
-async function chListen(){if(CH.sub||!myUid())return;const db=await chDb();if(!db)return;try{CH.sub=db.collection('ljchat').where('p','array-contains',myUid()).onSnapshot(sn=>{CH.list=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.last||{}).at||0)-((a.last||{}).at||0));const a=document.activeElement;if(!(a&&a.id==='chtx'))render()},()=>{CH.sub=null})}catch(e){}}
+async function chListen(){if(CH.sub||!myUid())return;const db=await chDb();if(!db)return;try{CH.sub=db.collection('ljchat').where('p','array-contains',myUid()).onSnapshot(sn=>{CH.list=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.last||{}).at||0)-((a.last||{}).at||0));if(S.v==='chat'&&CH.cur){const c0=CH.list.find(x=>x.id===CH.cur.id),sn2=chSeen();if(c0&&c0.last){sn2[c0.id]=Math.max(sn2[c0.id]||0,+c0.last.at||0,Date.now());lss('lj_seen',sn2)}}const a=document.activeElement;if(!(a&&a.id==='chtx'))render()},()=>{CH.sub=null})}catch(e){}}
 async function chOpen(it){if(!logado()){toast('Para conversar pelo app, entre pelo 👤 no topo.');return}if(!cadOk()){toast('Para conversar, faça o cadastro verificado. Vale para todo mundo.');S.sh=null;S.cadLeva=0;cadLoad();go('cad');return}const db=await chDb(),me=myUid();if(!db||!me){toast('Não consegui conectar agora. Tente de novo.');return}
   const p=[it.dono,me].sort(),cid=String(it.id).replace(/[^A-Za-z0-9_-]/g,'')+'_'+p.join('_'),ref=db.collection('ljchat').doc(cid);
   const nm=(window.IA_AUTH&&IA_AUTH.nome())||lsg('lj_eu',{}).nome||'Você';
@@ -363,7 +363,7 @@ async function chOpen(it){if(!logado()){toast('Para conversar pelo app, entre pe
   chGo(cid,cardTit(it))}
 function cardTit(it){return it.de?it.de+' → '+it.para:it.maq||it.nome||'Conversa'}
 async function chGo(cid,tt){const db=await chDb();if(!db)return;if(CH.msub){try{CH.msub()}catch(e){}}CH.cur={id:cid,tt};CH.msgs=[];S.sh=null;go('chat');
-  CH.msub=db.collection('ljchat').doc(cid).collection('msgs').orderBy('at').limitToLast(200).onSnapshot(sn=>{CH.msgs=sn.docs.map(d=>d.data());const s=chSeen();s[cid]=Date.now();lss('lj_seen',s);if(S.v==='chat'){render();const b=$('#chbox');if(b)b.scrollTop=b.scrollHeight}},()=>{CH.err='Não consegui abrir a conversa.';render()})}
+  CH.msub=db.collection('ljchat').doc(cid).collection('msgs').orderBy('at').limitToLast(200).onSnapshot(sn=>{CH.msgs=sn.docs.map(d=>d.data());const s=chSeen(),cl=(CH.list.find(x=>x.id===cid)||{}).last||{};s[cid]=Math.max(Date.now(),s[cid]||0,cl.at||0,...CH.msgs.map(m=>+m.at||0));lss('lj_seen',s);if(S.v==='chat'){render();const b=$('#chbox');if(b)b.scrollTop=b.scrollHeight}},()=>{CH.err='Não consegui abrir a conversa.';render()})}
 async function chSend(t){t=String(t||'').trim().slice(0,1000);if(!t||!CH.cur)return;const db=await chDb(),me=myUid();if(!db)return;
   if(proibido({obs:t})){toast('Mensagem bloqueada: tem termo proibido. Veja as regras.');return}
   const at=Date.now();try{await db.collection('ljchat').doc(CH.cur.id).collection('msgs').add({by:me,t,at});await db.collection('ljchat').doc(CH.cur.id).set({last:{t:t.slice(0,80),by:me,at}},{merge:true})}catch(e){toast('Não consegui enviar. Tente de novo.')}}
