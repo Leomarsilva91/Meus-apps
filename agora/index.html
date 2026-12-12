@@ -103,7 +103,54 @@ nav.nav button.mais{color:var(--ink)}
 .mx{display:flex;gap:8px;flex-wrap:wrap;padding:8px;border-radius:14px;background:var(--soft)}
 .av.g{width:88px;height:88px;font-size:40px}.av.em{font-size:22px}.av.s.em{font-size:17px}.av.g.em{font-size:46px}
 @media (min-width:760px){nav.nav{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
-</style></head><body>
+</style><style>
+/* ---- Ágora: mais cor, simples de usar ---- */
+:root{--fav:#16A34A;--favbg:#DCFCE7;--favink:#166534;--con:#EA580C;--conbg:#FFEDD5;--conink:#9A3412;--per:#2563EB;--perbg:#DBEAFE;--perink:#1E40AF;--com:#7C3AED;--combg:#EDE9FE;--comink:#5B21B6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--favbg:#123322;--favink:#86EFAC;--conbg:#3A2010;--conink:#FDBA74;--perbg:#14254A;--perink:#93C5FD;--combg:#2A1F4A;--comink:#C4B5FD}}
+body{background:linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,#F9A8D4 10%,var(--bg)) 55%,color-mix(in srgb,#FDBA74 12%,var(--bg)) 100%) fixed}
+.post{border-left:6px solid var(--c,var(--pri));transition:transform .12s ease,box-shadow .12s ease}
+.post:active{transform:scale(.985)}
+.post .pt{color:var(--ink)}
+.post .pf span:first-child{color:var(--per)}
+.pos-f{background:var(--favbg)!important;color:var(--favink)!important}.pos-c{background:var(--conbg)!important;color:var(--conink)!important}.pos-p{background:var(--perbg);color:var(--perink)}.pos-n{background:var(--combg);color:var(--comink)}
+.card:has(>.resp>.tag.pos-f),.card:has(>.filha>.tag.pos-f){border-left:5px solid var(--fav)}
+.card:has(>.resp>.tag.pos-c),.card:has(>.filha>.tag.pos-c){border-left:5px solid var(--con)}
+.card:has(>.resp>.tag.pos-p),.card:has(>.filha>.tag.pos-p){border-left:5px solid var(--per)}
+.card:has(>.resp>.tag.pos-n),.card:has(>.filha>.tag.pos-n){border-left:5px solid var(--com)}
+.chip[data-pf=f][aria-pressed=true],.chip[data-pos=f][aria-pressed=true]{background:var(--fav);border-color:var(--fav);color:#fff}
+.chip[data-pf=c][aria-pressed=true],.chip[data-pos=c][aria-pressed=true]{background:var(--con);border-color:var(--con);color:#fff}
+.chip[data-pf=p][aria-pressed=true],.chip[data-pos=p][aria-pressed=true]{background:var(--per);border-color:var(--per);color:#fff}
+.chip[data-pf=n][aria-pressed=true],.chip[data-pos=n][aria-pressed=true]{background:var(--com);border-color:var(--com);color:#fff}
+nav.nav button[aria-current=page]{background:color-mix(in srgb,var(--pri) 12%,transparent)}
+/* placar */
+.placar{display:grid;gap:8px;background:linear-gradient(135deg,var(--favbg),var(--card) 45%,var(--card) 55%,var(--conbg));border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.placar .pl{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--soft)}
+.placar .pl i{display:block;height:100%}.placar .pl .f{background:linear-gradient(90deg,#22C55E,var(--fav))}.placar .pl .c{background:linear-gradient(90deg,#F97316,var(--con))}
+.placar .pn{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+.placar .pn .f{color:var(--favink);font:800 22px/1 var(--fd)}.placar .pn .c{color:var(--conink);font:800 22px/1 var(--fd);text-align:right}
+.placar .pn small{display:block;font:600 12.5px var(--fb);color:var(--muted)}
+.mini{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.mini .pl{flex:1;display:flex;height:7px;border-radius:999px;overflow:hidden;background:var(--soft);max-width:160px}.mini .pl i{display:block}.mini .f{background:var(--fav)}.mini .c{background:var(--con)}
+/* destaques */
+.dest{display:grid;gap:10px}
+.dest h3{margin:0;font:800 17px var(--fd)}
+.dcol{display:grid;gap:8px}
+.darg{border-radius:14px;padding:10px 12px;display:grid;gap:4px;border:1px solid var(--line);background:var(--card)}
+.darg.f{border-left:5px solid var(--fav);background:linear-gradient(90deg,var(--favbg),var(--card) 60%)}
+.darg.c{border-left:5px solid var(--con);background:linear-gradient(90deg,var(--conbg),var(--card) 60%)}
+.darg .dt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:15px}
+.darg .dm{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--muted)}
+/* em alta */
+.alta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.alta button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;align-content:start;padding:12px;border-radius:16px;min-height:118px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));box-shadow:var(--shadow)}
+.alta button:active{transform:scale(.97)}
+.alta .ae{font-size:12px;font-weight:800;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.alta .at{font:700 14.5px/1.25 var(--fd);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink)}
+.alta .rk{position:absolute}
+.seg[aria-pressed=true]{background:var(--acc)!important;color:#2A1500!important;border-color:var(--acc)!important}
+.sect{display:flex;align-items:center;gap:8px;margin:6px 2px 0;font:800 18px var(--fd)}
+</style>
+</head><body>
 <header class="top"><button class="ib" data-act="voltar" aria-label="Voltar uma tela" id="bk">←</button><button class="ib" data-act="inicio" aria-label="Ir para o início">⌂</button><h1 id="ttl">Ágora</h1><button class="ib" id="cta" data-act="conta" aria-label="Entrar com e-mail">👤</button><button class="ib" data-act="regras" aria-label="Regras e ajuda">⚙</button></header>
 <div id="app"></div><nav class="nav" aria-label="Navegação"><button data-act="inicio" data-n="home"><span aria-hidden="true">🏠</span>Início</button><button data-act="salas" data-n="salas"><span aria-hidden="true">🗂️</span>Salas</button><button class="mais" data-act="novo" data-n="novo" aria-label="Novo tópico"><span aria-hidden="true">+</span>Novo</button><button data-act="juri" data-n="juri"><span aria-hidden="true">⚖️</span>Júri</button><button data-act="minhas" data-n="minhas"><span aria-hidden="true">🔖</span>Meus</button></nav><div id="toast" role="status" hidden></div><div id="mdl"></div>
 <script>
@@ -419,6 +466,38 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const id='s'+Date.now().toString(36);M.agsl.push({id,nome:n.slice(0,40),desc:dd.slice(0,120),at:Date.now()});salvar('agsl');toast('Sala criada.');HIST.pop();return ir('sala',{sala:id})}
 });
 render();nuvem();
+
+
+/* ---- Ágora: placar, melhores argumentos, seguir tópico e em alta ---- */
+(function(){
+const SEG=()=>lsg('ag_seg',[]),segue=id=>SEG().includes(id);
+const lados=id=>{const R=respostas(id);return{f:R.filter(r=>r.pos==='f').length,c:R.filter(r=>r.pos==='c').length,p:R.filter(r=>r.pos==='p').length,n:R.length}};
+const pct=(a,b)=>a+b?Math.round(a*100/(a+b)):0;
+const score=r=>(rx(r.id,'u')-rx(r.id,'n'))*2+rx(r.id,'b')*2+rx(r.id,'h')+rx(r.id,'l')-rx(r.id,'f')+((r.fonte||r.lk)?3:0);
+const miniH=id=>{const L=lados(id);if(!(L.f+L.c))return '';const pf=pct(L.f,L.c);return `<span class="mini"><span>👍 ${pf}%</span><span class="pl"><i class="f" style="flex:${L.f||0.0001}"></i><i class="c" style="flex:${L.c||0.0001}"></i></span><span>${100-pf}% 👎</span></span>`};
+/* cartões de tópico com o placar pequeno */
+const _tl=topLi;topLi=function(p,ms){let h=_tl.apply(this,arguments);try{const m=miniH(p.id);if(m)h=h.replace('<span class="pf">',m+'<span class="pf">')}catch(_){}return h};
+/* tópico: placar grande, melhores argumentos e seguir */
+const _vp=V.post;V.post=function(){let h=_vp.apply(this,arguments);try{const p=ALL.agpo.find(x=>x.id===S.post);if(!p)return h;const L=lados(p.id),pf=pct(L.f,L.c);
+  const i=h.indexOf('<div class="card"><div class="lados"');if(i>=0){const j=h.indexOf('</div></div>',i)+12;h=h.slice(0,i)+h.slice(j)}
+  const plac=L.f+L.c?`<div class="placar" role="img" aria-label="${pf}% a favor e ${100-pf}% contra"><div class="pn"><span class="f">👍 ${pf}%<small>${L.f} a favor</small></span><span style="font:700 13px var(--fb);color:var(--muted)">placar do debate</span><span class="c">${100-pf}% 👎<small>${L.c} contra</small></span></div><div class="pl"><i class="f" style="flex:${L.f||0.0001}"></i><i class="c" style="flex:${L.c||0.0001}"></i></div>${L.p?`<span class="muted small">❓ ${L.p} pergunta${L.p>1?'s':''} no debate</span>`:''}</div>`:'';
+  const R=respostas(p.id),top=k=>R.filter(r=>r.pos===k).map(r=>({r,s:score(r)})).sort((a,b)=>b.s-a.s||b.r.at-a.r.at).slice(0,2).map(x=>x.r);
+  const card=(r,k)=>`<div class="darg ${k}"><span class="muted small"><b style="color:var(--ink)">${esc(r.ap||'Anônimo')}</b> · ${k==='f'?'👍 a favor':'👎 contra'}</span><span class="dt">${esc(r.x||'')}</span><span class="dm"><span>👍 ${rx(r.id,'u')} útil</span>${rx(r.id,'b')?`<span>💡 ${rx(r.id,'b')}</span>`:''}${(r.fonte||r.lk)?'<span>🔗 com fonte</span>':''}</span></div>`;
+  const TF=top('f'),TC=top('c');const dest=(TF.length||TC.length)&&R.length>=3?`<details class="fold dest" open><summary>⭐ Melhores argumentos de cada lado</summary><div><span class="muted small">Os mais úteis e com fonte. Leia isto primeiro para entender o debate.</span><div class="dcol">${TF.map(r=>card(r,'f')).join('')}${TC.map(r=>card(r,'c')).join('')}</div></div></details>`:'';
+  const k='<h3 style="margin:4px 0 0;font:700 17px var(--fd)">';const a=h.indexOf(k);if(a>=0)h=h.slice(0,a)+plac+dest+h.slice(a);else h=h.replace('<div class="card" id="cx">',plac+dest+'<div class="card" id="cx">');
+  const sg=segue(p.id);h=h.replace('<button class="btn" data-rtop="1" style="margin-top:10px">',`<button class="chip seg" data-seg="${esc(p.id)}" aria-pressed="${sg}" style="margin-top:6px;justify-self:start">${sg?'🔔 Seguindo · avisos ligados':'🔕 Seguir este tópico'}</button><button class="btn" data-rtop="1" style="margin-top:10px">`)}catch(_){}return h};
+/* início: em alta agora */
+const _vh=V.home;V.home=function(){let h=_vh.apply(this,arguments);try{const ea='<div class="card" style="gap:4px;border-left:6px solid var(--pri)"><b style="font-family:var(--fd)">Espaço aberto, regras claras</b><span class="muted" style="font-size:14px">';const ei=h.indexOf(ea);if(ei>=0){const ej=h.indexOf('</span></div>',ei);if(ej>0){const body=h.slice(ei+ea.length,ej);h=h.slice(0,ei)+'<details class="fold"><summary>⚖️ Espaço aberto, regras claras</summary><div><span class="muted" style="font-size:14px">'+body+'</span></div></details>'+h.slice(ej+13)}}if(S.q)return h;const ag=Date.now()-48*36e5;
+  const T=topicos().map(p=>{const R=respostas(p.id),rec=R.filter(r=>r.at>ag).length;return{p,sc:rec*3+R.length+rx(p.id,'u')+(p.at>ag?2:0)}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,4);
+  if(!T.length)return h;const html=`<div class="sect">🔥 Em alta agora</div><div class="alta">${T.map((x,n)=>{const s=salaDe(x.p.sala),L=lados(x.p.id);return `<button type="button" data-top="${esc(x.p.id)}" style="--c:${s.c};position:relative"><span class="ae">${n+1}º · ${esc(s.e+' '+s.n)}</span><span class="at">${esc(x.p.t)}</span>${miniH(x.p.id)||`<span class="mini">💬 ${L.n} resposta${L.n===1?'':'s'}</span>`}</button>`}).join('')}</div>`;
+  const m=h.indexOf('<div class="card pdia"');if(m>=0)return h.slice(0,m)+html+h.slice(m);const st=h.indexOf('<div class="storie');return st>=0?h.slice(0,st)+html+h.slice(st):h.replace('</main>',html+'</main>')}catch(_){return h}};
+/* avisos: respostas nos tópicos que você segue */
+const _nt=ntTodas;ntTodas=function(){const A=_nt.apply(this,arguments);try{const sg=new Set(SEG()),me=uid(),mine=new Set(M.agpo.map(x=>x.id)),ja=new Set(A.map(x=>x.id));const B=ALL.agpo.filter(x=>x&&x.re&&sg.has(x.re)&&(x.ow||'')!==me&&!mine.has(x.id)&&!removido(x)&&!ja.has(x.id));return A.concat(B).sort((a,b)=>b.at-a.at)}catch(_){return A}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-seg]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const id=b.dataset.seg,L=SEG(),on=!L.includes(id);lss('ag_seg',on?L.concat(id).slice(-300):L.filter(x=>x!==id));toast(on?'Seguindo: você recebe aviso quando alguém responder.':'Você não segue mais este tópico.');render()},true);
+/* quem responde ou cria tópico passa a seguir sozinho */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="publicar"],#pub,[data-enviar],[data-resp]');if(!b)return;const id=S.post;if(id&&S.v==='post'){const L=SEG();if(!L.includes(id))lss('ag_seg',L.concat(id).slice(-300))}},true);
+})();
+
 })();
 </script>
 <script src="../estat.js?v=2"></script>
@@ -429,6 +508,7 @@ EST.init({app:'ag',nome:'Ágora',cor:'#1F2A44',url:'prumo91.com.br/agora',titulo
  {k:'lid',t:'Debates que você leu',ic:'📖',clicks:'[data-top]'},
  {k:'cmp',t:'Debates compartilhados',ic:'📤',clicks:'[data-share],[data-copy]'}
 ]})})()}catch(e){console.warn('est',e)}</script><script src="../lixeira.js?v=1"></script>
+
 <script>window.VOZ_DICAS=["procurar economia", "abrir tópicos"];</script>
 <script src="../voz.js?v=7"></script>
 </body></html>
