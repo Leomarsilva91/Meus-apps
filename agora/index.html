@@ -606,6 +606,8 @@ function vPerfilPg(){const p=pgPerfil(S.pg);if(!p){S.v='pergunte';return vPergun
  <div style="display:grid;gap:8px">${L.map(qH).join('')||`<div class="card"><span class="muted">${ab==='nr'?'Nenhuma pergunta esperando resposta.':'Ainda sem respostas.'}</span></div>`}</div>
  <div class="row"><button class="btn ghost" data-act="voltar">Fechar</button></div></main>`}
 V.pergunte=vPergunte;V.perfilpg=vPerfilPg;
+const _vr2=V.regras;V.regras=function(){let h=_vr2.apply(this,arguments);try{const blk='<details class="fold"><summary>🖼️ Papel de parede</summary><div><span class="muted small">Escolha uma foto para o fundo do Ágora. Ela fica só no seu celular: ninguém mais vê.</span><div data-wp-aqui></div></div></details>';const i=h.indexOf('<details class="fold">');h=i>=0?h.slice(0,i)+blk+h.slice(i):h.replace('</main>',blk+'</main>')}catch(_){}return h};
+const _vc=V.conta;V.conta=function(){let h=_vc.apply(this,arguments);try{const blk='<details class="fold"><summary>🖼️ Papel de parede</summary><div><span class="muted small">Escolha uma foto para o fundo do Ágora. Ela fica só no seu celular: ninguém mais vê, e não aparece no seu perfil nem nos debates.</span><div data-wp-aqui></div></div></details>';const i=h.lastIndexOf('</main>');h=i>=0?h.slice(0,i)+blk+h.slice(i):h+blk}catch(_){}return h};
 /* entrada no início, logo abaixo da caixa de novo tópico */
 const _vh2=V.home;V.home=function(){let h=_vh2.apply(this,arguments);try{const n=pgPerfis().length,k='<label class="sr" for="bq">';const card=`<button type="button" class="card" data-act="pergunte" style="text-align:left;gap:2px;border-left:6px solid var(--per)"><b style="font-family:var(--fd)">🎤 Pergunte a…</b><span class="muted small">Políticos, candidatos e especialistas respondem ao público${n?' · '+n+' disponíve'+(n===1?'l':'is'):''}</span></button>`;const i=h.indexOf(k);h=i>=0?h.slice(0,i)+card+h.slice(i):h.replace('</main>',card+'</main>')}catch(_){}return h};
 /* regras: perguntas, eleições e dinheiro */
@@ -641,5 +643,5 @@ EST.init({app:'ag',nome:'Ágora',cor:'#1F2A44',url:'prumo91.com.br/agora',titulo
 ]})})()}catch(e){console.warn('est',e)}</script><script src="../lixeira.js?v=1"></script>
 
 <script>window.VOZ_DICAS=["procurar economia", "abrir tópicos"];</script>
-<script src="../voz.js?v=9"></script>
+<script src="../voz.js?v=9"></script><script src="../wp.js?v=3"></script>
 </body></html>

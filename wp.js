@@ -48,6 +48,7 @@
     var pb = document.querySelector('#pr-pop:not([hidden]) .pr-box');
     if (pb && !pb.querySelector('[data-wpopen]')) { var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'pr-b'; bt.setAttribute('data-wpopen', '1'); bt.textContent = '🖼️ Papel de parede'; var ul = pb.querySelector('[data-pp="fechar"]'); pb.insertBefore(bt, ul || null); }
     if (document.getElementById('wpcard')) return;
+    var aq = document.querySelector('[data-wp-aqui]'); if (aq && aq.offsetParent !== null) { var c0 = document.createElement('div'); c0.id = 'wpcard'; c0.innerHTML = cardHtml(); aq.appendChild(c0); return; }
     var hs = document.querySelectorAll('h1,h2,h3,b,strong,.shh,.ttl,.title');
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i], t = (h.textContent || '').replace(/[⚙️️]/g, '').trim();
@@ -78,6 +79,7 @@
   window.addEventListener('input', function (e) { if (e.target.id !== 'wpv') return; var w = g(); if (!w) return; w.v = +e.target.value; sv(w); bg.style.setProperty('--wpv', String(w.v)); }, true);
 
   var tm = 0; function cuida() { clearTimeout(tm); tm = setTimeout(function () { poeCard(); if (g()) limpa(); }, 120); }
+  document.addEventListener('toggle', cuida, true);
   function inicia() { aplica(); poeCard(); try { new MutationObserver(cuida).observe(document.body, { childList: true, subtree: true }); } catch (_) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
 })();
