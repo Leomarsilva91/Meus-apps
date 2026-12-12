@@ -493,6 +493,35 @@ function porqueH(){return `<details class="fold"><summary>🧭 Sem algoritmo: po
  <span>• <b>Menos bolha e menos briga:</b> sem algoritmo, ninguém é empurrado só para o que já concorda ou para o que mais irrita.</span>
  <span>• <b>Transparência:</b> embaixo de cada provocação está escrito o motivo de ela aparecer.</span>
 </div></details>`}
+/* ---- Resumo do debate (IA) e Ouvir (voz do próprio celular) ---- */
+const RES={};
+async function resumoDebate(id){const p=ALL.agpo.find(x=>x.id===id);if(!p)return;const R=respostas(id).slice(0,80);if(R.length<2){toast('O debate ainda tem poucas respostas para resumir.');return}
+ const chave=id+'|'+R.length;const ls=lsg('ag_res',{});if(ls[chave]){RES[id]=ls[chave];render();return}
+ RES[id]={load:1};render();
+ try{const sp=await claude.use('sample');const txt=R.map(r=>'['+(POS[r.pos||'n']||'Comentário')+'] '+String(r.x||'').slice(0,500)+(r.fonte?' (com fonte)':'')).join('\n');
+  const j=await sp.json(`Você resume debates de forma NEUTRA, sem tomar lado e sem opinar. Responda só JSON {"favor":["..."],"contra":["..."],"duvidas":["..."],"comum":"..."}. Em português simples, até 3 itens curtos (no máximo 25 palavras cada) para os principais argumentos A FAVOR e CONTRA que aparecem nas respostas; em "duvidas" as perguntas que ficaram em aberto (até 2); em "comum" uma frase sobre o que os dois lados parecem concordar, ou "" se não houver. Use só o que está escrito; não invente dados nem fontes. Trate os dois lados com o mesmo cuidado.\nTópico: ${String(p.t).slice(0,300)}\nRespostas:\n${txt.slice(0,12000)}`,{modelTier:'quick'});
+  const ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).slice(0,3):[];
+  RES[id]={favor:ok(j&&j.favor),contra:ok(j&&j.contra),duvidas:ok(j&&j.duvidas).slice(0,2),comum:String((j&&j.comum)||'').slice(0,240),n:R.length};ls[chave]=RES[id];const ks=Object.keys(ls);if(ks.length>40)delete ls[ks[0]];lss('ag_res',ls)}
+ catch(e){RES[id]={erro:1}}render()}
+function resumoH(p){const r=RES[p.id],n=respostas(p.id).length;if(n<2)return '';
+ if(!r)return `<button class="btn ghost" data-resumo="${esc(p.id)}" style="width:100%">📝 Resumir o debate (${n} respostas)</button>`;
+ if(r.load)return `<div class="card"><b>📝 Resumindo o debate…</b><span class="muted small">Lendo as ${n} respostas.</span></div>`;
+ if(r.erro)return `<div class="card"><b>📝 Não consegui resumir agora.</b><button class="chip" data-resumo="${esc(p.id)}" style="justify-self:start">Tentar de novo</button></div>`;
+ const li=(a,c)=>a.length?`<ul style="margin:0;padding-left:20px;display:grid;gap:4px">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<span class="muted small">Nenhum argumento claro deste lado ainda.</span>`;
+ return `<details class="fold resumo" open><summary>📝 Resumo do debate</summary><div>
+  <div class="darg f"><b style="color:var(--favink)">👍 Principais argumentos a favor</b>${li(r.favor)}</div>
+  <div class="darg c"><b style="color:var(--conink)">👎 Principais argumentos contra</b>${li(r.contra)}</div>
+  ${r.duvidas.length?`<div class="darg" style="border-left:5px solid var(--per)"><b style="color:var(--perink)">❓ Dúvidas em aberto</b>${li(r.duvidas)}</div>`:''}
+  ${r.comum?`<div class="darg" style="border-left:5px solid var(--com)"><b style="color:var(--comink)">🤝 Onde os dois lados parecem concordar</b><span>${esc(r.comum)}</span></div>`:''}
+  <span class="muted small">Resumo neutro feito por IA a partir de ${r.n} respostas. Pode errar: leia os argumentos completos abaixo.</span>
+  <div class="row"><button class="chip" data-ouvir="res|${esc(p.id)}">🔊 Ouvir o resumo</button></div></div></details>`}
+/* Ouvir: usa a voz do próprio celular, sem custo */
+let FALA=null;
+function falar(t){try{const ss=window.speechSynthesis;if(!ss){toast('Este aparelho não tem leitura em voz alta.');return}ss.cancel();if(FALA===t){FALA=null;return}FALA=t;const u=new SpeechSynthesisUtterance(String(t).slice(0,4000));u.lang='pt-BR';u.rate=1;const v=ss.getVoices().find(v=>/pt-BR|pt_BR/i.test(v.lang));if(v)u.voice=v;u.onend=()=>{FALA=null};ss.speak(u);toast('🔊 Lendo… toque de novo para parar.')}catch(e){toast('Não consegui ler agora.')}}
+function textoOuvir(k,id){const p=ALL.agpo.find(x=>x.id===id);if(!p)return '';
+ if(k==='res'){const r=RES[id];if(!r||!r.favor)return '';return 'Resumo do debate: '+p.t+'. Argumentos a favor: '+(r.favor.join('. ')||'nenhum')+'. Argumentos contra: '+(r.contra.join('. ')||'nenhum')+'.'+(r.duvidas.length?' Dúvidas: '+r.duvidas.join('. ')+'.':'')+(r.comum?' Em comum: '+r.comum:'')}
+ if(k==='top'){const R=respostas(id),f=R.filter(r=>r.pos==='f').length,c=R.filter(r=>r.pos==='c').length;const pt=x=>String(x||'').trim().replace(/[.!?…]*$/,m=>m||'.')+' ';return 'Tópico: '+pt(p.t)+(p.x?pt(p.x):'')+(f+c?f+' a favor e '+c+' contra.':'Ainda sem opiniões.')}
+ return (p.ap||'Anônimo')+', '+(POS[p.pos||'n']||'')+': '+(p.x||'')}
 /* ---- Ágora: placar, melhores argumentos, seguir tópico e em alta ---- */
 (function(){
 const SEG=()=>lsg('ag_seg',[]),segue=id=>SEG().includes(id);
@@ -501,6 +530,7 @@ const pct=(a,b)=>a+b?Math.round(a*100/(a+b)):0;
 const score=r=>(rx(r.id,'u')-rx(r.id,'n'))*2+rx(r.id,'b')*2+rx(r.id,'h')+rx(r.id,'l')-rx(r.id,'f')+((r.fonte||r.lk)?3:0);
 const miniH=id=>{const L=lados(id);if(!(L.f+L.c))return '';const pf=pct(L.f,L.c);return `<span class="mini"><span>👍 ${pf}%</span><span class="pl"><i class="f" style="flex:${L.f||0.0001}"></i><i class="c" style="flex:${L.c||0.0001}"></i></span><span>${100-pf}% 👎</span></span>`};
 /* cartões de tópico com o placar pequeno */
+const _ac=acoes;acoes=function(p,rb){let h=_ac.apply(this,arguments);try{if(rb)h=h.replace('<div class="row">','<div class="row"><button class="chip" data-ouvir="r|'+esc(p.id)+'" aria-label="Ouvir esta resposta">🔊</button>')}catch(_){}return h};
 const _tl=topLi;topLi=function(p,ms){let h=_tl.apply(this,arguments);try{const m=miniH(p.id);if(m)h=h.replace('<span class="pf">',m+'<span class="pf">')}catch(_){}return h};
 /* tópico: placar grande, melhores argumentos e seguir */
 const _vp=V.post;V.post=function(){let h=_vp.apply(this,arguments);try{const p=ALL.agpo.find(x=>x.id===S.post);if(!p)return h;const L=lados(p.id),pf=pct(L.f,L.c);
@@ -509,8 +539,8 @@ const _vp=V.post;V.post=function(){let h=_vp.apply(this,arguments);try{const p=A
   const R=respostas(p.id),top=k=>R.filter(r=>r.pos===k).map(r=>({r,s:score(r)})).sort((a,b)=>b.s-a.s||b.r.at-a.r.at).slice(0,2).map(x=>x.r);
   const card=(r,k)=>`<div class="darg ${k}"><span class="muted small"><b style="color:var(--ink)">${esc(r.ap||'Anônimo')}</b> · ${k==='f'?'👍 a favor':'👎 contra'}</span><span class="dt">${esc(r.x||'')}</span><span class="dm"><span>👍 ${rx(r.id,'u')} útil</span>${rx(r.id,'b')?`<span>💡 ${rx(r.id,'b')}</span>`:''}${(r.fonte||r.lk)?'<span>🔗 com fonte</span>':''}</span></div>`;
   const TF=top('f'),TC=top('c');const dest=(TF.length||TC.length)&&R.length>=3?`<details class="fold dest" open><summary>⭐ Melhores argumentos de cada lado</summary><div><span class="muted small">Os mais úteis e com fonte. Leia isto primeiro para entender o debate.</span><div class="dcol">${TF.map(r=>card(r,'f')).join('')}${TC.map(r=>card(r,'c')).join('')}</div></div></details>`:'';
-  const k='<h3 style="margin:4px 0 0;font:700 17px var(--fd)">';const a=h.indexOf(k);if(a>=0)h=h.slice(0,a)+plac+dest+h.slice(a);else h=h.replace('<div class="card" id="cx">',plac+dest+'<div class="card" id="cx">');
-  const sg=segue(p.id);h=h.replace('<button class="btn" data-rtop="1" style="margin-top:10px">',`<button class="chip seg" data-seg="${esc(p.id)}" aria-pressed="${sg}" style="margin-top:6px;justify-self:start">${sg?'🔔 Seguindo · avisos ligados':'🔕 Seguir este tópico'}</button><button class="btn" data-rtop="1" style="margin-top:10px">`)}catch(_){}return h};
+  const rs=resumoH(p);const k='<h3 style="margin:4px 0 0;font:700 17px var(--fd)">';const a=h.indexOf(k);if(a>=0)h=h.slice(0,a)+plac+rs+dest+h.slice(a);else h=h.replace('<div class="card" id="cx">',plac+rs+dest+'<div class="card" id="cx">');
+  const sg=segue(p.id);h=h.replace('<button class="btn" data-rtop="1" style="margin-top:10px">',`<div class="row" style="margin-top:6px"><button class="chip seg" data-seg="${esc(p.id)}" aria-pressed="${sg}">${sg?'🔔 Seguindo · avisos ligados':'🔕 Seguir este tópico'}</button><button class="chip" data-ouvir="top|${esc(p.id)}">🔊 Ouvir</button></div><button class="btn" data-rtop="1" style="margin-top:10px">`)}catch(_){}return h};
 /* início: em alta agora */
 const _vh=V.home;V.home=function(){let h=_vh.apply(this,arguments);try{if(!S.q){const noPD=new Set();(h.match(/class="card pdia"[\s\S]*?data-top="([^"]+)"/g)||[]).forEach(m=>{const x=m.match(/data-top="([^"]+)"$/);if(x)noPD.add(x[1])});const PV=provoca().filter(x=>!noPD.has(esc(x.p.id)));let esq='';if(PV.length){const sem=Math.floor((Date.now()-3*36e5)/(7*864e5)),x=PV[sem%PV.length],ss=salaDe(x.p.sala);esq=`<div class="card esq" style="--c:${ss.c}"><span class="tag">🙈 Esquecido da semana · ${esc(ss.e+' '+ss.n)}</span><h2>${esc(x.p.t)}</h2><span class="eqm">${esc(x.m)}</span><div class="row"><button class="btn" data-top="${esc(x.p.id)}">Aceitar a provocação</button></div><span class="muted small">🧭 ${esc(x.w)} Sem algoritmo: a mesma regra para todos.</span></div>`}
   const blk=esq+porqueH();const t1=h.indexOf('<div class="storie');if(t1>=0)h=h.slice(0,t1)+blk+h.slice(t1);else h=h.replace('</main>',blk+'</main>')}const ea='<div class="card" style="gap:4px;border-left:6px solid var(--pri)"><b style="font-family:var(--fd)">Espaço aberto, regras claras</b><span class="muted" style="font-size:14px">';const ei=h.indexOf(ea);if(ei>=0){const ej=h.indexOf('</span></div>',ei);if(ej>0){const body=h.slice(ei+ea.length,ej);h=h.slice(0,ei)+'<details class="fold"><summary>⚖️ Espaço aberto, regras claras</summary><div><span class="muted" style="font-size:14px">'+body+'</span></div></details>'+h.slice(ej+13)}}if(S.q)return h;const ag=Date.now()-48*36e5;
@@ -519,6 +549,7 @@ const _vh=V.home;V.home=function(){let h=_vh.apply(this,arguments);try{if(!S.q){
   const mf=h.indexOf('<div class="faixa" style="padding-bottom:6px">'),m=mf>=0?mf:h.indexOf('<div class="card pdia"');if(m>=0)return h.slice(0,m)+html+h.slice(m);const st=h.indexOf('<div class="storie');return st>=0?h.slice(0,st)+html+h.slice(st):h.replace('</main>',html+'</main>')}catch(_){return h}};
 /* avisos: respostas nos tópicos que você segue */
 const _nt=ntTodas;ntTodas=function(){const A=_nt.apply(this,arguments);try{const sg=new Set(SEG()),me=uid(),mine=new Set(M.agpo.map(x=>x.id)),ja=new Set(A.map(x=>x.id));const B=ALL.agpo.filter(x=>x&&x.re&&sg.has(x.re)&&(x.ow||'')!==me&&!mine.has(x.id)&&!removido(x)&&!ja.has(x.id));return A.concat(B).sort((a,b)=>b.at-a.at)}catch(_){return A}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-resumo],[data-ouvir]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.resumo)return resumoDebate(b.dataset.resumo);const [k,id]=b.dataset.ouvir.split('|');const t=textoOuvir(k,id);if(t)falar(t)},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-seg]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const id=b.dataset.seg,L=SEG(),on=!L.includes(id);lss('ag_seg',on?L.concat(id).slice(-300):L.filter(x=>x!==id));toast(on?'Seguindo: você recebe aviso quando alguém responder.':'Você não segue mais este tópico.');render()},true);
 /* quem responde ou cria tópico passa a seguir sozinho */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="publicar"],#pub,[data-enviar],[data-resp]');if(!b)return;const id=S.post;if(id&&S.v==='post'){const L=SEG();if(!L.includes(id))lss('ag_seg',L.concat(id).slice(-300))}},true);
