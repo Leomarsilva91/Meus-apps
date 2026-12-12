@@ -33,20 +33,21 @@
   }
   var destino = null;
   /* outros pedaços do app podem pedir para ouvir uma vez e receber o texto */
-  window.VOZ_OUVIR = function (cb, titulo) { destino = cb; ouvir(titulo); };
-  function ouvir(titulo) {
+  var ultTit = null; window.VOZ_OUVIR = function (cb, titulo) { destino = cb; ultTit = titulo; ouvir(titulo, cb); };
+  function ouvir(titulo, cbArg) {
+    var meuCb = cbArg || null; destino = meuCb;
     if (!SR) { escrever('Este navegador não tem o reconhecimento de voz. No celular, use o Chrome.'); return; }
     try { rec && rec.abort(); } catch (_) {}
     rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
     var fim = '';
     painel('<b>🎤 ' + (titulo ? esc(titulo) : 'Pode falar…') + '</b><span class="vt" id="vozt"></span>' + dicas() + rodape('<button type="button" data-vz="esc">✍️ Escrever</button>'));
     rec.onresult = function (e) { var s = ''; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; fim = s; var el = document.getElementById('vozt'); if (el) el.textContent = s; };
-    rec.onerror = function (e) { ouvindo = false; destino = null; b.classList.remove('on'); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') escrever('O microfone está bloqueado para este site. Para liberar: no Chrome, toque nos 3 pontinhos › Configurações › Configurações do site › Microfone › prumo91.com.br › Permitir. Se já estiver permitido, libere no celular: Configurações › Apps › Chrome › Permissões › Microfone › Permitir. Enquanto isso, toque no campo abaixo e use o 🎤 do próprio teclado para falar.'); else if (e.error === 'no-speech') painel('<b>Não ouvi nada</b><span class="vm">Toque em Falar e diga o que você quer.</span>' + dicas() + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar</button><button type="button" data-vz="esc">✍️ Escrever</button>')); };
-    rec.onend = function () { ouvindo = false; b.classList.remove('on'); var cb = destino; destino = null; if (fim) { if (cb) { var r = cb(fim); mostra(fim, r === undefined ? true : r); } else executa(fim); } };
+    rec.onerror = function (e) { if (this !== rec) return; ouvindo = false; b.classList.remove('on'); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') escrever('O microfone está bloqueado para este site. Para liberar: no Chrome, toque nos 3 pontinhos › Configurações › Configurações do site › Microfone › prumo91.com.br › Permitir. Se já estiver permitido, libere no celular: Configurações › Apps › Chrome › Permissões › Microfone › Permitir. Enquanto isso, toque no campo abaixo e use o 🎤 do próprio teclado para falar.'); else if (e.error === 'no-speech') painel('<b>Não ouvi nada</b><span class="vm">Toque em Falar e diga o que você quer.</span>' + dicas() + rodape('<button type="button" class="pri" data-vz="falar">🎤 Falar</button><button type="button" data-vz="esc">✍️ Escrever</button>')); };
+    rec.onend = function () { if (this !== rec) return; ouvindo = false; b.classList.remove('on'); var cb = meuCb; if (fim) { if (cb) { var r = cb(fim); mostra(fim, r === undefined ? true : r); } else executa(fim); } };
     try { rec.start(); ouvindo = true; b.classList.add('on'); } catch (_) { escrever(''); }
   }
-  window.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#vozb')) return; e.stopPropagation(); e.preventDefault(); if (ouvindo) { try { rec.stop(); } catch (_) {} return; } ouvir(); }, true);
-  window.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-vz]'); if (!x) return; e.stopPropagation(); var a = x.dataset.vz; if (a === 'fechar') fecha(); else if (a === 'falar') ouvir(); else if (a === 'esc') { try { rec && rec.abort(); } catch (_) {} escrever(''); } else if (a === 'ok') { var i = document.getElementById('vozi'); executa(i && i.value); } }, true);
+  window.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#vozb')) return; e.stopPropagation(); e.preventDefault(); if (ouvindo) { try { rec.stop(); } catch (_) {} return; } destino = null; ultTit = null; ouvir(); }, true);
+  window.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-vz]'); if (!x) return; e.stopPropagation(); var a = x.dataset.vz; if (a === 'fechar') fecha(); else if (a === 'falar') ouvir(ultTit, destino); else if (a === 'esc') { try { rec && rec.abort(); } catch (_) {} escrever(''); } else if (a === 'ok') { var i = document.getElementById('vozi'); executa(i && i.value); } }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'vozi') { e.preventDefault(); executa(e.target.value); } if (e.key === 'Escape' && p) fecha(); });
   function poe() { if (document.body && !document.getElementById('vozb')) document.body.appendChild(b); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); else poe();
