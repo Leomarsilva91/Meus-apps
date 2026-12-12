@@ -5305,4 +5305,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 document.addEventListener('input',e=>{const t=e.target;if(t&&/^up_/.test(t.id||'')){mem.upv=mem.upv||{};mem.upv[t.id.slice(3)]=t.value}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&/^up_/.test(t.id||'')){e.preventDefault();const b=t.parentElement&&t.parentElement.querySelector('[data-upd]');if(b)b.click()}},true);
 </script>
+<script>
+/* menu "Mais" dos tipos de loja: mostrado por cima de tudo, para o toque sempre chegar nele */
+(function(){const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{porta()}catch(_){}return r};
+ function porta(){const old=document.getElementById('segportal');if(old)old.remove();const bg0=document.getElementById('segbg');if(bg0)bg0.remove();if(!mem.sttMore)return;
+  const pop=document.querySelector('#navbar .segpop')||document.querySelector('.segpop');if(!pop)return;const rc=pop.getBoundingClientRect();
+  const bg=document.createElement('div');bg.id='segbg';bg.style.cssText='position:fixed;inset:0;z-index:2147481000;background:rgba(0,0,0,.12)';bg.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();mem.sttMore=0;render()});
+  const w=document.createElement('div');w.id='segportal';w.setAttribute('role','menu');w.className='segpop';w.innerHTML=pop.innerHTML;
+  w.style.cssText='position:fixed!important;transform:none!important;left:'+Math.max(8,rc.left)+'px;top:'+Math.max(8,rc.top)+'px;width:'+Math.min(innerWidth-16,rc.width||innerWidth-16)+'px;z-index:2147481001;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;pointer-events:auto';
+  pop.style.visibility='hidden';document.body.appendChild(bg);document.body.appendChild(w)}
+})();
+</script>
 </body></html>
