@@ -1964,7 +1964,7 @@ const shBtn=t=>`<button class="chip" data-sh="${esc(encodeURIComponent(t))}" typ
 const shareNow=async t=>{try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u='https://wa.me/?text='+encodeURIComponent(t);let w=null;try{w=window.open(u,'_blank','noopener')}catch(_){}if(!w){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove()}try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch(_){}};
 const appLink=()=>appUrl&&/^https:\/\//.test(appUrl)?appUrl:(/^https:/.test(location.href)?location.origin+location.pathname:'');
-function newsBox(){const L=newsL.slice().sort((a,b)=>(b.t||'').localeCompare(a.t||'')).slice(0,3);if(!L.length&&!adm)return '';
+function newsBox(){const L=newsL.slice().sort((a,b)=>(b.t||'').localeCompare(a.t||'')).slice(0,3);if(!L.length)return '';
   return `<div class="box"><b>Novidades</b>${L.length?L.map(n=>`<div style="display:grid;gap:2px"><span style="font-weight:700">${esc(n.title)} <span class="m">· ${fd(n.t)}</span></span><span class="m" style="color:var(--ink)">${esc(n.body)}</span><div class="row">${shBtn('📢 '+n.title+'\n'+n.body+(appLink()?'\n'+appLink():''))}</div></div>`).join(''):'<span class="m">Ainda não há novidades.</span>'}<div class="row">${shBtn('Veja promoções perto de você e o roteiro mais barato no Achei Barato.'+(appLink()?' '+appLink():''))}</div></div>`}
 function newsAdmin(){
   const top=allPromos().filter(x=>x.old&&(known(x)||REMC(x))).sort((a,b)=>(1-b.p/b.old)-(1-a.p/a.old)).slice(0,5),
