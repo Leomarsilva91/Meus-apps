@@ -200,7 +200,7 @@ const byId=id=>all().find(p=>p.id===id);
 const center=()=>{if(!CEN[S.c])S.c=Object.keys(CEN)[0];return S.cll?fromLL(S.cll.lat,S.cll.lon):S.cx?S.cx:{x:CEN[S.c][1],y:CEN[S.c][2]}};
 const cLL=()=>S.cll?S.cll:toLL(center().x,center().y),pLL=p=>p.lat!=null?{lat:p.lat,lon:p.lon}:toLL(p.x,p.y);
 const dist=p=>hav(cLL(),pLL(p));
-const cNome=()=>S.cll?(S.cll.n==='você'?'Perto de você':'Perto de '+S.cll.n):S.cx?'Perto de você':'Perto de '+(CEN[S.c]||CEN[Object.keys(CEN)[0]])[0];
+const cNome=()=>S.cll?(S.cll.n==='você'?'Perto de você':S.cll.k==='cid'?'Em '+S.cll.n+' e arredores':'Perto de '+S.cll.n):S.cx?'Perto de você':'Perto de '+(CEN[S.c]||CEN[Object.keys(CEN)[0]])[0];
 const kmTxt=d=>d<10?d.toFixed(1).replace('.',','):Math.round(d).toLocaleString('pt-BR');
 const HOJE=new Date().getDay();
 const abre=p=>p.dias.includes(HOJE);
@@ -1814,7 +1814,7 @@ document.addEventListener('submit',async function(ev){if(!ev.target||ev.target.i
  CMSG='';CR=[];BUSY=1;pinta();CR=await busca(q);BUSY=0;
  if(!CR.length)CMSG=navigator.onLine===false?'Sem internet agora. Confira a conexão e tente de novo.':'Não achei essa cidade. Confira o nome ou escreva com o estado (ex.: Bonito MS).';
  if(CR.length===1)return escolhe(CR[0]);pinta()},true);
-function escolhe(x){S.cll={k:'cid',n:x.n,lat:x.lat,lon:x.lon};S.cx=null;S.br=false;CR=[];CQ='';CMSG='';try{S.endr=''}catch(_){}render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}try{toast('Mostrando lugares perto de '+x.n+'.')}catch(_){}}
+function escolhe(x){S.cll={k:'cid',n:x.n,lat:x.lat,lon:x.lon};S.cx=null;S.br=false;CR=[];CQ='';CMSG='';try{S.endr=''}catch(_){}render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}try{toast('Mostrando lugares em '+x.n+' e arredores.')}catch(_){}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-cidi],[data-cidvolta]');if(!b)return;ev.preventDefault();ev.stopPropagation();
  if(b.dataset.cidvolta){CQ='';CR=[];CMSG='';S.cll=S.ultLoc||null;S.cx=null;render();var g=document.querySelector('[data-act=geo]');if(g)g.click();setTimeout(function(){var i=document.getElementById('cid_q');if(i){i.value='';try{i.focus({preventScroll:true})}catch(_){}}},400);return}
  var x=CR[+b.dataset.cidi];if(x)escolhe(x)},true);
