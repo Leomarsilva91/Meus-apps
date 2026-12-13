@@ -721,7 +721,17 @@ function syncUst(){
     PRICE[u.id]={};Object.keys(u.pr).forEach(k=>{const x=u.pr[k];PRICE[u.id][k]={p:x.p,old:x.old,promo:true,ate:new Date(x.ate)}});
     W.forEach(w=>{let b=null;(u.raw||[]).forEach(r=>{if(new Date(r.ate+'T23:59:59')<NOW)return;const nn=norm(r.n)+' '+szTok(r.n).join(' ');if(tokHit(w.k,nn)&&(!b||r.p<b.p))b=r});if(b)PRICE[u.id][w.id]={p:b.p,old:b.old||null,promo:true,ate:new Date(b.ate),via:b.n}})});
   osmSync();try{prodToPrice()}catch(_){}
-  MER=S.filter(s=>s.t==='mercado'&&(real?s.real:!s.real))}
+  try{pubToPrice(ua)}catch(_){}
+  MER=S.filter(s=>(s.t==='mercado'||s.pp)&&(real?s.real:!s.real))}
+/* promoções publicadas (encartes, etiquetas) de lojas que não estão na lista de comércios com preço: liga à loja do mapa com o mesmo nome */
+function promoPool(){const L=[];try{pubL.forEach(o=>{if(o&&o.loja&&+o.p>0)L.push({loja:o.loja,n:o.n,p:efP(o,o.loja),old:o.old||null,ate:o.ate})})}catch(_){}try{mine.forEach(o=>{if(o&&o.loja&&+o.p>0)L.push({loja:o.loja,n:o.n,p:+o.p,old:o.old||null,ate:o.ate})})}catch(_){}
+  return L.filter(o=>{const d=new Date(typeof o.ate==='string'&&o.ate.length===10?o.ate+'T23:59:59':o.ate);return !(d<NOW)})}
+function pubToPrice(ua){S.forEach(x=>{if(x.pp){x.pp=0}});const used=new Set(ua.map(u=>nkey(u.n))),h=hp(),G={};
+  promoPool().forEach(o=>{const k=nkey(o.loja);if(!k||used.has(k))return;(G[k]=G[k]||[]).push(o)});
+  Object.keys(G).forEach(k=>{let c=S.filter(x=>x.real&&isFinite(x.lat)&&nkey(x.n)===k);if(!c.length&&k.length>=6)c=S.filter(x=>x.real&&isFinite(x.lat)&&(nkey(x.n).startsWith(k)||k.startsWith(nkey(x.n)))&&nkey(x.n).length>=6);
+    if(!c.length)return;const st=c.sort((a,b)=>dist(h,a)-dist(h,b))[0];if(h&&dist(h,st)>80)return;PRICE[st.id]=PRICE[st.id]||{};st.pp=1;
+    const put=(id,o,via)=>{const cu=PRICE[st.id][id];if(!cu||o.p<cu.p)PRICE[st.id][id]={p:o.p,old:o.old>o.p?o.old:null,promo:true,ate:new Date(typeof o.ate==='string'&&o.ate.length===10?o.ate+'T23:59:59':o.ate),via}};
+    G[k].forEach(o=>{const id=matchItem(o.n);if(id)put(id,o);const nn=norm(o.n)+' '+szTok(o.n).join(' ');W.forEach(w=>{if(tokHit(w.k,nn))put(w.id,o,o.n)})})})}
 syncUst();
 /* menor preço da cidade por produto */
 const cheapest=(iid,q)=>{const a=MER.filter(s=>PRICE[s.id]&&PRICE[s.id][iid]).map(s=>({s,x:q?XE(s.id,iid,q):PRICE[s.id][iid]}));return a.length?a.reduce((x,y)=>x.x.p<=y.x.p?x:y):null};
@@ -1133,14 +1143,18 @@ function lpBox(){const L=mem.lp=mem.lp||{tipo:'c',pes:2,dias:7},on=(k,v)=>L[k]==
   <div class="row" style="gap:6px;margin-top:8px">${dd}<button type="button" class="chip" data-lpt="ch"${on('tipo','ch')}>🍖 Churrasco</button></div>
   <div class="row" style="gap:8px;margin-top:8px;align-items:center"><span>Pessoas:</span><button type="button" class="chip" data-lpp="-1" aria-label="Menos uma pessoa">−</button><b style="min-width:28px;text-align:center">${L.pes}</b><button type="button" class="chip" data-lpp="1" aria-label="Mais uma pessoa">+</button></div>
   <div class="row" style="gap:6px;margin-top:8px"><input id="lpq" type="text" placeholder="Ou escreva: compras do mês para 4 pessoas" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)"><button type="button" class="chip" data-lpmic="1" aria-label="Falar">🎤</button></div>
-  <button type="button" class="btn acc" data-lpmk="1" style="margin-top:8px">Montar lista</button></details></div>`}
+  <button type="button" class="btn acc" data-lpmk="1" style="margin-top:8px">Montar lista</button><button type="button" class="btn ghost" data-lpmk="promo" style="margin-top:6px">🏷️ Montar com os produtos em promoção no app</button><span class="m">Com promoção: cada item vira o produto mais barato que já está nos encartes do app (marca e tamanho). O que não tiver promoção fica com o nome comum.</span></details></div>`}
+/* troca cada item comum pelo produto mais barato que está nas promoções do app */
+function lpPromo(t){const P=[];try{allPromos().forEach(x=>{if(x&&x.p>0&&x.s&&!(x.ate<NOW))P.push({n:x.n,p:x.p,loja:x.s.n})})}catch(_){}try{ustAll().forEach(u=>(u.raw||[]).forEach(r=>{if(r&&r.p>0&&!(new Date(r.ate+'T23:59:59')<NOW))P.push({n:r.n,p:r.p,loja:u.n})}))}catch(_){}
+  let ok=0;const out=t.split('\n').map(l=>{const m=l.match(/^(\d+)\s+(.+)$/),q=m?m[1]:'',nm=m?m[2]:l,k=wantTok(nm);if(!k)return l;let b=null;P.forEach(x=>{const nn=norm(x.n)+' '+szTok(x.n).join(' ');if(tokHit(k,nn)&&(!b||x.p<b.p))b=x});if(!b)return l;ok++;return (q?q+' ':'')+b.n.replace(/\s+/g,' ').trim().slice(0,70)});
+  return {t:out.join('\n'),ok,n:out.length}}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-lpd]'))window.__lpOp=d.open},true);
 function parseList(txt){
   const got={},miss=[];let made=0;
   String(txt).split(/\n|;|,(?=\s*\D)/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
     let t=norm(line).replace(/[^a-z0-9\s.x]/g,' ');
     let id=Object.keys(AL).find(k=>AL[k].some(w=>new RegExp('\\b'+w+'s?\\b').test(t)));
-    const wk=wantTok(line);if(wk&&ustAll().some(u=>(u.raw||[]).some(r=>{const nn=norm(r.n)+' '+szTok(r.n).join(' ');return tokHit(wk,nn)})))id=null;
+    const wk=wantTok(line),hitN=r=>{const nn=norm(r.n)+' '+szTok(r.n).join(' ');return tokHit(wk,nn)};if(wk&&(ustAll().some(u=>(u.raw||[]).some(hitN))||promoPool().some(hitN)))id=null;
     if(id&&!id.startsWith('q_')){try{const al=(AL[id]||[]).map(norm),ex=String(line).replace(/^\s*\d{1,3}\s*(x\s*)?/i,'').replace(/\s*x\s*\d{1,3}\s*$/i,'').split(/\s+/).filter(w=>w&&!al.some(a=>norm(w).replace(/s$/,'')===a)).join(' ').trim();if(ex&&ex.length>=2&&(!notes[id]||notes['_a'+id]))notes[id]=ex.slice(0,40),notes['_a'+id]=1}catch(_){}}
     if(!id){const n0=W.length,w=mkWant(line);if(!w){miss.push(line);return}if(W.length!==n0)made=1;id=w.id}
     t=t.replace(/\d+([.,]\d+)?\s*(kg|g|ml|l|lt|litros?|un|rolos?)\b/g,' ');
@@ -2124,7 +2138,7 @@ function onlineV0(){
   </div>`}
 /* ---- shell ---- */
 const DGSK='[data-lpd],[data-ltx],[data-lsted],[data-lsv],[data-chkd],[data-stenc]';
-window.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('summary');if(!sm)return;const d=sm.parentElement;if(!d||d.tagName!=='DETAILS'||!d.matches(DGSK)||sm!==d.querySelector(':scope>summary'))return;e.preventDefault();const op=!d.open,k=d.hasAttribute('data-lpd')?'__lpOp':d.hasAttribute('data-ltx')?'__ltxOp':d.hasAttribute('data-lsted')?'__lstOp':d.hasAttribute('data-lsv')?'__lsvOp':d.hasAttribute('data-chkd')?'__chkOp':'__stenc';window[k]=op;const cur=d.isConnected?d:document.querySelector('details['+[...d.attributes].find(x=>x.name.startsWith('data-')).name+']');if(cur)cur.open=op},true);
+window.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('summary');if(!sm)return;const ib=e.target.closest('button,a,input,select,textarea,label');if(ib&&sm.contains(ib))return;const d=sm.parentElement;if(d&&d.tagName==='DETAILS'&&d.dataset.dk&&sm===d.querySelector(':scope>summary')&&!e.defaultPrevented){e.preventDefault();const op=!d.open;mem.dto=mem.dto||{};mem.dto[d.dataset.dk]=op;d.open=op;return}if(!d||d.tagName!=='DETAILS'||!d.matches(DGSK)||sm!==d.querySelector(':scope>summary'))return;e.preventDefault();const op=!d.open,k=d.hasAttribute('data-lpd')?'__lpOp':d.hasAttribute('data-ltx')?'__ltxOp':d.hasAttribute('data-lsted')?'__lstOp':d.hasAttribute('data-lsv')?'__lsvOp':d.hasAttribute('data-chkd')?'__chkOp':'__stenc';window[k]=op;const cur=d.isConnected?d:document.querySelector('details['+[...d.attributes].find(x=>x.name.startsWith('data-')).name+']');if(cur)cur.open=op},true);
 const dgKey=d=>{const sm=d.querySelector(':scope>summary');return (mem.tab||'')+'|d|'+(sm?sm.textContent.replace(/[0-9()]+/g,'').replace(/\s+/g,' ').trim().slice(0,60):'')};
 function dgoRestore(){try{const v=document.getElementById('v');if(!v)return;mem.dgo=mem.dgo||{};v.querySelectorAll('details').forEach(d=>{if(d.open||d.matches(DGSK)||d.dataset.adm!==undefined||d.dataset.dk!==undefined)return;if(mem.dgo[dgKey(d)])d.open=true})}catch(_){}}
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||d.matches(DGSK)||d.dataset.adm!==undefined||d.dataset.dk!==undefined)return;const v=document.getElementById('v');if(!v||!v.contains(d))return;mem.dgo=mem.dgo||{};mem.dgo[dgKey(d)]=d.open},true);
@@ -2395,8 +2409,8 @@ document.addEventListener('click',e=>{
   if(D.lpp){const L=mem.lp=mem.lp||{tipo:'c',pes:2,dias:7};window.__lpOp=true;L.pes=Math.max(1,Math.min(40,L.pes+(+D.lpp)));return render()}
   if(D.lpmic){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,i=$('#lpq');if(!SR)return toast('Este aparelho não deixa o app ouvir. Use o microfone do teclado do celular.');let r;try{r=new SR()}catch(_){return toast('Não consegui ligar o microfone. Use o microfone do teclado.')}r.lang='pt-BR';r.interimResults=false;r.onresult=ev=>{const t=Array.from(ev.results).map(x=>x[0].transcript).join(' ').trim();if(i){i.value=t;const b=document.querySelector('[data-lpmk]');if(b)b.click()}};r.onerror=()=>toast('Não consegui ouvir. Tente de novo ou use o microfone do teclado.');try{r.start();toast('Pode falar…')}catch(_){}return}
   if(D.lpmk){const L=mem.lp=mem.lp||{tipo:'c',pes:2,dias:7},q=(($('#lpq')||{}).value||'').trim(),o=q?lpParse(q):{};if(o.tipo)L.tipo=o.tipo;else if(q&&(o.dias||o.pes))L.tipo='c';if(o.dias)L.dias=o.dias;if(o.pes)L.pes=Math.max(1,Math.min(40,o.pes));
-    const t=lpBuild(L.tipo,L.pes,L.dias),cur=($('#lt')||{}).value||mem.lt||'';mem.lt=(cur.trim()?cur.trim()+'\n':'')+t;try{localStorage.setItem('ab_lt',mem.lt)}catch(_){}window.__ltxOp=true;window.__lpOp=false;
-    mem.lmsg='Lista pronta para '+L.pes+(L.pes>1?' pessoas':' pessoa')+(L.tipo==='ch'?', churrasco':', '+(L.dias===7?'1 semana':L.dias===15?'15 dias':'1 mês'))+'. Confira o texto abaixo, tire ou troque o que quiser e toque em Analisar e montar rota.';render();setTimeout(()=>{const e=document.getElementById('lbx');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
+    let t=lpBuild(L.tipo,L.pes,L.dias),pm=null;if(D.lpmk==='promo'){pm=lpPromo(t);t=pm.t}const cur=($('#lt')||{}).value||mem.lt||'';mem.lt=(cur.trim()?cur.trim()+'\n':'')+t;try{localStorage.setItem('ab_lt',mem.lt)}catch(_){}window.__ltxOp=true;window.__lpOp=false;
+    mem.lmsg='Lista pronta para '+L.pes+(L.pes>1?' pessoas':' pessoa')+(L.tipo==='ch'?', churrasco':', '+(L.dias===7?'1 semana':L.dias===15?'15 dias':'1 mês'))+'.'+(pm?' '+pm.ok+' de '+pm.n+' itens já vieram com o produto em promoção no app'+(pm.ok<pm.n?'; os outros ficaram com o nome comum':'')+'.':'')+' Confira a lista abaixo, tire ou troque o que quiser e toque em Analisar e montar rota.';render();setTimeout(()=>{const e=document.getElementById('lbx');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
   if(D.analisar){mem.rt='rot';const ta=$('#lt'),t=ta?ta.value:(mem.lt||'');mem.lt=t;mem.lmsg='';
     if(t.trim()){const r=parseList(t),n=Object.keys(r.got).length;
       if(!n){mem.lmsg='Não reconheci nenhum item. Use nomes simples, como arroz, leite ou café.';return render()}
@@ -3812,7 +3826,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 19h44';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 19h59';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
