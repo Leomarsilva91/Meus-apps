@@ -5326,4 +5326,24 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&
   requestAnimationFrame(()=>setTimeout(()=>{try{mem.stT=t;if(mem.pg)delete mem.pg.stores;mem.tab='stores';mem.open='';render();scrollTo(0,0)}catch(_){}finally{const x=document.getElementById('segwait');if(x)x.remove()}},30))},true);
 })();
 </script>
+<script>
+/* dentro do bar, feira ou restaurante: mandar produtos e preços direto ali (o administrador publica na hora; os outros vão para conferir) */
+(function(){const PR={},E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),inp='width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:var(--card);color:var(--ink)';
+ const TT={bar:['🍺','Cerveja 600 ml','Porção de batata'],feira:['🥬','Alface','Dúzia de ovos'],comida:['🍽️','Prato do dia','Refrigerante lata']};
+ function box(s){const tt=TT[s.t];if(!tt)return '';const L=PR[s.id]=PR[s.id]&&PR[s.id].length?PR[s.id]:[{n:'',p:''},{n:'',p:''}],ad=typeof adm!=='undefined'&&adm;
+  return `<details class="box" style="border-left:5px solid #D97706" ${PR[s.id+'o']?'open':''} data-sprd="${E(s.id)}"><summary style="cursor:pointer;font-weight:800">${tt[0]} Mandar produtos e preços deste lugar</summary><div style="display:grid;gap:6px;margin-top:8px">${L.map((r,k)=>`<div style="display:grid;grid-template-columns:1fr 104px 34px;gap:6px;align-items:center"><input data-sprn="${E(s.id)}|${k}" value="${E(r.n)}" maxlength="80" placeholder="${E(tt[1+(k%2)])}" style="${inp}"><div style="position:relative"><span aria-hidden="true" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted)">R$</span><input data-sprp="${E(s.id)}|${k}" value="${E(r.p)}" inputmode="decimal" maxlength="9" placeholder="0,00" aria-label="Preço em reais" style="${inp};padding-left:36px"></div><button class="chip" type="button" data-sprx="${E(s.id)}|${k}" aria-label="Tirar" style="padding:0 8px">✕</button></div>`).join('')}<button class="chip" type="button" data-spra="${E(s.id)}" style="justify-self:start">＋ Outro produto</button><button class="btn acc" type="button" data-sprs="${E(s.id)}">${ad?'Publicar os preços':'Enviar os preços'}</button><span class="m sm">${ad?'Como administrador, os preços entram na hora.':'A equipe confere e publica. Obrigado por ajudar!'}</span></div></details>`}
+ const o0=window.storeV;if(typeof o0==='function')window.storeV=storeV=function(s){let h=o0.apply(this,arguments);try{const b=box(s);if(!b)return h;const k=h.indexOf('Contribuir com esta loja');if(k>0){const i=h.lastIndexOf('<details',k);const j=i>0?i:h.lastIndexOf('<div',k);if(j>0)return h.slice(0,j)+b+h.slice(j)}return b+h}catch(_){return h}};
+ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sprd)PR[d.dataset.sprd+'o']=d.open},true);
+ document.addEventListener('input',e=>{const t=e.target,d=t&&t.dataset;if(!d)return;const v=d.sprn||d.sprp;if(!v)return;const [id,k]=v.split('|');PR[id]=PR[id]||[];PR[id][+k]=PR[id][+k]||{n:'',p:''};PR[id][+k][d.sprn?'n':'p']=t.value},true);
+ const num=v=>Number(String(v||'').replace(/[^\d,.]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-spra],[data-sprx],[data-sprs]');if(!b)return;e.preventDefault();e.stopPropagation();const D=b.dataset;
+  if(D.spra){(PR[D.spra]=PR[D.spra]||[]).push({n:'',p:''});return render()}
+  if(D.sprx){const [id,k]=D.sprx.split('|');PR[id]=(PR[id]||[]).filter((_,i)=>i!==+k);return render()}
+  const st=S.find(y=>y.id===D.sprs);if(!st)return;const it=(PR[st.id]||[]).map(r=>({n:String(r.n||'').trim().slice(0,80),p:Math.round(num(r.p)*100)/100})).filter(r=>r.n.length>1&&r.p>0);
+  if(!it.length)return toast('Escreva o produto e o preço.');if(typeof DB==='undefined'||!DB||!UID)return toast('Entre na sua conta para mandar preços.');
+  try{if(typeof adm!=='undefined'&&adm){const ref=DB.collection('vita').doc(st.id),d=await ref.get(),old=(d.exists&&d.data().it)||[],M={},at=Date.now();old.forEach(i=>{if(i&&i.n)M[nz(i.n)]=i});it.forEach(p=>{M[nz(p.n)]={n:p.n,p:p.p,tem:true,at}});await ref.set({n:st.n,it:Object.values(M).slice(0,400),at});toast(it.length+' preço(s) publicado(s).')}
+   else{const ref=DB.collection('feirasug').doc(UID),d=await ref.get(),L=(d.exists&&d.data().it)||[];L.push({tp:st.t==='comida'?'bar':st.t,n:st.n,sid:st.id,lat:st.lat,lng:st.lng,e:st.end||'',h:'',pr:it,f:false,t:Date.now()});await ref.set({it:L.slice(-20)});toast('Obrigado! A equipe vai conferir.')}
+   delete PR[st.id];render()}catch(_){toast('Não consegui enviar agora.')}},true);
+})();
+</script>
 </body></html>
