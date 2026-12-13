@@ -3810,7 +3810,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 17h09';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 17h31';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -5262,8 +5262,9 @@ window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=Strin
   const busca=async(qq,bd)=>{try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&countrycodes=br&accept-language=pt-BR'+vb+(bd&&vb?'&bounded=1':'')+'&q='+encodeURIComponent(qq),{signal:ac.signal});clearTimeout(tm);return r.ok?await r.json():[]}catch(_){return []}};
   a=await busca(q,1);if(!(a&&a.length))a=await busca(q,0);
   if(!(a&&a.length)){const q2=q.replace(/\b(lote|lt|casa|cs|loja|lj|n[º°o]?|número)\s*\d+\w*/gi,'').replace(/,\s*\d+\w*\b/g,'').replace(/\s+/g,' ').trim();if(q2&&q2!==q){try{const r2=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&countrycodes=br&accept-language=pt-BR'+vb+'&q='+encodeURIComponent(q2));a=r2.ok?await r2.json():[]}catch(_){}}}
+  let ph=[];if(!(a&&a.length)){try{let bias='';try{const h=hp();if(h)bias='&lat='+h.lat.toFixed(4)+'&lon='+h.lng.toFixed(4)}catch(_){}const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch('https://photon.komoot.io/api/?limit=4&lang=default'+bias+'&q='+encodeURIComponent(q),{signal:ac.signal});clearTimeout(tm);const j=r.ok?await r.json():null;ph=((j&&j.features)||[]).filter(f=>!f.properties||!f.properties.countrycode||f.properties.countrycode==='BR').map(f=>{const P=f.properties||{},c=(f.geometry||{}).coordinates||[];return {la:+c[1],lo:+c[0],n:[P.name,P.street&&(P.street+(P.housenumber?' '+P.housenumber:'')),P.district||P.locality,P.city,P.state].filter(Boolean).join(', ')}})}catch(_){}}
   if(((document.getElementById('clp')||{}).value||'')!==v||!o)return;
-  GR=(a||[]).map(x=>({la:+x.lat,lo:+x.lon,n:String(x.display_name||'').split(',').slice(0,4).join(',')})).filter(x=>isFinite(x.la)&&isFinite(x.lo));
+  GR=(a||[]).map(x=>({la:+x.lat,lo:+x.lon,n:String(x.display_name||'').split(',').slice(0,4).join(',')})).concat(ph).filter(x=>isFinite(x.la)&&isFinite(x.lo));
   if(!GR.length){o.innerHTML='Não achei esse endereço no mapa. Tente escrever de outro jeito (rua, número, bairro e cidade) ou cole os números do Google Maps.';if(b)b.disabled=true;return}
   if(GR.length===1){C={la:GR[0].la,lo:GR[0].lo};mostra(GR[0].n);return}
   o.innerHTML='Achei estes lugares. Toque no certo:<div style="display:grid;gap:6px;margin-top:6px">'+GR.map((x,i)=>'<button type="button" class="chip" data-clgeo="'+i+'" style="text-align:left;justify-content:flex-start;white-space:normal">📍 '+E(x.n)+'</button>').join('')+'</div>';if(b)b.disabled=true}
@@ -5279,7 +5280,7 @@ window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=Strin
   <label class="m" for="clp"><b style="color:inherit">Localização: endereço, números ou link</b></label><div class="clbar"><input id="clp" placeholder="Ex.: QNG 28 lote 3, Taguatinga Norte" autocomplete="off"><button type="button" class="chip" data-clcola="1">📋 Colar</button></div>
   <div id="clr" class="m"></div>
   <button type="button" class="btn acc" data-clsalva="1" disabled>Salvar no app</button>
-  <span class="m">O comércio fica no app com página, distância e caminho. As promoções que já têm esse nome passam a aparecer nele.</span></div>`;sh.hidden=false;if(eid){const u=/^S:/.test(eid)?shStores.find(x=>x.id===eid.slice(2)):/^U:/.test(eid)?(window.USTU_L||[]).find(x=>x.id===eid.split(':')[2]):(ust.find(x=>x.id===eid)||S.find(x=>x.id===eid));if(u&&isFinite(u.lat)){const i=document.getElementById('clp');if(i){i.value=u.lat.toFixed(6)+', '+u.lng.toFixed(6);confere()}}const bs=document.querySelector('[data-clsalva]');if(bs){bs.textContent='Salvar alterações';bs.disabled=false}const r=document.getElementById('clr');if(r)r.insertAdjacentHTML('beforeend','<br><span class="m">Para mudar o lugar, apague e cole o endereço, os números ou o link novo.</span>');return}setTimeout(()=>{const i=document.getElementById(nome?'clp':'cln');if(i)i.focus()},60)}
+  <span class="m">O comércio fica no app com página, distância e caminho. As promoções que já têm esse nome passam a aparecer nele.</span></div>`;sh.hidden=false;if(eid){const u=/^O:/.test(eid)?S.find(x=>x.id==='osm_'+eid.slice(2)):/^S:/.test(eid)?shStores.find(x=>x.id===eid.slice(2)):/^U:/.test(eid)?(window.USTU_L||[]).find(x=>x.id===eid.split(':')[2]):(ust.find(x=>x.id===eid)||S.find(x=>x.id===eid));if(u&&isFinite(u.lat)){const i=document.getElementById('clp');if(i){i.value=u.lat.toFixed(6)+', '+u.lng.toFixed(6);confere()}}const bs=document.querySelector('[data-clsalva]');if(bs){bs.textContent='Salvar alterações';bs.disabled=false}const r=document.getElementById('clr');if(r)r.insertAdjacentHTML('beforeend','<br><span class="m">Para mudar o lugar, apague e cole o endereço, os números ou o link novo.</span>');return}setTimeout(()=>{const i=document.getElementById(nome?'clp':'cln');if(i)i.focus()},60)}
  function confere(){const v=(document.getElementById('clp')||{}).value||'',o=document.getElementById('clr'),b=document.querySelector('[data-clsalva]');C=coords(v);if(!o)return;
   if(!v.trim()){o.innerHTML='';if(b)b.disabled=true;return}
   if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(v)&&!C){o.innerHTML='⚠️ Esse é o link curto do Google Maps, que não traz os números. Faça assim: <b>segure o dedo</b> no local do mapa e copie os números que aparecem na caixa de pesquisa.';if(b)b.disabled=true;return}
@@ -5293,6 +5294,7 @@ window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=Strin
   if(D.clx){sh.hidden=true;return}
   if(D.clcola){try{const t=await navigator.clipboard.readText();const i=document.getElementById('clp');if(i){i.value=t;confere()}}catch(_){try{toast('Toque e segure na caixa e escolha Colar.')}catch(__){}}return}
   if(D.clsalva){const n=((document.getElementById('cln')||{}).value||'').trim().slice(0,60),tp=(document.getElementById('clt2')||{}).value||'mercado';if(n.length<2){try{toast('Escreva o nome do comércio.')}catch(_){}return}
+   if(EDID&&/^O:/.test(EDID)){if(!window.OSMFIX)return;try{await OSMFIX(EDID.slice(2),{n,t:tp,...(C?{lat:C.la,lng:C.lo}:{})})}catch(_){try{toast('Não consegui salvar agora.')}catch(__){}return}sh.hidden=true;try{toast(adm?'Loja corrigida para todos.':'Loja corrigida no seu app.')}catch(_){}return}
    if(EDID&&/^U:/.test(EDID)){const [,uid,id]=EDID.split(':');if(!adm||!window.USTU_ED)return;try{await USTU_ED(uid,id,{n,t:tp,...(C?{lat:C.la,lng:C.lo}:{})})}catch(_){try{toast('Não consegui salvar agora.')}catch(__){}return}sh.hidden=true;try{toast('Loja corrigida para todos.')}catch(_){}return}
    if(EDID&&/^S:/.test(EDID)){const id=EDID.slice(2),d=shStores.find(x=>x.id===id);if(!d||!DB||!adm)return;const {pr:_p,id:_i,...rest}=d;const o2={...rest,n,t:tp,...(C?{lat:C.la,lng:C.lo}:{})};try{await DB.collection('stores').doc(id).set(o2)}catch(_){try{toast('Não consegui salvar agora.')}catch(__){}return}sh.hidden=true;render();try{toast('Loja corrigida para todos.')}catch(_){}return}
    if(EDID){let u=ust.find(x=>x.id===EDID);if(!u){const st=S.find(x=>x.id===EDID);if(!st)return;u={id:EDID,n:st.n,t:st.t||'mercado',lat:st.lat,lng:st.lng,pr:{}};ust.push(u)}u.n=n;u.t=tp;if(C){u.lat=C.la;u.lng=C.lo}save();syncUst();sh.hidden=true;mem.tab='stores';mem.open=u.id;render();scrollTo(0,0);try{toast('Loja atualizada.')}catch(_){}return}
@@ -5501,6 +5503,23 @@ const _ss=storesV;storesV=function(){const h=_ss.apply(this,arguments);try{if(me
   if(b.dataset.uued){const [uid,id]=b.dataset.uued.split('|');const r=lista().find(z=>z.x.id===id&&z.d.uid===uid);if(r&&window.colaLoc)colaLoc(r.x.n,r.x.t||'mercado','U:'+uid+':'+id);return}
   const id=b.dataset.uuok||b.dataset.uuno,k=b.dataset.uuok?'ok':'no',o={ok:{...OK.ok},no:{...OK.no}};o[k][id]=Date.now();if(k==='ok')delete o.no[id];else delete o.ok[id];
   try{await DB.collection('ustok').doc('main').set(o);toast(k==='ok'?'Loja conferida.':'Loja tirada do ar.')}catch(_){toast('Não consegui salvar agora.')}},true);
+})();
+</script>
+<script>
+/* Corrigir ou excluir lojas que vieram do mapa (OpenStreetMap). Administrador: vale para todos. Usuário: só no aparelho dele */
+(function(){let CF={fix:{},del:{}},LF=LS.g('ab_osmfix',{fix:{},del:{}});if(!LF||typeof LF!=='object')LF={fix:{},del:{}};LF.fix=LF.fix||{};LF.del=LF.del||{};
+ const fx=id=>Object.assign({},CF.fix[id]||{},LF.fix[id]||{}),dl=id=>!!(CF.del[id]||LF.del[id]);
+ const o0=osmSync;osmSync=function(){o0.apply(this,arguments);try{for(let k=S.length-1;k>=0;k--){const s=S[k];if(!s||!String(s.id).startsWith('osm_'))continue;const id=String(s.id).slice(4);if(dl(id)){delete PRICE[s.id];S.splice(k,1);continue}const f=fx(id);if(f.n)s.n=f.n;if(f.t)s.t=f.t;if(isFinite(f.lat)&&isFinite(f.lng)){s.lat=f.lat;s.lng=f.lng}if(f.n||f.t||f.lat)s.end='Encontrado no mapa · corrigido'}}catch(_){}};
+ (function liga(){if(typeof DB==='undefined'||!DB)return setTimeout(liga,1500);try{DB.doc('config/osmfix').onSnapshot(d=>{const v=(d&&d.exists&&d.data())||{};CF={fix:v.fix||{},del:v.del||{}};try{syncUst();render()}catch(_){}},()=>{})}catch(_){}})();
+ async function grava(id,o,apaga){if(adm&&typeof DB!=='undefined'&&DB){const N={fix:{...CF.fix},del:{...CF.del}};if(apaga)N.del[id]=Date.now();else N.fix[id]={...(N.fix[id]||{}),...o};await DB.doc('config/osmfix').set(N);CF=N}else{if(apaga)LF.del[id]=Date.now();else LF.fix[id]={...(LF.fix[id]||{}),...o};LS.s('ab_osmfix',LF)}syncUst();render()}
+ window.OSMFIX=grava;
+ const _sv=storeV;storeV=function(s){const h=_sv.apply(this,arguments);try{if(!s||!String(s.id).startsWith('osm_'))return h;const id=String(s.id).slice(4);
+  const b='<div class="row" style="gap:6px;flex-wrap:wrap" data-nc="1"><span class="tag">'+(adm?'Administrador: corrige para todos':'A correção fica só no seu celular')+'</span><button class="chip" type="button" data-edloja="O:'+esc(id)+'">✏️ Editar nome, tipo ou endereço</button><button class="chip" type="button" data-exloja="O:'+esc(id)+'">🗑️ Excluir loja</button></div>';
+  const mk='<div style="display:grid;gap:12px">',k=h.indexOf(mk);return k>=0?h.slice(0,k+mk.length)+b+h.slice(k+mk.length):h+b}catch(_){return h}};
+ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-edloja^="O:"],[data-exloja^="O:"]');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const id=(b.dataset.edloja||b.dataset.exloja).slice(2),s=S.find(x=>x.id==='osm_'+id);if(!s)return;
+  if(b.dataset.edloja){if(window.colaLoc)colaLoc(s.n,s.t||'loja','O:'+id);return}
+  if(!confirm('Excluir “'+s.n+'”'+(adm?' para todos os usuários?':' do seu app?')))return;try{mem.open=null;await grava(id,null,1);toast('“'+s.n+'” excluída.')}catch(_){toast('Não consegui excluir agora.')}},true);
 })();
 </script>
 </body></html>
