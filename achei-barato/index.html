@@ -2123,9 +2123,11 @@ function onlineV0(){
   <span class="m" style="font-size:12.5px;text-align:center">Os preços já incluem o frete. Alguns links são de afiliado: se você comprar por eles, o Achei Barato pode ganhar uma comissão da loja, sem custo extra para você.</span>
   </div>`}
 /* ---- shell ---- */
+const DGSK='[data-lpd],[data-ltx],[data-lsted],[data-lsv],[data-chkd],[data-stenc]';
+window.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('summary');if(!sm)return;const d=sm.parentElement;if(!d||d.tagName!=='DETAILS'||!d.matches(DGSK)||sm!==d.querySelector(':scope>summary'))return;e.preventDefault();const op=!d.open,k=d.hasAttribute('data-lpd')?'__lpOp':d.hasAttribute('data-ltx')?'__ltxOp':d.hasAttribute('data-lsted')?'__lstOp':d.hasAttribute('data-lsv')?'__lsvOp':d.hasAttribute('data-chkd')?'__chkOp':'__stenc';window[k]=op;const cur=d.isConnected?d:document.querySelector('details['+[...d.attributes].find(x=>x.name.startsWith('data-')).name+']');if(cur)cur.open=op},true);
 const dgKey=d=>{const sm=d.querySelector(':scope>summary');return (mem.tab||'')+'|d|'+(sm?sm.textContent.replace(/[0-9()]+/g,'').replace(/\s+/g,' ').trim().slice(0,60):'')};
-function dgoRestore(){try{const v=document.getElementById('v');if(!v)return;mem.dgo=mem.dgo||{};v.querySelectorAll('details').forEach(d=>{if(d.open||d.dataset.adm!==undefined||d.dataset.dk!==undefined)return;if(mem.dgo[dgKey(d)])d.open=true})}catch(_){}}
-document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||d.dataset.adm!==undefined||d.dataset.dk!==undefined)return;const v=document.getElementById('v');if(!v||!v.contains(d))return;mem.dgo=mem.dgo||{};mem.dgo[dgKey(d)]=d.open},true);
+function dgoRestore(){try{const v=document.getElementById('v');if(!v)return;mem.dgo=mem.dgo||{};v.querySelectorAll('details').forEach(d=>{if(d.open||d.matches(DGSK)||d.dataset.adm!==undefined||d.dataset.dk!==undefined)return;if(mem.dgo[dgKey(d)])d.open=true})}catch(_){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||d.matches(DGSK)||d.dataset.adm!==undefined||d.dataset.dk!==undefined)return;const v=document.getElementById('v');if(!v||!v.contains(d))return;mem.dgo=mem.dgo||{};mem.dgo[dgKey(d)]=d.open},true);
 function collapseBoxes(){const v=$('#v');if(!v)return;mem.bxo=mem.bxo||{};dgoRestore();
   v.querySelectorAll('.box').forEach(bx=>{if(bx.dataset.nc||bx.closest('details')||bx.parentElement.closest('.box')||bx.querySelector('textarea,.box'))return;
     const h=bx.firstElementChild;if(!h||h.tagName!=='B')return;
@@ -3810,7 +3812,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 19h05';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 19h44';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -5153,9 +5155,18 @@ const TELAS=[[/promoc|ofert/,'promo'],[/loja|comerci/,'stores'],[/roteiro|rota|c
 const TIPOS=[[/academia|muscula|pilates|crossfit/,'academia'],[/farmac|drogar/,'farmacia'],[/mercado|supermerc|atacad/,'mercado'],[/posto|gasolin|combust/,'posto'],[/pet ?shop|racao|veterin/,'pet'],[/material de construc|construc|obra/,'construcao'],[/roupa|calcad/,'roupas'],[/restaur|lanch|comida|pizz/,'comida'],[/feira/,'feira'],[/\bbar\b|bares|barzinho|boteco|cerveja|chopp|petisco/,'bar']];
 const go=(tab,extra)=>{mem.tab=tab;mem.open='';Object.assign(mem,extra||{});render();scrollTo(0,0)};
 const itens=t=>t.split(/\s*(?:,|;|\n|\se\s|\stamb[eé]m\s|\smais\s)\s*/i).map(x=>x.trim()).filter(x=>x.length>1);
+const FIMV=/^(pronto|terminei|acabou|acabei|fim|so isso|e so|chega|parar|nada mais|mais nada|obrigad)/;
+function addVoz(txt){const L=itens(String(txt).replace(/[.!?]+$/,''));if(!L.length)return false;
+  mem.lt=((mem.lt||'').trim()?(mem.lt.trim()+'\n'):'')+L.join('\n');try{localStorage.setItem('ab_lt',mem.lt)}catch(_){}window.__lstOp=true;
+  if(mem.tab!=='plan'||mem.rt!=='lis')go('plan',{rt:'lis'});else render();
+  setTimeout(proximo,1100);
+  const n=String(mem.lt).split('\n').filter(x=>x.trim()).length;
+  return '✅ '+L.join(', ')+' (lista com '+n+' ite'+(n>1?'ns':'m')+'). Fale o próximo ou diga “pronto”.'}
+function proximo(){if(!window.VOZ_OUVIR)return;VOZ_OUVIR(t=>{if(FIMV.test(nz(t))){const n=String(mem.lt||'').split('\n').filter(x=>x.trim()).length;setTimeout(()=>{const e=document.getElementById('lbx');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},100);return 'Lista com '+n+' ite'+(n>1?'ns':'m')+'. Confira e toque em “Analisar e montar rota”.'}
+  return addVoz(t)||'Não entendi o produto. Fale de novo ou diga “pronto”.'},'Fale o próximo produto (ou “pronto”)')}
 window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=String(texto||'').toLowerCase().replace(/\s+/g,' ').trim().replace(/[.!?]+$/,'');let m;
   // lista de compras
-  if((m=tl.match(/^(?:fazer |montar |minha |anota(?:r)? (?:a |na )?)?lista(?: de compras?)?[:,]?\s*(?:com |de |para )?(.+)$/))||(m=tl.match(/^(?:quero |preciso |vou )?comprar\s+(.+)$/))){const L=itens(m[1]);if(!L.length)return false;mem.lt=((mem.lt||'').trim()?(mem.lt.trim()+'\n'):'')+L.join('\n');window.__ltxOp=1;go('plan',{rt:'lis'});setTimeout(()=>{const b=document.querySelector('[data-analisar]');if(b)b.click()},150);return L.length+' ite'+(L.length>1?'ns postos':'m posto')+' na sua lista de compras: '+L.join(', ')+'.'}
+  if((m=tl.match(/^(?:fazer |montar |minha |anota(?:r)? (?:a |na )?)?lista(?: de compras?)?[:,]?\s*(?:com |de |para )?(.+)$/))||(m=tl.match(/^(?:quero |preciso |vou )?comprar\s+(.+)$/))){return addVoz(m[1])}
   // paradas do roteiro
   if((m=tl.match(/^(?:preciso |tenho que |quero |vou )(?:ir|passar)\s+(?:no |na |nos |nas |em |ao |à |a |pelo |pela )?(.+)$/))){const L=itens(m[1].replace(/\s(?:depois|e depois|também|tambem)\s/g,', ')).map(x=>x.replace(/^(?:no|na|nos|nas|em|ao|à|a|pelo|pela|o|um|uma)\s+/,''));if(!L.length||!window.parStop)return false;L.forEach(x=>parStop(x));go('plan',{rt:'par'});return L.length+' parada(s) no Roteiro: '+L.join(', ')+'. O app já montou o melhor caminho.'}
   // localização
@@ -5165,7 +5176,7 @@ window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=Strin
   // procurar
   const q=(t.match(/^(?:procurar|procura|buscar|busca|achar|acha|pesquisar|pesquisa|onde tem|onde vende|quero|preciso de|tem)\s+(?:um |uma |o |a |por )?(.+)$/)||[])[1]||t;
   const qo=texto.replace(/^(procurar|procura|buscar|busca|achar|acha|pesquisar|pesquisa|onde tem|onde vende|quero|preciso de)\s+(um |uma |o |a |por )?/i,'').replace(/[.!?]+$/,'').trim();
-  if(mem.tab==='plan'&&qo){if(mem.rt==='par'&&window.parStop){const L=itens(qo).map(x=>x.replace(/^(?:no|na|nos|nas|em|ao|à|a|pelo|pela|o|um|uma)\s+/,''));if(L.length){L.forEach(x=>parStop(x));go('plan',{rt:'par'});return L.length+' parada(s) no Roteiro: '+L.join(', ')+'.'}}const L=itens(qo);if(L.length){mem.lt=((mem.lt||'').trim()?(mem.lt.trim()+'\n'):'')+L.join('\n');window.__ltxOp=1;go('plan',{rt:'lis'});setTimeout(()=>{const b=document.querySelector('[data-analisar]');if(b)b.click()},150);return L.length+' ite'+(L.length>1?'ns postos':'m posto')+' na sua lista: '+L.join(', ')+'.'}}
+  if(mem.tab==='plan'&&qo){if(mem.rt==='par'&&window.parStop){const L=itens(qo).map(x=>x.replace(/^(?:no|na|nos|nas|em|ao|à|a|pelo|pela|o|um|uma)\s+/,''));if(L.length){L.forEach(x=>parStop(x));go('plan',{rt:'par'});return L.length+' parada(s) no Roteiro: '+L.join(', ')+'.'}}const r=addVoz(qo);if(r)return r}
   if((mem.tab==='promo'||mem.tab==='home')&&qo&&!/^(abrir|abre|loja|lojas)\b/.test(t)&&!S.some(s=>nz(s.n)===nz(qo))){go('promo',{q:qo,cat:''});return 'Procurando “'+qo+'” nas promoções.'}
   if(mem.tab==='online'&&qo){mem.oq=qo;render();scrollTo(0,0);return 'Procurando “'+qo+'” nas ofertas online.'}
   if(mem.tab==='leilao'&&qo){mem.lq=qo;render();scrollTo(0,0);return 'Procurando “'+qo+'” nos leilões.'}
