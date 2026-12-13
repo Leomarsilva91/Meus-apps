@@ -4662,7 +4662,7 @@ function draw(){let o=document.getElementById('aqov');if(!AQ){if(o)o.remove();re
     <div style="display:flex;flex-wrap:wrap;gap:6px">${TP.map(t=>`<button class="chip" type="button" data-aqt="${t[0]}" aria-pressed="${AQ.t===t[0]}">${t[1]}</button>`).join('')}</div>
     <button class="btn acc" type="button" data-aqok="1">Salvar no mapa</button><span class="m" style="font-size:12px">${AQ.pid?'Local guardado em '+esc(AQ.quando||'')+'. ':''}A loja fica no app para todos verem e mandarem preços.</span></div>`;return}
   o.innerHTML=s?`<div class="aqin" role="dialog" aria-label="Você está numa loja"><div class="row sp"><b>📍 Você está no ${esc(s.n)}?</b><button class="chip" type="button" data-aqno="1">Não</button></div>
-    <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn acc" type="button" data-aqver="1" style="flex:1">Ver promoções daqui</button><button class="btn ghost" type="button" data-aqpr="1" style="flex:1">Mandar preço</button></div></div>`
+    <span class="m">Toque em Sim e a loja abre já com os jeitos de mandar preço.</span><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn acc" type="button" data-aqver="1" style="flex:2">Sim, estou aqui</button><button class="btn ghost" type="button" data-aqno="1" style="flex:1">Não</button></div></div>`
    :`<div class="aqin" role="dialog" aria-label="Você está num comércio"><div class="row sp"><b>📍 Você está num comércio?</b><button class="chip" type="button" data-aqno="1">Não estou</button></div><span class="m">Ainda não temos este lugar no mapa. Ajude a cadastrar, leva 10 segundos.</span>
     <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn acc" type="button" data-aqnome="1" style="flex:1">Sim, dar o nome</button><button class="btn ghost" type="button" data-aqdep="1" style="flex:1">Depois</button></div></div>`}
 function marca(p,v){const M=LS.g('ab_aqm',{}),n=Date.now();Object.keys(M).forEach(k=>{if(n-M[k].t>30*864e5)delete M[k]});M[cell(p)]={t:n,v};LS.s('ab_aqm',M)}
@@ -4670,7 +4670,7 @@ function visto(p){const m=LS.g('ab_aqm',{})[cell(p)];if(!m)return false;const ag
 window.AQOPEN=function(pid){const it=PEN().find(x=>x.id===pid);if(!it)return;AQ={p:{lat:it.lat,lng:it.lng},s:null,modo:'nome',pid,quando:new Date(it.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};draw()};
 function salvar(){const n=((document.getElementById('aqnm')||{}).value||'').trim().slice(0,60);if(n.length<2)return toast('Escreva o nome do comércio.');const p=AQ.p;
   let u=findUst(n);if(u){u.lat=p.lat;u.lng=p.lng;if(AQ.t)u.t=AQ.t}else{u={id:'u'+Date.now().toString(36),n,lat:p.lat,lng:p.lng,pr:{},...(AQ.t?{t:AQ.t}:{})};ust.push(u)}
-  try{save();syncUst()}catch(_){}if(AQ.pid)setPEN(PEN().filter(x=>x.id!==AQ.pid));marca(p,'ok');AQ=null;draw();toast('✅ “'+n+'” salvo no mapa. Obrigado por ajudar!');try{render()}catch(_){}}
+  try{save();syncUst()}catch(_){}if(AQ.pid)setPEN(PEN().filter(x=>x.id!==AQ.pid));marca(p,'ok');AQ=null;draw();toast('✅ “'+n+'” salvo no mapa. Obrigado por ajudar!');try{const st=S.find(x=>x.id===u.id);if(st&&window.LOJAAQUI)return window.LOJAAQUI(st);render()}catch(_){}}
 async function lerFoto(f){AQ.ia=1;draw();try{const u=await new Promise(ok=>{const r=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k|0;c.height=im.height*k|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(r);ok(c.toDataURL('image/jpeg',.7))};im.src=r});AQ.f=u;draw();
   const sp=await claude.use('sample'),b=await (await fetch(u)).blob(),r=await sp.json('Foto da fachada de um comércio no Brasil. Leia o nome do comércio na placa e diga o tipo. Responda só JSON: {"nome":"nome escrito na placa ou null","tipo":"mercado|farmacia|comida|loja|roupas|construcao|posto|pet"}. Não invente.',{images:[b],modelTier:'default',cache:false});
   if(r&&r.nome)AQ.n=String(r.nome).slice(0,60);else toast('Não consegui ler a placa. Digite o nome.');if(r&&TP.some(t=>t[0]===r.tipo))AQ.t=r.tipo}catch(_){toast('A leitura pela IA não está disponível agora. Digite o nome.')}AQ.ia=0;if(AQ)draw()}
@@ -4681,8 +4681,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(!AQ)return;const p=AQ.p;
   if(D.aqx){AQ=null;return draw()}
   if(D.aqno){marca(p,'no');AQ=null;return draw()}
-  if(D.aqver){marca(p,'ok');const s=AQ.s;AQ=null;draw();mem.tab='stores';mem.open=s.id;return render()}
-  if(D.aqpr){marca(p,'ok');const s=AQ.s;AQ=null;draw();mem.tab='tag';mem.envM='tag';mem.tgPlace=s.n;render();setTimeout(()=>{const t=document.getElementById('envbox');if(t)scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-90)})},120);return}
+  if(D.aqver){marca(p,'ok');const s=AQ.s;AQ=null;draw();if(window.LOJAAQUI)return window.LOJAAQUI(s);mem.tab='stores';mem.open=s.id;return render()}
+  if(D.aqpr){marca(p,'ok');const s=AQ.s;AQ=null;draw();if(window.LOJAAQUI)return window.LOJAAQUI(s);mem.tab='tag';mem.envM='tag';mem.tgPlace=s.n;render();setTimeout(()=>{const t=document.getElementById('envbox');if(t)scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-90)})},120);return}
   if(D.aqnome){AQ.modo='nome';return draw()}
   if(D.aqdep){const L=PEN();if(!L.some(x=>km(x,p)<0.04))L.push({id:'p'+Date.now().toString(36),lat:p.lat,lng:p.lng,t:Date.now()});setPEN(L);marca(p,'dep');AQ=null;draw();return toast('Guardei este lugar. Dê o nome depois em Mais → Lugares para dar nome.')}
   if(D.aqt){const n=document.getElementById('aqnm');if(n)AQ.n=n.value;AQ.t=AQ.t===D.aqt?null:D.aqt;return draw()}
@@ -5356,4 +5356,51 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&
  try{new PerformanceObserver(l=>{l.getEntries().forEach(e=>{if(e.duration>3000)avisa('O celular ficou ocupado '+(e.duration/1000).toFixed(1)+' s (tarefa longa)')})}).observe({entryTypes:['longtask']})}catch(_){}
 })();
 </script>
+<script>
+/* ===== 📍 Estou numa loja: acha a loja pelo GPS, confirma e abre a loja já com todos os jeitos de mandar preço ===== */
+(function(){
+const kmd=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const mt=d=>d<1?Math.round(d*1000)+' m':(d.toFixed(1).replace('.',','))+' km';
+let EL=null; // {st:'gps'|'lista'|'erro', p, L, msg}
+const OC=['servico','saude','academia'];
+function cands(p){const L=[];try{S.forEach(x=>{if(!x||!x.n||!isFinite(x.lat)||!isFinite(x.lng))return;const d=kmd(p,x);if(d<=0.2)L.push({s:x,d})})}catch(_){}const seen={};return L.sort((a,b)=>a.d-b.d).filter(o=>{const k=nkey(o.s.n);if(seen[k])return false;seen[k]=1;return true}).slice(0,5)}
+function draw(){let o=document.getElementById('estl');if(!EL){if(o)o.remove();return}if(!o){o=document.createElement('div');o.id='estl';document.body.appendChild(o)}
+ const inp='width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:#fff';
+ let c='';
+ if(EL.st==='gps')c='<span class="m">📡 Pegando a sua localização…</span>';
+ else if(EL.st==='erro')c='<span class="m">'+esc(EL.msg)+'</span>';
+ else{c=(EL.L.length?'<span class="m">Toque na loja em que você está:</span><div style="display:grid;gap:6px">'+EL.L.map((x,i)=>'<button class="btn ghost" type="button" data-elsel="'+i+'" style="justify-content:space-between;display:flex;text-align:left"><b>'+esc(x.s.n)+'</b><span class="m">'+mt(x.d)+'</span></button>').join('')+'</div>':'<span class="m">Não achei nenhuma loja do app bem aqui onde você está.</span>')}
+ if(EL.st!=='gps')c+='<div style="display:grid;gap:6px;margin-top:4px"><b style="font-size:14.5px">'+(EL.L&&EL.L.length?'Não é nenhuma dessas?':'Qual é a loja?')+' Escreva o nome</b><input id="elnm" list="elns" maxlength="60" placeholder="Ex.: Assaí Atacadista" value="'+esc(EL.n||'')+'" autocomplete="off" style="'+inp+'"><datalist id="elns">'+[...new Set(S.filter(x=>x&&x.n).map(x=>x.n))].slice(0,400).map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><button class="btn acc" type="button" data-elok="1">📍 Estou aqui: marcar esta loja</button>'+(EL.p?'<span class="m" style="font-size:12px">A loja fica marcada exatamente onde você está'+(EL.acc?' (precisão de uns '+Math.round(EL.acc)+' m)':'')+'.</span>':'')+'</div>';
+ o.innerHTML='<div class="elbg" data-elx="1"></div><div class="elin" role="dialog" aria-modal="true" aria-label="Estou numa loja"><div class="row sp"><b style="font-size:18px">📍 Estou numa loja</b><button class="chip" type="button" data-elx="1">Fechar</button></div>'+c+'</div>'}
+function abre(){EL={st:'gps',L:[]};draw();if(!navigator.geolocation){EL={st:'erro',L:[],msg:'Este aparelho não dá a localização. Escreva o nome da loja.'};return draw()}
+ navigator.geolocation.getCurrentPosition(g=>{if(!EL)return;const p={lat:g.coords.latitude,lng:g.coords.longitude};EL={st:'lista',p,acc:g.coords.accuracy,L:cands(p)};draw()},()=>{if(!EL)return;EL={st:'erro',L:[],msg:'Não consegui a localização. Ligue o GPS e dê permissão ao app, ou escreva o nome da loja (aí ela não é marcada no mapa).'};draw()},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
+window.ESTOUAQUI=abre;
+window.LOJAAQUI=function(s){if(!s)return;mem.aqui={sid:s.id,n:s.n,t:Date.now()};EL=null;draw();mem.tab='stores';mem.open=s.id;try{render()}catch(_){}scrollTo(0,0);setTimeout(()=>{const b=document.getElementById('aquibox');if(b){scrollTo({top:Math.max(0,b.getBoundingClientRect().top+scrollY-90)});b.classList.add('envfl');setTimeout(()=>b.classList.remove('envfl'),1600)}},200)};
+function marcaNome(){const n=((document.getElementById('elnm')||{}).value||'').trim().slice(0,60);if(n.length<2)return toast('Escreva o nome da loja.');
+ const p=EL&&EL.p;let st=null;
+ if(p){let u=findUst(n);if(u){u.lat=p.lat;u.lng=p.lng}else{const sh=findSh(n);if(sh&&isFinite(sh.lat)&&kmd(p,sh)<0.3){st=S.find(x=>x.id===sh.id)||null}if(!st){u={id:'u'+Date.now().toString(36),n,lat:p.lat,lng:p.lng,pr:{}};ust.push(u)}}try{save();syncUst()}catch(_){}if(!st&&u)st=S.find(x=>x.id===u.id)}
+ if(!st)st=S.find(x=>x&&x.n&&nkey(x.n)===nkey(n))||null;
+ if(!st){toast('Não achei essa loja e sem a localização não dá para marcar. Ligue o GPS e tente de novo.');return}
+ toast('✅ Você está no '+st.n+'.');window.LOJAAQUI(st)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-elab],[data-elx],[data-elsel],[data-elok],[data-aqm]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const D=b.dataset;
+ if(D.elab)return abre();
+ if(D.elx){EL=null;return draw()}
+ if(D.elsel){const x=EL&&EL.L[+D.elsel];if(x)window.LOJAAQUI(x.s);return}
+ if(D.elok)return marcaNome();
+ if(D.aqm){const [k,sid]=D.aqm.split('|'),s=S.find(x=>x.id===sid);if(!s)return;try{if(typeof AR!=='undefined'&&AR&&!UID)return toast('Para mandar preços, entre pelo 👤 no topo da tela.')}catch(_){}mem.tgPlace=s.n;mem.tgAuto=0;mem.tab='tag';let alvo='envbox';
+  if(k==='man'){mem.envM='tag';mem.tag={n:'',p:'',old:null,ate:new Date(Date.now()+6*864e5).toISOString().slice(0,10),man:1};alvo='tn'}
+  else if(k==='multi'){mem.envM='tag';mem.multi=[{},{},{}];mem.muErr='';alvo='mubox'}
+  else mem.envM=k;
+  render();setTimeout(()=>{const t=document.getElementById(alvo)||document.getElementById('envbox');if(t){scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-100)});if(alvo==='tn')try{t.focus({preventScroll:true})}catch(_){}else{t.classList.add('envfl');setTimeout(()=>t.classList.remove('envfl'),1600)}}},150);return}},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='elnm'&&EL)EL.n=e.target.value},true);
+function caixa(s){if(!s||!s.id||OC.includes(s.t))return '';const aq=mem.aqui&&mem.aqui.sid===s.id&&Date.now()-mem.aqui.t<4*36e5,cd=['comida','bar','feira'].includes(s.t);
+ const op=[['man','✍️','Digitar um preço'],['multi','🛍️','Vários preços de uma vez'],['tag','🏷️','Foto da etiqueta'],['enc','📰','Encarte ou promoção'],['nf','🧾','Nota fiscal ou comprovante']];if(cd)op.splice(2,0,['enc','🍽️','Foto do cardápio']);
+ return '<div class="box" id="aquibox" data-nc="1" style="gap:8px;border:2px solid '+(aq?'#2563EB':'var(--line)')+'"><b>'+(aq?'📍 Você está aqui. Mande os preços':'📤 Mandar preços desta loja')+'</b><span class="m" style="font-size:13px">Escolha como. O preço entra direto nesta loja.</span><div class="aqg">'+op.map(o=>'<button type="button" data-aqm="'+o[0]+'|'+esc(s.id)+'"><span aria-hidden="true">'+o[1]+'</span>'+o[2]+'</button>').join('')+'</div></div>'}
+const _sv=storeV;storeV=function(s){const h=_sv.apply(this,arguments);try{const b=caixa(s);if(!b)return h;const mk='<div style="display:grid;gap:12px">',k=h.indexOf(mk);return k>=0?h.slice(0,k+mk.length)+b+h.slice(k+mk.length):b+h}catch(_){return h}};
+const bt='<button type="button" class="btn acc" data-elab="1" style="width:100%;margin:6px 0">📍 Estou numa loja: mandar preços</button>';
+const _hv=homeV;homeV=function(){const h=_hv.apply(this,arguments);try{return bt+h}catch(_){return h}};
+const _ss=storesV;storesV=function(){const h=_ss.apply(this,arguments);try{if(mem.open)return h;return bt+h}catch(_){return h}};
+})();
+</script>
+<style>#estl{position:fixed;inset:0;z-index:2147481500;display:flex;align-items:flex-end;justify-content:center}#estl .elbg{position:absolute;inset:0;background:rgba(0,0,0,.45)}#estl .elin{position:relative;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px;display:grid;gap:10px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.aqg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aqg button{display:grid;gap:2px;justify-items:center;text-align:center;font:inherit;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;background:#fff;cursor:pointer;min-height:64px}.aqg button span{font-size:22px}</style>
 </body></html>
