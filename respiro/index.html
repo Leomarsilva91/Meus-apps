@@ -903,6 +903,7 @@ function umaConsulta(qq){var S2=servs(),ctls=S2.map(function(){return new AbortC
 async function busca(c,km){var ck='rs_osm2_'+c.lat.toFixed(2)+','+c.lon.toFixed(2)+'|'+km;
  try{var m=JSON.parse(localStorage.getItem(ck)||'null');if(m&&Date.now()-m.t<7*864e5&&Array.isArray(m.L))return m.L}catch(_){}
  var R=await Promise.allSettled(qs(c,km).map(umaConsulta)),L=[],falhas=[];
+ var QQ=qs(c,km);for(var ti=0;ti<R.length;ti++){if(R[ti].status==='fulfilled')continue;await new Promise(function(ok){setTimeout(ok,1500)});try{R[ti]={status:'fulfilled',value:await umaConsulta(QQ[ti])}}catch(er2){R[ti]={status:'rejected',reason:er2}}}
  R.forEach(function(r){if(r.status==='fulfilled')L=L.concat(r.value);else falhas.push(r.reason&&r.reason.message)});
  if(falhas.length===R.length){OS.why=falhas[0]||'sem resposta';throw new Error('osm')}
  OS.why=falhas.length?'parte dos lugares não carregou':'';
@@ -946,7 +947,7 @@ function gBloco(){if(!gURL()||S.br)return '';if(GS.st==='load')return '<div clas
 function aviso(){if(S.br)return '<div class="card"><span class="m">🗺️ Os lugares reais do mapa aparecem quando você usa a sua localização ou escolhe uma cidade.</span></div>';
  if(OS.st==='load')return '<div class="card"><b>🗺️ Buscando parques e lugares de natureza reais perto daqui…</b><span class="m">Dados do mapa aberto OpenStreetMap.</span></div>';
  if(OS.st==='err')return '<div class="card"><b>Não consegui buscar os lugares reais agora</b><span class="m">Pode ser a internet ou o serviço do mapa ocupado'+(OS.why?' ('+e(OS.why)+')':'')+'.</span><button class="btn gh" type="button" data-osm="1" style="justify-self:start">Tentar de novo</button></div>';
- if(OS.st==='ok')return '<div class="card"><span class="m">🗺️ '+(OS.n?OS.n+(OS.n>1?' lugares reais':' lugar real'):'Nenhum lugar real')+' do mapa aberto OpenStreetMap'+(S.rad>MAXKM?' (até '+MAXKM+' km)':'')+(OS.why?' ('+e(OS.why)+')':'')+'. Os dados são de voluntários e podem estar incompletos. Fonte: © colaboradores do OpenStreetMap.</span></div>';
+ if(OS.st==='ok')return '<div class="card"><span class="m">🗺️ '+(OS.n?OS.n+(OS.n>1?' lugares reais':' lugar real'):'Nenhum lugar real')+' do mapa aberto OpenStreetMap'+(S.rad>MAXKM?' (até '+MAXKM+' km)':'')+(OS.why?' ('+e(OS.why)+')':'')+'. Os dados são de voluntários e podem estar incompletos. Fonte: © colaboradores do OpenStreetMap.</span>'+(OS.why?'<button class="btn gh" type="button" data-osm="1" style="justify-self:start">Tentar de novo</button>':'')+'</div>';
  return ''}
 /* cartão resumido e tela do lugar real */
 var _t=tileP;tileP=function(p){if(!p||!p.osm)return _t.apply(this,arguments);var fav=S.fav.includes(p.id);
@@ -1786,7 +1787,7 @@ function caixa(){var cur=S.cll&&S.cll.k==='cid'?S.cll.n:'';
  return h}
 function res(){if(BUSY)return '<p class="m">Procurando a cidade…</p>';if(CMSG)return '<p class="m">'+es(CMSG)+'</p>';if(!CR.length)return '';return '<div style="display:grid;gap:6px;margin-top:6px">'+CR.map(function(x,i){return '<button class="tile" type="button" data-cidi="'+i+'"><span>🏙️ <b>'+es(x.n)+'</b>'+(x.sub?' <span class="m">'+es(x.sub)+'</span>':'')+'</span></button>'}).join('')+'</div>'}
 function pinta(){var b=document.getElementById('cid_r');if(b)b.innerHTML=res()}
-var _v=viewEx;viewEx=function(){var h=_v.apply(this,arguments);try{var t=document.createElement('template');t.innerHTML=h;var top=t.content.querySelector('.rs-top');if(!top)return h;var d=document.createElement('div');d.innerHTML=caixa();top.appendChild(d.firstChild);return t.innerHTML}catch(_){return h}};
+var _v=viewEx;viewEx=function(){var h=_v.apply(this,arguments);try{var t=document.createElement('template');t.innerHTML=h;var top=t.content.querySelector('.rs-top');if(!top)return h;var d=document.createElement('div');d.innerHTML=caixa();top.appendChild(d.firstChild);var R=t.content,ref=top.nextSibling;[].slice.call(R.children).forEach(function(x){if(x===top||!x.classList||!x.classList.contains('card')||x.querySelector('details,form,svg,#lmap,[data-open]'))return;var tx=(x.textContent||'');if(tx.length<500&&/OpenStreetMap|lugares reais|com o Google|no Google|Google:/.test(tx)){x.style.marginTop='0';R.insertBefore(x,ref)}});return t.innerHTML}catch(_){return h}};
 async function pega(url,ms){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},ms||9000);try{var r=await fetch(url,{signal:ac.signal,headers:{'Accept':'application/json'}});clearTimeout(tm);return r.ok?await r.json():null}catch(_){clearTimeout(tm);return null}}
 async function busca(q){var L=locais(q),vis={};L.forEach(function(x){vis[n0(x.n.split(/ [–-] /)[0])]=1});
  var a=await pega('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=br&featureType=settlement&addressdetails=1&accept-language=pt-BR&q='+encodeURIComponent(q));
@@ -1800,7 +1801,7 @@ document.addEventListener('submit',async function(ev){if(!ev.target||ev.target.i
  CMSG='';CR=[];BUSY=1;pinta();CR=await busca(q);BUSY=0;
  if(!CR.length)CMSG=navigator.onLine===false?'Sem internet agora. Confira a conexão e tente de novo.':'Não achei essa cidade. Confira o nome ou escreva com o estado (ex.: Bonito MS).';
  if(CR.length===1)return escolhe(CR[0]);pinta()},true);
-function escolhe(x){S.cll={k:'cid',n:x.n,lat:x.lat,lon:x.lon};S.cx=null;S.br=false;if(S.rad<30)S.rad=30;CR=[];CQ='';CMSG='';try{S.endr=''}catch(_){}render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}try{toast('Mostrando lugares perto de '+x.n+'.')}catch(_){}}
+function escolhe(x){S.cll={k:'cid',n:x.n,lat:x.lat,lon:x.lon};S.cx=null;S.br=false;if(S.rad<20)S.rad=20;CR=[];CQ='';CMSG='';try{S.endr=''}catch(_){}render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}try{toast('Mostrando lugares perto de '+x.n+'.')}catch(_){}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-cidi],[data-cidvolta]');if(!b)return;ev.preventDefault();ev.stopPropagation();
  if(b.dataset.cidvolta){var g=document.querySelector('[data-act=geo]');if(g){g.click();return}S.cll=null;return render()}
  var x=CR[+b.dataset.cidi];if(x)escolhe(x)},true);
