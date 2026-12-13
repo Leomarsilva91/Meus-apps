@@ -885,7 +885,7 @@ const lk=document.getElementById('fblk');if(lk)lk.innerHTML=fbLink();
 /* ---- Lugares reais do OpenStreetMap: parques, reservas, cachoeiras, mirantes, campings, parques aquáticos, resorts, termas, hotéis e pesqueiros perto do ponto escolhido ---- */
 (function(){
 var EPS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-var MAXKM=50,MAXN=450;
+var MAXKM=50,MAXN=700;
 var OS={key:'',st:'',n:0,busy:0,tm:0,why:''};
 var SUB={park:['parque','Parque'],nature_reserve:['parque','Reserva natural'],national_park:['parque','Parque nacional'],waterfall:['cachoeira','Cachoeira'],viewpoint:['parque','Mirante'],camp_site:['camping','Camping'],water_park:['clube','Parque aquático'],resort:['hotel','Resort'],hot_spring:['clube','Águas termais'],swim:['clube','Balneário'],beach:['clube','Praia de rio ou lago'],hotel:['hotel','Hotel ou pousada'],fishing:['pesqueiro','Pesqueiro']};
 var NAO=/^(pra[cç]a|largo|canteiro|rotat[oó]ria|jardim\s+(da|do)\s+pra[cç]a)\b/i;
@@ -895,20 +895,21 @@ function sf(n,p){try{return typeof window[n]==='function'?window[n](p):''}catch(
 function qs(c,km){var A=function(k){return '(around:'+Math.round(k*1000)+','+c.lat.toFixed(4)+','+c.lon.toFixed(4)+')'},a=A(km),ap=A(Math.min(km,15));
  var ah=A(Math.min(km,20));return ['[out:json][timeout:25];(wr["leisure"="park"]["name"]'+ap+';);out center tags 250;',
   '[out:json][timeout:25];(wr["leisure"="nature_reserve"]["name"]'+a+';wr["boundary"="national_park"]["name"]'+a+';node["natural"="waterfall"]["name"]'+a+';node["tourism"="viewpoint"]["name"]'+a+';nwr["tourism"="camp_site"]["name"]'+a+';);out center tags 250;',
-  '[out:json][timeout:25];(nwr["leisure"="water_park"]["name"]'+a+';nwr["leisure"="resort"]["name"]'+a+';nwr["tourism"="resort"]["name"]'+a+';nwr["natural"="hot_spring"]["name"]'+a+';nwr["amenity"="public_bath"]["name"]'+a+';nwr["leisure"="swimming_area"]["name"]'+a+';nwr["natural"="beach"]["name"]'+a+';nwr["leisure"="fishing"]["name"]'+a+';nwr["tourism"~"^(hotel|chalet|guest_house|motel)$"]["name"]'+ah+';);out center tags 300;']}
+  '[out:json][timeout:60];(nwr["leisure"="water_park"]["name"]'+a+';nwr["leisure"="resort"]["name"]'+a+';nwr["tourism"="resort"]["name"]'+a+';nwr["natural"="hot_spring"]["name"]'+a+';nwr["amenity"="public_bath"]["name"]'+a+';nwr["leisure"="swimming_area"]["name"]'+a+';nwr["natural"="beach"]["name"]'+a+';nwr["leisure"="fishing"]["name"]'+a+';);out center tags 300;',
+  '[out:json][timeout:60];(nwr["tourism"="hotel"]["name"]'+ah+';nwr["tourism"="guest_house"]["name"]'+ah+';nwr["tourism"="chalet"]["name"]'+ah+';);out center tags 400;']}
 function servs(){var L=EPS.slice();try{if(window.IA_URL)L.unshift(String(window.IA_URL).replace(/\/$/,'')+'/osm')}catch(_){}return L}
 function umServ(u,qq,ctl){return fetch(u+'?data='+encodeURIComponent(qq),{signal:ctl.signal,headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(!j||!Array.isArray(j.elements))throw new Error('resposta');if(!j.elements.length&&j.remark&&/error|timed out/i.test(j.remark))throw new Error('ocupado');return j.elements})}
-function umaConsulta(qq){var S2=servs(),ctls=S2.map(function(){return new AbortController()}),tm=setTimeout(function(){ctls.forEach(function(x){try{x.abort()}catch(_){}})},40000);
+function umaConsulta(qq){var S2=servs(),ctls=S2.map(function(){return new AbortController()}),tm=setTimeout(function(){ctls.forEach(function(x){try{x.abort()}catch(_){}})},70000);
  var ps=S2.map(function(u,i){return new Promise(function(ok,no){setTimeout(function(){if(ctls[i].signal.aborted)return no(new Error('cancelado'));umServ(u,qq,ctls[i]).then(ok,no)},i*2000)})});
  return Promise.any(ps).then(function(L){clearTimeout(tm);ctls.forEach(function(x){try{x.abort()}catch(_){}});return L},function(er){clearTimeout(tm);var ms=(er&&er.errors||[]).map(function(x){return x&&x.name==='AbortError'?'demorou demais':(x&&x.message)||'?'}).filter(function(m){return m!=='cancelado'});throw new Error(ms.join(', ')||'sem resposta')})}
-async function busca(c,km){var ck='rs_osm3_'+c.lat.toFixed(2)+','+c.lon.toFixed(2)+'|'+km;
+async function busca(c,km){var ck='rs_osm4_'+c.lat.toFixed(2)+','+c.lon.toFixed(2)+'|'+km;
  try{var m=JSON.parse(localStorage.getItem(ck)||'null');if(m&&Date.now()-m.t<7*864e5&&Array.isArray(m.L))return m.L}catch(_){}
- var R=await Promise.allSettled(qs(c,km).map(umaConsulta)),L=[],falhas=[];
+ var R=[],L=[],falhas=[];var Q0=qs(c,km);for(var qi=0;qi<Q0.length;qi++){try{R.push({status:'fulfilled',value:await umaConsulta(Q0[qi])})}catch(er1){R.push({status:'rejected',reason:er1})}}
  var QQ=qs(c,km);for(var ti=0;ti<R.length;ti++){if(R[ti].status==='fulfilled')continue;await new Promise(function(ok){setTimeout(ok,1500)});try{R[ti]={status:'fulfilled',value:await umaConsulta(QQ[ti])}}catch(er2){R[ti]={status:'rejected',reason:er2}}}
  R.forEach(function(r){if(r.status==='fulfilled')L=L.concat(r.value);else falhas.push(r.reason&&r.reason.message)});
  if(falhas.length===R.length){OS.why=falhas[0]||'sem resposta';throw new Error('osm')}
  OS.why=falhas.length?'parte dos lugares não carregou':'';
- try{var KT=['name','natural','tourism','leisure','boundary','amenity','fee','opening_hours','dog','phone','contact:phone','website','contact:website'],mini=L.map(function(x){var g={},t=x.tags||{};KT.forEach(function(k){if(t[k])g[k]=String(t[k]).slice(0,120)});if(t.description)g.description=String(t.description).slice(0,240);return {type:x.type,id:x.id,lat:x.lat,lon:x.lon,center:x.center,tags:g}});try{Object.keys(localStorage).forEach(function(k){if(/^rs_osm2_/.test(k))localStorage.removeItem(k)})}catch(_){}if(!falhas.length)localStorage.setItem(ck,JSON.stringify({t:Date.now(),L:mini}))}catch(_){}
+ try{var KT=['name','natural','tourism','leisure','boundary','amenity','fee','opening_hours','dog','phone','contact:phone','website','contact:website'],mini=L.map(function(x){var g={},t=x.tags||{};KT.forEach(function(k){if(t[k])g[k]=String(t[k]).slice(0,120)});if(t.description)g.description=String(t.description).slice(0,240);return {type:x.type,id:x.id,lat:x.lat,lon:x.lon,center:x.center,tags:g}});try{Object.keys(localStorage).forEach(function(k){if(/^rs_osm[23]_/.test(k))localStorage.removeItem(k)})}catch(_){}if(!falhas.length)localStorage.setItem(ck,JSON.stringify({t:Date.now(),L:mini}))}catch(_){}
  return L}
 var GT={park:['parque','Parque'],national_park:['parque','Parque nacional'],state_park:['parque','Parque estadual'],hiking_area:['parque','Trilha'],campground:['camping','Camping']};
 var GS={st:'',n:0,why:''};
