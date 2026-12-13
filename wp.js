@@ -49,7 +49,7 @@
   function fotoPerfil() { try { if (typeof fotoU === 'function' && fotoU()) return fotoU(); } catch (_) {} var i = document.querySelector('#pr-acc img, .pr-av img, header img[src^="data:"], header img[src^="http"]'); return i && i.src ? i.src : ''; }
   function cardHtml() {
     var w = g(), v = w && w.v != null ? w.v : .55, f = fotoPerfil();
-    return '<b>🖼️ Papel de parede</b><span class="m">Escolha uma foto para o fundo do app: uma paisagem, a família, um lugar especial. A foto fica só no seu celular.</span>' +
+    return '<b>🖼️ Papel de parede</b><span class="m">Escolha uma foto para o fundo do app: uma paisagem, a família, um lugar especial. A foto fica no seu celular, com uma cópia na sua conta para não se perder.</span>' +
       '<div class="wpr"><button type="button" data-wpf="1">📷 Escolher foto do celular</button>' + (f ? '<button type="button" data-wpu="1">👤 Usar a foto do perfil</button>' : '') + (w ? '<button type="button" data-wpx="1">✕ Voltar ao fundo normal</button>' : '') + '</div>' +
       '<span class="m">Ou uma das prontas:</span><div class="wpr">' + PR.map(function (p) { return '<button type="button" data-wpp="' + p[0] + '" aria-pressed="' + !!(w && w.pr === p[0]) + '"><span aria-hidden="true" style="width:18px;height:18px;border-radius:50%;background:' + p[2] + '"></span>' + p[1] + '</button>'; }).join('') + '</div>' +
       (w ? '<label for="wpv"><b>Véu sobre a foto</b> <span class="m">(mais foto ← → mais fácil de ler)</span></label><input id="wpv" type="range" min="0.15" max="0.85" step="0.05" value="' + v + '" style="width:100%">' : '') +
@@ -89,6 +89,21 @@
   window.addEventListener('change', function (e) { if (e.target.id !== 'wpin') return; var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { comprime(r.result, function (d) { var w = g() || {}; if (!d) return msg('Não consegui usar essa foto.'); svImg(d, { v: w.v == null ? .55 : w.v }).then(function (okk) { if (!okk) return msg('Não consegui guardar essa foto. Tente outra.'); pronto('Papel de parede trocado.'); }); }); }; r.readAsDataURL(f); }, true);
   window.addEventListener('input', function (e) { if (e.target.id !== 'wpv') return; var w = g(); if (!w) return; w.v = +e.target.value; sv(w); bg.style.setProperty('--wpv', String(w.v)); }, true);
 
+
+  /* cópia na conta: se o celular apagar a memória, a foto volta sozinha */
+  function uid() { try { return window.IA_NUVEM_UID || null; } catch (_) { return null; } }
+  function ref() { try { var u = uid(); if (!u || !window.firebase || !firebase.firestore) return null; return firebase.firestore().collection('apps').doc('wp').collection('data').doc('users').collection(u).doc(APP); } catch (_) { return null; } }
+  function pequena(d, cb) { try { var im = new Image(); im.onload = function () { var q = .72, M = 1280, sc = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var o = c.toDataURL('image/jpeg', q); while (o.length > 700000 && q > .35) { q -= .1; o = c.toDataURL('image/jpeg', q); } cb(o.length <= 700000 ? o : null); }; im.onerror = function () { cb(null); }; im.src = d; } catch (_) { cb(null); } }
+  var NT = 0, RESTO = 0;
+  function nuvem() { clearTimeout(NT); NT = setTimeout(function () { var r = ref(); if (!r) return; var w = g(); try { if (!w) return r.set({ off: 1, t: Date.now() }).catch(function () {}); if (w.pr) return r.set({ pr: w.pr, v: w.v == null ? .55 : w.v, t: Date.now() }).catch(function () {}); if (!IMG) return; pequena(IMG, function (d) { if (!d) return; r.set({ img: d, v: w.v == null ? .55 : w.v, t: Date.now() }).catch(function () {}); }); } catch (_) {} }, 1500); }
+  var sv0 = sv; sv = function (o) { var x = sv0(o); if (!RESTO) nuvem(); return x; };
+  function restaura(n) { var r = ref(); if (!r) { if ((n || 0) < 40) setTimeout(function () { restaura((n || 0) + 1); }, 1500); return; }
+    r.get().then(function (d) { if (!d || !d.exists) { var w0 = g(); if (w0) nuvem(); return; } var c = d.data() || {}; if (c.off) return; var w = g();
+      var falta = function () { RESTO = 1; try { if (c.pr) { sv({ pr: c.pr, v: c.v }); aplica(); } else if (c.img) { idb('put', K, c.img).then(function () { RESTO = 1; IMG = c.img; sv({ foto: 1, v: c.v == null ? .55 : c.v }); RESTO = 0; aplica(); }); } } finally { RESTO = 0; } };
+      if (!w) return falta();
+      if (w.foto && !IMG) idb('get', K).then(function (x) { if (x) { IMG = x; } else if (c.img) falta(); });
+    }).catch(function () {}); }
+  setTimeout(restaura, 1200);
   var tm = 0; function cuida() { clearTimeout(tm); tm = setTimeout(function () { var f = function () { poeCard(); if (g()) limpa(); }; if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 800 }); else f(); }, 250); }
   document.addEventListener('toggle', cuida, true);
   function inicia() { aplica(); poeCard(); window.addEventListener('click', function () { setTimeout(cuida, 300); }, true); setInterval(function () { if (!document.hidden) cuida(); }, 2500); }
