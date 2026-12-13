@@ -1995,7 +1995,7 @@ function adminV(){
   if(!adm)return '<div class="box"><b>Área restrita</b><span class="m">Esta área é só para o administrador.</span></div>';
   const sec=(t,h)=>`<details class="adm" data-adm="${t}"${(mem.adm||{})[t]?' open':''}><summary style="font-weight:700;font-size:16px;cursor:pointer;min-height:44px;display:flex;align-items:center">${h}</summary><div style="display:grid;gap:12px;padding:6px 0 12px">`;
   const pend=subAll.reduce((a,d)=>a+d.items.filter(i=>i.st==='Em análise').length,0);
-  return `<div style="display:grid;gap:12px"><div class="box" style="border-left-color:var(--acc)"><b>Administrador</b><span class="m">Tudo que você faz aqui vale para todos os usuários. ${DB?'':'O armazenamento compartilhado não está ativo agora: o que você cadastra fica só neste aparelho.'}</span></div>
+  return `<div style="display:grid;gap:12px"><div class="box" style="border-left-color:var(--acc)"><b>Administrador <span class="m" style="font-weight:400">· versão do app: ${window.AB_VER||'?'}</span></b><span class="m">Tudo que você faz aqui vale para todos os usuários. ${DB?'':'O armazenamento compartilhado não está ativo agora: o que você cadastra fica só neste aparelho.'}</span></div>
   ${sec('mod','Moderar envios ('+pend+' em análise)')}${modBox()}${ownAdm()}</div></details>
   ${sec('pts','Programa de pontos')}${ptsAdm()}</div></details>
   ${sec('mlj','Comerciantes: cadastros para conferir ('+mAdmList().filter(x=>x.st==='pend').length+' aguardando)')}${mljAdm()}</div></details>
@@ -3810,7 +3810,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 16h43';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -5279,7 +5279,7 @@ window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=Strin
   <label class="m" for="clp"><b style="color:inherit">Localização: endereço, números ou link</b></label><div class="clbar"><input id="clp" placeholder="Ex.: QNG 28 lote 3, Taguatinga Norte" autocomplete="off"><button type="button" class="chip" data-clcola="1">📋 Colar</button></div>
   <div id="clr" class="m"></div>
   <button type="button" class="btn acc" data-clsalva="1" disabled>Salvar no app</button>
-  <span class="m">O comércio fica no app com página, distância e caminho. As promoções que já têm esse nome passam a aparecer nele.</span></div>`;sh.hidden=false;if(eid){const u=/^S:/.test(eid)?shStores.find(x=>x.id===eid.slice(2)):/^U:/.test(eid)?(window.USTU_L||[]).find(x=>x.id===eid.split(':')[2]):ust.find(x=>x.id===eid);if(u&&isFinite(u.lat)){const i=document.getElementById('clp');if(i){i.value=u.lat.toFixed(6)+', '+u.lng.toFixed(6);confere()}}const bs=document.querySelector('[data-clsalva]');if(bs){bs.textContent='Salvar alterações';bs.disabled=false}const r=document.getElementById('clr');if(r)r.insertAdjacentHTML('beforeend','<br><span class="m">Para mudar o lugar, apague e cole o endereço, os números ou o link novo.</span>');return}setTimeout(()=>{const i=document.getElementById(nome?'clp':'cln');if(i)i.focus()},60)}
+  <span class="m">O comércio fica no app com página, distância e caminho. As promoções que já têm esse nome passam a aparecer nele.</span></div>`;sh.hidden=false;if(eid){const u=/^S:/.test(eid)?shStores.find(x=>x.id===eid.slice(2)):/^U:/.test(eid)?(window.USTU_L||[]).find(x=>x.id===eid.split(':')[2]):(ust.find(x=>x.id===eid)||S.find(x=>x.id===eid));if(u&&isFinite(u.lat)){const i=document.getElementById('clp');if(i){i.value=u.lat.toFixed(6)+', '+u.lng.toFixed(6);confere()}}const bs=document.querySelector('[data-clsalva]');if(bs){bs.textContent='Salvar alterações';bs.disabled=false}const r=document.getElementById('clr');if(r)r.insertAdjacentHTML('beforeend','<br><span class="m">Para mudar o lugar, apague e cole o endereço, os números ou o link novo.</span>');return}setTimeout(()=>{const i=document.getElementById(nome?'clp':'cln');if(i)i.focus()},60)}
  function confere(){const v=(document.getElementById('clp')||{}).value||'',o=document.getElementById('clr'),b=document.querySelector('[data-clsalva]');C=coords(v);if(!o)return;
   if(!v.trim()){o.innerHTML='';if(b)b.disabled=true;return}
   if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(v)&&!C){o.innerHTML='⚠️ Esse é o link curto do Google Maps, que não traz os números. Faça assim: <b>segure o dedo</b> no local do mapa e copie os números que aparecem na caixa de pesquisa.';if(b)b.disabled=true;return}
@@ -5295,7 +5295,7 @@ window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=Strin
   if(D.clsalva){const n=((document.getElementById('cln')||{}).value||'').trim().slice(0,60),tp=(document.getElementById('clt2')||{}).value||'mercado';if(n.length<2){try{toast('Escreva o nome do comércio.')}catch(_){}return}
    if(EDID&&/^U:/.test(EDID)){const [,uid,id]=EDID.split(':');if(!adm||!window.USTU_ED)return;try{await USTU_ED(uid,id,{n,t:tp,...(C?{lat:C.la,lng:C.lo}:{})})}catch(_){try{toast('Não consegui salvar agora.')}catch(__){}return}sh.hidden=true;try{toast('Loja corrigida para todos.')}catch(_){}return}
    if(EDID&&/^S:/.test(EDID)){const id=EDID.slice(2),d=shStores.find(x=>x.id===id);if(!d||!DB||!adm)return;const {pr:_p,id:_i,...rest}=d;const o2={...rest,n,t:tp,...(C?{lat:C.la,lng:C.lo}:{})};try{await DB.collection('stores').doc(id).set(o2)}catch(_){try{toast('Não consegui salvar agora.')}catch(__){}return}sh.hidden=true;render();try{toast('Loja corrigida para todos.')}catch(_){}return}
-   if(EDID){const u=ust.find(x=>x.id===EDID);if(!u)return;u.n=n;u.t=tp;if(C){u.lat=C.la;u.lng=C.lo}save();syncUst();sh.hidden=true;mem.tab='stores';mem.open=u.id;render();scrollTo(0,0);try{toast('Loja atualizada.')}catch(_){}return}
+   if(EDID){let u=ust.find(x=>x.id===EDID);if(!u){const st=S.find(x=>x.id===EDID);if(!st)return;u={id:EDID,n:st.n,t:st.t||'mercado',lat:st.lat,lng:st.lng,pr:{}};ust.push(u)}u.n=n;u.t=tp;if(C){u.lat=C.la;u.lng=C.lo}save();syncUst();sh.hidden=true;mem.tab='stores';mem.open=u.id;render();scrollTo(0,0);try{toast('Loja atualizada.')}catch(_){}return}
    if(!C)return;
    let u=findUst(n);if(u){u.lat=C.la;u.lng=C.lo;u.t=tp}else{u={id:'u'+Date.now().toString(36),n,lat:C.la,lng:C.lo,t:tp,pr:{}};ust.push(u)}save();syncUst();sh.hidden=true;
    const st=S.find(y=>y.id===u.id)||S.find(y=>nz(y.n)===nz(n));mem.tab='stores';mem.open=st?st.id:null;mem.tgPlace=n;render();scrollTo(0,0);try{toast('“'+n+'” está no app, no lugar certo.')}catch(_){}}},true);
@@ -5461,7 +5461,7 @@ const _ss=storesV;storesV=function(){const h=_ss.apply(this,arguments);try{if(me
 /* Editar ou excluir uma loja que você marcou */
 (function(){
  const shDe=id=>{const k=String(id||'').replace(/^sh_/,'');return shStores.find(x=>x.id===k)};
- const _sv=storeV;storeV=function(s){const h=_sv.apply(this,arguments);try{if(!s||!s.id)return h;const uo=ust.find(x=>x.id===s.id)||(/marcado por você/i.test(s.end||'')?ust.find(x=>nkey(x.n)===nkey(s.n||'')):null),own=!!uo,uu=!own&&adm?(window.USTU_L||[]).find(x=>'sh_'+x.id===s.id):null,sd=!own&&!uu&&adm?shDe(s.id):null;if(!own&&!sd&&!uu)return h;const eid=own?uo.id:uu?'U:'+uu.uid+':'+uu.id:'S:'+sd.id;
+ const _sv=storeV;storeV=function(s){const h=_sv.apply(this,arguments);try{if(!s||!s.id)return h;const mv=/marcado por você/i.test(s.end||''),uo=ust.find(x=>x.id===s.id)||(mv?ust.find(x=>nkey(x.n)===nkey(s.n||'')):null)||(mv?{id:s.id,n:s.n,t:s.t,lat:s.lat,lng:s.lng,orf:1}:null),own=!!uo,uu=!own&&adm?(window.USTU_L||[]).find(x=>'sh_'+x.id===s.id):null,sd=!own&&!uu&&adm?shDe(s.id):null;if(!own&&!sd&&!uu)return h;const eid=own?uo.id:uu?'U:'+uu.uid+':'+uu.id:'S:'+sd.id;
   let lon='';try{const h=hp();if(h&&isFinite(s.lat)){const kk=dist(h,{lat:s.lat,lng:s.lng});if(kk>150)lon='<span class="m" style="color:#B45309;font-weight:700;flex-basis:100%">⚠️ Esta loja ficou a '+km1(kk)+' de você. Se o endereço estiver errado, toque em Editar.</span>'}}catch(_){}
   const b='<div class="row" style="gap:6px;flex-wrap:wrap" data-nc="1">'+lon+(sd||uu?'<span class="tag">Administrador: corrige para todos</span>':'')+'<button class="chip" type="button" data-edloja="'+esc(eid)+'">✏️ Editar nome, tipo ou endereço</button><button class="chip" type="button" data-exloja="'+esc(eid)+'">🗑️ Excluir loja</button></div>';
   const mk='<div style="display:grid;gap:12px">',k=h.indexOf(mk);return k>=0?h.slice(0,k+mk.length)+b+h.slice(k+mk.length):h+b}catch(_){return h}};
@@ -5469,7 +5469,7 @@ const _ss=storesV;storesV=function(){const h=_ss.apply(this,arguments);try{if(me
   const id=b.dataset.edloja||b.dataset.exloja;
   if(/^U:/.test(id)){const [,uid,iid]=id.split(':'),x=(window.USTU_L||[]).find(z=>z.id===iid);if(!x||!adm)return;if(b.dataset.edloja){if(window.colaLoc)colaLoc(x.n,x.t||'mercado',id);return}if(!confirm('Tirar “'+x.n+'” do ar para todos?'))return;const btn=document.createElement('button');btn.dataset.uuno=iid;document.body.appendChild(btn);btn.click();btn.remove();mem.open=null;return}
   if(/^S:/.test(id)){const d=shStores.find(x=>x.id===id.slice(2));if(!d||!adm)return;if(b.dataset.edloja){if(window.colaLoc)colaLoc(d.n,d.t||'mercado',id);return}if(!confirm('Excluir “'+d.n+'” para todos os usuários?'))return;(DB?DB.collection('stores').doc(d.id).delete():Promise.resolve()).then(()=>{mem.open=null;render();toast('“'+d.n+'” excluída para todos.')}).catch(()=>toast('Não consegui excluir agora.'));return}
-  const u=ust.find(x=>x.id===id);if(!u)return;
+  let u=ust.find(x=>x.id===id);if(!u){const st=S.find(x=>x.id===id);if(!st)return;u={id,n:st.n,t:st.t||'mercado',lat:st.lat,lng:st.lng,pr:{}};ust.push(u)}
   if(b.dataset.edloja){if(window.colaLoc)colaLoc(u.n,u.t||'mercado',u.id);return}
   if(!confirm('Excluir “'+u.n+'” do app?\n\nA loja sai do mapa. As promoções com esse nome continuam e podem ser ligadas a outra loja.'))return;
   ust.splice(ust.indexOf(u),1);const k=S.findIndex(x=>x.id===id);if(k>=0){try{delete PRICE[id]}catch(_){}S.splice(k,1)}if(mem.open===id)mem.open=null;save();syncUst();render();try{toast('“'+u.n+'” excluída.')}catch(_){}},true);
