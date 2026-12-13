@@ -537,9 +537,11 @@ const hp=()=>home==='g'&&pos?{lat:pos.lat,lng:pos.lng}:{lat:PLACES[home==='g'?0:
 const placeOpts=()=>PLACES.map((p,i)=>`<option value="${i}"${i===home?' selected':''}>${esc(p[0])}</option>`).join('')+(pos?`<option value="g"${home==='g'?' selected':''}>${pos&&pos.nm?esc('Você está em: '+pos.nm):'Minha localização (GPS)'}</option>`:'');
 const dist=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))*rf()};
 let MER=[];
-const nkey=t=>nz(t).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),findUst=n=>ust.find(u=>nkey(u.n)===nkey(n));
-const findSh=n=>shStores.find(u=>nkey(u.n)===nkey(n));
-const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+const _mc=f=>{const M=new Map();return t=>{const k=String(t);let v=M.get(k);if(v===undefined){v=f(k);if(M.size>60000)M.clear();M.set(k,v)}return v}};
+const _ix=(arr,key,ok)=>{let A=null,L=-1,T=0,M=null;return n=>{const a=arr()||[];if(a!==A||a.length!==L||Date.now()-T>3000){A=a;L=a.length;T=Date.now();M=new Map();a.forEach(u=>{if(!u||(ok&&!ok(u)))return;const k=key(u.n);if(!M.has(k))M.set(k,u)})}return M.get(key(n))}};
+const nkey=_mc(t=>nz(t).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()),findUst=_ix(()=>ust,nkey);
+const findSh=_ix(()=>shStores,nkey);
+const nz=_mc(t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim());
 const sameN=(a,b)=>nz(a)===nz(b);
 function clubOn(n){try{return !!CLB[nz(n)]}catch(_){return false}}
 const efP=(o,n)=>+o.pc>0&&+o.pc<+o.p&&clubOn(n)?+o.pc:+o.p;
@@ -724,7 +726,8 @@ syncUst();
 /* menor preço da cidade por produto */
 const cheapest=(iid,q)=>{const a=MER.filter(s=>PRICE[s.id]&&PRICE[s.id][iid]).map(s=>({s,x:q?XE(s.id,iid,q):PRICE[s.id][iid]}));return a.length?a.reduce((x,y)=>x.x.p<=y.x.p?x:y):null};
 /* ---- promoções ---- */
-function allPromos(){
+let _APC=null;function allPromos(){if(_APC)return _APC.slice();const r=allPromos0();_APC=r;queueMicrotask(()=>{_APC=null});return r.slice()}
+function allPromos0(){
   const L=[];
   MER.forEach(s=>{if(s.real)return;I.forEach(i=>{const x=PRICE[s.id][i.id];if(x.promo){const c=cheapest(i.id);L.push({s,n:i.n+' '+i.un,p:x.p,old:x.old,ate:x.ate,low:!!c&&c.s.id===s.id})}})});
   if(!real)OUT.forEach(o=>L.push({s:sid(o.s),n:o.n,p:o.p,old:o.old,ate:addD(o.d)}));
@@ -744,7 +747,7 @@ const PHW={};function recShared(){if(!adm||!DB)return;const t=todayS();allPromos
 function recPH(){let ch=0;const t=todayS();allPromos().forEach(x=>{if(!(x.user||x.s.real)||!(x.p>0)||x.rl===0||x.hs)return;const k=phk(x);let a=PH[k];if(!a)a=PH[k]=[];const l=a[a.length-1];if(!l||l.d!==t){a.push({d:t,p:x.p});if(a.length>120)a.shift();ch=1}else if(l.p!==x.p){l.p=x.p;ch=1}x.h=a});const ks=Object.keys(PH);if(ks.length>400){ks.slice(0,ks.length-400).forEach(k=>delete PH[k]);ch=1}if(ch)LS.s('ab_ph',PH)}
 const known=x=>!(x.user&&x.s.id==='u');
 const REMC=x=>!!(x&&x.s&&x.s.t==='curso'&&x.ft&&['online','ead','hibrido'].includes(x.ft.mod));
-const nk=n=>String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const nk=_mc(n=>String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim());
 function estPct(name){const a=(rep[nk(name)]||[]).slice().sort((x,y)=>x-y);return a.length<3?0:a[Math.floor(a.length/2)]/100}
 function discOf(name,q){const d=disc[nk(name)];let f=1;const parts=[];
   if(d){if(d.bal>0){f*=1-d.bal/100;parts.push(d.bal+'% no balcão')}if(d.pix>0&&fuel.pay!=='card'){f*=1-d.pix/100;parts.push(d.pix+'% à vista ou Pix')}if(d.min>0&&d.qpct>0&&q>=d.min){f*=1-d.qpct/100;parts.push(d.qpct+'% a partir de '+d.min+' un')}}
@@ -1089,7 +1092,7 @@ function valid(P){
   const d=Math.max(0,Math.round((P.exps[0].d-NOW)/DAY)),after=P.netReg>0.5?`Depois disso, sem as promoções, o roteiro ainda economizaria cerca de ${brl(P.netReg)}.`:`Depois disso, sem as promoções, o roteiro deixa de compensar.`;
   return `<div class="box"${d<=1?' style="border:2px solid var(--acc)"':''}><div class="row sp"><b>Até quando vale a economia</b><span class="tag ${d<=1?'warn':'ok'}">${d===0?'Termina hoje':d===1?'Falta 1 dia':'Faltam '+d+' dias'}</span></div><span class="m">A primeira promoção do roteiro termina em <b>${fd(P.exps[0].d)}</b> (${esc(P.exps[0].n)} em ${esc(P.exps[0].st)}). ${after}</span>${P.exps.map(e=>`<div class="line"><span class="m">${esc(e.n)} · ${esc(e.st)}</span><span class="m">até ${fd(e.d)}</span></div>`).join('')}</div>`}
 const today=()=>new Date().toISOString().slice(0,10);
-const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const norm=_mc(t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 const AL={i1:['arroz'],i2:['feijao'],i3:['oleo'],i4:['acucar'],i5:['cafe'],i6:['leite'],i7:['macarrao','espaguete'],i8:['frango'],i9:['carne','moida'],i10:['ovo'],i11:['banana'],i12:['tomate'],i13:['pao'],i14:['detergente'],i15:['papel','higienico'],i16:['sabao']};
 const NW={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
 const STOP=new Set(['com','para','sem','por','das','dos','uma','uns','umas','mais','tipo','marca']);
@@ -4561,7 +4564,7 @@ setInterval(()=>{if(!document.hidden)autoMod()},60000);setTimeout(autoMod,15000)
 </script>
 <script>
 /* Categoria das promoções enviadas e edição pelo administrador */
-function catGuess(loja,n){try{const st=S.find(x=>nk(x.n)===nk(loja||''));if(st&&TN[st.t])return st.t}catch(_){}
+const _cgIx=_ix(()=>S,nk);function catGuess(loja,n){try{const st=_cgIx(loja||'');if(st&&TN[st.t])return st.t}catch(_){}
   const t=nz((loja||'')+' '+(n||''));const G=[['roupas',/roupa|calca|blusa|camis|vestid|tenis|sapat|sandalia|chinelo|caedu|renner|riachuelo|c ?& ?a\b|marisa|pernambucanas|hering|moda|bermuda|short|jaqueta|moletom|infantil|lingerie|cueca|bone\b/],['farmacia',/farma|drogaria|drogasil|pacheco|remedio|dipirona|vitamina/],['construcao',/constru|tinta|cimento|argamassa|piso|porcelanato|ferragen|material de/],['pet',/\bpet\b|racao|petz|cobasi|areia sanitaria/],['posto',/posto|gasolina|etanol|diesel|combustivel/],['comida',/lanche|restaur|pizza|hamburg|burger|acai|sorvete|padaria|marmita/]];
   for(const [k,r] of G)if(r.test(t))return k;return 'mercado'}
 function pdAdm(x){const o=pubL.find(y=>y.id===x.pid);if(!o)return '';const tc=TN[o.tc]?o.tc:catGuess(o.loja,o.n),inp='width:100%;border:1px solid var(--line);border-radius:12px;padding:9px;background:var(--card)';
@@ -4772,7 +4775,7 @@ function hsVar(){const A=hsAll(),STOP=/^(kit|cx|caixa|pct|pacote|com|de|o|a|leve
 </style>
 <script>
 /* Destaques pagos: loja em destaque e encarte da semana */
-function adLojas(){try{if(!window.AB_ADS)return [];const ref=hp(),out=[],seen=new Set();AB_ADS.kind('loja').forEach(a=>{const n=nk((a.ad||{}).loja||'');if(!n||seen.has(n))return;const st=S.find(x=>x&&nk(x.n)===n&&isFinite(x.lat));if(!st)return;const d=dist(ref,st);if(d>10)return;seen.add(n);out.push({a,s:st,d})});
+function adLojas(){try{if(!window.AB_ADS)return [];const ref=hp(),out=[],seen=new Set();AB_ADS.kind('loja').forEach(a=>{const n=nk((a.ad||{}).loja||'');if(!n||seen.has(n))return;const st=stNk(n);if(!st)return;const d=dist(ref,st);if(d>10)return;seen.add(n);out.push({a,s:st,d})});
   const h=Math.floor(Date.now()/36e5);return out.sort((x,y)=>((hs(h+x.a.id)%97)-(hs(h+y.a.id)%97)))}catch(_){return []}}
 function adCardLoja(o){try{AB_ADS.bump(o.a.id,'v')}catch(_){}return `<button type="button" class="adlj" data-lfgo="${esc(o.s.id)}" data-adlc="${esc(o.a.id)}"><span class="tag warn">Patrocinado</span><b>${esc(o.s.n)}</b><span>${kmTxt(o.d)}${(o.a.ad||{}).tt?' · '+esc(o.a.ad.tt):''}</span></button>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adlc]');if(b)try{AB_ADS.bump(b.dataset.adlc,'c')}catch(_){}},true);
@@ -4855,7 +4858,8 @@ const _av=adminV;adminV=function(){const h=_av.apply(this,arguments);try{if(!isA
 const PV7=7*864e5;
 function prodRow(r,showLoja){const ok=Date.now()-r.t<=PV7;return `<div class="line" style="align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><button type="button" data-hist="${esc(r.o.n)}" style="all:unset;cursor:pointer;min-width:0;flex:1"><b style="font-size:14px">${esc(r.o.n)}</b><br><span class="m">${showLoja?esc(r.o.loja||'Loja')+(r.d!=null?' · '+kmTxt(r.d):'')+' · ':''}${ok?'visto em '+r.l.d.slice(8,10)+'/'+r.l.d.slice(5,7):'sem preço atual'}</span></button>${ok?`<b style="white-space:nowrap">${brl(r.l.p)}</b>`:`<button class="chip" type="button" data-pupd="${esc(r.o.n)}" data-pl="${esc(r.o.loja||'')}" style="white-space:nowrap">Mandar preço</button>`}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pupd]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();mem.tgPlace=b.dataset.pl;mem.tab='tag';mem.envM='tag';mem.tag={n:b.dataset.pupd,p:'',old:null,ate:new Date(Date.now()+6*864e5).toISOString().slice(0,10),man:1};render();setTimeout(()=>{const t=document.getElementById('tgf');if(t)scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-90)});const pr=document.getElementById('tp');if(pr)pr.focus({preventScroll:true})},150)},true);
-function prodsOf(filter){const ref=hp(),R=[];try{hsAll().forEach(o=>{const l=o.h[o.h.length-1];if(!l)return;const t=new Date(l.d+'T12:00:00').getTime();const st=S.find(x=>x&&nk(x.n)===nk(o.loja||'')&&isFinite(x.lat));const d=st?dist(ref,st):null;if(!filter(o,st,d))return;R.push({o,l,st,d,t})})}catch(_){}return R}
+const stNk=_ix(()=>S,nk,x=>isFinite(x.lat));
+function prodsOf(filter){const ref=hp(),R=[];try{hsAll().forEach(o=>{const l=o.h[o.h.length-1];if(!l)return;const t=new Date(l.d+'T12:00:00').getTime();const st=stNk(o.loja||'');const d=st?dist(ref,st):null;if(!filter(o,st,d))return;R.push({o,l,st,d,t})})}catch(_){}return R}
 function recentPrices(){const R=prodsOf((o,st,d)=>!(d!=null&&d>15)&&!(mem.cat&&st&&st.t!==mem.cat));if(!R.length)return '';
   R.sort((a,b)=>((Date.now()-b.t<=PV7)-(Date.now()-a.t<=PV7))||(b.t-a.t)||((a.d||99)-(b.d||99)));const L=R.slice(0,12);
   return `<div class="box" data-nc="1" style="gap:4px"><b>🧾 Preços vistos perto de você</b><span class="m">Não são promoções: são preços que o pessoal mandou. O preço some depois de 7 dias sem atualização, para não ficar valor velho; o produto continua aqui.</span>${L.map(r=>prodRow(r,true)).join('')}</div>`}
