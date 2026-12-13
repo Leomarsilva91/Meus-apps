@@ -2222,7 +2222,7 @@ async function readFlyer(){
   for(let k=0;k<pages.length;k++){
     mem.flBusy='Lendo parte '+(k+1)+' de '+pages.length+'…';render();
     try{
-      const r=await sample.json('A imagem é uma página, ou só uma parte (metade) de uma página, de um encarte de promoções de um comércio brasileiro. Extraia TODOS os produtos que tenham preço legível. Ignore produtos cortados nas bordas da imagem. Para cada produto devolva: "n" = nome como impresso, com marca, tipo e embalagem ou peso (ex.: "Arroz Tio João Tipo 1 5kg"); "p" = preço atual em número. Em encartes os reais costumam vir grandes e os centavos pequenos ao lado: junte os dois (12 e 90 viram 12.90); "old" = preço anterior só se aparecer riscado ou escrito como "de", senão null (não é erro ter só um preço); "un" = como o preço é cobrado: "un", "kg", "l", "pacote", "cx" ou null; "cond" = condição impressa, como "app", "clube", "a partir de 3 un" ou "limite 6", ou null; "ate" = validade do item em AAAA-MM-DD, se estiver impressa, ou null. Devolva também "validade" = validade geral do encarte em AAAA-MM-DD, se aparecer no cabeçalho ou rodapé, ou null. Responda apenas JSON no formato {"validade":null,"itens":[{"n":"","p":0,"old":null,"un":null,"cond":null,"ate":null}]}. Não invente produtos nem preços; se não estiver legível, deixe de fora. Hoje é '+hoje+'.',{images:[pages[k]],modelTier:'complex',cache:false});
+      let r;for(let t=0;;t++){try{r=await sample.json('A imagem é uma página, ou só uma parte (metade) de uma página, de um encarte de promoções de um comércio brasileiro. Extraia TODOS os produtos que tenham preço legível. Ignore produtos cortados nas bordas da imagem. Para cada produto devolva: "n" = nome como impresso, com marca, tipo e embalagem ou peso (ex.: "Arroz Tio João Tipo 1 5kg"); "p" = preço atual em número. Em encartes os reais costumam vir grandes e os centavos pequenos ao lado: junte os dois (12 e 90 viram 12.90); "old" = preço anterior só se aparecer riscado ou escrito como "de", senão null (não é erro ter só um preço); "un" = como o preço é cobrado: "un", "kg", "l", "pacote", "cx" ou null; "cond" = condição impressa, como "app", "clube", "a partir de 3 un" ou "limite 6", ou null; "ate" = validade do item em AAAA-MM-DD, se estiver impressa, ou null. Devolva também "validade" = validade geral do encarte em AAAA-MM-DD, se aparecer no cabeçalho ou rodapé, ou null. Responda apenas JSON no formato {"validade":null,"itens":[{"n":"","p":0,"old":null,"un":null,"cond":null,"ate":null}]}. Não invente produtos nem preços; se não estiver legível, deixe de fora. Hoje é '+hoje+'.',{images:[pages[k]],modelTier:'complex',cache:false});break}catch(e1){if(t>=1||!e1||!/invalid_json|network|ia_5/.test(e1.code||''))throw e1;mem.flBusy='Lendo parte '+(k+1)+' de '+pages.length+' de novo…';render()}}
       const okD=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&new Date(d+'T23:59:59')>=NOW?d:null;
       if(r&&okD(r.validade))vals[r.validade]=(vals[r.validade]||0)+1;
       (r&&r.itens||[]).filter(o=>o&&typeof o.n==='string'&&o.n.trim().length>=3&&+o.p>0&&+o.p<100000).forEach(o=>{
@@ -2237,7 +2237,7 @@ async function readFlyer(){
   const lj0=norm(loja),ex=new Set(pubL.filter(o=>norm(o.loja)===lj0).map(o=>norm(o.n)+'|'+o.p));
   const fresh=all.filter(o=>!ex.has(norm(o.n)+'|'+o.p)),dup=all.length-fresh.length;
   mem.fly=fresh.slice(0,150);mem.flAte=gv;mem.flBusy=0;
-  mem.flErr=(fail?(fail+' de '+pages.length+' partes não puderam ser lidas'+(code?' ('+code+')':'')+'. Tente de novo ou use fotos mais nítidas. '):'')+(dup?dup+' produto'+(dup>1?'s':'')+' já estava'+(dup>1?'m':'')+' cadastrado'+(dup>1?'s':'')+' neste comércio e foi'+(dup>1?'ram':'')+' ignorado'+(dup>1?'s':'')+'.':'');
+  mem.flErr=(fail?(fail+' de '+pages.length+(fail>1?' partes não puderam':' parte não pôde')+' ser lida'+(fail>1?'s':'')+(code==='invalid_json'?' (a IA não devolveu a lista certinha, mesmo tentando 2 vezes)':code==='rate_limited'?' (acabou o limite de uso da IA por hoje)':code?' ('+code+')':'')+'. Mande só essas páginas de novo ou fotos mais nítidas. '):'')+(dup?dup+' produto'+(dup>1?'s':'')+' já estava'+(dup>1?'m':'')+' cadastrado'+(dup>1?'s':'')+' neste comércio e foi'+(dup>1?'ram':'')+' ignorado'+(dup>1?'s':'')+'.':'');
   render()}
 async function listFromPhoto(f){
   mem.lt=($('#lt')||{}).value||'';mem.lmsg='';
@@ -3810,7 +3810,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 17h54';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 19h05';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
