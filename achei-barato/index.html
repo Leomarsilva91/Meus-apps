@@ -1217,8 +1217,7 @@ function planV(){
   ${good?rb:''}<p class="m">Os preços são de exemplo e mudam. Confira a etiqueta no mercado antes de levar. Promoção tem validade e estoque limitado.</p>`;
   return rtShow({rot:rotH,val:good?costBox(P):'',lis:lbox+items,des:originFold()+set+confirmV()})}
 /* ---- comércios ---- */
-function storesV(){
-  setTimeout(()=>osmLoad(),50);
+function storesV(){   if(!storesV.ul||Date.now()-storesV.ul>60000){storesV.ul=Date.now();setTimeout(()=>osmLoad(),50)}
   if(mem.open){const s=sid(mem.open);return storeV(s)}
   const PC={},PQ=new Set(),kq=nz(mem.stq||'');try{allPromos().forEach(x=>{if(!x.s)return;const k=nz(x.s.n);PC[k]=(PC[k]||0)+1;if(kq&&qScore(x.n,kq)>0)PQ.add(k)})}catch(_){}
   const OCULTO=['servico','saude'],ver=s=>mem.stT?s.t===mem.stT:(kq||!OCULTO.includes(s.t)),bate=s=>!kq||qScore(s.n,kq)>0||PQ.has(nz(s.n));
@@ -5138,7 +5137,7 @@ function topo(){const C=ranking(CERV),P=ranking(PET),n=S.filter(s=>s.t==='bar').
 const _st=storesV;storesV=function(){const h=_st.apply(this,arguments);try{if(mem.open||mem.stT!=='bar')return h;return topo()+h}catch(_){return h}};
 })();
 </script>
-<script src="../voz.js?v=9"></script><script src="../wp.js?v=5"></script>
+<script src="../voz.js?v=9"></script><script src="../wp.js?v=6"></script>
 <script>
 /* Falar com o Achei Barato: entende pedidos comuns sem usar IA */
 (function(){
@@ -5344,6 +5343,13 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&
   try{if(typeof adm!=='undefined'&&adm){const ref=DB.collection('vita').doc(st.id),d=await ref.get(),old=(d.exists&&d.data().it)||[],M={},at=Date.now();old.forEach(i=>{if(i&&i.n)M[nz(i.n)]=i});it.forEach(p=>{M[nz(p.n)]={n:p.n,p:p.p,tem:true,at}});await ref.set({n:st.n,it:Object.values(M).slice(0,400),at});toast(it.length+' preço(s) publicado(s).')}
    else{const ref=DB.collection('feirasug').doc(UID),d=await ref.get(),L=(d.exists&&d.data().it)||[];L.push({tp:st.t==='comida'?'bar':st.t,n:st.n,sid:st.id,lat:st.lat,lng:st.lng,e:st.end||'',h:'',pr:it,f:false,t:Date.now()});await ref.set({it:L.slice(-20)});toast('Obrigado! A equipe vai conferir.')}
    delete PR[st.id];render()}catch(_){toast('Não consegui enviar agora.')}},true);
+})();
+</script>
+<script>
+/* medidor de lentidão (só para o administrador): avisa quando o app passa de 1,5 s numa ação */
+(function(){const r0=window.render;let ult=0;window.render=function(){const a=performance.now();const r=r0.apply(this,arguments);const d=performance.now()-a;if(d>1500)avisa('Tela demorou '+(d/1000).toFixed(1)+' s para montar ('+(mem.tab||'')+(mem.stT?' / '+mem.stT:'')+(mem.open?' / loja':'')+')');return r};
+ function avisa(t){try{if(typeof adm==='undefined'||!adm)return;const n=Date.now();if(n-ult<5000)return;ult=n;const d=document.createElement('div');d.textContent='🐢 '+t;d.style.cssText='position:fixed;left:10px;right:10px;top:120px;z-index:2147483000;background:#78350f;color:#fff;padding:10px 12px;border-radius:12px;font:13px system-ui';d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),9000)}catch(_){}}
+ try{new PerformanceObserver(l=>{l.getEntries().forEach(e=>{if(e.duration>3000)avisa('O celular ficou ocupado '+(e.duration/1000).toFixed(1)+' s (tarefa longa)')})}).observe({entryTypes:['longtask']})}catch(_){}
 })();
 </script>
 </body></html>

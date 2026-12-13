@@ -91,6 +91,6 @@
 
   var tm = 0; function cuida() { clearTimeout(tm); tm = setTimeout(function () { var f = function () { poeCard(); if (g()) limpa(); }; if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 800 }); else f(); }, 250); }
   document.addEventListener('toggle', cuida, true);
-  function inicia() { aplica(); poeCard(); try { new MutationObserver(cuida).observe(document.body, { childList: true, subtree: true }); } catch (_) {} }
+  function inicia() { aplica(); poeCard(); window.addEventListener('click', function () { setTimeout(cuida, 300); }, true); setInterval(function () { if (!document.hidden) cuida(); }, 2500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
 })();
