@@ -1819,6 +1819,64 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='cid_q')CQ=ev.target.value},true);
 })();
 </script>
+<script>
+/* ===== Indicar um lugar: qualquer usuário com conta indica; aparece na hora para todos; o administrador confere depois ===== */
+(function(){
+var IA=[],OKD={ok:{},no:{}},ON=0,LOC=null,SHOW=0,MSG='';
+var es=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function db(){try{return typeof DB!=='undefined'&&DB?DB:null}catch(_){return null}}
+function uid(){try{return typeof UID!=='undefined'?UID:null}catch(_){return null}}
+function adm(){try{return typeof ADM!=='undefined'&&ADM}catch(_){return false}}
+function coords(t){t=String(t||'');var m=t.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/)||t.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/)||t.match(/[?&](?:q|query|ll|destination)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i)||t.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);if(!m)return null;var a=+m[1],b=+m[2];if(!isFinite(a)||!isFinite(b)||Math.abs(a)>90||Math.abs(b)>180)return null;return {lat:a,lon:b}}
+function mescla(){try{for(var i=P0.length-1;i>=0;i--)if(P0[i]&&P0[i].ind)P0.splice(i,1);
+ IA.forEach(function(u){(u.items||[]).forEach(function(x){if(!x||!x.id||OKD.no[x.id]||!isFinite(x.lat)||!isFinite(x.lon))return;var ok=!!OKD.ok[x.id];
+  P0.push({id:'uu'+x.id,ind:1,iuid:u.uid,n:String(x.n||'').slice(0,60),t:TIPOS[x.t]?x.t:'parque',sub:ok?'Indicado por usuário · conferido':'Indicado por usuário · ainda não conferido',lat:+x.lat,lon:+x.lon,x:0,y:0,du:0,dias:TODOS,hor:'Não informado',pr:[0,0],prx:1,k:1,pet:0,pis:0,tri:0,est:0,ob:(x.ob?String(x.ob).slice(0,240)+' ':'')+(ok?'(Conferido pela equipe do Respiro.)':'(Indicado por '+(u.nick||'um usuário')+'. A equipe do Respiro ainda vai conferir: confirme antes de ir.)')+(x.ap?' Localização aproximada.':''),tel:'Não informado',site:/^https?:\/\//.test(x.site||'')?x.site:'',ou:''})})})}catch(_){}}
+function liga(){var D=db();if(ON||!D)return;ON=1;
+ try{D.collection('lugu').onSnapshot(function(sn){IA=sn.docs.map(function(d){var v=d.data()||{};return {uid:d.id,nick:v.nick||'',items:v.items||[]}});mescla();try{render()}catch(_){}},function(){});
+  D.collection('luguok').doc('main').onSnapshot(function(d){var v=(d.exists&&d.data())||{};OKD={ok:v.ok||{},no:v.no||{}};mescla();try{render()}catch(_){}},function(){})}catch(_){ON=0}}
+setInterval(liga,1500);
+function tipos(){return Object.keys(TIPOS).map(function(k){return '<option value="'+k+'">'+es(TIPOS[k][0])+'</option>'}).join('')}
+function folha(){var d=document.getElementById('indsh');if(d)d.remove();if(!SHOW)return;d=document.createElement('div');d.id='indsh';
+ d.style.cssText='position:fixed;inset:0;z-index:2147480000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
+ var lt=LOC?('✅ '+(LOC.ap?'Ponto aproximado do mapa':'Localização marcada')+' ('+LOC.lat.toFixed(5)+', '+LOC.lon.toFixed(5)+')'):'Ainda sem localização.';
+ d.innerHTML='<form id="indf" class="card f" novalidate style="width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;gap:8px;margin:0"><div class="row sp"><b style="font-size:18px">📍 Indicar um lugar</b><button type="button" class="btn gh" data-indx="1">Fechar</button></div>'
+ +'<p class="m" style="margin:0">Conhece um lugar de natureza ou descanso que não está no app? Indique. Ele aparece na hora para todos, com o aviso de que a equipe ainda vai conferir.</p>'
+ +'<label for="ind_n">Nome do lugar<input id="ind_n" maxlength="60" placeholder="Ex.: Cachoeira do Poço Azul"></label>'
+ +'<label for="ind_t">Tipo<select id="ind_t">'+tipos()+'</select></label>'
+ +'<div style="display:grid;gap:6px"><b style="font-size:14.5px">Onde fica</b><button type="button" class="btn" data-indgps="1">📍 Estou no lugar agora (GPS)</button>'
+ +'<label for="ind_lk" style="font-size:14px">Ou cole o link ou as coordenadas do Google Maps<input id="ind_lk" maxlength="400" placeholder="Ex.: -17.7441, -48.6253"></label>'
+ +'<button type="button" class="btn gh" data-indmap="1">Usar o centro da busca atual (aproximado)</button><span class="m" id="ind_lt">'+es(lt)+'</span></div>'
+ +'<label for="ind_ob">Conte um pouco (opcional)<textarea id="ind_ob" maxlength="240" rows="3" placeholder="Ex.: tem day use, entrada R$ 30, aceita pet, estrada de terra no fim"></textarea></label>'
+ +'<label for="ind_s">Site ou Instagram do lugar (opcional)<input id="ind_s" type="url" maxlength="120" placeholder="https://..."></label>'
+ +'<p class="m" id="ind_e" style="color:#B3261E;margin:0">'+es(MSG)+'</p><button class="btn" type="submit">Indicar o lugar</button></form>';
+ document.body.appendChild(d)}
+function abre(){if(!uid()){try{toast('Entre na sua conta (boneco no topo) para indicar um lugar.')}catch(_){}return}SHOW=1;LOC=null;MSG='';folha()}
+window.RS_INDICAR=abre;
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-indab],[data-indx],[data-indgps],[data-indmap],[data-indok],[data-indno]');if(!b)return;ev.preventDefault();ev.stopPropagation();
+ if(b.dataset.indab)return abre();
+ if(b.dataset.indx){SHOW=0;return folha()}
+ if(b.dataset.indgps){var lt=document.getElementById('ind_lt');if(lt)lt.textContent='Pegando a localização…';if(!navigator.geolocation){if(lt)lt.textContent='Este aparelho não deu a localização.';return}
+  navigator.geolocation.getCurrentPosition(function(p){LOC={lat:p.coords.latitude,lon:p.coords.longitude};var l=document.getElementById('ind_lt');if(l)l.textContent='✅ Localização marcada ('+LOC.lat.toFixed(5)+', '+LOC.lon.toFixed(5)+')'},function(){var l=document.getElementById('ind_lt');if(l)l.textContent='Não consegui a localização. Confira se o GPS está ligado e se o app tem permissão.'},{enableHighAccuracy:true,timeout:15000});return}
+ if(b.dataset.indmap){try{var c=cLL();LOC={lat:c.lat,lon:c.lon,ap:1};var l2=document.getElementById('ind_lt');if(l2)l2.textContent='✅ Ponto aproximado do mapa ('+LOC.lat.toFixed(5)+', '+LOC.lon.toFixed(5)+')'}catch(_){}return}
+ var D=db();if(!D||!adm())return;var id=b.dataset.indok||b.dataset.indno,k=b.dataset.indok?'ok':'no',o={ok:Object.assign({},OKD.ok),no:Object.assign({},OKD.no)};o[k][id]=Date.now();if(k==='ok')delete o.no[id];
+ D.collection('luguok').doc('main').set(o).then(function(){try{toast(k==='ok'?'Lugar conferido.':'Lugar tirado do ar.')}catch(_){}}).catch(function(){try{toast('Não consegui salvar agora.')}catch(_){}})},true);
+document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='ind_lk'){var c=coords(ev.target.value),l=document.getElementById('ind_lt');if(c){LOC=c;if(l)l.textContent='✅ Localização marcada ('+c.lat.toFixed(5)+', '+c.lon.toFixed(5)+')'}else if(l&&ev.target.value.trim()){l.textContent=/goo\.gl|maps\.app/.test(ev.target.value)?'Link curto não traz as coordenadas. No Google Maps, toque e segure no lugar e copie os números que aparecem (ex.: -17.7441, -48.6253).':'Ainda não achei as coordenadas nesse texto.'}}},true);
+document.addEventListener('submit',async function(ev){if(!ev.target||ev.target.id!=='indf')return;ev.preventDefault();ev.stopImmediatePropagation();
+ var D=db(),U=uid(),er=document.getElementById('ind_e'),v=function(i){var e=document.getElementById(i);return e?String(e.value).trim():''};var say=function(t){MSG=t;if(er)er.textContent=t};
+ if(!D||!U)return say('Entre na sua conta para indicar.');var n=v('ind_n');if(n.length<3)return say('Escreva o nome do lugar.');if(!LOC)return say('Marque onde fica: GPS, link do Google Maps ou centro da busca.');
+ var ob=v('ind_ob'),st=v('ind_s');if(/(\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/.test(ob))return say('No texto, não coloque telefone.');if(st&&!/^https?:\/\/\S+\.\S+/.test(st))return say('O site deve começar com https://');
+ try{var ref=D.collection('lugu').doc(U),d=await ref.get(),cur=d.exists?d.data():{},it=(cur.items||[]).slice();var hj=it.filter(function(x){return Date.now()-(x.at||0)<864e5}).length;if(hj>=10)return say('Você já indicou 10 lugares hoje. Amanhã dá para indicar mais.');
+  it.push({id:'i'+Date.now().toString(36),n:n,t:v('ind_t'),lat:+LOC.lat.toFixed(6),lon:+LOC.lon.toFixed(6),ap:LOC.ap?1:0,ob:ob,site:st,at:Date.now()});
+  var nick='';try{nick=S.nick||''}catch(_){}await ref.set({nick:nick,items:it.slice(-100)});SHOW=0;folha();try{toast('Obrigado! O lugar já aparece no mapa para todos.')}catch(_){}}catch(_){say('Não consegui enviar agora. Tente de novo.')}},true);
+function lista(){var L=[];IA.forEach(function(u){(u.items||[]).forEach(function(x){if(x&&x.id)L.push({x:x,u:u})})});L.sort(function(a,b){return (b.x.at||0)-(a.x.at||0)});return L}
+function caixaAdm(){var L=lista(),pend=L.filter(function(r){return !OKD.ok[r.x.id]&&!OKD.no[r.x.id]});
+ return '<details class="card" '+(pend.length?'open':'')+' style="gap:8px"><summary><b>📍 Lugares indicados por usuários: '+pend.length+' para conferir · '+L.length+' no total</b></summary>'
+ +(pend.length?pend.slice(0,40).map(function(r){var x=r.x;return '<div class="card" style="background:var(--bg);gap:4px;padding:10px"><b>'+es(x.n)+'</b><span class="m">'+es((TIPOS[x.t]||['?'])[0])+' · por '+es(r.u.nick||'usuário')+' · '+new Date(x.at||0).toLocaleDateString('pt-BR')+(x.ap?' · local aproximado':'')+'</span>'+(x.ob?'<span class="m">'+es(x.ob)+'</span>':'')+'<div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon+'">Ver no mapa</a><button class="btn" type="button" data-indok="'+x.id+'">✅ Conferido</button><button class="btn gh" type="button" data-indno="'+x.id+'">🗑️ Tirar do ar</button></div></div>'}).join(''):'<span class="m">Nenhuma indicação esperando conferência.</span>')+'</details>'}
+var _a=viewAdm;viewAdm=function(){var h=_a.apply(this,arguments);try{if(adm())h=caixaAdm()+h}catch(_){}return h};
+var _c=viewCad;viewCad=function(){var h=_c.apply(this,arguments);return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px"><span style="flex:1"><b>📍 Não é o dono?</b><span class="m" style="display:block;font-size:13px">Indique um lugar que você conhece. Aparece na hora para todos.</span></span><button class="btn" type="button" data-indab="1" style="flex:none">Indicar</button></div>'+h};
+var _e=viewEx;viewEx=function(){var h=_e.apply(this,arguments);try{var t=document.createElement('template');t.innerHTML=h;var R=t.content,tr=[].slice.call(R.children).filter(function(x){return x.querySelector&&x.querySelector('[data-act=trlgo]')})[0];var d=document.createElement('div');d.className='card';d.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px';d.innerHTML='<span style="flex:1;min-width:0"><b style="font-size:15px">📍 Conhece um lugar que não está aqui?</b><span class="m" style="display:block;font-size:12.5px">Indique e ele aparece para todos.</span></span><button class="btn gh" type="button" data-indab="1" style="flex:none;min-height:42px;padding:8px 14px">Indicar</button>';if(tr)R.insertBefore(d,tr.nextSibling);else return h;return t.innerHTML}catch(_){return h}};
+})();
+</script>
 <script src="../lixeira.js?v=1"></script>
 <script>window.VOZ_DICAS=["procurar parque", "cachoeira perto", "hotel fazenda"];</script>
 <script src="../voz.js?v=10"></script><script src="../wp.js?v=6"></script>
