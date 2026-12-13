@@ -942,11 +942,13 @@ function rr(){try{if((S.v==='ex'||S.v==='fav')&&quieto())render()}catch(_){}}
 function check(){try{if(S.v!=='ex'||S.br)return;var c=cLL();if(!c||!isFinite(c.lat)||!isFinite(c.lon))return;var km=Math.min(S.rad,MAXKM),key=c.lat.toFixed(2)+','+c.lon.toFixed(2)+'|'+km;
  if(key===OS.key||OS.busy)return;clearTimeout(OS.tm);OS.tm=setTimeout(function(){roda(key,c,km)},700)}catch(_){}}
 async function roda(key,c,km){OS.busy=1;GS.st='';for(var gi=P0.length-1;gi>=0;gi--)if(P0[gi]&&P0[gi].gp)P0.splice(gi,1);OS.key=key;OS.st='load';rr();
- try{var L=await busca(c,km);aplica(L,c);OS.st='ok'}catch(_){OS.st='err'}
+ var ok1=0;if(km>20){try{var L1=await busca(c,20);if(OS.key!==key){OS.busy=0;return setTimeout(check,50)}aplica(L1,c);ok1=1;OS.st='mais';rr()}catch(_){}}
+ try{var L=await busca(c,km);if(OS.key===key){aplica(L,c);OS.st='ok'}}catch(_){if(OS.key===key){if(ok1){OS.st='ok';OS.why='só até 20 km carregou'}else OS.st='err'}}
  OS.busy=0;rr();if(gURL()&&OS.key===key)buscaG();setTimeout(check,50)}
 function gBloco(){if(!gURL()||S.br)return '';if(GS.st==='load')return '<div class="card"><b>🔎 Buscando também no Google…</b></div>';if(GS.st==='ok')return '<div class="card"><span class="m">🔎 Google: '+(GS.n?GS.n+(GS.n>1?' lugares a mais na lista e no mapa':' lugar a mais na lista e no mapa'):'nenhum lugar novo')+'. Dados do Google.</span></div>';if(GS.st==='err')return '<div class="card"><span class="m">Não consegui completar com o Google ('+e(GS.why)+').</span>'+(/ligado/.test(GS.why)?'':'<button class="btn gh" type="button" data-gsrch="1" style="justify-self:start">Tentar de novo no Google</button>')+'</div>';return ''}
 function aviso(){if(S.br)return '<div class="card"><span class="m">🗺️ Os lugares reais do mapa aparecem quando você usa a sua localização ou escolhe uma cidade.</span></div>';
  if(OS.st==='load')return '<div class="card"><b>🗺️ Buscando parques e lugares de natureza reais perto daqui…</b><span class="m">Dados do mapa aberto OpenStreetMap.</span></div>';
+ if(OS.st==='mais')return '<div class="card"><b>🗺️ '+OS.n+' lugares até 20 km. Buscando os mais longe…</b><span class="m">Dados do mapa aberto OpenStreetMap.</span></div>';
  if(OS.st==='err')return '<div class="card"><b>Não consegui buscar os lugares reais agora</b><span class="m">Pode ser a internet ou o serviço do mapa ocupado'+(OS.why?' ('+e(OS.why)+')':'')+'.</span><button class="btn gh" type="button" data-osm="1" style="justify-self:start">Tentar de novo</button></div>';
  if(OS.st==='ok')return '<div class="card"><span class="m">🗺️ '+(OS.n?OS.n+(OS.n>1?' lugares reais':' lugar real'):'Nenhum lugar real')+' do mapa aberto OpenStreetMap'+(S.rad>MAXKM?' (até '+MAXKM+' km)':'')+(OS.why?' ('+e(OS.why)+')':'')+'. Os dados são de voluntários e podem estar incompletos. Fonte: © colaboradores do OpenStreetMap.</span>'+(OS.why?'<button class="btn gh" type="button" data-osm="1" style="justify-self:start">Tentar de novo</button>':'')+'</div>';
  return ''}
