@@ -1995,7 +1995,7 @@ function adminV(){
   if(!adm)return '<div class="box"><b>Área restrita</b><span class="m">Esta área é só para o administrador.</span></div>';
   const sec=(t,h)=>`<details class="adm" data-adm="${t}"${(mem.adm||{})[t]?' open':''}><summary style="font-weight:700;font-size:16px;cursor:pointer;min-height:44px;display:flex;align-items:center">${h}</summary><div style="display:grid;gap:12px;padding:6px 0 12px">`;
   const pend=subAll.reduce((a,d)=>a+d.items.filter(i=>i.st==='Em análise').length,0);
-  return `<div style="display:grid;gap:12px"><div class="box" style="border-left-color:var(--acc)"><b>Administrador <span class="m" style="font-weight:400">· versão do app: ${window.AB_VER||'?'}</span></b><span class="m">Tudo que você faz aqui vale para todos os usuários. ${DB?'':'O armazenamento compartilhado não está ativo agora: o que você cadastra fica só neste aparelho.'}</span></div>
+  return `<div style="display:grid;gap:12px"><div class="box" style="border-left-color:var(--acc)"><b>Administrador</b><span class="m">Versão do app: ${window.AB_VER||'?'}. Tudo que você faz aqui vale para todos os usuários. ${DB?'':'O armazenamento compartilhado não está ativo agora: o que você cadastra fica só neste aparelho.'}</span></div>
   ${sec('mod','Moderar envios ('+pend+' em análise)')}${modBox()}${ownAdm()}</div></details>
   ${sec('pts','Programa de pontos')}${ptsAdm()}</div></details>
   ${sec('mlj','Comerciantes: cadastros para conferir ('+mAdmList().filter(x=>x.st==='pend').length+' aguardando)')}${mljAdm()}</div></details>
@@ -3810,7 +3810,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 16h43';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 17h09';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
