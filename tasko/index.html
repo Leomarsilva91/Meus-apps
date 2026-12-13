@@ -436,23 +436,20 @@ welcome:()=>`<div class="hero"><img src="logo.svg?v=3" width="72" height="72" al
 ${S.fbNew?`<div class="card" style="border-color:var(--acc)"><b>✅ Senha certa: falta refazer o cadastro</b><p style="margin:6px 0 0">A conta <b>${esc(S.fbNew.email)}</b> existe, mas o cadastro dela foi apagado. Escolha o perfil abaixo, toque em <b>Criar conta</b> e use o <b>mesmo e-mail e a mesma senha</b>.</p></div>`:''}<div class="card" style="border-color:var(--acc)"><b>Versão inicial</b><p class="muted" style="margin:6px 0 0">Todo mundo pode entrar, se cadastrar e usar normalmente.</p><button class="link" data-act="wipe">Limpar os dados deste navegador</button></div>
 ${welNews()}<div class="card wl"><b>De pedreiro a contador: qualquer trabalhador, qualquer área</b><div class="wfaixa"><span>👷 Pedreiro</span><span>⚡ Eletricista</span><span>🚿 Encanador</span><span>🎨 Pintor</span><span>🧹 Diarista</span><span>🌳 Jardineiro</span><span>🚚 Mudanças e frete</span><span>🔧 Mecânico</span><span>💻 Técnico de informática</span><span>📚 Professor particular</span><span>🎨 Designer</span><span>📷 Fotógrafo</span><span>🧾 Contador</span><span>👵 Cuidador</span><span>🎉 Festas e eventos</span><span>🏗️ Obras e reformas</span></div><div class="wpas"><div><i>1</i><span>Conte o que precisa</span></div><div><i>2</i><span>Receba propostas</span></div><div><i>3</i><span>Combine e contrate</span></div></div></div>
 <h2>Como você quer usar?</h2>
-<div class="rgrid"><div class="rcol"><h3>Contratantes</h3>
-<button class="pick" data-role="cli" aria-pressed="${S.role==='cli'}"><b>Contratante</b><span class="rtg"><i>Individual</i><i>Particular</i></span><span class="muted">Peça orçamentos e agende serviços</span></button>
-<button class="pick" data-role="cliE" aria-pressed="${S.role==='cliE'}"><b>Empresa contratante</b><span class="muted">Minha empresa quer contratar</span></button></div>
-<div class="rcol"><h3>Prestadores</h3>
-<button class="pick" data-role="pro" aria-pressed="${S.role==='pro'}"><b>Profissional</b><span class="rtg"><i>MEI</i><i>Ind.</i><i>Particular</i></span><span class="muted">Receba pedidos e organize sua agenda</span></button>
-<button class="pick" data-role="proE" aria-pressed="${S.role==='proE'}"><b>Empresa prestadora</b><span class="muted">Minha empresa presta serviços</span></button></div></div>
-<p class="muted" style="margin:0">${S.role?'Perfil escolhido: '+ROLE[S.role]:'Escolha uma opção para criar sua conta.'}</p>
-<button class="btn" data-go="signup" ${S.role?'':'disabled'}>Criar conta</button>
+<div class="rgrid"><button class="pick" data-rb="cli" aria-pressed="${String(S.role||'').startsWith('cli')}"><b>🙋 Quero contratar</b><span class="muted">Peça orçamentos e agende serviços</span></button>
+<button class="pick" data-rb="pro" aria-pressed="${String(S.role||'').startsWith('pro')}"><b>🛠️ Quero trabalhar</b><span class="muted">Receba pedidos e organize sua agenda</span></button></div>
+<div><label for="wdoc"><b>CPF ou CNPJ</b></label><input id="wdoc" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="Digite o CPF (pessoa) ou o CNPJ (empresa)" value="${esc(S.wdoc||'')}"><p id="wdocm" class="muted" role="status" style="margin:6px 0 0">${wdocMsg()}</p></div>
+<div class="card" style="background:var(--bg);margin:0"><b>💡 Você pode ter mais de um perfil na mesma conta</b><p class="muted" style="margin:6px 0 0">Com o mesmo login, dá para ser contratante e trabalhador, como pessoa (CPF) e como empresa (CNPJ). Pode ter até mais de uma empresa. Comece por um: depois é só adicionar os outros no seu perfil.</p></div>
+<button class="btn" data-act="wgo" ${S.role&&wdocOk()?'':'disabled'}>Criar conta</button>
 <button class="link" data-go="login">Já tenho conta</button>
 ${lfoot()}</main>`,
 signup:()=>`${head('Criar conta como '+ROLE[S.role].toLowerCase(),'welcome')}<main>
 ${sxCard()}<form class="pf" id="sform" autocomplete="on" style="display:contents"><p class="muted" style="margin:0">${S.sx?'Confira seus dados. Pode alterar o que quiser: os dados novos substituem os antigos, ligados ao mesmo CPF ou CNPJ.':'Já tem conta com outro perfil? Use o mesmo e-mail e a mesma senha para adicionar este perfil.'}</p>
-${fld('name','Nome completo','type="text" autocomplete="name"')}
+${fld('name',String(S.role||'').endsWith('E')?'Seu nome completo (responsável pela empresa)':'Nome completo','type="text" autocomplete="name"')}
 ${fld('email','E-mail','type="email" name="username" autocomplete="username" inputmode="email"')}
 ${fld('phone','WhatsApp com DDD','type="tel" autocomplete="tel" inputmode="numeric" placeholder="(11) 91234-5678"')}
 ${S.role.endsWith('E')?`${fld('razao','Razão social','type="text" autocomplete="organization"')}${fld('cnpj','CNPJ','type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}`:''}
-${S.role.startsWith('pro')?cpfProFld(S.role==='proE'):S.role==='cli'?cpfCliFld():S.role==='cliE'?cpfProFld(true):''}${S.role==='pro'?kindSel('kind',''):''}
+${S.role.startsWith('pro')?cpfProFld(S.role==='proE'):S.role==='cli'?cpfCliFld():S.role==='cliE'?cpfProFld(true):''}${S.role==='pro'?kindSel('kind','')+fld('fant','Nome do seu negócio (opcional)','type="text" maxlength="60" placeholder="Ex.: Zé Reformas. Deixe em branco se não tiver"'):''}
 ${S.role.startsWith('pro')?`<div><label for="cat">Sua categoria</label><select id="cat" aria-describedby="e-cat"><option value="">Selecione</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select><div class="err" id="e-cat"></div></div>${areaFld('cat','','')}
 ${fld('city','Cidade de atuação','type="text" autocomplete="address-level2"')}`:''}
 ${S.sx?'<div class="card" style="background:var(--bg)"><b>✅ Senha já conferida</b><p class="muted" style="margin:6px 0 0">O novo perfil fica na mesma conta e usa a senha de sempre.</p></div>':`${fld('pw','Senha','type="password" name="password" autocomplete="new-password"','<div class="muted" id="pwm" aria-live="polite"></div>')}
@@ -1066,7 +1063,7 @@ function meusDados(){const u=meU()||{},R=u.roles||{},ks=RKALL(R),cpf=cpfOk(u.cpf
  const pf=ks.map(k=>{const r=R[k]||{},e=r.emp||(k===S.user.pk?S.user.emp:null)||null,a=(e&&e.addr)||{},end=[a.rua,a.bairro,a.cidade,(a.uf||'').toUpperCase()].filter(Boolean).join(', ');
   return `<details class="mm" style="border-top:1px solid var(--line);padding-top:8px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;font-weight:700">${esc(ROLE[k])}${k===S.user.pk?' <span class="tag" style="margin-left:6px">em uso</span>':''}</summary><div style="display:grid;gap:4px;padding:6px 0">
   ${e?ln('Empresa',esc(e.razao||'Não informada'))+ln('CNPJ',cnpjOk(e.cnpj||'')?esc(cnpjFmt(e.cnpj)):'Não informado')+ln('Endereço',esc(end||'Não informado'))+ln('Telefone da empresa',e.phone?esc(fmtPhone(String(e.phone))):'O da conta'):''}
-  ${r.title||r.cat?ln('Serviço',esc([r.title,r.cat].filter(Boolean).join(' · ')))+ln('Cidade de atuação',esc(r.city||'Não informada')):''}
+  ${r.fant?ln('Nome do negócio',esc(r.fant)):''}${r.title||r.cat?ln('Serviço',esc([r.title,r.cat].filter(Boolean).join(' · ')))+ln('Cidade de atuação',esc(r.city||'Não informada')):''}
   ${!e&&!(r.title||r.cat)?'<span class="muted sm">Usa os dados da conta.</span>':''}
   ${k!==S.user.pk?`<span class="muted" style="font-size:13px">Para alterar, troque para este perfil (botão do topo) e volte aqui.</span>`:e?`<button class="chip" type="button" data-mdgo="comp">✏️ Alterar dados da empresa</button>`:''}</div></details>`}).join('');
  return `<div class="card" id="mdcard"><b>🪪 Meus dados</b><p class="muted" style="margin:6px 0 8px">Tudo o que está cadastrado na sua conta e em cada perfil.</p>
@@ -3001,6 +2998,7 @@ const CPFFIX='O CPF não pode ser trocado depois do cadastro. Ele é a identidad
 const cpfDupPro=(d,email)=>{const h=cpfH(d);return users().some(u=>u&&u.email!==email&&u.cpfh===h&&u.roles&&(u.roles.pro||u.roles.proE))};
 const nascMsg=v=>{v=String(v||'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return'Informe sua data de nascimento.';const d=new Date(v+'T12:00:00');if(isNaN(d)||d.toISOString().slice(0,10)!==v||d.getFullYear()<1900||d>new Date())return'Confira a data de nascimento.';const t=new Date(),a=t.getFullYear()-d.getFullYear()-((t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))?1:0);return a<18?'O Contratante&Trabalhador é só para maiores de 18 anos.':''};
 const nascFld=(id='pnasc')=>fld(id,'Data de nascimento','type="date" min="1900-01-01" max="'+new Date().toISOString().slice(0,10)+'" autocomplete="bday"')+'<p class="muted" style="margin:-6px 0 0;font-size:13px">O app é só para maiores de 18 anos. Fica protegido: não aparece para outras pessoas.</p>';
+const wdocDig=()=>String(S.wdoc||'').replace(/\D/g,''),wdocOk=()=>{const d=wdocDig();return (d.length===11&&cpfOk(d))||(d.length===14&&cnpjOk(d))},wdocMsg=()=>{const d=wdocDig();if(!d)return 'Com CPF o cadastro é de pessoa física. Com CNPJ, de empresa (inclusive MEI).';if(d.length===11)return cpfOk(d)?'✅ CPF: cadastro de pessoa física.':'⚠️ Confira o CPF: os números não batem.';if(d.length===14)return cnpjOk(d)?'✅ CNPJ: cadastro de empresa.':'⚠️ Confira o CNPJ: os números não batem.';return d.length<11?'Continue digitando…':'Continue digitando o CNPJ…'};
 const cpfCliFld=()=>fld('pcpf','CPF','type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00"')+'<p class="muted" style="margin:-6px 0 0;font-size:13px">Seu CPF é a base da sua conta: com ele você encontra seu cadastro e recupera a senha. Fica protegido e não aparece para ninguém.</p><button type="button" class="link" data-act="findacc" style="justify-self:start">CPF já usado em outra conta? Encontrar minha conta</button>'+nascFld();
 const cpfProFld=(isE)=>fld('pcpf',isE?'CPF do responsável pela empresa':'CPF','type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00"')+'<p class="muted" style="margin:-6px 0 0;font-size:13px">Usado na análise de idoneidade de quem presta serviços na plataforma. Fica protegido: não aparece para outras pessoas.</p><button type="button" class="link" data-act="findacc" style="justify-self:start">CPF já usado em outra conta? Encontrar minha conta</button>'+nascFld();
 const telMask=t=>{const d=String(t||'').replace(/\D/g,'');return d.length>=4?'('+d.slice(0,2)+') *****-'+d.slice(-4):'seu celular'};
@@ -3264,7 +3262,7 @@ async function signup(){
   if(!$('#age18').checked)E.age18='Confirme que você tem 18 anos ou mais.';
   if(showErrors(E))return;
   $('#go').disabled=true;
-  const list=users(),old=sx?list.find(x=>x.email===sx.email):list.find(x=>loginOf(x)===email),resv=!old&&list.some(x=>x.email===email),h=sx?old.h:await hash((old?old.email:email)+':'+pw),emp=isE?{razao:v('razao'),cnpj:cnpjDig(v('cnpj'))}:null,prof=isP?{cat:v('cat'),city:v('city'),...(v('cat')===OUT?{area:v('catar').slice(0,60)}:{}),...(emp||{}),...(S.role==='pro'?{kind:v('kind')}:{})}:(emp||1);
+  const list=users(),old=sx?list.find(x=>x.email===sx.email):list.find(x=>loginOf(x)===email),resv=!old&&list.some(x=>x.email===email),h=sx?old.h:await hash((old?old.email:email)+':'+pw),emp=isE?{razao:v('razao'),cnpj:cnpjDig(v('cnpj'))}:null,prof=isP?{cat:v('cat'),city:v('city'),...(v('cat')===OUT?{area:v('catar').slice(0,60)}:{}),...(emp||{}),...(S.role==='pro'?{kind:v('kind'),...(v('fant')?{fant:v('fant').slice(0,60)}:{})}:{})}:(emp||1);
   if(resv){$('#go').disabled=false;showErrors({email:'Este e-mail já foi usado em outra conta e não pode ser usado de novo.'});return}
   let u;
   if(old){
@@ -4783,5 +4781,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(k==='priv'){const x=document.createElement('button');x.dataset.go='privacy';x.hidden=true;document.body.appendChild(x);x.click();x.remove();return}
  if(k==='cpfok'){const i=document.getElementById('mdcpf'),m=document.getElementById('mdcpfm'),say=t=>{if(m)m.textContent=t};try{if(!isAdmin())return}catch(_){return}const v=(i&&i.value)||'';if(!cpfOk(v))return say('Esse CPF não é válido. Confira os números.');const h=cpfH(v),L=users(),u=L.find(x=>x&&x.email===S.user.email);if(!u)return say('Não achei a sua conta.');const o=L.find(x=>x&&x.email!==u.email&&x.cpfh===h);if(o)return say('Esse CPF já está em outra conta ('+emMask(o.em2||o.email)+'). Apague ou corrija aquela conta antes.');if(!confirm('Trocar o CPF desta conta para '+cpfFmt(cpfDig(v))+'?'))return;u.cpf=cpfDig(v);u.cpfh=h;saveUsers(L);say('✅ CPF corrigido.');try{render()}catch(_){}return}
  if(k==='cpf'){const t=document.getElementById('fbtx');if(t){t.value='Quero corrigir o CPF da minha conta. O CPF certo é: ';const c=document.getElementById('fbbox');if(c)scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-90),behavior:'smooth'});setTimeout(()=>{try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(_){}},400)}return}},true);
+</script><script>
+/* Cadastro pelo documento: CPF = pessoa física, CNPJ = empresa */
+(function(){const upd=()=>{const b=(S.wrb||(S.role?String(S.role).replace(/E$/,''):''));const d=wdocDig();S.role=b?(d.length===14&&cnpjOk(d)?b+'E':b):null;const m=document.getElementById('wdocm');if(m)m.textContent=wdocMsg();const g=document.querySelector('[data-act="wgo"]');if(g)g.disabled=!(S.role&&wdocOk())};
+ document.addEventListener('input',e=>{if(e.target&&e.target.id==='wdoc'){const d=e.target.value.replace(/\D/g,'').slice(0,14);S.wdoc=d;upd()}},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rb],[data-act="wgo"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  if(b.dataset.rb){S.wrb=b.dataset.rb;document.querySelectorAll('[data-rb]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));upd();const i=document.getElementById('wdoc');if(i&&!i.value)i.focus();return}
+  upd();if(!S.role||!wdocOk())return;const d=wdocDig(),isE=d.length===14;const x=document.createElement('button');x.dataset.go='signup';x.hidden=true;document.body.appendChild(x);x.click();x.remove();
+  setTimeout(()=>{const f=isE?document.getElementById('cnpj'):document.getElementById('pcpf');if(f&&!f.value){f.value=isE?cnpjFmt(d):cpfFmt(d);f.dispatchEvent(new Event('input',{bubbles:true}))}},120)},true);
+})();
 </script></body>
 </html>
