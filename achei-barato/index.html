@@ -5127,7 +5127,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 const CERV=/cerveja|chopp|chope|long neck|latao|latinha|litrao|600 ?ml|skol|brahma|heineken|amstel|original|budweiser|spaten|stella|itaipava|devassa|eisenbahn/,PET=/petisco|porcao|batata frita|espetinho|caldo|torresmo|passarinho|mandioca|calabresa|frios|isca|pastel|tilapia|bolinho|carne de sol|picanha na chapa/;
 const nzb=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const esc3=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function ranking(re){const o=hp(),R=[];S.filter(s=>s.t==='bar'||s.t==='comida').forEach(s=>{let L=[];try{L=window.vitItems?vitItems(s):[]}catch(_){}L.filter(i=>i.p&&!i.velho&&i.tem!==false&&re.test(nzb(i.n))).forEach(i=>R.push({s,i,d:dist(o,s)}))});return R.sort((a,b)=>a.i.p-b.i.p).slice(0,6)}
+const RKC={};function ranking(re){const ck=String(re)+'|'+S.length;if(RKC[ck]&&Date.now()-RKC[ck].t<20000)return RKC[ck].v;const v=ranking0(re);RKC[ck]={t:Date.now(),v};return v}
+function ranking0(re){const o=hp(),R=[];S.filter(s=>(s.t==='bar'||s.t==='comida')&&(!o||!s.lat||dist(o,s)<30)).slice(0,400).forEach(s=>{let L=[];try{L=window.vitItems?vitItems(s):[]}catch(_){}L.filter(i=>i.p&&!i.velho&&i.tem!==false&&re.test(nzb(i.n))).forEach(i=>R.push({s,i,d:dist(o,s)}))});return R.sort((a,b)=>a.i.p-b.i.p).slice(0,6)}
 const linha=x=>`<button type="button" data-store="${esc3(x.s.id)}" style="all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line)"><b style="font-size:14.5px">${esc3(x.i.n)}</b><b style="color:var(--pri)">${brl(x.i.p)}</b><span class="m">${esc3(x.s.n)} · ${(x.d<10?x.d.toFixed(1).replace('.',','):Math.round(x.d))} km</span><span class="m">${x.i.src==='loja'?'✓ bar':'clientes'}</span></button>`;
 function topo(){const C=ranking(CERV),P=ranking(PET),n=S.filter(s=>s.t==='bar').length;
   return `<div class="box" data-nc="1" id="barbox" style="gap:8px;border-left:5px solid #D97706"><b style="font-size:18px">🍻 Barzinhos perto de você${n?' ('+n+')':''}</b><span class="m">Para sair com a galera: compare quanto está a cerveja e o petisco em cada bar.</span>
@@ -5314,6 +5315,15 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&
   const w=document.createElement('div');w.id='segportal';w.setAttribute('role','menu');w.className='segpop';w.innerHTML=pop.innerHTML;
   w.style.cssText='position:fixed!important;transform:none!important;left:'+Math.max(8,rc.left)+'px;top:'+Math.max(8,rc.top)+'px;width:'+Math.min(innerWidth-16,rc.width||innerWidth-16)+'px;z-index:2147481001;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;pointer-events:auto';
   pop.style.visibility='hidden';document.body.appendChild(bg);document.body.appendChild(w)}
+})();
+</script>
+<script>
+/* tocar num tipo do menu "Mais": fecha o menu na hora, mostra "Procurando…" e só depois monta a lista */
+(function(){const NM={loja:'lojas',posto:'postos',pet:'pet shops',entidade:'entidades',servico:'serviços',saude:'saúde',academia:'academias',feira:'feiras',bar:'bares'};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#segportal [data-stt],.segpop [data-stt]');if(!b)return;e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  const t=b.dataset.stt;mem.sttMore=0;['segportal','segbg'].forEach(id=>{const x=document.getElementById(id);if(x)x.remove()});document.querySelectorAll('.segpop').forEach(x=>x.remove());
+  const w=document.createElement('div');w.id='segwait';w.setAttribute('role','status');w.textContent='🔎 Procurando '+(NM[t]||'lojas')+'…';w.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2147481002;background:#111827;color:#fff;padding:14px 18px;border-radius:16px;font:600 16px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.3)';document.body.appendChild(w);
+  requestAnimationFrame(()=>setTimeout(()=>{try{mem.stT=t;if(mem.pg)delete mem.pg.stores;mem.tab='stores';mem.open='';render();scrollTo(0,0)}catch(_){}finally{const x=document.getElementById('segwait');if(x)x.remove()}},30))},true);
 })();
 </script>
 </body></html>
