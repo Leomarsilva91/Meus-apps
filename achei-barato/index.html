@@ -3826,7 +3826,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 20h06';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 20h34';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -4354,7 +4354,7 @@ const f0=window.ofFill;if(typeof f0==='function')window.ofFill=function(x,q){con
 })();
 </script>
 <style>
-.mdl.mdlfull{left:0;top:0;transform:none;width:100vw;height:100vh;height:100dvh;max-height:none!important;border-radius:0;border:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));align-content:start;z-index:90}
+.mdl.mdlfull{touch-action:none;left:0;top:0;transform:none;width:100vw;height:100vh;height:100dvh;max-height:none!important;border-radius:0;border:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));align-content:start;z-index:90}
 .mdl.mdlfull+*{}
 .gdnav{position:fixed;left:0;right:0;bottom:0;z-index:92;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
 .gdnav button{min-height:48px;min-width:112px;font-weight:800}
@@ -4381,8 +4381,19 @@ function deco(){const old=document.querySelector('.gdnav');if(old)old.remove();c
 const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{deco()}catch(_){}return r};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gdnv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();go(+b.dataset.gdnv)},true);
 let T0=null;
-document.addEventListener('touchstart',e=>{const m=e.target.closest&&e.target.closest('.mdl.mdlfull');if(!m||e.touches.length!==1||e.target.closest('input,textarea,select,video,.abfv,[data-noswipe]')){T0=null;return}T0={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
-document.addEventListener('touchend',e=>{if(!T0)return;const t=e.changedTouches[0],dx=t.clientX-T0.x,dy=t.clientY-T0.y,dt=Date.now()-T0.t;T0=null;if(dt<800&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true});
+/* rolar e arrastar feitos pelo próprio app: funcionam mesmo se o celular não rolar a tela cheia sozinho */
+let MV=null,RAF=0;const stopI=()=>{if(RAF){cancelAnimationFrame(RAF);RAF=0}};
+window.addEventListener('touchstart',e=>{const c=cur();if(!c||e.touches.length!==1){MV=null;return}const tg=e.target;if(tg.closest&&tg.closest('.gdnav,input,textarea,select,video,.abfv')){MV=null;return}stopI();
+  const t=e.touches[0],ns=tg.closest&&tg.closest('[data-noswipe]');MV={m:c.m,x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,t:Date.now(),lt:Date.now(),v:0,ax:0,ns:ns&&c.m.contains(ns)?ns:null,st:c.m.scrollTop}},{passive:true,capture:true});
+window.addEventListener('touchmove',e=>{if(!MV||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-MV.x,dy=t.clientY-MV.y;
+  if(!MV.ax){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;MV.ax=Math.abs(dy)>=Math.abs(dx)?'y':'x'}
+  if(e.cancelable)e.preventDefault();const n=Date.now();
+  if(MV.ax==='y'){const d=t.clientY-MV.ly;MV.m.scrollTop-=d;MV.v=d/Math.max(1,n-MV.lt)}else if(MV.ns){MV.ns.scrollLeft-=t.clientX-MV.lx}
+  MV.lx=t.clientX;MV.ly=t.clientY;MV.lt=n},{passive:false,capture:true});
+window.addEventListener('touchend',e=>{if(!MV)return;const o=MV;MV=null;const t=e.changedTouches[0],dx=t.clientX-o.x,dy=t.clientY-o.y,dt=Date.now()-o.t;
+  if(o.ax==='x'&&!o.ns&&dt<900&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4){go(dx<0?1:-1);return}
+  if(o.ax==='y'&&Math.abs(o.v)>0.15&&Date.now()-o.lt<80){let v=o.v*16;const m=o.m;const f=()=>{m.scrollTop-=v;v*=0.94;if(Math.abs(v)>0.5)RAF=requestAnimationFrame(f);else RAF=0};RAF=requestAnimationFrame(f)}},{passive:true,capture:true});
+window.addEventListener('touchcancel',()=>{MV=null},{passive:true,capture:true});
 document.addEventListener('keydown',e=>{if(!cur()||!SEQ)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
 try{deco()}catch(_){}
 })();
