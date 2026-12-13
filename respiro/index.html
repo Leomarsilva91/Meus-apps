@@ -1923,6 +1923,23 @@ var _a=viewAdm;viewAdm=function(){var h=_a.apply(this,arguments);if(!adm())retur
  return box+h};
 })();
 </script>
+<script>
+/* ===== Na cidade escolhida: mostra também a distância de onde a pessoa está ===== */
+(function(){
+function hv(a,b){var R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
+function eu(){try{var u=S.ultLoc;return S.cll&&S.cll.k==='cid'&&u&&isFinite(u.lat)&&isFinite(u.lon)?u:null}catch(_){return null}}
+function de(p){var u=eu();if(!u||!p)return null;try{var ll=pLL(p);if(!ll||!isFinite(ll.lat))return null;return hv(u,ll)}catch(_){return null}}
+function cidN(){try{return String(S.cll.n).split(/ [–-] /)[0]}catch(_){return 'cidade'}}
+function poe(h,det){if(!eu())return h;try{var t=document.createElement('template');t.innerHTML=h;
+ t.content.querySelectorAll('.tile[data-open]').forEach(function(b){var p=byId(b.dataset.open),d=de(p);if(d==null)return;var km=b.querySelector('.row.sp > .b');if(km&&!/de /.test(km.textContent))km.textContent=km.textContent+' de '+cidN();var s=document.createElement('span');s.className='m';s.style.cssText='font-size:12.5px';s.textContent='🚗 '+kmTxt(d)+' km de você';var nm=b.querySelector(':scope > .b');if(nm)nm.after(s);else b.appendChild(s)});
+ if(det){var p=byId(S.id),d=de(p);if(d!=null){t.content.querySelectorAll('.kv').forEach(function(kv){var a=kv.firstElementChild;if(a&&/Distância em linha reta/.test(a.textContent)&&!kv.dataset.km2){kv.dataset.km2=1;a.textContent='Distância de '+cidN()+' (linha reta)';var k2=document.createElement('div');k2.className='kv';k2.innerHTML='<span>Distância de você (linha reta)</span><span>'+kmTxt(d)+' km</span>';kv.after(k2)}});
+  var pb=t.content.querySelector('.card.pop .b');if(pb&&/km$/.test(pb.textContent))pb.textContent=pb.textContent+' de '+cidN()+' · 🚗 '+kmTxt(d)+' km de você'}}
+ return t.innerHTML}catch(_){return h}}
+var _e=viewEx;viewEx=function(){return poe(_e.apply(this,arguments),0)};
+var _d=viewDet;viewDet=function(){return poe(_d.apply(this,arguments),1)};
+try{var _f=viewFav;viewFav=function(){return poe(_f.apply(this,arguments),0)}}catch(_){}
+})();
+</script>
 <script src="../lixeira.js?v=1"></script>
 <script>window.VOZ_DICAS=["procurar parque", "cachoeira perto", "hotel fazenda"];</script>
 <script src="../voz.js?v=10"></script><script src="../wp.js?v=6"></script>
