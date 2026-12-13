@@ -3826,7 +3826,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 20h34';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 20h56';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -4368,7 +4368,7 @@ const f0=window.ofFill;if(typeof f0==='function')window.ofFill=function(x,q){con
 (function(){
 let SEQ=null,DIR='';
 function cur(){if(mem.gdk){const m=document.querySelector('#mdl .mdl[aria-labelledby="gdt"]');if(m)return{t:'gdk',k:mem.gdk,m}}
-  if(mem.pdk){const m=[...document.querySelectorAll('#mdl .mdl')].find(x=>x.getAttribute('aria-labelledby')!=='gdt');return m?{t:'pdk',k:mem.pdk,m}:null}return null}
+  if(mem.pdk){const m=document.querySelector('#mdl .mdl[aria-labelledby="pdt"]');return m?{t:'pdk',k:mem.pdk,m}:null}return null}
 function keys(t){const L=[];document.querySelectorAll('#v [data-'+t+']').forEach(b=>{if(b.closest('.mdl'))return;const k=b.dataset[t];if(k&&L.indexOf(k)<0)L.push(k)});return L}
 function go(d){const c=cur();if(!c||!SEQ)return;const i=SEQ.indexOf(c.k),j=i+d;if(i<0||j<0||j>=SEQ.length){toast(d>0?'Essa é a última desta página.':'Essa é a primeira.');return}
   DIR=d>0?'inL':'inR';mem[c.t]=SEQ[j];const y=scrollY;render();try{scrollTo(0,y)}catch(_){}}
@@ -4383,7 +4383,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let T0=null;
 /* rolar e arrastar feitos pelo próprio app: funcionam mesmo se o celular não rolar a tela cheia sozinho */
 let MV=null,RAF=0;const stopI=()=>{if(RAF){cancelAnimationFrame(RAF);RAF=0}};
-window.addEventListener('touchstart',e=>{const c=cur();if(!c||e.touches.length!==1){MV=null;return}const tg=e.target;if(tg.closest&&tg.closest('.gdnav,input,textarea,select,video,.abfv')){MV=null;return}stopI();
+window.addEventListener('touchstart',e=>{const c=cur();if(!c||e.touches.length!==1){MV=null;return}const tg=e.target;if(!tg.closest||!c.m.contains(tg)||tg.closest('video,.abfv,select')){MV=null;return}stopI();
   const t=e.touches[0],ns=tg.closest&&tg.closest('[data-noswipe]');MV={m:c.m,x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,t:Date.now(),lt:Date.now(),v:0,ax:0,ns:ns&&c.m.contains(ns)?ns:null,st:c.m.scrollTop}},{passive:true,capture:true});
 window.addEventListener('touchmove',e=>{if(!MV||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-MV.x,dy=t.clientY-MV.y;
   if(!MV.ax){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;MV.ax=Math.abs(dy)>=Math.abs(dx)?'y':'x'}
