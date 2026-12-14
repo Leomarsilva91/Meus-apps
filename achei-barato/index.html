@@ -3832,7 +3832,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 21h55';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='14/12 08h14';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -5606,8 +5606,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 <script>
 /* se a nuvem recusar a gravação por limite (cota) ou permissão, avisa claramente, em qualquer tela */
 (function(){let ult=0;const aviso=c=>{const n=Date.now();if(n-ult<15000)return;ult=n;const m=c==='pendente'?'A nuvem ainda não confirmou a gravação. Pode ser o limite diário gratuito de gravações, que volta por volta das 5h da manhã. O que você salvou agora pode sumir se fechar o app.':/resource-exhausted|quota/i.test(c)?'A nuvem recusou a gravação: o limite diário gratuito de gravações acabou. Ele volta por volta das 5h da manhã.':/permission/i.test(c)?'A nuvem recusou a gravação por falta de permissão ('+c+').':'A nuvem não gravou agora ('+c+').';try{toast(m)}catch(_){alert(m)}};
+ /* trava de segurança: gravações automáticas (sem toque da pessoa nos últimos 4 s) têm limite, para nenhum defeito gastar a cota do dia */
+ let TAP=0;addEventListener('pointerdown',()=>{TAP=Date.now()},true);addEventListener('keydown',()=>{TAP=Date.now()},true);
+ const DOC={},GL=[];let avisou=0;
+ function limita(ref,k){try{if(Date.now()-TAP<4000)return null;const n=Date.now(),pth=(ref&&ref.path)||(ref&&ref._delegate&&ref._delegate.path)||k;
+  while(GL.length&&n-GL[0]>3600000)GL.shift();const a=DOC[pth]=(DOC[pth]||[]).filter(t=>n-t<600000);
+  if(a.length>=3||GL.length>=300){if(!avisou){avisou=1;console.warn('Gravação automática bloqueada (limite de segurança):',pth);try{if(typeof adm!=='undefined'&&adm)toast('Trava de segurança: o app segurou gravações automáticas repetidas na nuvem para não gastar a cota do dia.')}catch(_){}}return Promise.resolve()}
+  a.push(n);GL.push(n);return null}catch(_){return null}}
  function liga(){try{const fs=window.firebase&&firebase.firestore;if(!fs||!fs.DocumentReference)return setTimeout(liga,1500);const P=[[fs.DocumentReference.prototype,['set','update','delete']],[fs.CollectionReference.prototype,['add']],[fs.WriteBatch&&fs.WriteBatch.prototype,['commit']]];
-  P.forEach(([pr,ms])=>{if(!pr)return;ms.forEach(k=>{const o=pr[k];if(typeof o!=='function'||o.__av)return;const w=function(){const r=o.apply(this,arguments);try{let fim=0;const tm=setTimeout(()=>{if(!fim&&navigator.onLine!==false)aviso('pendente')},20000);r&&r.then&&r.then(()=>{fim=1;clearTimeout(tm)},()=>{fim=1;clearTimeout(tm)})}catch(_){}try{r&&r.catch&&r.catch(ex=>{const c=String(ex&&ex.code||ex&&ex.message||'erro');if(!/cancel|abort/i.test(c))aviso(c)})}catch(_){}return r};w.__av=1;pr[k]=w})})}catch(_){}}
+  P.forEach(([pr,ms])=>{if(!pr)return;ms.forEach(k=>{const o=pr[k];if(typeof o!=='function'||o.__av)return;const w=function(){const ln=limita(this,k);if(ln)return ln;const r=o.apply(this,arguments);try{let fim=0;const tm=setTimeout(()=>{if(!fim&&navigator.onLine!==false)aviso('pendente')},20000);r&&r.then&&r.then(()=>{fim=1;clearTimeout(tm)},()=>{fim=1;clearTimeout(tm)})}catch(_){}try{r&&r.catch&&r.catch(ex=>{const c=String(ex&&ex.code||ex&&ex.message||'erro');if(!/cancel|abort/i.test(c))aviso(c)})}catch(_){}return r};w.__av=1;pr[k]=w})})}catch(_){}}
  liga()})();
 </script>
 </body></html>
