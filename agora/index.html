@@ -196,13 +196,13 @@ async function nuvem(){
 /* ---- avisos: alguém respondeu ao seu tópico ou à sua resposta ---- */
 function ntTodas(){const me=uid(),mine=new Set(M.agpo.map(x=>x.id)),tops=new Set(M.agpo.filter(x=>!x.re).map(x=>x.id));
  return ALL.agpo.filter(x=>x&&x.re&&(x.ow||'')!==me&&!mine.has(x.id)&&!removido(x)&&(x.pa?mine.has(x.pa):x.rp?mine.has(x.rp):tops.has(x.re))).sort((a,b)=>b.at-a.at)}
-function ntNovas(){const v=lsg('ag_ntv',0);return ntTodas().filter(x=>(x.at||0)>v)}
-function vAvisos(){const L=ntTodas().slice(0,60),v=lsg('ag_ntv',0);setTimeout(()=>{lss('ag_ntv',Date.now());ntBadge()},1500);
+function ntNovas(){const v=lsg('ag_ntv',0);return ntTodas().filter(x=>(x.at||0)>v&&!lsg('ag_ntr',[]).includes(x.id))}
+function vAvisos(){const L=ntTodas().slice(0,60),v=lsg('ag_ntv',0);
  const perm=('Notification' in window)?Notification.permission:'x';
  return `<main><div class="abas" role="group" aria-label="Escolha a lista"><button class="chip" data-mt="pub" aria-pressed="false">📝 Publicados ${M.agpo.length}</button><button class="chip" data-mt="sv" aria-pressed="false">🔖 Salvos ${SV.length}</button><button class="chip" data-mt="nt" aria-pressed="true">🔔 Respostas para você</button></div>
  ${perm==='default'?'<div class="card"><b>🔔 Avisar no celular</b><span class="muted small">Com o Ágora aberto ou instalado na tela inicial, o celular avisa quando alguém responder você.</span><div class="row"><button class="btn" data-ntperm="1">Quero receber os avisos</button></div></div>':''}
- ${L.length?L.map(x=>{const t=ALL.agpo.find(y=>y.id===x.re),alvo=x.pa?ALL.agpo.find(y=>y.id===x.pa):x.rp?ALL.agpo.find(y=>y.id===x.rp):null,nv=(x.at||0)>v;
-  return `<div class="card"${nv?' style="border-left:5px solid var(--pri)"':''}><span class="muted small">${nv?'<b style="color:var(--pri)">Nova · </b>':''}<b>${esc(x.ap||'Anônimo')}</b> ${alvo?'respondeu à sua resposta':'deu opinião no seu tópico'} · ${ago(x.at)}</span>${alvo?`<span class="muted small">Sua resposta: “${esc(String(alvo.x||'').slice(0,70))}…”</span>`:''}<b>${esc(t?t.t:'Tópico')}</b><div class="txt">${esc(String(x.x||'').slice(0,200))}</div><div class="row"><button class="chip" data-top="${esc(x.re)}">Abrir e responder</button></div></div>`}).join(''):'<div class="card"><span class="muted">Ainda ninguém respondeu você. Quando alguém responder a um tópico ou a uma resposta sua, aparece aqui.</span></div>'}</main>`}
+ ${L.length?L.map(x=>{const t=ALL.agpo.find(y=>y.id===x.re),alvo=x.pa?ALL.agpo.find(y=>y.id===x.pa):x.rp?ALL.agpo.find(y=>y.id===x.rp):null,nv=(x.at||0)>v&&!lsg('ag_ntr',[]).includes(x.id);
+  return `<div class="card"${nv?' style="border-left:5px solid var(--pri)"':''}><span class="muted small">${nv?'<b style="color:var(--pri)">Nova · </b>':''}<b>${esc(x.ap||'Anônimo')}</b> ${alvo?'respondeu à sua resposta':'deu opinião no seu tópico'} · ${ago(x.at)}</span>${alvo?`<span class="muted small">Sua resposta: “${esc(String(alvo.x||'').slice(0,70))}…”</span>`:''}<b>${esc(t?t.t:'Tópico')}</b><div class="txt">${esc(String(x.x||'').slice(0,200))}</div><div class="row"><button class="chip" data-top="${esc(x.re)}" data-ntid="${esc(x.id)}">Abrir e responder</button></div></div>`}).join(''):'<div class="card"><span class="muted">Ainda ninguém respondeu você. Quando alguém responder a um tópico ou a uma resposta sua, aparece aqui.</span></div>'}</main>`}
 function ntBadge(){try{const b=document.querySelector('[data-n="minhas"]');if(!b)return;const n=ntNovas().length;let e=b.querySelector('.ntb');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('span');e.className='ntb';e.style.cssText='position:absolute;top:2px;right:18%;min-width:20px;height:20px;border-radius:10px;background:#d33;color:#fff;font:700 12px/20px sans-serif;text-align:center;padding:0 5px';b.style.position='relative';b.appendChild(e)}e.textContent=n>9?'9+':n}catch(_){}}
 let NTK=null;
 async function ntCheck(){try{if(document.hidden||!DB)return;await carregar();const L=ntNovas(),k=L.map(x=>x.id).join(',');if(NTK!==null&&k!==NTK&&L.length){const x=L[0],txt=(x.ap||'Alguém')+(x.pa||x.rp?' respondeu você':' deu opinião no seu tópico')+': '+String(x.x||'').slice(0,80);toast('💬 '+txt);
@@ -751,6 +751,43 @@ new MutationObserver(function(){
   ag=requestAnimationFrame(function(){ag=0;try{enxuga()}catch(_){}});
 }).observe(document.body,{childList:true,subtree:true});
 try{enxuga()}catch(_){}
+})();
+</script>
+<script>
+(function(){
+var st=document.createElement('style');
+st.textContent='.card:has([data-ntid])[style*="border-left"]{background:color-mix(in srgb,var(--pri) 16%,var(--card))!important;box-shadow:0 2px 10px rgba(0,0,0,.18)}.card:has([data-ntid]):not([style*="border-left"]){opacity:.65}.ag-flash{background:#fff3b0!important;outline:3px solid #f5c400;outline-offset:2px;border-radius:8px}';
+document.head.appendChild(st);
+function lerIds(){try{var a=JSON.parse(localStorage.getItem('ag_ntr')||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}}
+function marcar(id){try{var a=lerIds();if(a.indexOf(id)<0)a.push(id);if(a.length>300)a=a.slice(-300);localStorage.setItem('ag_ntr',JSON.stringify(a))}catch(_){}}
+function irAte(id){
+  var n=0,t=setInterval(function(){
+    n++;
+    var el=document.querySelector('[data-rto="'+CSS.escape(id)+'"]');
+    var box=el&&el.closest('.resp,.filha');
+    if(box){
+      clearInterval(t);
+      var d=box.parentElement;
+      while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement}
+      var alvo=box.querySelector('.txt')||box;
+      setTimeout(function(){
+        try{alvo.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){alvo.scrollIntoView()}
+        alvo.classList.add('ag-flash');
+        setTimeout(function(){alvo.classList.remove('ag-flash')},2500);
+      },120);
+    }else if(n>30)clearInterval(t);
+  },150);
+}
+window.addEventListener('click',function(e){
+  try{
+    var bt=e.target.closest&&e.target.closest('[data-ntid]');
+    if(bt){var id=bt.getAttribute('data-ntid');marcar(id);irAte(id);return}
+    var m=e.target.closest&&e.target.closest('nav [data-n="minhas"]');
+    if(m&&m.querySelector('.ntb')){
+      setTimeout(function(){var c=document.querySelector('[data-mt="nt"]');if(c)c.click()},120);
+    }
+  }catch(_){}
+},true);
 })();
 </script>
 </body></html>
