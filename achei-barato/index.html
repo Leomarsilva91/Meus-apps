@@ -3826,7 +3826,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 21h21';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 21h28';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -4378,7 +4378,12 @@ function deco(){const old=document.querySelector('.gdnav');if(old)old.remove();c
   if(!SEQ||SEQ.length<2)return;const i=SEQ.indexOf(c.k),n=document.createElement('div');n.className='gdnav';
   n.innerHTML=`<button class="chip" type="button" data-gdnv="-1"${i<=0?' disabled style="opacity:.4"':''}>‹ Anterior</button><span>${i+1} de ${SEQ.length}<br>arraste para o lado</span><button class="chip" type="button" data-gdnv="1"${i>=SEQ.length-1?' disabled style="opacity:.4"':''} style="background:var(--pri);color:#fff;border-color:var(--pri)">Próxima ›</button>`;
   document.body.appendChild(n)}
-const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{deco()}catch(_){}return r};
+/* enquanto o dedo está na promoção, a tela não é redesenhada (senão o celular perde o arrastar); depois volta no mesmo ponto da rolagem */
+let TOUCH=0,PEND=0,TTO=0;
+const r0=window.render;window.render=function(){try{(window.__RN=window.__RN||[]).push(Date.now());if(window.__RN.length>60)window.__RN.shift()}catch(_){}if(TOUCH){PEND=1;return}const c0=cur(),k0=c0&&c0.k,st=c0?c0.m.scrollTop:0;const r=r0.apply(this,arguments);try{deco()}catch(_){}try{const c=cur();if(c&&k0===c.k&&st)c.m.scrollTop=st}catch(_){}return r};
+const solta=()=>{clearTimeout(TTO);if(!TOUCH)return;TOUCH=0;if(PEND){PEND=0;try{window.render()}catch(_){}}};
+window.addEventListener('touchstart',e=>{const c=cur();if(!c||!e.target||!c.m.contains(e.target))return;TOUCH=1;clearTimeout(TTO);TTO=setTimeout(solta,5000)},{passive:true,capture:true});
+window.addEventListener('touchend',()=>setTimeout(solta,0),{passive:true,capture:true});window.addEventListener('touchcancel',()=>setTimeout(solta,0),{passive:true,capture:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gdnv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();go(+b.dataset.gdnv)},true);
 let T0=null;
 /* rolar e arrastar feitos pelo próprio app: funcionam mesmo se o celular não rolar a tela cheia sozinho */
@@ -4396,7 +4401,7 @@ window.addEventListener('touchend',e=>{if(!MV)return;const o=MV;MV=null;const t=
 window.addEventListener('touchcancel',()=>{MV=null;DBG.c++;dbg()},{passive:true,capture:true});
 /* diagnóstico temporário (só administrador): mostra o que o celular está mandando quando a pessoa arrasta */
 const DBG={s:0,m:0,e:0,c:0,tg:'',ax:''};function dbg(){try{if(!adm)return;const c=cur();if(!c)return;let d=document.getElementById('gdbg');if(!d){d=document.createElement('div');d.id='gdbg';d.style.cssText='position:fixed;left:6px;top:calc(6px + env(safe-area-inset-top));z-index:95;background:#111;color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;max-width:70vw';document.body.appendChild(d)}
-  const m=c.m,cs=getComputedStyle(m);d.textContent='alt '+m.scrollHeight+'/'+m.clientHeight+' top '+Math.round(m.scrollTop)+' ov '+cs.overflowY+' h '+cs.height+' ta '+cs.touchAction+' | ini '+DBG.s+' mov '+DBG.m+' fim '+DBG.e+' canc '+DBG.c+' eixo '+DBG.ax+' alvo '+DBG.tg}catch(_){}}
+  const m=c.m,cs=getComputedStyle(m);d.textContent='alt '+m.scrollHeight+'/'+m.clientHeight+' top '+Math.round(m.scrollTop)+' ov '+cs.overflowY+' h '+cs.height+' ta '+cs.touchAction+' | ini '+DBG.s+' mov '+DBG.m+' fim '+DBG.e+' canc '+DBG.c+' eixo '+DBG.ax+' alvo '+DBG.tg+' | redesenhos em 10s: '+(window.__RN||[]).filter(t=>Date.now()-t<10000).length}catch(_){}}
 window.addEventListener('touchstart',e=>{if(!cur())return;DBG.s++;const t=e.target;DBG.tg=(t.tagName||'')+'.'+String(t.className||'').slice(0,20)+(cur().m.contains(t)?' (dentro)':' (FORA)');dbg()},{passive:true,capture:true});
 window.addEventListener('touchmove',()=>{if(!cur())return;DBG.m++;DBG.ax=MV?MV.ax:'sem';if(DBG.m%5===0)dbg()},{passive:true,capture:true});
 window.addEventListener('touchend',()=>{if(!cur())return;DBG.e++;setTimeout(dbg,50)},{passive:true,capture:true});
