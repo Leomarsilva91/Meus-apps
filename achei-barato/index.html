@@ -2595,7 +2595,7 @@ document.addEventListener('submit',e=>{
     const OT=!!(e.submitter&&e.submitter.dataset&&e.submitter.dataset.outra);
     if(!ED&&(NV||/\(versão:/.test(obj.n))&&allOwn().some(x=>x.m===obj.m&&x.n===obj.n))return er('Essa versão já está cadastrada nesta loja. Mude a voltagem, a cor ou outro campo da versão.');
     if(NV)mem.ofEd=null;
-    const F0=$('#off'),BK={u:url,n:g('of_n'),p:g('of_p')};if(F0&&!ED){F0.reset();['of_s','of_e'].forEach(i=>{const x=$('#'+i);if(x)x.textContent=''})}ofVidUp(obj,ED).then(()=>putOff(obj)).then(()=>{if(!OT)window.OFIMGS=[];const F1=$('#off');if(F1)F1.reset();mem.ofEd=null;OFIMG=OT?(obj.img||''):'';OFIMGU=OT?(obj.imu||''):'';boom(null,null,1);toast((ED?'Oferta atualizada.':'Oferta salva.')+(o0>0&&!o?' O preço “de” foi ignorado por não ser maior que o de hoje.':'')+(OT?' Agora cadastre a próxima versão.':''));render();if(OT&&window.ofNova)window.ofNova(obj,1);else toList()}).catch(()=>{const sv=(i,v)=>{const x=$('#'+i);if(x&&!x.value)x.value=v};sv('of_u',BK.u);sv('of_n',BK.n);sv('of_p',BK.p);er('Não foi possível salvar agora.')});return}
+    const F0=$('#off'),BK={u:url,n:g('of_n'),p:g('of_p')};if(F0&&!ED){F0.reset();['of_s','of_e'].forEach(i=>{const x=$('#'+i);if(x)x.textContent=''})}ofVidUp(obj,ED).then(()=>putOff(obj)).then(()=>{if(!OT)window.OFIMGS=[];const F1=$('#off');if(F1)F1.reset();mem.ofEd=null;OFIMG=OT?(obj.img||''):'';OFIMGU=OT?(obj.imu||''):'';boom(null,null,1);toast((ED?'Oferta atualizada.':'Oferta salva.')+(o0>0&&!o?' O preço “de” foi ignorado por não ser maior que o de hoje.':'')+(OT?' Agora cadastre a próxima versão.':''));render();if(OT&&window.ofNova)window.ofNova(obj,1);else toList()}).catch(ex=>{const sv=(i,v)=>{const x=$('#'+i);if(x&&!x.value)x.value=v};sv('of_u',BK.u);sv('of_n',BK.n);sv('of_p',BK.p);const c=String(ex&&ex.code||ex&&ex.message||'');er('Não foi possível salvar agora'+(c?' ('+c+')':'')+'.'+(/resource-exhausted|quota/i.test(c)?' O limite diário gratuito de gravações da nuvem acabou; ele volta por volta das 5h da manhã.':''))});return}
   if(e.target.id==='ptf'){e.preventDefault();if(!adm||!DB)return;const v=$('#pt_d').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return void($('#pt_e').textContent='Escolha uma data válida.');
     return DB.doc('config/pts').set({v}).then(()=>toast('Data de início salva: '+new Date(v+'T12:00:00').toLocaleDateString('pt-BR')+'.')).catch(()=>{$('#pt_e').textContent='Não foi possível salvar agora.'})}
   if(e.target.id==='tipf'){e.preventDefault();const f=e.target,er=t=>{$('#tp_e').textContent=t},x=$('#tp_x').value.trim().replace(/\s+/g,' ');
@@ -3832,7 +3832,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 21h42';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 21h50';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -5602,5 +5602,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(a==='ant'){T.i=Math.max(0,(T.i||0)-1);sv();render();return}
   if(a==='prox'){T.i=(T.i||0)+1;sv();if(T.i<st.length){const u=gUrl(st.slice(T.i).map(y=>y.s));if(u)window.open(u,'_blank','noopener')}render();scrollTo(0,0)}},true);
 })();
+</script>
+<script>
+/* se a nuvem recusar a gravação por limite (cota) ou permissão, avisa claramente, em qualquer tela */
+(function(){let ult=0;const aviso=c=>{const n=Date.now();if(n-ult<15000)return;ult=n;const m=/resource-exhausted|quota/i.test(c)?'A nuvem recusou a gravação: o limite diário gratuito de gravações acabou. Ele volta por volta das 5h da manhã.':/permission/i.test(c)?'A nuvem recusou a gravação por falta de permissão ('+c+').':'A nuvem não gravou agora ('+c+').';try{toast(m)}catch(_){alert(m)}};
+ function liga(){try{const fs=window.firebase&&firebase.firestore;if(!fs||!fs.DocumentReference)return setTimeout(liga,1500);const P=[[fs.DocumentReference.prototype,['set','update','delete']],[fs.CollectionReference.prototype,['add']],[fs.WriteBatch&&fs.WriteBatch.prototype,['commit']]];
+  P.forEach(([pr,ms])=>{if(!pr)return;ms.forEach(k=>{const o=pr[k];if(typeof o!=='function'||o.__av)return;const w=function(){const r=o.apply(this,arguments);try{r&&r.catch&&r.catch(ex=>{const c=String(ex&&ex.code||ex&&ex.message||'erro');if(!/cancel|abort/i.test(c))aviso(c)})}catch(_){}return r};w.__av=1;pr[k]=w})})}catch(_){}}
+ liga()})();
 </script>
 </body></html>
