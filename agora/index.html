@@ -731,4 +731,26 @@ window.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+(function(){
+var st=document.createElement('style');
+st.textContent='.filhas,.filha{margin-left:0!important;padding-left:0!important;border-left:0!important}details.fold{margin-left:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;background:none!important;box-shadow:none!important}.filha{border-top:1px solid #dcdcea!important;margin-top:10px!important;padding-top:10px!important}.rpa{font-weight:700}';
+document.head.appendChild(st);
+function enxuga(){
+  document.querySelectorAll('.rpa:not([data-t])').forEach(function(s){
+    s.setAttribute('data-t','1');
+    var b=s.querySelector('b');
+    if(!b)return;
+    while(b.nextSibling)b.parentNode.removeChild(b.nextSibling);
+    s.appendChild(document.createTextNode(' · ver'));
+  });
+}
+var ag=0;
+new MutationObserver(function(){
+  if(ag)return;
+  ag=requestAnimationFrame(function(){ag=0;try{enxuga()}catch(_){}});
+}).observe(document.body,{childList:true,subtree:true});
+try{enxuga()}catch(_){}
+})();
+</script>
 </body></html>
