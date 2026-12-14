@@ -644,4 +644,32 @@ EST.init({app:'ag',nome:'Ágora',cor:'#1F2A44',url:'prumo91.com.br/agora',titulo
 
 <script>window.VOZ_DICAS=["procurar economia", "abrir tópicos"];</script>
 <script src="../voz.js?v=10"></script><script src="../wp.js?v=7"></script>
+<script>
+(function(){
+var st=document.createElement('style');
+st.textContent='.rpa,.bnr{cursor:pointer}.rpa{text-decoration:underline dotted}.ag-dest{background:#fff3b0!important;outline:3px solid #f5c400;outline-offset:2px;border-radius:10px;transition:background .4s}';
+document.head.appendChild(st);
+function ir(box){
+  if(!box)return;
+  try{box.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){box.scrollIntoView()}
+  box.classList.add('ag-dest');
+  setTimeout(function(){box.classList.remove('ag-dest')},2200);
+}
+document.addEventListener('click',function(e){
+  try{
+    var t=e.target.closest&&e.target.closest('.rpa,.bnr');
+    if(!t||e.target.closest('button,a'))return;
+    var box=null;
+    if(t.classList.contains('bnr')){
+      var id=(typeof S!=='undefined')&&S.rpTo;
+      if(id){var b=document.querySelector('[data-rto="'+CSS.escape(id)+'"]');box=b&&b.closest('.resp,.filha')}
+    }else{
+      var f=t.closest('.filha');
+      box=f&&f.parentElement?f.parentElement.closest('.resp,.filha'):null;
+    }
+    ir(box);
+  }catch(_){}
+},true);
+})();
+</script>
 </body></html>
