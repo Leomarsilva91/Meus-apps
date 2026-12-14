@@ -3,7 +3,7 @@
 <head><script src="../config.js?v=5"></script><script>window.IA_LOGIN_PROPRIO=1</script><script src="../claude-shim.js?v=38"></script><script src="../instalar.js?v=3" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Contratante&amp;Trabalhador (Contratante e Trabalhador): contratar e oferecer serviços</title><meta name="description" content="Contratante e Trabalhador conecta quem precisa de um serviço (obra, reparos, limpeza, aulas e mais) com prestadores perto de você. Contratar pedreiro, eletricista, diarista ou oferecer seu serviço: peça orçamentos, compare e contrate."><link rel="canonical" href="https://prumo91.com.br/tasko/"><meta property="og:type" content="website"><meta property="og:title" content="Contratante&amp;Trabalhador: encontre quem faz o serviço que você precisa"><meta property="og:description" content="Contratante&amp;Trabalhador conecta quem precisa de um serviço (obra, reparos, limpeza, aulas e mais) com prestadores perto de você. Peça orçamentos, compare e contrate."><meta property="og:url" content="https://prumo91.com.br/tasko/"><meta property="og:image" content="https://prumo91.com.br/tasko/icon3-512.png"><meta property="og:locale" content="pt_BR"><meta name="theme-color" content="#FFF7EC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0C1426" media="(prefers-color-scheme: dark)">
+<title>Contratante&amp;Trabalhador (Contratante e Trabalhador): contratar e oferecer serviços</title><meta name="description" content="Contratante e Trabalhador conecta quem precisa de um serviço (obra, reparos, limpeza, aulas e mais) com prestadores perto de você. Contratar pedreiro, eletricista, diarista ou oferecer seu serviço: peça orçamentos, compare e contrate."><link rel="canonical" href="https://prumo91.com.br/tasko/"><meta property="og:type" content="website"><meta property="og:title" content="Contratante&amp;Trabalhador: encontre quem faz o serviço que você precisa"><meta property="og:description" content="Contratante&amp;Trabalhador conecta quem precisa de um serviço (obra, reparos, limpeza, aulas e mais) com prestadores perto de você. Peça orçamentos, compare e contrate."><meta property="og:url" content="https://prumo91.com.br/tasko/"><meta property="og:image" content="https://prumo91.com.br/tasko/icon3-512.png"><meta property="og:locale" content="pt_BR"><meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0C1426" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#FFF7EC;--card:#fff;--ink:#14213D;--muted:#4A5470;--pri:#14213D;--link:#B8431A;--head:#14213D;--line:#EADCC8;--field:#8A7F6E;--acc:#FF6B35;--accbg:#FFE6D8;--bad:#B3261E;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -179,6 +179,72 @@ header.top .hb:not([data-p=perfil])::after{background:color-mix(in srgb,var(--pr
 <script src="../xads.js?v=6"></script>
 <script src="../mover.js?v=5"></script>
 <style>.fblink{padding:8px 12px!important;min-height:0!important;gap:8px!important}.fblink b{font-size:14px!important;line-height:1.25}.fblink .fbsm{font-size:12px!important}.fblink .fbi{font-size:18px!important}</style>
+<style>
+/* Identidade visual padrão */
+:root {
+  --bg: #faf7f2;
+  --card: #fffdf9;
+  --ink: #14263a;
+  --muted: #505b66;
+  --pri: #14263a;
+  --head: #14263a;
+  --link: #954a30;
+  --line: #e6dbd1;
+  --field: #8a796e;
+  --acc: #a75532;
+  --accbg: #f7e8dd;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --acc: #f0a782; }
+}
+:root[data-theme="dark"] { --acc: #f0a782; }
+
+.welcome-hero {
+  background: var(--bg);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  padding: 28px 20px 22px;
+}
+.welcome-hero img { margin-inline: auto; }
+.welcome-hero .muted { color: var(--muted); }
+.welcome-roles { grid-template-columns: minmax(0, 1fr); }
+.welcome-roles .pick {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--card);
+  border-color: var(--line);
+}
+.welcome-roles .pick[aria-pressed="true"] {
+  background: var(--card);
+  border-color: var(--link);
+  box-shadow: 0 0 0 1px var(--link);
+}
+.welcome-roles .pick b,
+.welcome-roles .pick[aria-pressed="true"] b { color: var(--ink); }
+.welcome-roles .pick[aria-pressed="true"] .muted { color: var(--muted); }
+.welcome-roles .pick-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--accbg);
+  color: var(--link);
+}
+.welcome-roles .pick-copy { margin: 0; }
+.welcome-roles .pick:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+@media (min-width: 900px) {
+  .welcome-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -431,13 +497,13 @@ const head=(t,back)=>`<header class="top">${back?`<button class="back" data-act=
 const V={
 perto:()=>vPerto(),
 perdi:()=>perdiView(),
-welcome:()=>`<div class="hero"><img src="logo.svg?v=3" width="72" height="72" alt="Logo do Contratante&Trabalhador" style="display:block;margin-bottom:16px;border-radius:18px"><h1 style="font-size:30px;line-height:1.1;word-break:break-word">Contratante&amp;Trabalhador</h1><p style="margin:0">Contrate qualquer trabalhador, de qualquer área, ou ofereça o seu trabalho.</p><p class="muted" style="margin:10px 0 0;font-size:13px">📱 Use agora pelo navegador, sem baixar. Em breve nas lojas de aplicativos.</p></div>
+welcome:()=>`<div class="hero welcome-hero"><img src="logo.svg?v=3" width="72" height="72" alt="Logo do Contratante&Trabalhador" style="display:block;margin-bottom:16px;border-radius:18px"><h1 style="font-size:30px;line-height:1.1;word-break:break-word">Contratante&amp;Trabalhador</h1><p style="margin:0">Contrate qualquer trabalhador, de qualquer área, ou ofereça o seu trabalho.</p><p class="muted" style="margin:10px 0 0;font-size:13px">📱 Use agora pelo navegador, sem baixar. Em breve nas lojas de aplicativos.</p></div>
 <main>
 ${S.fbNew?`<div class="card" style="border-color:var(--acc)"><b>✅ Senha certa: falta refazer o cadastro</b><p style="margin:6px 0 0">A conta <b>${esc(S.fbNew.email)}</b> existe, mas o cadastro dela foi apagado. Escolha o perfil abaixo, toque em <b>Criar conta</b> e use o <b>mesmo e-mail e a mesma senha</b>.</p></div>`:''}<div class="card" style="border-color:var(--acc)"><b>Versão inicial</b><p class="muted" style="margin:6px 0 0">Todo mundo pode entrar, se cadastrar e usar normalmente.</p><button class="link" data-act="wipe">Limpar os dados deste navegador</button></div>
 ${welNews()}<div class="card wl"><b>De pedreiro a contador: qualquer trabalhador, qualquer área</b><div class="wfaixa"><span>👷 Pedreiro</span><span>⚡ Eletricista</span><span>🚿 Encanador</span><span>🎨 Pintor</span><span>🧹 Diarista</span><span>🌳 Jardineiro</span><span>🚚 Mudanças e frete</span><span>🔧 Mecânico</span><span>💻 Técnico de informática</span><span>📚 Professor particular</span><span>🎨 Designer</span><span>📷 Fotógrafo</span><span>🧾 Contador</span><span>👵 Cuidador</span><span>🎉 Festas e eventos</span><span>🏗️ Obras e reformas</span></div><div class="wpas"><div><i>1</i><span>Conte o que precisa</span></div><div><i>2</i><span>Receba propostas</span></div><div><i>3</i><span>Combine e contrate</span></div></div></div>
 <h2>Como você quer usar?</h2>
-<div class="rgrid"><button class="pick" data-rb="cli" aria-pressed="${String(S.role||'').startsWith('cli')}"><b>🙋 Quero contratar</b><span class="muted">Peça orçamentos e agende serviços</span></button>
-<button class="pick" data-rb="pro" aria-pressed="${String(S.role||'').startsWith('pro')}"><b>🛠️ Quero trabalhar</b><span class="muted">Receba pedidos e organize sua agenda</span></button></div>
+<div class="rgrid welcome-roles"><button class="pick" data-rb="cli" aria-pressed="${String(S.role||'').startsWith('cli')}"><span class="pick-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12a20 20 0 0 0 18 0m-9 1v3"/></svg></span><span class="pick-copy"><b>Quero contratar</b><span class="muted">Peça orçamentos e agende serviços</span></span></button>
+<button class="pick" data-rb="pro" aria-pressed="${String(S.role||'').startsWith('pro')}"><span class="pick-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5-5l2.2 2.2-2.8 2.8-2.2-2.2a4 4 0 0 0 5 5l8 8a2 2 0 0 1-2.8 2.8l-8-8M8 12l-5 5a2 2 0 0 0 3 3l5-5m5-5 4-4m-2-2 2 2 2-2-2-2z"/></svg></span><span class="pick-copy"><b>Quero trabalhar</b><span class="muted">Receba pedidos e organize sua agenda</span></span></button></div>
 <div><label for="wdoc"><b>CPF ou CNPJ</b></label><input id="wdoc" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="Digite o CPF (pessoa) ou o CNPJ (empresa)" value="${esc(S.wdoc||'')}"><p id="wdocm" class="muted" role="status" style="margin:6px 0 0">${wdocMsg()}</p></div>
 <div class="card" style="background:var(--bg);margin:0"><b>💡 Você pode ter mais de um perfil na mesma conta</b><p class="muted" id="wdica" style="margin:6px 0 0">${wDica()}</p></div>
 <button class="btn" data-act="wgo" ${S.role&&wdocOk()?'':'disabled'}>Criar conta</button>
