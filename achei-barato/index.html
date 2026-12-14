@@ -715,6 +715,12 @@ function locBox(){const n=OSM&&OSM.L?OSM.L.length:0;return `<details class="box"
 function osmSync(){for(let k=S.length-1;k>=0;k--){if(String(S[k].id).startsWith('osm_')){delete PRICE[S[k].id];S.splice(k,1)}}
   if(!OSM||!OSM.L)return;const have=new Set(S.filter(s=>s.real).map(s=>nz(s.n)));
   OSM.L.forEach(o=>{const kk=nz(o.n);if(have.has(kk))return;have.add(kk);const id='osm_'+o.id;S.push({id,t:o.t,n:o.n,lat:o.lat,lng:o.lng,end:o.end||'Encontrado no mapa',h:o.h||'confira no local',b:1,real:1,osm:1,tel:o.tel,web:o.web||''});PRICE[id]={}})}
+/* redesenho pedido pelos dados da nuvem: junta vários num só e espera o dedo sair da tela, para não engolir toques em botões */
+window.__TOQ=0;window.__TOQT=0;
+addEventListener('pointerdown',()=>{window.__TOQ=1;clearTimeout(window.__TOQT);window.__TOQT=setTimeout(()=>{window.__TOQ=0},4000)},true);
+addEventListener('pointerup',()=>{clearTimeout(window.__TOQT);window.__TOQT=setTimeout(()=>{window.__TOQ=0},350)},true);
+addEventListener('pointercancel',()=>{clearTimeout(window.__TOQT);window.__TOQT=setTimeout(()=>{window.__TOQ=0},350)},true);
+window.rsSoon=function(){if(window.__RST)return;window.__RST=setTimeout(function go(){const a=document.activeElement;if(window.__TOQ||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){window.__RST=setTimeout(go,600);return}window.__RST=0;render()},500)};
 function syncUst(){
   const ua=ustAll();for(let k=S.length-1;k>=0;k--){if(String(S[k].id).startsWith('sh_')&&!ua.some(u=>u.id===S[k].id)){delete PRICE[S[k].id];S.splice(k,1)}}
   ua.forEach(u=>{let s=S.find(x=>x.id===u.id);if(s&&u.uu)s.end=u.ok?'Marcado por usuário · conferido':'Marcado por usuário · ainda não conferido';if(!s){s={id:u.id,t:u.t||'mercado',end:u.uu?(u.ok?'Marcado por usuário · conferido':'Marcado por usuário · ainda não conferido'):u.sh?'Comércio cadastrado':'Local marcado por você',h:'confira no local',b:1,real:1};S.push(s)}s.t=u.t||'mercado';s.n=u.n;s.lat=u.lat;s.lng=u.lng;s.dl=u.dl||null;
@@ -1439,7 +1445,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   try{if(DB){await DB.doc('config/mver').set({v:m});MVER=m}else LS.s(MVER_LS,m)}catch(er){toast(/permission/.test(String(er&&er.code||''))?'Este aparelho ainda não é administrador no servidor. No rodapé do app, toque em “🔑 Código do admin” e digite a chave do administrador.':'Não consegui salvar agora.');return}
   render();toast(b.dataset.mvok?'Cadastro aceito.':b.dataset.mvno?'Cadastro recusado, com o motivo.':'Decisão desfeita.')},true);
 /* administrador: lista de comerciantes para conferir */
-async function mAdmLoad(){if(!DB||!adm||mem.mlA)return;mem.mlA=1;try{DB.collection('mlj').onSnapshot(sn=>{mem.mlP={};mem.mlLd=1;sn.docs.forEach(d=>{mem.mlP[d.id]=d.data()});const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()},er=>{mem.mlLd=1;mem.mlErr=String(er&&er.code||'erro');mem.mlA=0;try{render()}catch(_){}})}catch(_){}}
+async function mAdmLoad(){if(!DB||!adm||mem.mlA)return;mem.mlA=1;try{DB.collection('mlj').onSnapshot(sn=>{mem.mlP={};mem.mlLd=1;sn.docs.forEach(d=>{mem.mlP[d.id]=d.data()});const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))window.rsSoon()},er=>{mem.mlLd=1;mem.mlErr=String(er&&er.code||'erro');mem.mlA=0;try{render()}catch(_){}})}catch(_){}}
 function mAdmList(){if(DB)mAdmLoad();const L=[];
   if(DB)Object.keys(OWN).forEach(u=>{const o=OWN[u];if(o&&o.pf&&o.pf.nome)L.push({uid:u,...o.pf,...((mem.mlP||{})[u]||{})})});
   else{const p=LS.g(MPF_LS,null);if(p)L.push({uid:'local',...p})}
@@ -2646,7 +2652,7 @@ document.addEventListener('submit',e=>{
   mine.unshift({src:'enc',reg:new Date().toISOString().slice(0,10),loja:g('ml').trim(),n:mnv(),p,old:o,ate,...ex});if(!adm)submitPub({src:'enc',loja:g('ml').trim(),n:mnv(),p,old:o,ate,...ex});save();mem.err='';toast(DB?'Promoção enviada. Aparece para todos depois da conferência da equipe.':'Promoção salva só neste aparelho. Para todos verem, falta ligar o banco de dados na nuvem.');render()});
 render();
 (async()=>{if(!HASCL)return;
-  const rs=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;render()};
+  const rs=()=>window.rsSoon();
   try{const u=await claude.use('user');adm=u?!!(await u.canEdit()):false}catch(_){adm=false}
   try{DB=await claude.use('db')}catch(_){DB=null}
   try{const u=await claude.use('user');UID=u?await u.id():null}catch(_){UID=null}
@@ -2669,7 +2675,7 @@ render();
       DB.collection('lmk').onSnapshot(sn=>{LMK=[];sn.docs.forEach(d=>{(d.data().L||[]).forEach(x=>{if(x&&x.n&&isFinite(x.lat))LMK.push({...x,uid:d.id})})});lmkMerge();rs()},()=>{});
       DB.collection('tipu').onSnapshot(sn=>{tipsU=[];sn.docs.forEach(d=>{(d.data().items||[]).forEach(x=>{if(x&&x.id)tipsU.push({...x,uid:d.id})})});rs()},()=>{});
       DB.collection('tiprep').onSnapshot(sn=>{tipRep={};sn.docs.forEach(d=>{(d.data().ids||[]).forEach(id=>{tipRep[id]=(tipRep[id]||0)+1})});rs()},()=>{});
-      DB.doc('config/com').onSnapshot(d=>{const v=d.exists?d.data():{};comOn=!!v.on;comAD=Array.isArray(v.ad)?v.ad.filter(x=>typeof x==='string').slice(0,20):[];if(adm&&UID&&!comAD.includes(UID)){comAD=[...comAD,UID];DB.doc('config/com').set({on:comOn,ad:comAD}).catch(()=>{})}render()},()=>{});
+      DB.doc('config/com').onSnapshot(d=>{const v=d.exists?d.data():{};comOn=!!v.on;comAD=Array.isArray(v.ad)?v.ad.filter(x=>typeof x==='string').slice(0,20):[];if(adm&&UID&&!comAD.includes(UID)){comAD=[...comAD,UID];DB.doc('config/com').set({on:comOn,ad:comAD}).catch(()=>{})}window.rsSoon()},()=>{});
       DB.collection('com').onSnapshot(sn=>{comAll=sn.docs.map(d=>({uid:d.id,nick:d.data().nick||'',items:d.data().items||[]}));comPend()},()=>{});
       DB.collection('comx').onSnapshot(sn=>{comX={};sn.docs.forEach(d=>{comX[d.id]=1});rs()},()=>{});
       DB.collection('comr').onSnapshot(sn=>{comR={};comL={};sn.docs.forEach(d=>{(d.data().ids||[]).forEach(id=>{(comR[id]=comR[id]||new Set()).add(d.id)});(d.data().lk||[]).forEach(id=>{(comL[id]=comL[id]||new Set()).add(d.id)})});rs()},()=>{});
@@ -3143,7 +3149,7 @@ function bump(id,w){if(!id||!DB&&!UID&&0)return;const x=MYV[id]=MYV[id]||{v:0,c:
 async function flush(){try{if(DB&&UID)await DB.doc('adv/'+UID).set({m:MYV})}catch(_){}}
 function after(){try{document.querySelectorAll('#v [data-adid]').forEach(el=>{const id=el.dataset.adid;if(id&&!SEEN.has(id)){SEEN.add(id);bump(id,'v')}});
   if(DB&&!advAll&&(adm||mineL().length)){advAll=1;DB.collection('adv').onSnapshot(sn=>{ADVALL=sn.docs.map(d=>({uid:d.id,m:(d.data()||{}).m||{}}));rs()},()=>{})}}catch(_){}}
-const rs=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;render()};
+const rs=()=>window.rsSoon();
 /* ---------- encaixe no app ---------- */
 const _m=merchV;merchV=function(){const h=_m();return h.replace('</section>','</section>'+adsMerch())};
 const _a=adminV;adminV=function(){const h=_a();if(!adm)return h;const sec=`<details class="adm" data-adm="ads"${(mem.adm||{}).ads?' open':''}><summary style="font-weight:700;font-size:16px;cursor:pointer;min-height:44px;display:flex;align-items:center">Divulgação paga (${allQ().reduce((a,g)=>a+g.items.filter(i=>i.st==='Em análise').length,0)} em análise)</summary><div style="display:grid;gap:12px;padding:6px 0 12px">${adsAdmin()}</div></details>`;return h.replace('<details class="adm" data-adm="mod"',sec+'<details class="adm" data-adm="mod"')};
@@ -3826,7 +3832,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(!pop.hidden&&!t.closest('.pr-box'))pop.hidden=true},true);
 })();
 </script>
-<script>window.AB_VER='13/12 21h35';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
+<script>window.AB_VER='13/12 21h42';</script><script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script><script>
 /* tirar um link principal de loja (administrador) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lkrm]');if(!b)return;e.preventDefault();e.stopPropagation();if(!adm)return;const v={...lnk};delete v[b.dataset.lkrm];
  putLnk(v).then(()=>{toast('Link removido.');render()}).catch(()=>toast('Não consegui salvar. Confira se você está cadastrado como administrador no Firebase.'))},true);
@@ -3867,7 +3873,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(!(d>=0&&d<=365))return toast('Informe de 0 a 365 dias.');
   const nv={dias:d,preco:pr};try{if(DB)await DB.doc('config/plano').set(nv)}catch(_){return toast('Não consegui salvar. Confira se você entrou como administrador.')}
   PLC=nv;try{LS.s('ab_plc',nv)}catch(_){}toast('Salvo: '+d+(d===1?' dia':' dias')+' grátis'+(pr?' · R$ '+pr:'')+'.');render()},true);
-(function ln(n){if(typeof DB!=='undefined'&&DB){try{DB.doc('config/plano').onSnapshot(d=>{if(d.exists){const v=d.data();if(+v.dias>=0){PLC={dias:Math.floor(+v.dias),preco:String(v.preco||'')};try{LS.s('ab_plc',PLC)}catch(_){}try{render()}catch(_){}}}},()=>{})}catch(_){}return}if(n<40)setTimeout(()=>ln(n+1),500)})(0);
+(function ln(n){if(typeof DB!=='undefined'&&DB){try{DB.doc('config/plano').onSnapshot(d=>{if(d.exists){const v=d.data();if(+v.dias>=0){PLC={dias:Math.floor(+v.dias),preco:String(v.preco||'')};try{LS.s('ab_plc',PLC)}catch(_){}try{window.rsSoon()}catch(_){}}}},()=>{})}catch(_){}return}if(n<40)setTimeout(()=>ln(n+1),500)})(0);
 })();
 </script>
 <script>
@@ -5126,7 +5132,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 /* Feiras e bares: indicar com a localização marcada na hora e com os produtos e preços */
 (function(){
 let FS=[];const GPS={};
-(function fsGo(){if(typeof DB==='undefined'||!DB)return setTimeout(fsGo,1500);try{DB.collection('feirasug').onSnapshot(sn=>{FS=[];sn.docs.forEach(d=>{const v=d.data()||{};(v.it||[]).forEach((x,i)=>FS.push({...x,uid:d.id,i}))});if(mem.tab==='stores'&&(mem.stT==='feira'||mem.stT==='bar'))render()},()=>{})}catch(_){}})();
+(function fsGo(){if(typeof DB==='undefined'||!DB)return setTimeout(fsGo,1500);try{DB.collection('feirasug').onSnapshot(sn=>{FS=[];sn.docs.forEach(d=>{const v=d.data()||{};(v.it||[]).forEach((x,i)=>FS.push({...x,uid:d.id,i}))});if(mem.tab==='stores'&&(mem.stT==='feira'||mem.stT==='bar'))window.rsSoon()},()=>{})}catch(_){}})();
 const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const inp='width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:var(--card);color:var(--ink)';
 const T={feira:{nm:'feira',art:'uma feira',ex:'Feira do Produtor da Vila',h:'Dias e horário (ex.: sábado, 6h às 12h)',pr:'Alface 3,00\nTomate kg 6,50\nDúzia de ovos 12,00\nPastel 8,00',pre:'fe'},bar:{nm:'bar',art:'um bar',ex:'Bar do Zé',h:'Dias e horário (ex.: ter a dom, 17h às 0h)',pr:'Cerveja 600 ml 12,00\nChopp 9,00\nPorção de batata 25,00\nEspetinho 8,00',pre:'br'}};
@@ -5221,7 +5227,7 @@ window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,''),tl=Strin
 <script>
 /* Novidades enviadas por usuários: aparecem direto para todos, com denúncia e remoção pelo administrador */
 (function(){let NU=[],ND={};const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- (function go(){if(typeof DB==='undefined'||!DB)return setTimeout(go,1500);try{DB.collection('novu').onSnapshot(sn=>{NU=[];sn.docs.forEach(d=>{((d.data()||{}).it||[]).forEach(x=>NU.push({...x,uid:d.id}))});if(mem.tab==='promo')render()},()=>{});DB.collection('novd').onSnapshot(sn=>{ND={};sn.docs.forEach(d=>{((d.data()||{}).d||[]).forEach(id=>{ND[id]=(ND[id]||0)+1})});if(mem.tab==='promo')render()},()=>{})}catch(_){}})();
+ (function go(){if(typeof DB==='undefined'||!DB)return setTimeout(go,1500);try{DB.collection('novu').onSnapshot(sn=>{NU=[];sn.docs.forEach(d=>{((d.data()||{}).it||[]).forEach(x=>NU.push({...x,uid:d.id}))});if(mem.tab==='promo')window.rsSoon()},()=>{});DB.collection('novd').onSnapshot(sn=>{ND={};sn.docs.forEach(d=>{((d.data()||{}).d||[]).forEach(id=>{ND[id]=(ND[id]||0)+1})});if(mem.tab==='promo')window.rsSoon()},()=>{})}catch(_){}})();
  const vis=()=>NU.filter(x=>!x.rm&&(ND[x.id]||0)<3&&Date.now()-(x.t||0)<30*864e5).sort((a,b)=>b.t-a.t).slice(0,10);
  const dt=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
  function box(){const L=vis(),o=mem.nvO,lg=!!UID;
@@ -5552,7 +5558,7 @@ const _ss=storesV;storesV=function(){const h=_ss.apply(this,arguments);try{if(me
 (function(){let CF={fix:{},del:{}},LF=LS.g('ab_osmfix',{fix:{},del:{}});if(!LF||typeof LF!=='object')LF={fix:{},del:{}};LF.fix=LF.fix||{};LF.del=LF.del||{};
  const fx=id=>Object.assign({},CF.fix[id]||{},LF.fix[id]||{}),dl=id=>!!(CF.del[id]||LF.del[id]);
  const o0=osmSync;osmSync=function(){o0.apply(this,arguments);try{for(let k=S.length-1;k>=0;k--){const s=S[k];if(!s||!String(s.id).startsWith('osm_'))continue;const id=String(s.id).slice(4);if(dl(id)){delete PRICE[s.id];S.splice(k,1);continue}const f=fx(id);if(f.n)s.n=f.n;if(f.t)s.t=f.t;if(isFinite(f.lat)&&isFinite(f.lng)){s.lat=f.lat;s.lng=f.lng}if(f.n||f.t||f.lat)s.end='Encontrado no mapa · corrigido'}}catch(_){}};
- (function liga(){if(typeof DB==='undefined'||!DB)return setTimeout(liga,1500);try{DB.doc('config/osmfix').onSnapshot(d=>{const v=(d&&d.exists&&d.data())||{};CF={fix:v.fix||{},del:v.del||{}};try{syncUst();render()}catch(_){}},()=>{})}catch(_){}})();
+ (function liga(){if(typeof DB==='undefined'||!DB)return setTimeout(liga,1500);try{DB.doc('config/osmfix').onSnapshot(d=>{const v=(d&&d.exists&&d.data())||{};CF={fix:v.fix||{},del:v.del||{}};try{syncUst();window.rsSoon()}catch(_){}},()=>{})}catch(_){}})();
  async function grava(id,o,apaga){if(adm&&typeof DB!=='undefined'&&DB){const N={fix:{...CF.fix},del:{...CF.del}};if(apaga)N.del[id]=Date.now();else N.fix[id]={...(N.fix[id]||{}),...o};await DB.doc('config/osmfix').set(N);CF=N}else{if(apaga)LF.del[id]=Date.now();else LF.fix[id]={...(LF.fix[id]||{}),...o};LS.s('ab_osmfix',LF)}syncUst();render()}
  window.OSMFIX=grava;
  const _sv=storeV;storeV=function(s){const h=_sv.apply(this,arguments);try{if(!s||!String(s.id).startsWith('osm_'))return h;const id=String(s.id).slice(4);
