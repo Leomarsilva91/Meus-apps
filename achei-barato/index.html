@@ -5616,4 +5616,31 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   P.forEach(([pr,ms])=>{if(!pr)return;ms.forEach(k=>{const o=pr[k];if(typeof o!=='function'||o.__av)return;const w=function(){const ln=limita(this,k);if(ln)return ln;const r=o.apply(this,arguments);try{let fim=0;const tm=setTimeout(()=>{if(!fim&&navigator.onLine!==false)aviso('pendente')},20000);r&&r.then&&r.then(()=>{fim=1;clearTimeout(tm)},()=>{fim=1;clearTimeout(tm)})}catch(_){}try{r&&r.catch&&r.catch(ex=>{const c=String(ex&&ex.code||ex&&ex.message||'erro');if(!/cancel|abort/i.test(c))aviso(c)})}catch(_){}return r};w.__av=1;pr[k]=w})})}catch(_){}}
  liga()})();
 </script>
+<script>
+/* ---- Lista do dia a dia + Vou ao mercado agora (Achei Barato) ---- */
+(()=>{const K='ab_dia',ld=()=>{try{const a=JSON.parse(localStorage.getItem(K)||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}},sv=a=>{try{localStorage.setItem(K,JSON.stringify(a.slice(0,200)))}catch(_){}};
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+window.diaBox=()=>{const A=ld(),n=A.length;
+return `<div class="box" id="diabx" style="border:2px solid var(--pri)"><b>📅 Lista do dia a dia</b><span class="m">Anote aqui o que lembrar de comprar, quando lembrar. Quando for ao mercado, toque em “Vou ao mercado agora”.</span>
+<div class="row" style="flex-wrap:nowrap;gap:6px"><input id="dia-i" placeholder="Ex.: leite, 2 arroz, café" aria-label="Item para a lista do dia a dia" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="chip" data-diamic="1" aria-label="Falar o item" style="flex:none">🎤</button><button type="button" class="btn" data-diaadd="1" style="flex:none;width:auto">Adicionar</button></div>
+${n?`<div style="display:grid;gap:6px">${A.map(x=>`<div class="row sp" style="flex-wrap:nowrap;border:1px solid var(--line);border-radius:12px;padding:6px 10px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${E(x.t)}</span><button type="button" class="chip" data-diadel="${E(x.id)}" aria-label="Tirar ${E(x.t)} da lista" style="flex:none">✕</button></div>`).join('')}</div>
+<button type="button" class="btn acc" data-diago="1" style="font-size:17px;min-height:52px">🛒 Vou ao mercado agora (${n} ${n>1?'itens':'item'})</button>
+<button type="button" class="chip" data-diaclr="1">Já comprei tudo: limpar a lista</button>`:'<span class="m">A lista está vazia.</span>'}</div>`};
+const add=t=>{const A=ld();String(t||'').split(/\n|;|,|\s+e\s+/i).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!A.some(y=>y.t.toLowerCase()===x.toLowerCase()))A.push({id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:x.slice(0,60)})});sv(A);return A.length};
+const go=()=>{const A=ld();if(!A.length){toast('A lista do dia a dia está vazia.');return}
+ const cur=String(mem.lt||'').trim(),txt=A.map(x=>x.t).join('\n');mem.lt=cur&&cur!==txt?cur+'\n'+txt:txt;try{localStorage.setItem('ab_lt',mem.lt)}catch(_){}
+ const ta=document.getElementById('lt');if(ta)ta.value=mem.lt;const b=document.querySelector('[data-analisar]');if(b)b.click();else toast('Abra a aba Roteiro para montar a rota.')};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-diaadd],[data-diadel],[data-diago],[data-diaclr],[data-diamic]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.diaadd){const i=document.getElementById('dia-i');if(!i||!i.value.trim())return toast('Digite ou fale o item.');add(i.value);i.value='';render();setTimeout(()=>{const x=document.getElementById('dia-i');if(x)x.focus()},50);return}
+ if(b.dataset.diadel){sv(ld().filter(x=>x.id!==b.dataset.diadel));render();return}
+ if(b.dataset.diaclr){if(!confirm('Limpar a lista do dia a dia?'))return;sv([]);render();return}
+ if(b.dataset.diago){go();return}
+ if(b.dataset.diamic){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Este aparelho não deixa o app ouvir. Use o microfone do teclado do celular.');let r;try{r=new SR()}catch(_){return toast('Não consegui ligar o microfone.')}r.lang='pt-BR';r.interimResults=false;
+  r.onresult=ev=>{const t=Array.from(ev.results).map(x=>x[0].transcript).join(' ').trim();if(/vou (ao|no|pro|para o) mercado/i.test(t)){go();return}add(t.replace(/^(anota|adiciona|coloca|incluir|inclui)\s+/i,''));render();toast('Anotado.')};
+  r.onerror=()=>toast('Não consegui ouvir. Tente de novo.');try{r.start();toast('Pode falar…')}catch(_){}return}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='dia-i'){e.preventDefault();const b=document.querySelector('[data-diaadd]');if(b)b.click()}},true);
+try{const o=window.lpBox;if(typeof o==='function'){window.lpBox=function(){let a='';try{a=window.diaBox()}catch(_){}return a+o.apply(this,arguments)}}}catch(_){}
+})();
+</script>
 </body></html>
