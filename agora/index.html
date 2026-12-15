@@ -197,7 +197,7 @@ async function nuvem(){
 function ntTodas(){const me=uid(),mine=new Set(M.agpo.map(x=>x.id)),tops=new Set(M.agpo.filter(x=>!x.re).map(x=>x.id));
  return ALL.agpo.filter(x=>x&&x.re&&(x.ow||'')!==me&&!mine.has(x.id)&&!removido(x)&&(x.pa?mine.has(x.pa):x.rp?mine.has(x.rp):tops.has(x.re))).sort((a,b)=>b.at-a.at)}
 function ntNovas(){const v=lsg('ag_ntv',0);return ntTodas().filter(x=>(x.at||0)>v&&!lsg('ag_ntr',[]).includes(x.id))}
-function vAvisos(){const L=ntTodas().slice(0,60),v=lsg('ag_ntv',0);
+function vAvisos(){const rd=lsg('ag_ntr',[]),v=lsg('ag_ntv',0),isN=x=>(x.at||0)>v&&!rd.includes(x.id),L=ntTodas().slice(0,60).sort((a,b)=>(isN(b)-isN(a))||((b.at||0)-(a.at||0)));
  const perm=('Notification' in window)?Notification.permission:'x';
  return `<main><div class="abas" role="group" aria-label="Escolha a lista"><button class="chip" data-mt="pub" aria-pressed="false">📝 Publicados ${M.agpo.length}</button><button class="chip" data-mt="sv" aria-pressed="false">🔖 Salvos ${SV.length}</button><button class="chip" data-mt="nt" aria-pressed="true">🔔 Respostas para você</button></div>
  ${perm==='default'?'<div class="card"><b>🔔 Avisar no celular</b><span class="muted small">Com o Ágora aberto ou instalado na tela inicial, o celular avisa quando alguém responder você.</span><div class="row"><button class="btn" data-ntperm="1">Quero receber os avisos</button></div></div>':''}
