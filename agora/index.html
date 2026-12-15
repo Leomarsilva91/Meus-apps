@@ -345,7 +345,7 @@ function vNovaSala(){titulo('Criar sala');
  <div class="row"><button class="btn" data-act="gravarsala">Criar sala</button><button class="btn ghost" data-act="voltar">Fechar</button></div></div></main>`}
 function vMinhas(){titulo('Meus');const tb=S.mt||'pub';if(tb==='nt')return vAvisos();
  const L=tb==='pub'?M.agpo.slice().sort((a,b)=>b.at-a.at):SV.slice().reverse().map(id=>ALL.agpo.find(x=>x.id===id)).filter(p=>p&&!removido(p));
- return `<main><div class="abas" role="group" aria-label="Escolha a lista"><button class="chip" data-mt="pub" aria-pressed="${tb==='pub'}">📝 Publicados ${M.agpo.length}</button><button class="chip" data-mt="sv" aria-pressed="${tb==='sv'}">🔖 Salvos ${SV.length}</button><button class="chip" data-mt="nt" aria-pressed="false">🔔 Respostas para você${ntNovas().length?' ('+ntNovas().length+')':''}</button></div><span class="muted small">${tb==='pub'?'Só você vê esta lista. Apagar tira o conteúdo do Ágora.':'O que você salvou fica guardado neste aparelho.'}</span>${L.map(p=>{const t=p.re?ALL.agpo.find(x=>x.id===p.re):null;return `<div class="card">${p.re?`<span class="muted small">Resposta em: <b>${esc(t?t.t:'tópico')}</b></span>`:`<b>${esc(p.t)}</b>`}<div class="txt muted">${esc(String(p.x).slice(0,160))}</div><span class="muted small">${tb==='sv'?esc(p.ap||'Anônimo')+' · ':''}${ago(p.at)}${p.ed?' · editado':''}</span><div class="row"><button class="chip" data-top="${esc(p.re||p.id)}">Abrir</button>${tb==='pub'?`<button class="chip" data-edit="${esc(p.id)}">✏️ Editar</button><button class="chip" data-apagar="${esc(p.id)}">🗑️ Apagar</button>`:`<button class="chip" data-sv="${esc(p.id)}">Tirar dos salvos</button>`}</div></div>`}).join('')||`<div class="card"><span class="muted">${tb==='pub'?'Você ainda não publicou nada.':'Nada salvo ainda. Toque em “+ Mais” e depois em “🔖 Salvar” em qualquer publicação.'}</span></div>`}</main>`}
+ return `<main><div class="abas" role="group" aria-label="Escolha a lista"><button class="chip" data-mt="pub" aria-pressed="${tb==='pub'}">📝 Publicados ${M.agpo.length}</button><button class="chip" data-mt="sv" aria-pressed="${tb==='sv'}">🔖 Salvos ${SV.length}</button><button class="chip" data-mt="nt" aria-pressed="false">🔔 Respostas para você${ntNovas().length?' ('+ntNovas().length+')':''}</button></div><span class="muted small">${tb==='pub'?'Só você vê esta lista. Apagar tira o conteúdo do Ágora.':'O que você salvou fica guardado neste aparelho.'}</span>${L.map(p=>{const t=p.re?ALL.agpo.find(x=>x.id===p.re):null;return `<div class="card">${p.re?`<span class="muted small">Resposta em: <b>${esc(t?t.t:'tópico')}</b></span>${p.pa?`<span class="muted small">↩ Respondendo a <b>${esc(p.rn||'Anônimo')}</b>${(()=>{const al=ALL.agpo.find(y=>y.id===p.pa);return al?': “'+esc(String(al.x||'').slice(0,80))+'…”':''})()}</span>`:''}${p.pa?`<span class="muted small">↩ Respondendo a <b>${esc(p.rn||'Anônimo')}</b>${(()=>{const al=ALL.agpo.find(y=>y.id===p.pa);return al?': “'+esc(String(al.x||'').slice(0,80))+'…”':''})()}</span>`:''}${p.pa?`<span class="muted small">↩ Respondendo a <b>${esc(p.rn||'Anônimo')}</b>${(()=>{const al=ALL.agpo.find(y=>y.id===p.pa);return al?': “'+esc(String(al.x||'').slice(0,80))+'…”':''})()}</span>`:''}${p.pa?`<span class="muted small">↩ Respondendo a <b>${esc(p.rn||'Anônimo')}</b>${(()=>{const al=ALL.agpo.find(y=>y.id===p.pa);return al?': “'+esc(String(al.x||'').slice(0,80))+'…”':''})()}</span>`:''}${p.pa?`<span class="muted small">↩ Respondendo a <b>${esc(p.rn||'Anônimo')}</b>${(()=>{const al=ALL.agpo.find(y=>y.id===p.pa);return al?': “'+esc(String(al.x||'').slice(0,80))+'…”':''})()}</span>`:''}${p.pa?`<span class="muted small">↩ Respondendo a <b>${esc(p.rn||'Anônimo')}</b>${(()=>{const al=ALL.agpo.find(y=>y.id===p.pa);return al?': “'+esc(String(al.x||'').slice(0,80))+'…”':''})()}</span>`:''}${p.pa?`<span class="muted small">↩ Respondendo a <b>${esc(p.rn||'Anônimo')}</b>${(()=>{const al=ALL.agpo.find(y=>y.id===p.pa);return al?': “'+esc(String(al.x||'').slice(0,80))+'…”':''})()}</span>`:''}${p.pa?`<span class="muted small">↩ Respondendo a <b>${esc(p.rn||'Anônimo')}</b>${(()=>{const al=ALL.agpo.find(y=>y.id===p.pa);return al?': “'+esc(String(al.x||'').slice(0,80))+'…”':''})()}</span>`:''}`:`<b>${esc(p.t)}</b>`}<div class="txt muted">${esc(String(p.x).slice(0,160))}</div><span class="muted small">${tb==='sv'?esc(p.ap||'Anônimo')+' · ':''}${ago(p.at)}${p.ed?' · editado':''}</span><div class="row"><button class="chip" data-top="${esc(p.re||p.id)}"${p.re?` data-ir="${esc(p.id)}"`:''}>Abrir</button>${tb==='pub'?`<button class="chip" data-edit="${esc(p.id)}">✏️ Editar</button><button class="chip" data-apagar="${esc(p.id)}">🗑️ Apagar</button>`:`<button class="chip" data-sv="${esc(p.id)}">Tirar dos salvos</button>`}</div></div>`}).join('')||`<div class="card"><span class="muted">${tb==='pub'?'Você ainda não publicou nada.':'Nada salvo ainda. Toque em “+ Mais” e depois em “🔖 Salvar” em qualquer publicação.'}</span></div>`}</main>`}
 function vConta(){if(!logado()){S.v='home';return vHome()}titulo('Minha conta');const a=apelido(),d=meuAvD(),em=(window.IA_AUTH&&IA_AUTH.email&&IA_AUTH.email())||'',nt=M.agpo.filter(p=>!p.re).length,nr=M.agpo.filter(p=>p.re).length,cor=d.c||PALA[hash(a||'?')%PALA.length];
  return `<main><div class="card" style="justify-items:center;text-align:center">${av(a||'?','g',meuAvO())}<h2 style="margin:4px 0 0">${esc(a||'Sem apelido')}</h2>${em?`<span class="muted small">${esc(em)} · só você vê</span>`:''}<div class="row" style="justify-content:center"><span class="tag">📝 ${nt} tópico${nt===1?'':'s'}</span><span class="tag">💬 ${nr} resposta${nr===1?'':'s'}</span><span class="tag">🔖 ${SV.length} salvo${SV.length===1?'':'s'}</span></div></div>
  <div class="card"><h3>Seu avatar</h3><div class="row"><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer;min-height:44px">📷 ${fotoOk(d.f)?'Trocar foto':'Colocar foto'}<input type="file" accept="image/*" id="agf" class="sr"></label>${fotoOk(d.f)?'<button class="chip" data-act="tirafoto">Tirar foto</button>':''}</div><span class="muted small">A foto aparece para todos no Ágora, junto do apelido. Ela segue as mesmas regras das publicações. Sem foto, vale a cor e o símbolo abaixo.</span><div class="pick" role="group" aria-label="Cor do avatar">${PALA.map(c=>`<button data-avc="${c}" aria-pressed="${cor===c}" aria-label="Cor" style="background:${c}"></button>`).join('')}</div><div class="pick" role="group" aria-label="Símbolo do avatar"><button data-ave="" aria-pressed="${!d.e}" aria-label="Primeira letra do apelido" style="font:700 20px var(--fd)">${esc((a||'?').charAt(0).toUpperCase())}</button>${AVE.map(e=>`<button data-ave="${e}" aria-pressed="${d.e===e}">${e}</button>`).join('')}</div></div>
@@ -786,6 +786,33 @@ window.addEventListener('click',function(e){
     if(m&&m.querySelector('.ntb')){
       setTimeout(function(){var c=document.querySelector('[data-mt="nt"]');if(c)c.click()},120);
     }
+  }catch(_){}
+},true);
+})();
+</script>
+<script>
+(function(){
+window.addEventListener('click',function(e){
+  try{
+    var bt=e.target.closest&&e.target.closest('[data-ir]');
+    if(!bt)return;
+    var id=bt.getAttribute('data-ir'),n=0;
+    var t=setInterval(function(){
+      n++;
+      var el=document.querySelector('[data-rto="'+CSS.escape(id)+'"]');
+      var box=el&&el.closest('.resp,.filha');
+      if(box){
+        clearInterval(t);
+        var d=box.parentElement;
+        while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement}
+        var alvo=box.querySelector('.txt')||box;
+        setTimeout(function(){
+          try{alvo.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){alvo.scrollIntoView()}
+          alvo.classList.add('ag-flash');
+          setTimeout(function(){alvo.classList.remove('ag-flash')},2500);
+        },120);
+      }else if(n>30)clearInterval(t);
+    },150);
   }catch(_){}
 },true);
 })();
