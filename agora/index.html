@@ -208,7 +208,7 @@ let NTK=null;
 async function ntCheck(){try{if(document.hidden||!DB)return;await carregar();const L=ntNovas(),k=L.map(x=>x.id).join(',');if(NTK!==null&&k!==NTK&&L.length){const x=L[0],txt=(x.ap||'Alguém')+(x.pa||x.rp?' respondeu você':' deu opinião no seu tópico')+': '+String(x.x||'').slice(0,80);toast('💬 '+txt);
   try{if('Notification' in window&&Notification.permission==='granted'){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r&&r.showNotification)r.showNotification('Ágora',{body:txt,tag:'ag-'+x.id,icon:'icon-192.png'});else new Notification('Ágora',{body:txt})}}catch(_){}}
   NTK=k;ntBadge();if(S.v==='minhas'&&S.mt==='nt')render()}catch(_){}}
-setInterval(ntBadge,2500);setTimeout(()=>{NTK=ntNovas().map(x=>x.id).join(',');ntBadge()},4000);setInterval(ntCheck,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntCheck()});
+setInterval(ntBadge,2500);setTimeout(()=>{NTK=ntNovas().map(x=>x.id).join(',');ntBadge()},4000);setInterval(ntCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntCheck()});
 async function carregar(){
  for(const c of COLS){let L=[];
   if(DB){try{
