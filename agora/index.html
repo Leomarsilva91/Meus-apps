@@ -816,4 +816,39 @@ window.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+(function(){
+var CSS='.agh-t{font:700 13px var(--fd);letter-spacing:.3px;color:var(--muted);text-transform:uppercase;margin:4px 2px -2px}'
++'.agh-busca{gap:8px;padding:10px;box-shadow:var(--sh,0 2px 10px rgba(0,0,0,.06))}.agh-busca .compose{margin:0}.agh-busca .busca{margin:0}'
++'.agh-salas{margin:0 -2px}.st.novo i{border-style:dashed}'
++'.agh-sobre>summary{font:700 14px var(--fd)}';
+if(!document.getElementById('agh-css')){var s=document.createElement('style');s.id='agh-css';s.textContent=CSS;document.head.appendChild(s)}
+function T(t){var d=document.createElement('div');d.className='agh-t';d.textContent=t;return d}
+function org(){
+ var m=document.querySelector('main');if(!m||m.dataset.agh==='1')return;
+ var st=m.querySelector(':scope>.stories'),cp=m.querySelector(':scope>.compose');if(!st||!cp)return;
+ m.dataset.agh='1';
+ var K=[].slice.call(m.children),by=function(f){return K.filter(f)};
+ var sobre=by(function(e){return e.tagName==='DETAILS'&&/O que é o Ágora|Sem algoritmo/.test(e.textContent.slice(0,70))});
+ var esp=by(function(e){return e.classList.contains('card')&&/Espaço aberto, regras claras/.test(e.textContent.slice(0,40))});
+ var lab=m.querySelector(':scope>label.sr'),bq=m.querySelector(':scope>.busca');
+ var dia=by(function(e){return e.classList.contains('pdia')||e.classList.contains('faixa')||e.classList.contains('esq')||(e.tagName==='SPAN'&&/perguntas hoje/.test(e.textContent))});
+ var regras=by(function(e){return e.classList.contains('row')&&e.querySelector('[data-act="regras"]')});
+ var abas=m.querySelector(':scope>.abas');
+ var busca=document.createElement('div');busca.className='card agh-busca';busca.appendChild(cp);if(lab)busca.appendChild(lab);if(bq)busca.appendChild(bq);
+ var res=by(function(e){return e.classList.contains('card')&&/resultado/.test(e.textContent.slice(0,30))&&!e.classList.contains('pdia')});
+ var so=document.createElement('details');so.className='fold agh-sobre';var sm=document.createElement('summary');sm.textContent='ℹ️ Sobre o Ágora, regras e como funciona';so.appendChild(sm);var bd=document.createElement('div');so.appendChild(bd);
+ sobre.concat(esp).concat(regras).forEach(function(e){bd.appendChild(e)});
+ st.classList.add('agh-salas');
+ var ordem=[T('Salas'),st,busca].concat(res);
+ if(dia.length){ordem.push(T('Para começar hoje'));ordem=ordem.concat(dia)}
+ if(abas){ordem.push(T('Tópicos'));ordem.push(abas)}
+ ordem.forEach(function(e){m.appendChild(e)});
+ [].slice.call(m.children).forEach(function(e){if(ordem.indexOf(e)<0&&e!==so)m.appendChild(e)});
+ m.appendChild(so);
+}
+var q=0;function go(){if(q)return;q=requestAnimationFrame(function(){q=0;try{org()}catch(e){}})}
+new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go();
+})();
+</script>
 </body></html>
