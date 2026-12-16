@@ -5104,4 +5104,30 @@ try{mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['ari
 setTimeout(fix,400);
 })();
 </script>
+<script>
+/* ---- Prumo: sem "renda padrão". Cada mês vale só o que você lançou que entrou ---- */
+(()=>{
+/* 1) renda do mês = só o valor lançado naquele mês */
+window.cRendaM=function(k){const m=cMs()[k];if(m&&m.rz)return 0;return m&&+m.renda>0?+m.renda:0};
+/* 2) o app não grava mais o padrão nos meses antigos */
+window.cHist=function(){};
+/* 3) planejamento usa a renda lançada no mês */
+const oP=window.orcPlan;if(typeof oP==='function')window.orcPlan=function(){const o=S.orc;if(!o)return oP.apply(this,arguments);const sv=o.renda;o.renda=cRendaM(MKEY);try{return oP.apply(this,arguments)}finally{o.renda=sv}};
+/* 4) ao lançar entrada ou passar sobra, não copiar o padrão para o mês */
+function semPadrao(){const o=S.orc;if(!o)return;const sv=o.renda;o.renda=0;setTimeout(()=>{o.renda=sv},0)}
+window.addEventListener('submit',e=>{if(e.target&&e.target.id==='f-ent')semPadrao()},true);
+window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sapass],[data-td^="mv:"]'))semPadrao()},true);
+/* 5) textos da tela "Corrigir": sem falar em padrão */
+function textos(){try{const f=document.getElementById('f-mfx');if(f){const i=f.querySelector('#mfx-r');if(i)i.placeholder='Quanto entrou neste mês (R$)';
+  f.querySelectorAll('button[data-mfx="renda"]').forEach(b=>b.remove());
+  f.querySelectorAll('span.small').forEach(s=>{if(/renda padrão/.test(s.textContent))s.innerHTML='Neste mês você ainda não lançou quanto entrou. Escreva o valor e toque em Salvar.'});
+  f.querySelectorAll('span.muted.small').forEach(s=>{if(/padrão/.test(s.textContent))s.textContent='Cada mês tem o seu valor: lance quanto entrou neste mês.'})}
+ /* botão Zerar nas linhas "Renda fixa do mês" da aba Todos */
+ if(UI.cs==='todos'&&UI.tab==='casa'){document.querySelectorAll('.item').forEach(it=>{if(it.querySelector('.rz-b'))return;const b=it.querySelector('.l b');if(!b||!/Renda fixa do mês/.test(b.textContent))return;const sp=it.querySelector('.l .muted'),tx=sp?sp.textContent:'';let key='';const ms=Object.keys(cMs()).concat([MKEY]);for(let k=cAdd(MKEY,-24);k<=MKEY;k=cAdd(k,1)){if(tx.indexOf(cMesN(k))>=0){key=k;break}}
+   if(!key)return;const r=it.querySelector('.r');if(r){const x=document.createElement('button');x.type='button';x.className='btn ghost sm rz-b';x.dataset.rz=key;x.textContent='Zerar';r.appendChild(document.createElement('br'));r.appendChild(x)}})}}catch(_){}}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rz]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(!confirm('Zerar a renda deste período? Você pode lançar de novo em Corrigir.'))return;const k=b.dataset.rz,m=cMs()[k]=Object.assign(cMs()[k]||{},{});m.renda=0;m.rz=1;save();toast('Renda do período zerada.');render(true)},true);
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);textos();return r};
+setTimeout(()=>{textos();try{render(true)}catch(_){}},500);
+})();
+</script>
 </body></html>
