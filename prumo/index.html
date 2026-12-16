@@ -4761,4 +4761,9 @@ window.docAct=async function(act,bar,kind2){
  say('PDF pronto. Se o download não começou, toque em “Abrir o PDF”, “Salvar no aparelho” ou “Enviar” abaixo.')};
 })();
 </script>
+<script>
+/* ---- Prumo: conserto do erro "econTips(...).map is not a function" no PDF ---- */
+(()=>{const o=window.econTips;if(typeof o!=='function'||o.__ok)return;
+const n=function(g,w,flag){const r=o.apply(this,arguments);if(flag&&!Array.isArray(r))return [];return r};n.__ok=1;window.econTips=n})();
+</script>
 </body></html>
