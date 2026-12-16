@@ -4878,4 +4878,59 @@ setTimeout(sync,300);
 const mo=new MutationObserver(()=>{if(document.querySelector('.note b'))limpaAdm()});try{mo.observe(document.body,{childList:true,subtree:true})}catch(_){}
 })();
 </script>
+<script>
+/* ---- Prumo: todas as telas compridas viram caixinhas (toca, abre aquela parte; toca de novo, fecha) ---- */
+(()=>{
+const st=document.createElement('style');st.id='t2-css';st.textContent=`
+.t2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
+.t2-b{display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;padding:6px 4px;border:1px solid var(--line,#e3e3e8);border-radius:14px;background:var(--card,#fff);font:600 12px/1.15 var(--f-body,inherit);color:var(--ink,inherit);text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.t2-b span{font-size:20px;line-height:1}
+.t2-b[aria-pressed="true"]{background:var(--meta,#5b3fd0);color:#fff;border-color:transparent}
+.t2-hide{display:none!important}`;document.head.appendChild(st);
+const EMO=/^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*/u;
+const KW=[[/resumo|vis[aã]o|m[eê]s\b/i,'📊'],[/receita|entrada/i,'💵'],[/despesa|gasto|sa[ií]da/i,'🧾'],[/limite/i,'📏'],[/guia|prazo/i,'📅'],[/recibo/i,'🧾'],[/folha/i,'👥'],[/retirada|pr[oó]-?labore/i,'💼'],[/d[ií]vida/i,'💳'],[/plano|roteiro/i,'🧭'],[/seguro/i,'🛡️'],[/golpe/i,'🚨'],[/parceir/i,'🤝'],[/sonho/i,'🌈'],[/render|invest/i,'📈'],[/resumo do m/i,'📊'],[/passou/i,'❓'],[/n[uú]meros/i,'🔢'],[/pdf/i,'📄'],[/an[uú]ncio/i,'📢'],[/sobre|n[aã]o [eé]/i,'ℹ️'],[/comunidade/i,'💬'],[/app|dificuldade|sugest/i,'📱'],[/or[cç]ament|organize/i,'🗂️'],[/corrigir|apagar/i,'✏️'],[/cart[aã]o/i,'💳'],[/assunto|categoria/i,'🏷️'],[/quem/i,'👥'],[/come[cç]ar/i,'🚦'],[/tipo/i,'🏢'],[/separe/i,'🏠'],[/passar/i,'❓']];
+const REN=[[/golpe/i,'Golpes'],[/parceir/i,'Parceiros'],[/seguro escond/i,'Seguro escondido'],[/sonho/i,'Sonho'],[/render/i,'Investir'],[/^Valores$/,'Meus números'],[/onde come/i,'Começar'],[/n[aã]o [eé]$/i,'O que não é'],[/sobre o app/i,'Ajuda'],[/^Tipo da/i,'Tipo'],[/^Limite de/i,'Limite'],[/mes$|por m[eê]s/i,'Mês a mês'],[/separe a casa/i,'Casa e negócio'],[/passar do limite/i,'Passou o limite'],[/nada lan/i,'Lançamentos'],[/cart[aã]o/i,'Cartão'],[/corrigir/i,'Corrigir'],[/^Entradas/i,'Entradas'],[/combust/i,'Combustível'],[/sa[uú]de/i,'Saúde'],[/lazer/i,'Lazer'],[/roupas/i,'Roupas'],[/^Contas/i,'Contas'],[/^(janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/i,'Resumo do mês'],[/organize o dinheiro/i,'Organizar'],[/^Seu m[eê]s/i,'Seu mês'],[/^Por assunto/i,'Por assunto'],[/quem vai/i,'Quem guarda']];
+function lab(el){
+ if(el.id==='docbar')return['📄','PDF e envio'];
+ const h=el.querySelector(':scope > summary, h2, h3, summary, b, strong');let t=((h&&h.innerText)||el.innerText||'').trim().split('\n')[0].trim();
+ let ic='';const m=t.match(EMO);if(m){ic=m[1];t=t.slice(m[0].length)}
+ t=t.replace(/\s*R\$.*$/,'').replace(/\s*\(.*$/,'').trim();
+ if(!t||/^\d/.test(t))t='Valores';
+ if(!ic){for(const k of KW)if(k[0].test(t)){ic=k[1];break}}
+ if(!ic)ic='📌';
+ for(const r of REN)if(r[0].test(t)){t=r[1];break}
+ if(t.length>16){const w=t.split(/\s+/);let o='';for(const x of w){if((o+' '+x).trim().length>16)break;o=(o+' '+x).trim()}t=o||t.slice(0,16)}
+ t=t.charAt(0).toUpperCase()+t.slice(1);return[ic,t]}
+function anchor(v){
+ const seg=v.querySelector('.seg');
+ if(seg&&seg.parentElement)return{root:seg.parentElement,after:seg};
+ const cards=[...v.children].filter(c=>c.classList&&c.classList.contains('card'));
+ const hd=cards.find(c=>{const h=c.querySelector('h2');return h&&c.offsetHeight<130});
+ if(hd)return{root:v,after:hd};return null}
+function org(){try{
+ const v=document.getElementById('v');if(!v)return;
+ document.querySelectorAll('.t2-grid').forEach(x=>x.remove());
+ if(!['negocio','dividas','casa','cofre','mais','cofrinho'].includes(UI.tab))return;
+ const A=anchor(v);if(!A)return;
+ const key=UI.tab+'|'+(UI.neg||'')+(UI.div||'')+(UI.cs||'');
+ const items=[];let n=A.after.nextElementSibling;
+ while(n){const tg=n.tagName;if(!/^(SCRIPT|STYLE)$/.test(tg)&&!n.classList.contains('savebar')&&!n.classList.contains('t2-grid')&&!n.classList.contains('mt-grid')&&n.offsetHeight>0){
+   const head=n.querySelector&&n.querySelector('summary,h2,h3,b,strong');const isNote=n.classList.contains('note')||tg==='P'||n.classList.contains('muted');
+   if(head&&!isNote)items.push(n)}n=n.nextElementSibling}
+ if(items.length<3)return;
+ const seen={},L=items.map(el=>{let[ic,tx]=lab(el);if(seen[tx]){seen[tx]++;tx+=' '+seen[tx]}else seen[tx]=1;return{el,ic,tx}});
+ window.__t2=window.__t2||{};const sel=window.__t2[key];if(sel&&!L.some(x=>x.tx===sel))window.__t2[key]=null;
+ const g=document.createElement('div');g.className='t2-grid';g.setAttribute('role','group');g.dataset.key=key;
+ g.innerHTML=L.map(x=>`<button type="button" class="t2-b" data-t2="${x.tx.replace(/"/g,'')}" aria-pressed="false"><span>${x.ic}</span>${x.tx}</button>`).join('');
+ g._L=L;A.after.insertAdjacentElement('afterend',g);paint(g)}catch(e){}}
+function paint(g){const key=g.dataset.key,sel=(window.__t2||{})[key];
+ g._L.forEach(x=>{const on=sel===x.tx;x.el.classList.toggle('t2-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true});
+ g.querySelectorAll('.t2-b').forEach(b=>b.setAttribute('aria-pressed',sel&&b.dataset.t2===sel?'true':'false'))}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);org();return r};
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t2]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const g=b.closest('.t2-grid');if(!g)return;window.__t2=window.__t2||{};const n=b.dataset.t2;window.__t2[g.dataset.key]=window.__t2[g.dataset.key]===n?null:n;paint(g);
+ const x=window.__t2[g.dataset.key]&&g._L.find(z=>z.tx===n);if(x)setTimeout(()=>x.el.scrollIntoView({behavior:'smooth',block:'nearest'}),30)},true);
+setTimeout(org,300);
+})();
+</script>
 </body></html>
