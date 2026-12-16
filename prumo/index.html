@@ -5153,4 +5153,45 @@ const oR=window.render;window.render=function(){try{migra()}catch(_){}const r=oR
 migra();setTimeout(()=>{migra();textos();try{render(true)}catch(_){}},500);
 })();
 </script>
+<script>
+/* ---- Prumo: sem renda fixa nem padrão; entradas com nome, início do mês e mês de cada entrada ---- */
+(()=>{
+/* 1) não existe mais "renda fixa": tudo que entra é uma entrada com nome */
+window.cRendaM=function(k){return 0};
+function migra(){try{let ch=false;const ms=cMs();Object.keys(ms).forEach(k=>{const m=ms[k];if(!m||!/^\d{4}-\d{2}$/.test(k))return;if(+m.renda>0&&!m.rz){m.ent=Array.isArray(m.ent)?m.ent:[];m.ent.push({id:'e'+Date.now().toString(36)+k.replace('-',''),t:'Renda lançada antes',v:Math.round(+m.renda*100)/100,d:cStart(k)});m.renda=0;ch=true}else if(m.rz){m.rz=0;ch=true}});if(ch)save()}catch(_){}}
+/* 2) o app não grava mais o padrão nos meses antigos */
+window.cHist=function(){};
+/* 3) planejamento usa a renda lançada no mês */
+const oP=window.orcPlan;if(typeof oP==='function')window.orcPlan=function(){const o=S.orc;if(!o)return oP.apply(this,arguments);const sv=o.renda;o.renda=cRendaM(MKEY);try{return oP.apply(this,arguments)}finally{o.renda=sv}};
+/* 4) ao lançar entrada ou passar sobra, não copiar o padrão para o mês */
+function semPadrao(){const o=S.orc;if(!o)return;const sv=o.renda;o.renda=0;setTimeout(()=>{o.renda=sv},0)}
+window.addEventListener('submit',e=>{if(e.target&&e.target.id==='f-ent')semPadrao()},true);
+window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sapass],[data-td^="mv:"]'))semPadrao()},true);
+/* 4b) Entradas: início do mês num campo só, e cada entrada vai para o mês pela data (ou pelo mês escolhido) */
+const MON=k=>{try{return cMesN(k)}catch(_){return k}};
+window.addEventListener('submit',e=>{const f=e.target;if(!f)return;
+ if(f.id==='f-ent'){e.preventDefault();e.stopImmediatePropagation();
+  const v=num((document.getElementById('en-v')||{}).value||''),t=String((document.getElementById('en-t')||{}).value||'').trim().slice(0,60),d=(document.getElementById('en-d')||{}).value||TODAYISO,sel=(document.getElementById('en-m')||{}).value||'auto';
+  if(!(v>0)){toast('Digite o valor da entrada.');return}
+  const key=(sel&&sel!=='auto')?sel:cKeyOf(d),ms=cMs(),m=ms[key]=Object.assign(ms[key]||{},{});m.ent=Array.isArray(m.ent)?m.ent:[];
+  m.ent.push({id:'e'+Date.now().toString(36),t:t||'Entrada',v:Math.round(v*100)/100,d});UI.entF=1;save();render(true);toast('Entrada de '+brl0(v)+' lançada em '+MON(key)+'.');return}
+ if(f.id==='f-ini'){e.preventDefault();e.stopImmediatePropagation();
+  const x=String((document.getElementById('ini-d')||{}).value||'').match(/^\s*(\d{1,2})(?:\s*\/\s*(\d{1,2}))?\s*$/),dy=x?+x[1]:NaN,mo=x&&x[2]?+x[2]:0;
+  if(!(dy>=1&&dy<=31)||(mo&&(mo<1||mo>12||dy>cDimM(Y,mo-1)))){toast('Escreva o dia (ou dia/mês). Ex.: 19 ou 19/11.');return}
+  cD().dia=dy;{const yy=mo&&mo<M+1-6?Y+1:Y,iv=mo?iso(new Date(yy,mo-1,dy)):'';if(iv&&iv>TODAYISO)cD().ini=iv;else delete cD().ini}
+  cycSync();UI.cm=null;save();render(true);toast('Pronto! Seu mês começa em '+cShort(cStart(MKEY))+'.')}},true);
+/* 5) telas: Entradas sem "Renda fixa"; Corrigir aponta para Entradas */
+function textos(){try{
+ document.querySelectorAll('.item').forEach(it=>{const b=it.querySelector('.l b');if(b&&/^Renda fixa$/.test(b.textContent.trim()))it.remove()});
+ document.querySelectorAll('details>summary').forEach(s=>{if(/Editar meu mês/.test(s.textContent)){const dt=s.parentElement,g=dt.parentElement;dt.remove();if(g&&g.classList.contains('cgrp')&&!g.children.length)g.remove()}});
+ document.querySelectorAll('.t2-b').forEach(b=>{if(/Editar meu m/.test(b.textContent))b.remove()});
+ const fe0=document.getElementById('f-ent');if(fe0&&!document.getElementById('f-ini')){const body=fe0.parentElement,ff=document.createElement('form');ff.id='f-ini';ff.style.cssText='display:grid;gap:6px;border:1px solid var(--line,#e3e3e8);border-radius:14px;padding:10px';
+  ff.innerHTML=`<b class="small">📅 Meu mês começa no dia</b><div class="row" style="flex-wrap:nowrap;gap:6px"><input id="ini-d" inputmode="numeric" value="${cShort(cStart(MKEY))}" placeholder="Ex.: 19/11" aria-label="Dia em que o mês começa" style="flex:1"><button class="btn sm" type="submit">Salvar</button></div><span class="muted small">Mês atual: ${cShort(cStart(MKEY))} a ${cShort(cEnd(MKEY))}. Entrada lançada dentro dessas datas conta neste mês.</span>`;body.insertBefore(ff,body.firstChild)}
+ if(fe0&&!document.getElementById('en-m')){const bt=fe0.querySelector('button[type="submit"]');const lb=document.createElement('label');lb.className='small';lb.style.display='grid';lb.style.gap='4px';let o='<option value="auto">Pela data que escolhi (automático)</option>';for(let k=cAdd(MKEY,-6);k<=cAdd(MKEY,1);k=cAdd(k,1))o+=`<option value="${k}">${MON(k)}</option>`;lb.innerHTML='Conta para qual mês?<select id="en-m">'+o+'</select>';if(bt)fe0.insertBefore(lb,bt)}
+ const fe=document.getElementById('f-ent');if(fe){const t=fe.querySelector('b.small');if(t)t.textContent='➕ Lançar entrada (salário, 13º, bico, venda…)';const i=document.getElementById('en-t');if(i)i.placeholder='Nome da entrada. Ex.: salário, 13º, bico'}
+ const f=document.getElementById('f-mfx');if(f&&!f.dataset.moved){f.dataset.moved=1;f.style.display='none';const n=document.createElement('p');n.className='muted small';n.innerHTML='💵 Tudo que entra no mês você lança em <b>Entradas</b>, com o nome de cada uma. Não existe valor fixo: cada mês é diferente.';f.insertAdjacentElement('afterend',n)}}catch(_){}}
+const oR=window.render;window.render=function(){try{migra()}catch(_){}const r=oR.apply(this,arguments);textos();return r};
+migra();setTimeout(()=>{migra();textos();try{render(true)}catch(_){}},500);
+})();
+</script>
 </body></html>
