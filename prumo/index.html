@@ -5259,4 +5259,20 @@ const oR=window.render;window.render=function(){const r=oR.apply(this,arguments)
 setTimeout(()=>{try{render(true)}catch(_){}},600);
 })();
 </script>
+<script>
+/* ---- Prumo: tira cartões repetidos ("Sonho", "Investir") das subtelas; ficam só na primeira de cada tela ---- */
+(function(){
+const first=()=>UI.tab==='negocio'?(!UI.neg||UI.neg==='resumo'):UI.tab==='dividas'?(!UI.div||UI.div==='visao'):UI.tab==='casa'?false:true;
+const d0=window.dreamCard,i0=window.invCard;
+if(typeof d0==='function')window.dreamCard=function(){return first()?d0.apply(this,arguments):''};
+if(typeof i0==='function')window.invCard=function(){return first()?i0.apply(this,arguments):''};
+/* "Seguro escondido" já tem aba própria em Dívidas: não repete na Visão */
+function limpa(){try{if(UI.tab!=='dividas'||(UI.div&&UI.div!=='visao'))return;
+ const g=document.querySelector('.t2-grid');
+ document.querySelectorAll('#v > .card, #v > details').forEach(el=>{const h=el.querySelector('summary,h3,h2');if(h&&/seguro escond/i.test(h.textContent)){
+  if(g&&g._L){const x=g._L.find(z=>z.el===el);if(x){g._L.splice(g._L.indexOf(x),1);const b=[...g.querySelectorAll('.t2-b')].find(y=>y.dataset.t2===x.tx);if(b)b.remove()}}el.remove()}})}catch(_){}}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);limpa();return r};
+setTimeout(()=>{try{render(true)}catch(_){}},600);
+})();
+</script>
 </body></html>
