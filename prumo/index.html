@@ -5194,4 +5194,69 @@ const oR=window.render;window.render=function(){try{migra()}catch(_){}const r=oR
 migra();setTimeout(()=>{migra();textos();try{render(true)}catch(_){}},500);
 })();
 </script>
+<script>
+/* ---- Prumo: tela Orçamento organizada (sem repetidos, cada coisa na sua tela, em caixinhas) ---- */
+(function(){
+let IN=0;
+const vencO=window.vencCard,fechO=window.fechCard;
+/* 1) o que é do Orçamento fica no Orçamento; o resto sai daqui */
+const oVO=window.vOrc;
+window.vOrc=function(){IN=1;let h;try{h=oVO.apply(this,arguments)}finally{IN=0}
+ try{h=h.replace(/<button type="button" class="card" data-godiv="1"[\s\S]*?<\/button>/,'');
+  if(S.orc&&!(cEnt(MKEY)>0)){h=`<div class="card" style="border-left:6px solid #D97706"><h3>Primeiro, lance o que entrou neste mês</h3><p class="small">Em <b>Entradas</b> você lança salário, 13º, bico, venda… e diz quando o seu mês começa. Depois disso o Prumo mostra quanto sobra.</p></div>`+(typeof entCard==='function'?entCard():'')+orcForm()}
+  if(S.orc&&h.indexOf('id="f-orc"')<0)h+=orcForm()}catch(_){}
+ return h};
+window.vencCard=function(){return IN?'':vencO.apply(this,arguments)};
+const fechX=function(){try{const pk=cAdd(MKEY,-1),m=cMs()[pk];if(m&&!(+m.renda>0)&&cEnt(pk)>0){m.renda=0.0001;try{return fechO()}finally{m.renda=0}}}catch(_){}return fechO()};
+window.fechCard=function(){return IN?'':fechX()};
+/* 2) "Registrar um gasto" sai: já existe em Lançamentos e Importar */
+const oG=window.orcGastos;
+window.orcGastos=function(){let h=oG.apply(this,arguments);try{
+ const a=h.indexOf('<div class="card"><h3>Registrar um gasto</h3>'),b=h.indexOf('<div class="card"><h3>Seu mês até agora</h3>');
+ if(a>=0&&b>a){const blk=h.slice(a,b),fm=blk.match(/<form id="f-gasto"[\s\S]*?<\/form>/);h=h.slice(0,a)+h.slice(b);
+  if(fm)h=h.replace('<div class="card"><h3>Seu mês até agora</h3>','<div class="card"><h3>Seu mês até agora</h3>'+fm[0])}}catch(_){}
+ return h};
+/* 3) formulário só de gastos fixos e pessoas (renda e início do mês ficam em Entradas) */
+const oF=window.orcForm;
+window.orcForm=function(embed){let h=oF.apply(this,arguments);if(embed)return h;try{
+ h=h.replace(/<label>Meu mês começa em[\s\S]*?<\/label>/,'').replace(/<label>Dinheiro disponível no mês[\s\S]*?<\/label>/,'')
+  .replace(/<p class="muted small">Diga em que dia[\s\S]*?<\/p>/,'<p class="muted small">Coloque o que você paga todo mês. As parcelas das dívidas entram sozinhas. Quanto entra no mês e quando ele começa você lança em <b>Entradas</b>.</p>')
+  .replace('<h3>Seu mês</h3>','<h3>⚙️ Gastos fixos e pessoas</h3>').replace(/Atualizar meu mês|Organizar meu mês/,'Salvar')}catch(_){}
+ return h};
+window.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='f-orc'||document.getElementById('o-r'))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const fix={};for(const x of OR_F){const el=document.getElementById('o-'+x[0]),v=el&&el.value.trim()?num(el.value):0;if(isNaN(v)||v<0){toast('Confira o valor de: '+x[1]);return}fix[x[0]]=v}
+ const pp=parseInt((document.getElementById('o-p')||{}).value,10);
+ S.orc=Object.assign({renda:0,gastos:[]},S.orc||{},{pessoas:pp>0?pp:1,fix});save();render(true);toast('Gastos fixos salvos.')},true);
+/* 4) Vencimento das dívidas vai para a tela Dívidas; Fechamento do mês vai para o Resumo da Economia */
+const oD=VIEWS.dividas;
+VIEWS.dividas=function(){let h=oD.apply(this,arguments);try{if(UI.div==='lista'){const c=vencO();if(c)h+=c}}catch(_){}return h};
+const oE=window.entreMesesCard;
+if(typeof oE==='function')window.entreMesesCard=function(){let h=oE.apply(this,arguments);try{h+=fechX()}catch(_){}return h};
+VIEWS.casa=()=>casaView();
+/* 5) caixinhas na tela Orçamento */
+const LB=[[/Entradas do m/,'💵','Entradas'],[/Posso gastar/,'☀️','Posso gastar hoje'],[/Lista de desejos/,'🛍️','Desejos'],[/Seu mês até agora/,'📊','Meu mês'],[/Onde dá para poupar/,'💡','Poupar'],[/limites/i,'🎯','Limites'],[/Como dividir/,'🧮','Dividir a sobra'],[/Luxos/,'🎉','Luxos'],[/conquista/i,'🏁','Conquistas'],[/Gastos fixos/,'⚙️','Gastos fixos'],[/Gerar PDF/,'📄','PDF'],[/Sua sobra/,'💰','Guardar a sobra'],[/Primeiro, lance/,'💵','Entradas']];
+function lab(el){const h=el.querySelector('summary,h2,h3,b,strong'),t=(h?h.textContent:el.textContent).trim().replace(/\s+/g,' ');
+ for(const [r,i,n] of LB)if(r.test(t))return[i,n];
+ const m=t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);return m?[m[1],m[2].slice(0,18)]:['📌',t.slice(0,18)]}
+function org(){try{
+ if(UI.tab!=='casa'||(UI.cs||'')!=='orc')return;
+ const v=document.getElementById('v');if(!v)return;const seg=v.querySelector('.seg');if(!seg)return;
+ v.querySelectorAll('.t2-grid').forEach(g=>{(g._L||[]).forEach(x=>x.el.classList.remove('t2-hide'));g.remove()});
+ document.querySelectorAll('#dreamcard,#invcard,#dream').forEach(x=>x.remove());
+ const items=[];let n=seg.parentElement.nextElementSibling?seg:seg;n=seg.nextElementSibling;
+ while(n){const tg=n.tagName;if(!/^(SCRIPT|STYLE|P)$/.test(tg)&&!n.classList.contains('hero')&&!n.classList.contains('note')&&!n.classList.contains('muted')&&!n.classList.contains('t2-grid')&&n.offsetHeight>0&&n.querySelector('summary,h2,h3,b,strong')&&!/Ler tudo em texto/.test(n.textContent.slice(0,40)))items.push(n);n=n.nextElementSibling}
+ if(items.length<3)return;
+ const seen={},L=items.map(el=>{let[ic,tx]=lab(el);if(seen[tx]){seen[tx]++;tx+=' '+seen[tx]}else seen[tx]=1;return{el,ic,tx}});
+ const key='casa|orc';window.__t2=window.__t2||{};if(!(key in window.__t2))window.__t2[key]=(L.find(x=>x.tx==='Meu mês')||L[0]).tx;
+ if(window.__t2[key]&&!L.some(x=>x.tx===window.__t2[key]))window.__t2[key]=null;
+ const g=document.createElement('div');g.className='t2-grid';g.setAttribute('role','group');g.dataset.key=key;
+ g.innerHTML=L.map(x=>`<button type="button" class="t2-b" data-t2="${x.tx}" aria-pressed="false"><span>${x.ic}</span>${x.tx}</button>`).join('');g._L=L;
+ items[0].insertAdjacentElement('beforebegin',g);
+ const sel=window.__t2[key];L.forEach(x=>{const on=sel===x.tx;x.el.classList.toggle('t2-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true});
+ g.querySelectorAll('.t2-b').forEach(b=>b.setAttribute('aria-pressed',sel&&b.dataset.t2===sel?'true':'false'))}catch(e){}}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);org();return r};
+setTimeout(()=>{try{render(true)}catch(_){}},600);
+})();
+</script>
 </body></html>
