@@ -1986,4 +1986,57 @@ window.trLiga=function(t){oLiga.apply(this,arguments);try{const mine=cel(t.pts),
 setInterval(()=>{const e=document.getElementById('trh');if(e&&TRC)e.textContent=dtxt(trDur(TRC))},1000);
 })();
 </script>
+<script>
+/* ---- Respiro: 🍎 Frutas no caminho (marcar na trilha e ver por perto / no lugar) ---- */
+(()=>{
+const FR=[['manga','🥭','Manga'],['goiaba','🍐','Goiaba'],['jabuticaba','🍇','Jabuticaba'],['caju','🍎','Caju'],['acerola','🍒','Acerola'],['pitanga','🍒','Pitanga'],['jaca','🍈','Jaca'],['banana','🍌','Banana'],['mamao','🧡','Mamão'],['laranja','🍊','Laranja'],['limao','🍋','Limão'],['abacate','🥑','Abacate'],['amora','🫐','Amora'],['cajá','🟡','Cajá'],['pequi','🟠','Pequi'],['coco','🥥','Coco'],['tamarindo','🟤','Tamarindo'],['siriguela','🟣','Siriguela'],['araca','🟢','Araçá'],['outra','🌳','Outra']];
+const FM={};FR.forEach(f=>FM[f[0]]=f);
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const ST={m:['Madura','🟢'],v:['Verde','🥬'],x:['Já acabou','🚫']};
+let ALLF=[],ini=0,tent=0,SH=null;
+const e=x=>{try{return esc(x)}catch(_){return String(x)}},eu=()=>{try{return UID}catch(_){return null}};
+const fname=k=>{const f=FM[k];return f?f[2]:(String(k).startsWith('o:')?k.slice(2):k)},ficon=k=>FM[k]?FM[k][1]:'🌳';
+function listen(){if(ini)return;let d=null;try{d=DB}catch(_){}if(!d){if(++tent>40)return;setTimeout(listen,500);return}ini=1;
+ try{d.collection('obn').onSnapshot(sn=>{ALLF=[];sn.docs.forEach(x=>{((x.data()||{}).items||[]).forEach(i=>{if(i&&String(i.k||'').startsWith('fr:')&&i.lat!=null)ALLF.push({...i,uid:x.id})})});try{if(S.v==='det'||S.v==='trl'||S.v==='ex'){const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!document.getElementById('frsheet'))render()}}catch(_){}},()=>{})}catch(_){}}
+function resume(L){const M={};L.forEach(r=>{const k=r.k.slice(3),a=M[k]=M[k]||{k,pes:new Set(),meses:new Set(),ult:0,st:'m',n:0};a.pes.add(r.uid);a.meses.add(new Date(r.at).getMonth());a.n++;if(r.at>=a.ult){a.ult=r.at;a.st=r.st||'m'}});return Object.values(M).sort((a,b)=>b.ult-a.ult)}
+function dias(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'hoje':d===1?'ontem':'há '+d+' dias'}
+function faixa(ms){const L=[...ms].sort((a,b)=>a-b);if(!L.length)return '';const r=[];let i=0;while(i<L.length){let j=i;while(j+1<L.length&&L[j+1]===L[j]+1)j++;r.push(j>i?MES[L[i]]+' a '+MES[L[j]]:MES[L[i]]);i=j+1}return r.join(', ')}
+function linha(a,extra){const hj=new Date().getMonth(),epoca=a.meses.has(hj)&&a.st!=='x',s=ST[a.st]||ST.m;
+ return `<div class="row sp" style="gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line,#e3e3e8)"><span style="font-size:24px;line-height:1">${ficon(a.k)}</span><span style="flex:1;min-width:0"><b>${e(fname(a.k))}</b> ${epoca?'<span class="tag ok">Na época</span>':''}<br><span class="m">${s[1]} ${s[0]} ${dias(a.ult)} · ${a.pes.size} pessoa${a.pes.size>1?'s':''} contaram${a.meses.size?' · visto em '+faixa(a.meses):''}${extra?' · '+extra(a):''}</span></span></div>`}
+const AVISO='<p class="m" style="font-size:12px">⚠️ Coma só o que você conhece bem e lave antes. Respeite terreno particular e o que não pode colher.</p>';
+function perto(){const c=TRC,p=c&&c.pts&&c.pts[c.pts.length-1];if(!p)return [];const q={lat:p[0],lon:p[1]};const by={};ALLF.forEach(r=>{const d=hav(q,{lat:r.lat,lon:r.lon});if(d<=.5){const k=r.k;(by[k]=by[k]||{L:[],d:9})&&by[k].L.push(r);by[k].d=Math.min(by[k].d,d)}});
+ return Object.entries(by).map(([k,v])=>{const a=resume(v.L)[0];return {a,d:v.d}}).sort((x,y)=>x.d-y.d)}
+function cardAtivo(){listen();const L=perto(),c=TRC;
+ return `<div class="card" style="gap:8px"><b>🍎 Fruta no caminho</b>${L.length?`<span class="m">Marcadas até 500 m de você:</span>`+L.map(x=>linha(x.a,()=>'a '+Math.max(10,Math.round(x.d*1000/10)*10)+' m')).join(''):'<span class="m">Com fome? Se achar uma árvore com fruta, marque para ajudar quem vem depois.</span>'}<button class="btn sun" type="button" data-fr="open" data-pid="${e((c&&c.pid)||'')}">🍎 Achei fruta aqui</button>${AVISO}</div>`}
+function cardLugar(p){listen();const L=ALLF.filter(r=>r.pid===p.id),R=resume(L);
+ return `<div class="card"><details data-k="frt"><summary>🍎 Frutas no caminho${R.length?' ('+R.length+')':''}</summary><div class="dbody"><p class="m">Frutas que visitantes viram durante a trilha, por época.</p>${R.length?R.map(a=>linha(a)).join(''):'<p class="m">Ninguém marcou fruta aqui ainda.</p>'}<button class="chip" type="button" data-fr="open" data-pid="${e(p.id)}">🍎 Marcar fruta (precisa estar aqui)</button>${AVISO}</div></details></div>`}
+function sheet(pid){SH={pid,f:'',st:'m'};draw()}
+function draw(){let el=document.getElementById('frsheet');if(!SH){if(el)el.remove();document.body.style.overflow='';return}
+ if(!el){el=document.createElement('div');el.id='frsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.style.cssText='position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.45);display:grid;align-items:end';document.body.appendChild(el);document.body.style.overflow='hidden'}
+ el.innerHTML=`<div style="background:var(--card,#fff);border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;padding:16px;display:grid;gap:12px"><div class="row sp"><b style="font-size:18px">🍎 Qual fruta você achou?</b><button class="btn gh" type="button" data-fr="close" style="min-height:44px">Fechar</button></div>
+ <div><b class="m">Como está?</b><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">${Object.entries(ST).map(([k,v])=>`<button class="chip" type="button" data-fr="st" data-s="${k}" aria-pressed="${SH.st===k}" style="${SH.st===k?'background:#2D6A4F;color:#fff':''}">${v[1]} ${v[0]}</button>`).join('')}</div></div>
+ <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${FR.map(f=>`<button class="chip" type="button" data-fr="pick" data-f="${f[0]}" style="display:grid;gap:2px;justify-items:center;min-height:62px;padding:6px 2px;font-size:12px"><span style="font-size:24px">${f[1]}</span>${f[2]}</button>`).join('')}</div>
+ <div class="row" style="gap:8px"><input id="fr-o" type="text" placeholder="Outra fruta (nome)" maxlength="30" style="flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line,#ccc);padding:0 12px;font-size:16px"><button class="btn" type="button" data-fr="other">Marcar</button></div><span class="m">O local é marcado pelo GPS do seu celular, no ponto onde você está agora.</span></div>`}
+function pos(){return new Promise(res=>{const fb=()=>{const c=typeof TRC!=='undefined'&&TRC,p=c&&c.pts&&c.pts[c.pts.length-1];res(p?{lat:p[0],lon:p[1]}:null)};if(!navigator.geolocation)return fb();navigator.geolocation.getCurrentPosition(g=>res({lat:g.coords.latitude,lon:g.coords.longitude}),fb,{enableHighAccuracy:true,timeout:9000,maximumAge:15000})})}
+function lugarPerto(q){let m=null,md=3;try{all().forEach(p=>{const d=hav(q,pLL(p));if(d<md){md=d;m=p}})}catch(_){}return m?m.id:''}
+async function salva(fruta){
+ if(typeof DB==='undefined'||!DB||!eu()){toast('Entre na sua conta para marcar fruta.');return}
+ const q=await pos();if(!q){toast('Não consegui pegar a sua localização. Ligue o GPS e tente de novo.');return}
+ const k='fr:'+fruta,pid=(SH&&SH.pid)||lugarPerto(q),st=(SH&&SH.st)||'m',hoje=new Date().toDateString();
+ try{const ref=DB.collection('obn').doc(eu()),sn=await ref.get(),cur=sn.exists?sn.data()||{}:{};
+  const L=(cur.items||[]).filter(x=>!(x.k===k&&new Date(x.at).toDateString()===hoje&&x.lat!=null&&hav(q,{lat:x.lat,lon:x.lon})<.05));
+  L.push({pid,k,v:'s',at:Date.now(),lat:+q.lat.toFixed(5),lon:+q.lon.toFixed(5),st});await ref.set({items:L.slice(-300)});
+  try{if(TRC){TRC.fr=(TRC.fr||[]).concat([{k:fruta,at:Date.now()}]);trCur()}}catch(_){}
+  toast((FM[fruta]?FM[fruta][1]+' ':'🌳 ')+fname(fruta)+' marcada. Obrigado por ajudar!');SH=null;draw();try{render()}catch(_){}}catch(_){toast('Não consegui salvar agora. Tente de novo.')}}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fr]');if(!b)return;ev.preventDefault();ev.stopPropagation();const a=b.dataset.fr;
+ if(a==='open'){listen();sheet(b.dataset.pid||'')}else if(a==='close'){SH=null;draw()}
+ else if(a==='st'){SH.st=b.dataset.s;draw()}
+ else if(a==='pick'){salva(b.dataset.f)}
+ else if(a==='other'){const v=((document.getElementById('fr-o')||{}).value||'').trim().toLowerCase().replace(/[^\p{L} ]/gu,'').slice(0,30);if(!v)return toast('Escreva o nome da fruta.');salva('o:'+v)}},true);
+const oH=window.trHome;window.trHome=function(){const h=oH.apply(this,arguments);return TRC?h+cardAtivo():h};
+const oC=window.trCard;window.trCard=function(p){let h=oC.apply(this,arguments);try{if(p&&p.id)h=cardLugar(p)+h}catch(_){}return h};
+if(typeof viewTrl==='function'){const oV=viewTrl;viewTrl=function(){let h=oV.apply(this,arguments);try{if(TRC)h=cardAtivo()+h}catch(_){}return h}}
+setTimeout(listen,800);
+})();
+</script>
 </body></html>
