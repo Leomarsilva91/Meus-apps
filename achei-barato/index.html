@@ -5668,4 +5668,23 @@ try{const o=window.render;if(typeof o==='function'){window.render=function(){con
 document.addEventListener('click',()=>setTimeout(fix,60),true);setTimeout(fix,300);
 })();
 </script>
+<script>
+/* ---- Achei Barato: tira repetidos (visitante, "Ajude e participe", termos, "Achei uma promoção") ---- */
+(function(){
+const st=document.createElement('style');st.id='ab-rep-css';st.textContent='#gst.ab-mini .box{padding:8px 12px!important}#gst.ab-mini .box>*:not(b){display:none!important}#gst.ab-mini .box>b{font-size:14px}.ab-hide{display:none!important}';
+document.head.appendChild(st);
+let busy=0;
+function ajusta(){if(busy)return;busy=1;try{
+ const t=document.querySelector('.tabs button[aria-current=page]'),cur=t?t.dataset.tab:'';
+ const av=document.getElementById('avgeral');if(av)av.classList.toggle('ab-hide',cur!=='mais'&&!!cur);
+ document.querySelectorAll('.hmr').forEach(b=>{if(/Achei uma promoção/.test(b.textContent))b.classList.add('ab-hide')});
+ const g=document.getElementById('gst');
+ if(g){g.classList.toggle('ab-hide',cur==='plan');g.classList.add('ab-mini');const bt=g.querySelector('.box>b');if(bt&&!bt.dataset.ab){bt.dataset.ab=1;bt.textContent='👤 Você é visitante. Para entrar, toque no boneco do topo.'}}
+ const nb=document.getElementById('navbar');if(nb)nb.classList.toggle('ab-hide',['plan','mais','leilao'].includes(cur));
+ const ad=document.getElementById('ia-admlink');if(ad){const lg=document.querySelector('details.legal');if(lg)ad.querySelectorAll('a').forEach(a=>{if(/^Termos de uso e privacidade/.test(a.textContent.trim()))a.classList.add('ab-hide')})}
+}catch(_){}busy=0}
+let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;ajusta()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
+setTimeout(ajusta,500);
+})();
+</script>
 </body></html>
