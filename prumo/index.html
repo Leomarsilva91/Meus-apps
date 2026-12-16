@@ -4766,4 +4766,44 @@ window.docAct=async function(act,bar,kind2){
 (()=>{const o=window.econTips;if(typeof o!=='function'||o.__ok)return;
 const n=function(g,w,flag){const r=o.apply(this,arguments);if(flag&&!Array.isArray(r))return [];return r};n.__ok=1;window.econTips=n})();
 </script>
+<script>
+/* ---- Prumo: dentro da meta, cada parte vira um botãozinho (um do lado do outro); toca e abre só aquela parte ---- */
+(()=>{
+const st=document.createElement('style');st.id='ab-css';st.textContent=`
+.mt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
+.mt-b{display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;padding:6px 4px;border:1px solid var(--line,#e3e3e8);border-radius:14px;background:var(--card,#fff);font:600 12px/1.15 var(--f-body,inherit);color:var(--ink,inherit);text-align:center;cursor:pointer}
+.mt-b span{font-size:20px;line-height:1}
+.mt-b[aria-pressed="true"]{background:var(--meta,#5b3fd0);color:#fff;border-color:transparent}
+.mt-hide{display:none!important}
+.mt-tit{font:700 13px var(--f-body,inherit);margin:0 2px 6px;color:var(--muted,#667)}
+`;document.head.appendChild(st);
+const MAP=[[/Compartilhar com o grupo/,'👥','Compartilhar'],[/^Nome da meta/,'🏷️','Nome'],[/Contratos e reservas/,'📑','Contratos'],[/Dados da viagem/,'✏️','Dados'],[/Dinheiro juntado/,'💰','Dinheiro'],[/Reservar e comparar/,'🧳','Reservar'],[/Como você vai viajar/,'🧭','Trajeto'],[/Quem vai e quem paga/,'👥','Pessoas'],[/Na estrada/,'🚗','Estrada'],[/No destino/,'🏖️','Destino'],[/Outros gastos/,'🧾','Gastos'],[/Quanto cada um/,'➗','Cada um'],[/Proje[cç][aã]o/,'📈','Projeção'],[/Op[cç][oõ]es da meta/,'⚙️','Opções'],[/Ofertas para/,'🎁','Ofertas'],[/Gerar PDF e enviar/,'📄','PDF e envio']];
+function lab(el){if(el.id==='ms-card')return['👥','Compartilhar'];if(el.id==='docbar')return['📄','PDF e envio'];
+ const h=el.querySelector('h2,h3,summary,b'),t=(h?h.textContent:el.textContent||'').trim();for(const m of MAP)if(m[0].test(t))return[m[1],m[2]];
+ return ['📌',t.replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).join(' ')||'Mais']}
+function org(){try{
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;
+ const old=v.querySelector('.mt-grid');if(old)old.remove();
+ const top=v.querySelector('.card.grs');if(!top)return;
+ const items=[];let n=top.nextElementSibling;while(n){if(!n.classList.contains('savebar')&&!n.classList.contains('mt-grid')&&!/^(SCRIPT|STYLE)$/.test(n.tagName)&&n.offsetParent!==null||n&&n.classList&&n.classList.contains('mt-hide'))items.push(n);n=n.nextElementSibling}
+ const seen={},L=[];items.forEach(el=>{const[ic,tx]=lab(el);let k=tx;if(seen[k]){k=tx+' '+(++seen[k])}else seen[k]=1;L.push({el,ic,tx:k})});
+ if(!L.length)return;
+ if(UI.mtab&&!L.some(x=>x.tx===UI.mtab.n))UI.mtab=null;
+ const g=document.createElement('div');g.className='mt-grid';g.setAttribute('role','group');g.setAttribute('aria-label','Partes da meta');
+ g.innerHTML=L.map(x=>`<button type="button" class="mt-b" data-mt="${x.tx.replace(/"/g,'')}" aria-pressed="${UI.mtab&&UI.mtab.n===x.tx?'true':'false'}"><span>${x.ic}</span>${x.tx}</button>`).join('');
+ top.insertAdjacentElement('beforebegin',g);
+ L.forEach(x=>x.el.classList.toggle('mt-hide',!(UI.mtab&&UI.mtab.n===x.tx)));
+ g._L=L}catch(e){}}
+const oR=window.render;
+window.render=function(){const r=oR.apply(this,arguments);org();return r};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mt]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const n=b.dataset.mt;UI.mtab=(UI.mtab&&UI.mtab.n===n)?null:{n};
+ const g=b.closest('.mt-grid'),L=g&&g._L;if(!L)return;
+ L.forEach(x=>x.el.classList.toggle('mt-hide',!(UI.mtab&&UI.mtab.n===x.tx)));
+ g.querySelectorAll('.mt-b').forEach(y=>y.setAttribute('aria-pressed',UI.mtab&&UI.mtab.n===y.dataset.mt?'true':'false'));
+ if(UI.mtab){const x=L.find(z=>z.tx===n);if(x)setTimeout(()=>x.el.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}},true);
+/* ao entrar em outra meta ou voltar para a lista, começa fechado */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-plan],[data-act="planback"]');if(b)UI.mtab=null},true);
+})();
+</script>
 </body></html>
