@@ -4933,4 +4933,49 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 setTimeout(org,300);
 })();
 </script>
+<script>
+/* ---- Prumo: tela Metas em caixinhas + o número vermelho some depois que você abre a meta compartilhada ---- */
+(()=>{
+if(!document.getElementById('t2-css')){const st=document.createElement('style');st.id='t2-css';st.textContent=`
+.t2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
+.t2-b{display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;padding:6px 4px;border:1px solid var(--line,#e3e3e8);border-radius:14px;background:var(--card,#fff);font:600 12px/1.15 var(--f-body,inherit);color:var(--ink,inherit);text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.t2-b span{font-size:20px;line-height:1}
+.t2-b[aria-pressed="true"]{background:var(--meta,#5b3fd0);color:#fff;border-color:transparent}
+.t2-hide{display:none!important}`;document.head.appendChild(st)}
+function org(){try{
+ const v=document.getElementById('v');if(!v)return;document.querySelectorAll('.t3-grid').forEach(x=>x.remove());
+ if(UI.tab!=='metas'||UI.plan)return;
+ const nova=v.querySelector('#mc-new'),hero=v.querySelector('.hero');if(!hero)return;
+ const L=[];
+ if(nova)L.push({el:nova,ic:'➕',tx:'Nova meta'});
+ /* agrupa os títulos "Minhas metas" e "Compartilhadas comigo" com seus cartões */
+ v.querySelectorAll('.mc-sec').forEach(sec=>{if(sec.parentElement!==v)return;const w=document.createElement('div');w.className='t3-wrap';sec.parentElement.insertBefore(w,sec);let n=sec;const mv=[];while(n&&(n===sec||n.classList.contains('mc-card'))){mv.push(n);n=n.nextElementSibling}mv.forEach(x=>w.appendChild(x));
+  const t=sec.textContent;const sh=/Compartilhadas/.test(t);const s=w.querySelector('.mc-sec');if(s)s.style.display='none';L.push({el:w,ic:sh?'👥':'📌',tx:sh?'Compartilhadas':'Minhas metas'})});
+ [...v.children].forEach(c=>{if(c.tagName!=='DETAILS'||c===nova)return;const s=c.querySelector('summary');const t=s?s.textContent.trim():'';
+  if(/Uma ordem/.test(t))L.push({el:c,ic:'🧭',tx:'Por onde começar'});else if(/Quanto juntaria/.test(t))L.push({el:c,ic:'🧮',tx:'Simulador'});else if(/compartilhadas comigo/i.test(t))L.push({el:c,ic:'🔑',tx:'Entrar com código'})});
+ if(L.length<3)return;
+ window.__t3=window.__t3||{};if(window.__t3.sel===undefined)window.__t3.sel='Minhas metas';
+ if(UI.ed&&UI.ed.w==='goal')window.__t3.sel='Nova meta';
+ if(window.__t3.sel&&!L.some(x=>x.tx===window.__t3.sel))window.__t3.sel=(L.find(x=>x.tx==='Minhas metas')||{}).tx||null;
+ const g=document.createElement('div');g.className='t2-grid t3-grid';g.setAttribute('role','group');
+ g.innerHTML=L.map(x=>`<button type="button" class="t2-b" data-t3="${x.tx}" aria-pressed="false"><span>${x.ic}</span>${x.tx}</button>`).join('');g._L=L;hero.insertAdjacentElement('afterend',g);paint(g)}catch(e){}}
+function paint(g){const sel=(window.__t3||{}).sel;g._L.forEach(x=>{const on=sel===x.tx;x.el.classList.toggle('t2-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true});
+ g.querySelectorAll('.t2-b').forEach(b=>b.setAttribute('aria-pressed',sel&&b.dataset.t3===sel?'true':'false'))}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t3]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const g=b.closest('.t3-grid');if(!g)return;const n=b.dataset.t3;window.__t3.sel=window.__t3.sel===n?null:n;paint(g);
+ const x=window.__t3.sel&&g._L.find(z=>z.tx===n);if(x)setTimeout(()=>x.el.scrollIntoView({behavior:'smooth',block:'nearest'}),30)},true);
+/* o formulário de editar meta precisa abrir a caixinha "Nova meta" */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gr="edit"],[data-edit^="goal:"]');if(b&&window.__t3)window.__t3.sel='Nova meta'},true);
+/* ---- número vermelho: ao abrir uma meta compartilhada, a conversa dela conta como lida ---- */
+function lida(){try{
+ if(UI.tab!=='metas'||!UI.plan)return;const g=S.goals.find(x=>x.id===UI.plan);if(!g)return;
+ let code=g._sh;if(!code&&typeof shareOf==='function'){const x=shareOf(g);code=x&&x.code}
+ if(!code)return;const k='prumo_dm_seen',key='g:ms'+code;let s={};try{s=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(_){}
+ const ts=new Date(Date.now()+60000).toISOString();if(String(s[key]||'')>=ts)return;s[key]=ts;localStorage.setItem(k,JSON.stringify(s));
+ document.querySelectorAll('[data-dmbadge]').forEach(x=>{x.hidden=true;x.textContent=''});
+ try{window.dispatchEvent(new Event('storage'))}catch(_){}}catch(e){}}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);org();lida();return r};
+setTimeout(()=>{org();lida()},300);
+})();
+</script>
 </body></html>
