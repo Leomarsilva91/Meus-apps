@@ -5130,4 +5130,27 @@ const oR=window.render;window.render=function(){const r=oR.apply(this,arguments)
 setTimeout(()=>{textos();try{render(true)}catch(_){}},500);
 })();
 </script>
+<script>
+/* ---- Prumo: sem "renda fixa" nem "padrão": tudo que entra é uma entrada com nome ---- */
+(()=>{
+/* 1) não existe mais "renda fixa": tudo que entra é uma entrada com nome */
+window.cRendaM=function(k){return 0};
+function migra(){try{let ch=false;const ms=cMs();Object.keys(ms).forEach(k=>{const m=ms[k];if(!m||!/^\d{4}-\d{2}$/.test(k))return;if(+m.renda>0&&!m.rz){m.ent=Array.isArray(m.ent)?m.ent:[];m.ent.push({id:'e'+Date.now().toString(36)+k.replace('-',''),t:'Renda lançada antes',v:Math.round(+m.renda*100)/100,d:cStart(k)});m.renda=0;ch=true}else if(m.rz){m.rz=0;ch=true}});if(ch)save()}catch(_){}}
+/* 2) o app não grava mais o padrão nos meses antigos */
+window.cHist=function(){};
+/* 3) planejamento usa a renda lançada no mês */
+const oP=window.orcPlan;if(typeof oP==='function')window.orcPlan=function(){const o=S.orc;if(!o)return oP.apply(this,arguments);const sv=o.renda;o.renda=cRendaM(MKEY);try{return oP.apply(this,arguments)}finally{o.renda=sv}};
+/* 4) ao lançar entrada ou passar sobra, não copiar o padrão para o mês */
+function semPadrao(){const o=S.orc;if(!o)return;const sv=o.renda;o.renda=0;setTimeout(()=>{o.renda=sv},0)}
+window.addEventListener('submit',e=>{if(e.target&&e.target.id==='f-ent')semPadrao()},true);
+window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sapass],[data-td^="mv:"]'))semPadrao()},true);
+/* 5) telas: Entradas sem "Renda fixa"; Corrigir aponta para Entradas */
+function textos(){try{
+ document.querySelectorAll('.item').forEach(it=>{const b=it.querySelector('.l b');if(b&&/^Renda fixa$/.test(b.textContent.trim()))it.remove()});
+ const fe=document.getElementById('f-ent');if(fe){const t=fe.querySelector('b.small');if(t)t.textContent='➕ Lançar entrada (salário, 13º, bico, venda…)';const i=document.getElementById('en-t');if(i)i.placeholder='Nome da entrada. Ex.: salário, 13º, bico'}
+ const f=document.getElementById('f-mfx');if(f&&!f.dataset.moved){f.dataset.moved=1;f.style.display='none';const n=document.createElement('p');n.className='muted small';n.innerHTML='💵 Tudo que entra no mês você lança em <b>Entradas</b>, com o nome de cada uma. Não existe valor fixo: cada mês é diferente.';f.insertAdjacentElement('afterend',n)}}catch(_){}}
+const oR=window.render;window.render=function(){try{migra()}catch(_){}const r=oR.apply(this,arguments);textos();return r};
+migra();setTimeout(()=>{migra();textos();try{render(true)}catch(_){}},500);
+})();
+</script>
 </body></html>
