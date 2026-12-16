@@ -4853,4 +4853,29 @@ window.vPlan=function(){const h=oPlan.apply(this,arguments);const g=S.goals.find
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mcdel]');if(!b)return;if(!confirm('Apagar esta meta? Não dá para desfazer.')){e.preventDefault();e.stopImmediatePropagation();return}UI.plan=null},true);
 })();
 </script>
+<script>
+/* ---- Prumo: caixinhas abrem sozinhas com o conteúdo; resumo vira caixinha; some o "Teste do administrador" ---- */
+(()=>{
+try{localStorage.removeItem('prumo_mstest')}catch(_){}
+function limpaAdm(){try{document.querySelectorAll('.note').forEach(n=>{const b=n.querySelector('b');if(b&&/Teste do administrador/.test(b.textContent))n.remove()})}catch(_){}}
+function sync(){try{
+ const v=document.getElementById('v');if(!v)return;limpaAdm();
+ if(UI.tab!=='metas'||!UI.plan)return;
+ const g=v.querySelector('.mt-grid'),top=v.querySelector('.card.grs');if(!g||!top||!g._L)return;
+ if(!g.querySelector('[data-mt="Resumo"]')){
+  const b=document.createElement('button');b.type='button';b.className='mt-b';b.dataset.mt='Resumo';b.setAttribute('aria-pressed','false');b.innerHTML='<span>📊</span>Resumo';g.insertBefore(b,g.firstChild);g._L.unshift({el:top,ic:'📊',tx:'Resumo'})}
+ const sel=UI.mtab&&UI.mtab.n;
+ g.querySelectorAll('.mt-b').forEach(y=>y.setAttribute('aria-pressed',sel&&sel===y.dataset.mt?'true':'false'));
+ g._L.forEach(x=>{const on=sel===x.tx;x.el.classList.toggle('mt-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true});
+ g.querySelectorAll('.mt-b').forEach(y=>{if(y.dataset.mt==='Passagens e'){y.innerHTML='<span>✈️</span>Passagens'}})
+}catch(e){}}
+const oR=window.render;
+window.render=function(){const keep=UI.mtab;const r=oR.apply(this,arguments);if(keep&&keep.n==='Resumo'&&UI.tab==='metas'&&UI.plan)UI.mtab=keep;sync();return r};
+window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-mt]'))setTimeout(sync,0);},true);
+/* o botão Resumo precisa ser tratado pelo mesmo clique */
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mt="Resumo"]');if(!b)return;},true);
+setTimeout(sync,300);
+const mo=new MutationObserver(()=>{if(document.querySelector('.note b'))limpaAdm()});try{mo.observe(document.body,{childList:true,subtree:true})}catch(_){}
+})();
+</script>
 </body></html>
