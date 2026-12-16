@@ -5025,4 +5025,56 @@ const oR=window.render;window.render=function(){const r=oR.apply(this,arguments)
  document.querySelectorAll('.t2-grid').forEach(g=>{if(!g._L)return;[...g._L].forEach(x=>{if(/^Meus números/.test(x.tx)||/^Valores/.test(x.tx)){x.el.classList.remove('t2-hide');const i=g._L.indexOf(x);if(i>=0)g._L.splice(i,1);const b=g.querySelector('[data-t2="'+x.tx+'"]');if(b)b.remove()}})})}catch(_){}return r};
 })();
 </script>
+<script>
+/* ---- Prumo: aba Todos separa o que já foi gasto do que ainda vai ser pago no cartão (parcelas no tempo) ---- */
+(()=>{
+const GRN=Object.fromEntries(GR),r2=a=>Math.round(a*100)/100;
+function ccPend(){const C=cD().cc||{fat:[]};return cD().gastos.filter(g=>{if(!g.cc)return false;if(!g.fat)return true;const f=(C.fat||[]).find(x=>x.id===g.fat);return !(f&&f.pago)})}
+function itens(){const L=[],K=new Set([MKEY]),ms=cMs();Object.keys(ms).forEach(k=>{if(/^\d{4}-\d{2}$/.test(k))K.add(k)});
+ const fut=g=>!!(g.cc&&g.d&&g.d>TODAYISO&&!g.fat);
+ const add=o=>{L.push(o);if(o.d)K.add(cKeyOf(o.d))};
+ cD().gastos.forEach(g=>add({t:fut(g)?'p':'g',src:'casa',id:g.id,d:g.d||'',desc:g.desc||'Gasto',cat:g.cat||'outros',v:+g.v||0,k:g.d?cKeyOf(g.d):MKEY,cc:!!g.cc,card:g.card||''}));
+ ((S.orc&&S.orc.gastos)||[]).forEach(g=>add({t:'g',src:'orc',id:g.id,d:g.d||'',desc:g.t||g.desc||'Gasto',cat:g.c||g.cat||'outros',v:+g.v||0,k:g.d?cKeyOf(g.d):MKEY}));
+ Object.keys(ms).forEach(k=>{const m=ms[k];(m&&Array.isArray(m.ent)?m.ent:[]).forEach(x=>L.push({t:'e',src:'ent',id:x.id,d:x.d||'',desc:x.t||'Entrada extra',cat:'',v:+x.v||0,k}))});
+ [...K].sort().forEach(k=>{if(k>MKEY)return;let r=0;try{r=cRendaM(k)}catch(_){}if(r>0)L.push({t:'e',src:'renda',id:'r'+k,d:cStart(k),desc:'Renda fixa do mês',cat:'',v:r,k})});
+ return {L,K:[...K].sort().reverse()}}
+function cartaoBody(){
+ const P=ccPend().filter(g=>g.d),tot=r2(P.reduce((a,g)=>a+(+g.v||0),0));
+ const atrasado=r2(P.filter(g=>g.d<=TODAYISO).reduce((a,g)=>a+(+g.v||0),0)),futuro=r2(tot-atrasado);
+ const porMes={};P.forEach(g=>{const k=cKeyOf(g.d);const o=porMes[k]=porMes[k]||{v:0,n:0,c:{}};o.v+=+g.v||0;o.n++;o.c[g.card||'Cartão']=(o.c[g.card||'Cartão']||0)+(+g.v||0)});
+ const ks=Object.keys(porMes).sort(),mx=Math.max(1,...ks.map(k=>porMes[k].v));
+ const G={};P.forEach(g=>{const key=g.ccg||g.id,o=G[key]=G[key]||{ccg:g.ccg,id:g.id,desc:String(g.desc||'').replace(/\s*\(\d+\/\d+\)\s*$/,''),card:g.card||'Cartão',v:0,n:0,pv:+g.v||0,ult:'',prox:'9999'};o.v+=+g.v||0;o.n++;if(g.d>o.ult)o.ult=g.d;if(g.d<o.prox)o.prox=g.d});
+ const GL=Object.values(G).sort((a,b)=>a.prox.localeCompare(b.prox));
+ const cards={};P.forEach(g=>{const c=g.card||'Cartão';cards[c]=(cards[c]||0)+(+g.v||0)});
+ return `<div class="card" style="gap:8px"><b>💳 Cartão: o que ainda tenho a pagar</b><span class="muted small">Compras no crédito que ainda não foram pagas, mês a mês, com as parcelas que vêm pela frente.</span>
+ <div class="grid2"><div class="item" style="display:grid;gap:2px"><span class="muted small">Total a pagar</span><b class="num" style="color:#C2410C">${brl(tot)}</b></div><div class="item" style="display:grid;gap:2px"><span class="muted small">Parcelas futuras</span><b class="num">${brl(futuro)}</b></div></div>
+ ${atrasado>0?`<span class="small">Já vencido ou na fatura atual: <b class="num">${brl(atrasado)}</b></span>`:''}
+ ${Object.keys(cards).length>1?`<span class="small">${Object.entries(cards).map(([c,v])=>'💳 '+esc(c)+': <b>'+brl0(v)+'</b>').join(' · ')}</span>`:''}</div>
+ <div class="card" style="gap:8px"><b>📅 Mês a mês</b>${ks.length?ks.map(k=>{const o=porMes[k];return `<div style="display:grid;gap:3px"><div class="row sp"><span class="small"><b>${esc(cMesN(k))}</b> · ${o.n} ${o.n===1?'parcela':'parcelas'}</span><b class="num">${brl(o.v)}</b></div><div style="height:8px;border-radius:6px;background:var(--line,#e5e5ea);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(3,Math.round(o.v/mx*100))}%;background:${k<=MKEY?'#C2410C':'#7C3AED'};border-radius:6px"></i></div></div>`}).join(''):'<p class="muted small">Nenhuma compra no cartão em aberto.</p>'}<span class="muted small">Laranja: período atual ou anterior. Roxo: meses que ainda vêm.</span></div>
+ <div class="card"><h3>🛍️ Compras (parceladas ou não)</h3><div class="list">${GL.length?GL.map(o=>`<div class="item"><div class="l"><b>${esc(o.desc)}</b><span class="muted small">💳 ${esc(o.card)} · ${o.n>1?o.n+' parcelas restantes de '+brl(o.pv)+' · até '+fd(o.ult):'1 parcela em '+fd(o.prox)}</span></div><div class="r"><b class="num">${brl(o.v)}</b><br><button class="btn ghost sm" data-ccdel="${o.id}" aria-label="Apagar compra">Apagar</button></div></div>`).join(''):'<p class="muted small">Nada em aberto.</p>'}</div></div>`}
+function body(){
+ const {L,K}=itens(),T=UI.tdT||'all',C=UI.tdC||'',M=UI.tdM||'';
+ if(T==='c')return head(T)+cartaoBody();
+ let F=L.filter(x=>(T==='all'?x.t!=='p':T==='e'?x.t==='e':x.t==='g')&&(!C||x.cat===C)&&(!M||x.k===M));
+ F.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))||b.v-a.v);
+ const ent=F.filter(x=>x.t==='e').reduce((a,x)=>a+x.v,0),gas=F.filter(x=>x.t==='g').reduce((a,x)=>a+x.v,0);
+ const pend=r2(ccPend().filter(g=>g.d&&g.d>TODAYISO&&!g.fat).reduce((a,g)=>a+(+g.v||0),0));
+ const cats={};F.filter(x=>x.t==='g').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.v);
+ const chip=(a,k,l,on)=>`<button type="button" class="chip" data-td="${a}:${k}" aria-pressed="${on}" style="${on?'background:#2D6A4F;color:#fff':''}">${l}</button>`;
+ const N=UI.tdN||60,show=F.slice(0,N);
+ return head(T)+`<div class="card" style="gap:8px"><b>📒 Tudo que já foi lançado</b><span class="muted small">Entradas e gastos até hoje, de todos os meses. As parcelas que ainda vão vencer ficam separadas, em “💳 Cartão a pagar”.</span>
+ <div class="grid2"><div class="item" style="display:grid;gap:2px"><span class="muted small">Entradas</span><b class="num" style="color:#16A34A">${brl(ent)}</b></div><div class="item" style="display:grid;gap:2px"><span class="muted small">Gastos até hoje</span><b class="num" style="color:#C2410C">${brl(gas)}</b></div></div>
+ <span class="small">Diferença: <b class="num">${brl(ent-gas)}</b> · ${F.length} ${F.length===1?'lançamento':'lançamentos'}</span>
+ ${pend>0?`<button type="button" class="btn ghost sm" data-td="t:c">💳 Ainda vão vencer no cartão: ${brl0(pend)} (ver)</button>`:''}</div>
+ <div class="card" style="gap:8px"><b class="small">Período</b><div class="row" style="gap:6px;flex-wrap:wrap">${chip('m','',"Todos",!M)}${K.map(k=>chip('m',k,cMesN(k),M===k)).join('')}</div>
+ ${T!=='e'?`<b class="small">Categoria</b><div class="row" style="gap:6px;flex-wrap:wrap">${chip('c','','Todas',!C)}${GR.map(([k,n])=>chip('c',k,n,C===k)).join('')}</div>`:''}</div>
+ ${Object.keys(cats).length?`<details class="card fold"><summary>🏷️ Total por categoria</summary><div class="list">${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item"><div class="l"><b>${esc(GRN[k]||k)}</b></div><b class="num r">${brl(v)}</b></div>`).join('')}</div></details>`:''}
+ <div class="card"><h3>Lançamentos</h3><div class="list">${show.length?show.map(x=>`<div class="item"><div class="l"><b>${x.t==='e'?'💵 ':''}${esc(x.desc)}</b><span class="muted small">${x.d?fd(x.d):'sem data'}${x.cat?' · '+esc(GRN[x.cat]||x.cat):''}${x.cc?' · 💳 '+esc(x.card||'cartão'):''} · ${esc(cMesN(x.k))}</span></div><div class="r"><b class="num" style="color:${x.t==='e'?'#16A34A':'inherit'}">${x.t==='e'?'+':''}${brl(x.v)}</b>${x.src==='renda'?'':`<br><span class="row" style="gap:6px;justify-content:flex-end">${x.t==='e'&&x.k!==MKEY?`<button class="btn ghost sm" data-td="mv:${x.src}:${x.k}:${x.id}">Trazer p/ este mês</button>`:''}<button class="btn ghost sm" data-td="del:${x.src}:${x.k}:${x.id}" aria-label="Apagar">Apagar</button></span>`}</div></div>`).join(''):'<p class="muted small">Nada encontrado com esses filtros.</p>'}</div>${F.length>N?`<button class="btn ghost" type="button" data-td="more:1">Mostrar mais (${F.length-N})</button>`:''}</div>`}
+function head(T){const chip=(k,l)=>`<button type="button" class="chip" data-td="t:${k}" aria-pressed="${T===k}" style="${T===k?'background:#2D6A4F;color:#fff':''}">${l}</button>`;
+ return `<div class="card" style="gap:6px"><b class="small">Mostrar</b><div class="row" style="gap:6px;flex-wrap:wrap">${chip('all','Tudo até hoje')}${chip('e','💵 Entradas')}${chip('g','🧾 Gastos')}${chip('c','💳 Cartão a pagar')}</div></div>`}
+const oV=window.casaView;window.casaView=function(){if((UI.cs||'')!=='todos')return oV.apply(this,arguments);
+ return `${typeof demoBar==='function'?demoBar():''}<div style="display:grid;gap:12px;max-width:640px"><div class="card" style="border:0;background:transparent;padding:4px 0"><h2>Economia doméstica</h2></div>${casaTabs()}${body()}</div>`};
+VIEWS.casa=()=>casaView();
+})();
+</script>
 </body></html>
