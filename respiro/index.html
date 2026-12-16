@@ -2039,4 +2039,16 @@ if(typeof viewTrl==='function'){const oV=viewTrl;viewTrl=function(){let h=oV.app
 setTimeout(listen,800);
 })();
 </script>
+<script>
+/* ---- Respiro: tira o link repetido "Como o Respiro funciona" quando a caixa "Como funciona" já está na tela ---- */
+(function(){
+let q=0;
+function ajusta(){try{
+ const tem=[...document.querySelectorAll('summary,h3')].some(e=>e.offsetParent&&/^(Como funciona|How it works)/i.test(e.textContent.trim()));
+ const l=document.getElementById('ia-introlink');if(l)l.style.display=tem?'none':'';
+}catch(_){}}
+new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;ajusta()})}).observe(document.body,{childList:true,subtree:true});
+setTimeout(ajusta,500);
+})();
+</script>
 </body></html>
