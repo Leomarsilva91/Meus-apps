@@ -4806,4 +4806,51 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-plan],[data-act="planback"]');if(b)UI.mtab=null},true);
 })();
 </script>
+<script>
+/* ---- Prumo: Metas compactas. O cartão inteiro abre ao tocar; minhas x compartilhadas comigo ---- */
+(()=>{
+const st=document.createElement('style');st.id='mc-css';st.textContent=`
+.mc-sec{display:flex;align-items:center;gap:8px;margin:10px 2px 2px;font:700 13px var(--f-body);color:var(--muted,#667)}
+.mc-sec i{flex:1;height:1px;background:var(--line,#ddd)}
+.mc-card{display:grid;gap:7px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card,#fff);border:1px solid var(--line,#e3e3e8);border-left:5px solid var(--gc);border-radius:16px;padding:12px 14px;cursor:pointer;margin:0 0 8px}
+.mc-card:active{transform:scale(.99)}
+.mc-top{display:flex;align-items:center;gap:10px}
+.mc-top b.nm{flex:1;min-width:0;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.mc-top .pc{font:800 18px var(--f-head,inherit);color:var(--gc)}
+.mc-top .ch{font-size:22px;color:var(--muted,#889);line-height:1}
+.mc-sub{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted,#667)}
+.mc-bar{height:8px;border-radius:6px;background:var(--line,#e5e5ea);overflow:hidden}.mc-bar i{display:block;height:100%;background:var(--gc);border-radius:6px}
+.mc-tag{font-size:11px;font-weight:700;background:var(--bg,#f1f1f5);border-radius:8px;padding:2px 7px;white-space:nowrap}
+.mc-tools{display:flex;justify-content:flex-end;gap:8px;margin:-2px 0 10px}
+`;document.head.appendChild(st);
+function mini(g){const t=GT[g.tipo]||GT.outro,c=gcalc(g),sh=!!g._sh;
+ const falta=c.pend?'valor a calcular':c.done?'Meta alcançada 🎉':'faltam '+brl0(c.falta);
+ const alvo=c.pend?'':(g.tipo==='viagem'&&g.rota&&g.rota.escopo==='minha'?'da sua parte':'de '+brl0(g.alvo));
+ return `<button type="button" class="mc-card" style="--gc:${t.c}" data-plan="${g.id}" aria-label="Abrir a meta ${esc(g.nome)}">
+  <span class="mc-top"><b class="nm">${esc(g.nome)}</b>${sh?'<span class="mc-tag">👥 compartilhada</span>':''}<span class="pc num">${Math.round(c.pct)}%</span><span class="ch" aria-hidden="true">›</span></span>
+  <span class="mc-bar" role="img" aria-label="${Math.round(c.pct)} por cento"><i style="width:${Math.max(2,Math.min(100,c.pct))}%"></i></span>
+  <span class="mc-sub"><span><b class="num">${brl0(g.guardado)}</b> ${alvo}</span><span>${falta}</span></span>
+  <span class="mc-sub"><span>${t.n} · ${gDatTxt(g)}</span></span></button>`}
+const oLista=window.vMetasLista;
+window.vMetasLista=function(){let h=oLista.apply(this,arguments);
+ const a=h.indexOf('<div class="hero">'),b=h.indexOf('<div class="card"><h3>Uma ordem');if(a<0||b<0)return h;
+ let c1=h.indexOf('<div class="card goal"',a);if(c1<0||c1>b)c1=b;
+ const my=S.goals.filter(g=>!g._sh),sh=S.goals.filter(g=>g._sh);
+ let blk='';
+ if(my.length)blk+=`<div class="mc-sec"><span>📌 Minhas metas (${my.length})</span><i></i></div>`+my.map(mini).join('');
+ if(sh.length)blk+=`<div class="mc-sec"><span>👥 Compartilhadas comigo (${sh.length})</span><i></i></div>`+sh.map(mini).join('');
+ let o=h.slice(0,c1)+blk+h.slice(b);
+ o=o.replace('<div class="card"><h3>Uma ordem que costuma funcionar</h3>','<details class="card fold"><summary>Uma ordem que costuma funcionar</summary>').replace('</ol></div>','</ol></details>');
+ const f0=o.indexOf('<form class="card" id="f-goal">');
+ if(f0>=0){const f1=o.indexOf('</form>',f0)+7;let f=o.slice(f0,f1).replace('<form class="card" id="f-goal">','<form id="f-goal" style="display:grid;gap:10px">').replace('<h3>Nova meta</h3>','');
+  const ab=!!(UI.ed&&UI.ed.w==='goal');
+  o=o.slice(0,f0)+`<details class="card fold" id="mc-new"${ab?' open':''}><summary>➕ Nova meta</summary>${f}</details>`+o.slice(f1)}
+ return o};
+/* na tela da meta: Editar e Apagar (saíram do cartão da lista) */
+const oPlan=window.vPlan;
+window.vPlan=function(){const h=oPlan.apply(this,arguments);const g=S.goals.find(x=>x.id===UI.plan);if(!g||g._sh)return h;
+ return h+`<div class="card flat" style="display:grid;gap:8px"><b>Opções da meta</b><div class="row"><button class="btn ghost sm" data-gr="edit" data-g="${g.id}">✏️ Editar meta</button><button class="btn danger sm" data-del="goal:${g.id}" data-mcdel="1">🗑 Apagar meta</button></div></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mcdel]');if(!b)return;if(!confirm('Apagar esta meta? Não dá para desfazer.')){e.preventDefault();e.stopImmediatePropagation();return}UI.plan=null},true);
+})();
+</script>
 </body></html>
