@@ -5077,4 +5077,31 @@ const oV=window.casaView;window.casaView=function(){if((UI.cs||'')!=='todos')ret
 VIEWS.casa=()=>casaView();
 })();
 </script>
+<script>
+/* ---- Prumo: caixinhas abrem logo embaixo dos botões; botões viram faixa fixa enquanto uma está aberta; sem "Por assunto" repetido ---- */
+(()=>{
+const st=document.createElement('style');st.id='t2b-css';st.textContent=`
+.t2-grid.t2-strip{display:flex;gap:6px;overflow-x:auto;position:sticky;top:78px;z-index:6;padding:6px 2px;margin:0 0 8px;background:var(--bg,#f4f3fb);-webkit-overflow-scrolling:touch}
+.t2-grid.t2-strip .t2-b{flex:0 0 auto;min-width:78px;min-height:46px;padding:4px 8px;grid-auto-flow:column;gap:6px;align-content:center;font-size:12px}
+.t2-grid.t2-strip .t2-b span{font-size:16px}
+.t2-open{scroll-margin-top:140px}`;document.head.appendChild(st);
+const DANG=/\s+(de|do|da|dos|das|à|a|e|para|com|no|na)$/i;
+function fix(){try{
+ document.querySelectorAll('.t2-grid:not(.t3-grid)').forEach(g=>{const L=g._L;if(!L||!L.length)return;
+  /* "Por assunto" repete as categorias: some */
+  [...L].forEach(x=>{if(/^Por assunto/i.test(x.tx)){x.el.style.display='none';const i=L.indexOf(x);if(i>=0)L.splice(i,1);const b=g.querySelector('[data-t2="'+x.tx+'"]');if(b)b.remove()}});
+  /* nomes cortados no meio ("Crédito de", "Seu jeito de") */
+  g.querySelectorAll('.t2-b').forEach(b=>{const sp=b.querySelector('span');let t=b.textContent.replace(sp?sp.textContent:'','').trim();if(DANG.test(t)){t=t.replace(DANG,'');b.innerHTML=(sp?'<span>'+sp.textContent+'</span>':'')+t}});
+  /* o conteúdo aberto aparece logo embaixo dos botões */
+  const first=L[0].el;if(first.parentElement){first.parentElement.insertBefore(g,first);let ref=g;L.forEach(x=>{ref.after(x.el);ref=x.el})}
+  mark(g)})}catch(e){}}
+function mark(g){const open=g.querySelector('.t2-b[aria-pressed="true"]');g.classList.toggle('t2-strip',!!open);
+ (g._L||[]).forEach(x=>x.el.classList.toggle('t2-open',!!open&&!x.el.classList.contains('t2-hide')))}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);fix();return r};
+const mo=new MutationObserver(ms=>{ms.forEach(m=>{const b=m.target;if(!b.classList||!b.classList.contains('t2-b'))return;const g=b.closest('.t2-grid');if(!g||g.classList.contains('t3-grid'))return;
+  mark(g);if(b.getAttribute('aria-pressed')==='true'){const x=(g._L||[]).find(z=>z.tx===b.dataset.t2);if(x)setTimeout(()=>{const y=x.el.getBoundingClientRect().top+window.scrollY-g.offsetHeight-96;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})},120)}})});
+try{mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']})}catch(_){}
+setTimeout(fix,400);
+})();
+</script>
 </body></html>
