@@ -4638,4 +4638,41 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
 const o=window.planBoxes;if(typeof o==='function')window.planBoxes=function(g){const h=o.apply(this,arguments);try{if(g&&g.tipo==='viagem')return `<div class="cgrp-vq" style="display:grid;gap:12px">${links(g)}${comp1(g)}${comp2(g)}</div>`+h}catch(_){}return h};
 })();
 </script>
+<script>
+/* ---- Prumo, viagem: atalhos e média de preços logo abaixo do campo de hospedagem e do aluguel de carro ---- */
+(()=>{const q=encodeURIComponent,A=(u,t,i)=>`<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="justify-content:flex-start;text-align:left;white-space:normal">${i} ${t}</a>`,
+mo=v=>brl0(Math.round(v)),nums=s=>String(s||'').split(/[;\n]|\s+e\s+|\s{2,}/).join(',').split(',').map(x=>num(x)).filter(x=>x>0);
+function ctx(g){const r=rotaDef(g),G=rotaGrp(g),nn=+r.noites>0?+r.noites:0,ida=g.prazo||'',volta=ida&&nn?gAdd(ida,nn):'',dest=String(r.dest||'').trim(),ad=Math.max(1,G.pes-G.ages.length),kids=G.ages.length,qt=Math.max(1,+r.quartos>0?+r.quartos:Math.ceil(G.pes/3));
+ const bk='https://www.booking.com/searchresults.pt-br.html?ss='+q(dest)+(ida&&volta?'&checkin='+ida+'&checkout='+volta:'')+'&group_adults='+ad+'&group_children='+kids+G.ages.map(a=>'&age='+Math.min(17,Math.max(0,a))).join('')+'&no_rooms='+qt,
+ ab='https://www.airbnb.com.br/s/'+q(dest||'Brasil')+'/homes?adults='+ad+'&children='+kids+(ida&&volta?'&checkin='+ida+'&checkout='+volta:''),
+ gh='https://www.google.com/travel/hotels/'+q(dest)+(ida&&volta?'?q='+q('hotéis em '+dest)+'&dates='+ida+','+volta:'');
+ return{r,G,nn,dest,bk,ab,gh,qt}}
+const RS=(g)=>A('https://prumo91.com.br/respiro/','Respiro: hotéis fazenda, clubes e day use','🌿'),AB=A('https://prumo91.com.br/achei-barato/','Achei Barato: promoções e comércios no destino','🏷️');
+function hospBlock(g){const{r,G,nn,dest,bk,ab,gh,qt}=ctx(g),t=r.htipo==='gratis'?'gratis':(r.hosp==='casa'?'casa':'hotel');if(t==='gratis')return '';
+ const ht=r.htipo||'';let L;
+ if(t==='casa')L=ht==='camping'?[RS(g),A(ab,'Airbnb','🏡'),A(bk,'Booking','🏨')]:[A(ab,'Airbnb (casas e apartamentos)','🏡'),A(bk,'Booking (flats e casas)','🏨'),A('https://www.hurb.com/','Hurb','🏖️'),RS(g)];
+ else L=ht==='hostel'?[A(bk,'Booking (hostels)','🏨'),A('https://www.hostelworld.com/','Hostelworld','🛏️'),A(gh,'Google Hotéis','🔎')]:[A(bk,'Booking','🏨'),A(gh,'Google Hotéis (compara preços)','🔎'),A('https://www.hurb.com/','Hurb','🏖️'),A('https://www.decolar.com/hoteis/','Decolar hotéis','🏨'),RS(g)];
+ L.push(AB);
+ const opp=t==='casa'?'hotel':'casa',key=t==='casa'?'vrH':'vrC',lab=t==='casa'?'Preços de <b>hotel</b> que você viu no mesmo período (por quarto, por noite)':'Preços de <b>casa ou flat</b> que você viu no mesmo período (por noite, imóvel inteiro)',vals=nums(r[key]);
+ let cmp='';const mine=(()=>{try{return nn>0?rotaCalc(g).hdest/nn:0}catch(_){return 0}})();
+ if(vals.length&&nn>0&&mine>0){const avg=vals.reduce((a,b)=>a+b,0)/vals.length,ref=t==='casa'?avg*qt:avg,d=(ref-mine)*nn,pc=Math.round(Math.abs(ref-mine)/Math.max(ref,mine)*100);
+  cmp=`<div class="note info" style="display:grid;gap:4px"><span>Média que você anotou (${vals.length} ${vals.length===1?'preço':'preços'}): <b>${mo(avg)}</b> por ${t==='casa'?'quarto de hotel':'noite de casa'}${t==='casa'&&qt>1?` × ${qt} quartos = ${mo(ref)} por noite`:''}.</span><span>Sua escolha: <b>${mo(mine)}</b> por noite.</span><b>${d>0?`Você economiza cerca de ${mo(d)} nas ${nn} noites (${pc}% menos).`:d<0?`Sua escolha custa cerca de ${mo(-d)} a mais nas ${nn} noites (${pc}% mais).`:'Os dois ficam iguais.'}</b></div>`}
+ return `<div class="vq-ctx" style="display:grid;gap:8px;background:var(--bg);border-radius:12px;padding:10px"><b class="small">🔗 Ver preços reais${dest?' em '+esc(dest):''}${nn&&r.noites&&ctx&&(g.prazo)?' · '+gBr(g.prazo)+' a '+gBr(gAdd(g.prazo,nn)):''}</b><div class="grid2">${L.join('')}</div>
+  <label class="small" style="display:grid;gap:4px">${lab}<input data-vqr="${key}" type="text" autocomplete="off" placeholder="Ex.: 280, 320, 350" value="${esc(String(r[key]||''))}"></label>${cmp||`<span class="muted small">O app não consegue ler os preços dos sites sozinho. Abra um link, anote 2 ou 3 preços e digite aqui: o Prumo faz a média e mostra quanto você ${t==='casa'?'economiza em relação ao hotel':'economiza em relação à casa'}.</span>`}</div>`}
+function carBlock(g){const{r}=ctx(g);return `<div class="vq-ctx" style="display:grid;gap:8px;background:var(--bg);border-radius:12px;padding:10px"><b class="small">🔗 Ver preços de aluguel de carro</b><div class="grid2">${A('https://www.rentcars.com/pt-br/','Rentcars (compara locadoras)','🔎')}${A('https://www.localiza.com/brasil/pt-br','Localiza','🚘')}${A('https://www.movida.com.br/','Movida','🚘')}${A('https://www.unidas.com.br/','Unidas','🚘')}</div></div>`}
+function dadosCard(g){const r=rotaDef(g),G=rotaGrp(g),nn=+r.noites>0?+r.noites:0,ida=g.prazo||'',volta=ida&&nn?gAdd(ida,nn):'',tr=r.orig&&r.dest?esc(r.orig)+' → '+esc(r.dest):'',kids=G.ages.length;
+ const ok=(c,t)=>`<div style="display:flex;gap:8px;align-items:flex-start"><span style="flex:none">${c?'✅':'⚠️'}</span><span class="small">${t}</span></div>`;
+ const falta=[];if(!tr)falta.push('trajeto');if(!ida)falta.push('data de ida');if(!nn)falta.push('noites');if(!(+r.adultos>0)&&!(g.membros&&g.membros.length))falta.push('pessoas');if(!r.modo)falta.push('meio de transporte');
+ return `<div class="card vq-ctx" style="gap:10px;border:2px solid var(--meta,#2D6A4F)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">✏️ Dados da viagem</h3></div>
+ ${ok(g.nome,'<b>Nome:</b> '+esc(g.nome))}${ok(tr,'<b>Trajeto:</b> '+(tr||'falta informar'))}${ok(ida,'<b>Datas:</b> '+(ida?'ida '+gBr(ida)+(volta?' · volta '+gBr(volta):''):'falta informar'))}${ok(nn,'<b>Noites no destino:</b> '+(nn||'falta informar'))}${ok(G.pes>0,'<b>Pessoas:</b> '+G.pes+(G.pes===1?' pessoa':' pessoas')+' ('+G.pesPag+(G.pesPag===1?' pagante':' pagantes')+(kids?', '+kids+(kids===1?' criança':' crianças'):'')+')')}${ok(r.modo,'<b>Transporte:</b> '+(r.modo==='carro'?'de carro':r.modo==='aviao'?'de avião':'falta escolher'))}
+ ${falta.length?`<div class="note">Falta preencher: <b>${falta.join(', ')}</b>.</div>`:''}
+ <button class="btn meta" type="button" data-gr="edit" data-g="${esc(g.id)}">✏️ Editar nome, datas e pessoas</button></div>`}
+function fix(){try{document.querySelectorAll('.vq-ctx').forEach(x=>x.remove());const g=S.goals.find(x=>x.id===UI.plan);if(!g||g.tipo!=='viagem')return;
+ const nm=document.querySelector('input[data-gn]'),nc=nm&&nm.closest('.card');if(nc)nc.insertAdjacentHTML('beforebegin',dadosCard(g));const hs=document.querySelector('select[data-pr="hosp"]');if(hs){const lab=hs.closest('label');let n=lab&&lab.nextElementSibling;if(lab&&n){n.insertAdjacentHTML('afterend',hospBlock(g))}else if(lab)lab.insertAdjacentHTML('afterend',hospBlock(g))}
+ document.querySelectorAll('input[data-pr="alug"]').forEach(al=>{const lab=al.closest('label');if(lab)lab.insertAdjacentHTML('afterend',carBlock(g))})}catch(e){}}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.vqr)return;const g=S.goals.find(x=>x.id===UI.plan);if(!g)return;const r=rotaDef(g);r[t.dataset.vqr]=String(t.value||'').slice(0,80);save();render(true)},true);
+try{const o=window.render;if(typeof o==='function')window.render=function(){const x=o.apply(this,arguments);fix();return x}}catch(_){}
+setTimeout(fix,400);
+})();
+</script>
 </body></html>
