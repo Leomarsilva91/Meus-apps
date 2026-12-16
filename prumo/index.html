@@ -5275,4 +5275,29 @@ const oR=window.render;window.render=function(){const r=oR.apply(this,arguments)
 setTimeout(()=>{try{render(true)}catch(_){}},600);
 })();
 </script>
+<script>
+/* ---- Prumo: junta o que é parecido e põe cada coisa na sua tela ---- */
+(function(){
+const P=h=>new DOMParser().parseFromString('<body>'+h+'</body>','text/html');
+const cardOf=(d,re)=>{const x=[...d.querySelectorAll('h3,h2,summary')].find(e=>re.test(e.textContent));return x?x.closest('.card,details'):null};
+/* Negócio: Tipo + Limite + "E se eu passar" viram um só; "Casa e negócio" vai para Retirada */
+const oN=VIEWS.negocio;
+VIEWS.negocio=function(){let h=oN.apply(this,arguments);try{
+ const k=UI.neg||'resumo';
+ if(k==='resumo'){const d=P(h),lim=cardOf(d,/Limite de faturamento/),tipo=cardOf(d,/Tipo da sua empresa/),pas=cardOf(d,/E se eu passar do limite/),cas=cardOf(d,/Separe a casa do neg/);
+  if(lim){if(tipo){const w=d.createElement('div');w.style.cssText='display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#e3e3e8)';while(tipo.firstChild)w.appendChild(tipo.firstChild);lim.appendChild(w);tipo.remove()}
+   if(pas){pas.className='fold';pas.style.cssText='margin-top:8px';lim.appendChild(pas)}}
+  if(cas)cas.remove();
+  h=d.body.innerHTML}
+ else if(k==='retirada'){const u=UI.neg;let r='';try{UI.neg='resumo';r=oN.apply(this,arguments)}finally{UI.neg=u}
+  const cas=cardOf(P(r),/Separe a casa do neg/);if(cas&&h.indexOf('Separe a casa')<0){const d=P(h),ret=[...d.querySelectorAll('.card,details')].pop();(ret&&ret.parentElement?ret:d.body).insertAdjacentHTML?ret.insertAdjacentHTML('afterend',cas.outerHTML):0;h=d.body.innerHTML}}
+}catch(_){}return h};
+/* Dívidas: "Parceiros (em breve)" sai daqui e vai para Mais */
+const oD=VIEWS.dividas;
+VIEWS.dividas=function(){let h=oD.apply(this,arguments);try{if(h.indexOf('id="int-d"')>=0){const d=P(h),x=d.getElementById('int-d');if(x){x.remove();h=d.body.innerHTML}}}catch(_){}return h};
+const oM=VIEWS.mais;
+VIEWS.mais=function(){let h=oM.apply(this,arguments);try{if(typeof intCard==='function'&&h.indexOf('id="int-d"')<0){const d=P(h),a=cardOf(d,/Comunidade/);const html=intCard();if(a)a.insertAdjacentHTML('beforebegin',html);else d.body.insertAdjacentHTML('beforeend',html);h=d.body.innerHTML}}catch(_){}return h};
+setTimeout(()=>{try{render(true)}catch(_){}},600);
+})();
+</script>
 </body></html>
