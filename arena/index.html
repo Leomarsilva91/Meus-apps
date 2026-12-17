@@ -237,4 +237,23 @@ EST.init({app:'ar',nome:'Arquibancada & Arena',cor:'#1b6e3a',url:'prumo91.com.br
 <script>window.__AY={};document.addEventListener('click',()=>{try{window.__AY[S.v]=window.scrollY||0}catch(_){}},true);</script>
 <script>window.VOZ_DICAS=["procurar futebol", "escolinha de natação", "abrir eventos"];</script>
 <script src="../voz.js?v=10"></script><script src="../wp.js?v=7"></script>
-</body></html>
+<script>
+/* __arFb: o botao Enviar de "Teve dificuldade ou sentiu falta de algo?" agora salva de verdade */
+(function(){
+if(window.__arFb)return;window.__arFb=1;
+function logado(){try{return !!window.IA_AUTH&&IA_AUTH.logado()&&!!window.IA_NUVEM_UID}catch(e){return false}}
+function say(t){try{if(typeof toast==='function')toast(t);else alert(t)}catch(e){alert(t)}}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="fbok"]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ var ta=document.getElementById('fb'),tx=ta?ta.value.trim():'';
+ if(tx.length<5){say('Escreva um pouquinho mais para entendermos.');return}
+ if(!logado()){say('Para enviar pelo app, entre na sua conta (o 👤). Ou escreva para prumo91@yahoo.com.');return}
+ b.disabled=true;
+ Promise.resolve(window.claude&&claude.use?claude.use('db'):null).then(function(db){if(!db)throw 0;var ref=db.collection('contato').doc(window.IA_NUVEM_UID);
+  return ref.get().then(function(d){var it=d.exists&&Array.isArray((d.data()||{}).items)?d.data().items:[];
+   it.push({id:'f'+Date.now().toString(36),t:tx.slice(0,500),at:Date.now(),app:'arena',st:'novo'});return ref.set({items:it.slice(-50)})})})
+ .then(function(){var sh=document.getElementById('sh');if(sh)sh.innerHTML='';say('Recebemos sua mensagem. Obrigado!')},
+  function(){b.disabled=false;say('Não consegui enviar agora. Tente de novo ou escreva para prumo91@yahoo.com.')})
+},true);
+})();
+</script></html>
