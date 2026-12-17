@@ -6874,4 +6874,40 @@ window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
 setTimeout(ajusta,500);
 })();
 </script>
-</body></html>
+<script>
+/* __pq: em "Casa ou hotel", quantas pessoas cabem por quarto / na casa; calcula quartos e avisa se nao cabem todos */
+(()=>{
+if(window.__pq)return;window.__pq=1;
+const st=document.createElement('style');st.id='pq-css';st.textContent='.pq-x{display:grid;gap:6px;border-top:1px dashed var(--line,#ddd);padding-top:8px}.pq-w{background:var(--warnbg,#FFF0CC);border-radius:10px;padding:8px;font-size:13px}.pq-ok{background:var(--okbg,#DDF1E4);border-radius:10px;padding:8px;font-size:13px}';document.head.appendChild(st);
+const m=n=>{try{return brl0(Math.round(n))}catch(e){return 'R$ '+Math.round(n)}};
+const qd=n=>n+(n===1?' quarto':' quartos');
+function ajusta(){try{
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;
+ const el=v.querySelector('details[data-vq="c2"]');if(!el)return;
+ const g=S.goals.find(x=>x.id===UI.plan);if(!g||g.tipo!=='viagem')return;
+ const box=el.querySelectorAll(':scope > div > div > div');
+ const r=rotaDef(g),G=rotaGrp(g),pes=Math.max(1,G.pes),nn=+r.noites>0?+r.noites:0;
+ const hb=[...el.querySelectorAll('input[data-vqh="dia"]')][0],cb=[...el.querySelectorAll('input[data-vqh="casa"]')][0];
+ if(hb&&!hb.closest('label').parentElement.querySelector('.pq-x')){
+  const bx=hb.closest('label').parentElement,pq=+r.pqh>0?+r.pqh:0,rooms=+r.quartos>0?+r.quartos:Math.ceil(pes/3);
+  const d=document.createElement('div');d.className='pq-x';
+  d.innerHTML=`<label class="small">👥 Quantas pessoas cabem em cada quarto?<input data-mgq="pqh" inputmode="numeric" placeholder="Ex.: 4" value="${pq||''}"></label><span class="muted small">${pes} ${pes===1?'pessoa':'pessoas'}${pq?` ÷ ${pq} por quarto = <b>${qd(Math.ceil(pes/pq))}</b>`:` · sem informar, o Prumo supõe 3 por quarto (<b>${qd(rooms)}</b>)`}. Quartos de hotel costumam aceitar de 2 a 5 pessoas; confira com o hotel, porque criança pequena às vezes não conta.</span>`;
+  bx.appendChild(d)}
+ if(cb&&!cb.closest('label').parentElement.querySelector('.pq-x')){
+  const bx=cb.closest('label').parentElement,cap=+r.pqc>0?+r.pqc:0,qc=+r.qc>0?+r.qc:0,K=+r.casa>0?+r.casa*nn:0;
+  let st='';
+  if(cap){if(cap>=pes)st=`<div class="pq-ok">✅ Cabem todos: a casa comporta ${cap} e vão ${pes}.${qc?` Ficam cerca de ${Math.ceil(pes/qc)} por quarto.`:''}</div>`;
+   else{const n=Math.ceil(pes/cap);st=`<div class="pq-w">⚠️ A casa comporta ${cap} e vão ${pes}: faltam ${pes-cap} ${pes-cap===1?'lugar':'lugares'}. Seriam necessárias <b>${n} casas</b>${K?`, o que daria cerca de <b>${m(K*n)}</b> nas ${nn} noites (o total acima conta só 1 casa)`:''}. Para o plano, digite o valor somando as casas.</div>`}}
+  const d=document.createElement('div');d.className='pq-x';
+  d.innerHTML=`<div class="grid2"><label class="small">👥 Quantas pessoas a casa comporta?<input data-mgq="pqc" inputmode="numeric" placeholder="Ex.: 8" value="${cap||''}"></label><label class="small">🛏️ Quantos quartos tem?<input data-mgq="qc" inputmode="numeric" placeholder="Ex.: 3" value="${qc||''}"></label></div>${st||'<span class="muted small">Informe quantas pessoas a casa comporta (está no anúncio) para o Prumo avisar se todos cabem.</span>'}`;
+  bx.appendChild(d)}
+}catch(e){}}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.mgq)return;
+ const g=S.goals.find(x=>x.id===UI.plan);if(!g)return;const r=rotaDef(g),k=t.dataset.mgq,n=Math.max(0,Math.min(99,Math.round(+String(t.value).replace(',','.'))||0));
+ r[k]=n>0?String(n):'';
+ if(k==='pqh'&&n>0)r.quartos=String(Math.ceil(Math.max(1,rotaGrp(g).pes)/n));
+ try{planSync(g)}catch(_){}try{save()}catch(_){}render(true)},true);
+const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
+setTimeout(ajusta,500);
+})();
+</script></html>
