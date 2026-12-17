@@ -753,4 +753,12 @@ EST.init({app:'lj',nome:'Leva Junto',cor:'#12343B',url:'prumo91.com.br/leva-junt
 <script src="../lixeira.js?v=1"></script>
 <script>window.VOZ_DICAS=["procurar frete para Goiânia", "abrir minhas entregas"];</script>
 <script src="../voz.js?v=10"></script><script src="../wp.js?v=7"></script>
+<script>
+/* ---- Leva Junto: tela inicial mais enxuta (sem botões repetidos) ---- */
+(function(){
+var st=document.createElement('style');st.id='lj-rep-css';
+st.textContent='.tiles .tile span{display:none!important}.tiles .tile{padding:10px 12px!important;min-height:0!important;display:flex!important;align-items:center;gap:10px}.tiles .tile i{font-size:22px}.tiles .tile b{font-size:15px}.btn[data-act="publicar"].full{display:none!important}';
+document.head.appendChild(st);
+})();
+</script>
 </body></html>
