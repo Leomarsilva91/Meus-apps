@@ -7298,4 +7298,32 @@ new MutationObserver(()=>{requestAnimationFrame(monta)}).observe(document.body,{
 setTimeout(monta,600);
 })();
 </script>
+<script>
+/* __ld: "Hoje voce pode gastar" vira "limite de hoje" e explica que ja descontou reserva, metas, dividas e folga */
+(()=>{
+if(window.__ld)return;window.__ld=1;
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=n=>{try{return brl0(Math.round(n))}catch(e){return 'R$ '+Math.round(n)}};
+const NOME={divida:'Dívidas, a mais',reserva:'Reserva de emergência',metas:'Metas e sonhos',folga:'Folga para imprevistos',lazer:'Lazer e luxos'};
+let busy=false;
+function arruma(){if(busy)return;busy=true;try{
+ document.querySelectorAll('.card b').forEach(b=>{
+  if(b.dataset.ld||!/^☀️\s*Hoje você pode gastar/.test(b.textContent))return;
+  const card=b.closest('.card');if(!card)return;b.dataset.ld='1';
+  const val=(/R\$\s*[\d.]+(?:,\d+)?/.exec(b.textContent)||['R$ 0'])[0];
+  const livre=!/O dinheiro de lazer do mês acabou/.test(card.textContent);
+  b.innerHTML='☀️ Seu limite de hoje para gastos extras: '+E(val);
+  if(!livre)return;
+  const nota=document.createElement('span');nota.className='small';
+  nota.innerHTML='Este é o <b>teto</b> para lazer, roupa e compras que não são contas fixas, e não uma quantia para gastar todo dia. Ele já vem <b>depois</b> de separar a reserva, as metas, as dívidas e a folga. Se não precisar gastar, não gaste: o que sobrar aumenta o limite dos próximos dias.';
+  const ref=[...card.children].find(x=>x!==b&&/Faltam \d+ (dias|dia) para fechar/.test(x.textContent));
+  (ref||b).insertAdjacentElement('afterend',nota);
+  let det='';try{const pl=orcPlan();if(pl&&pl.parts){const P=pl.parts.filter(x=>x.v>0);if(P.length){det='<details class="fold" style="margin-top:2px"><summary class="small"><b>Como esse limite foi feito</b></summary><div class="small" style="display:grid;gap:3px;padding-top:6px"><span class="muted">Do dinheiro que sobra no mês, o Prumo já separou:</span>'+P.map(x=>'<span style="display:flex;justify-content:space-between;gap:8px"><span>'+(x.k==='lazer'?'👉 ':'')+E(NOME[x.k]||x.k)+(x.k==='lazer'?' (daqui sai o seu limite)':'')+'</span><b>'+R(x.v)+'/mês</b></span>').join('')+'<span class="muted">Passou do limite? Você está usando dinheiro que era da reserva, das metas ou das dívidas.</span></div></details>'}}}catch(e){}
+  if(det){const w=document.createElement('div');w.innerHTML=det;nota.insertAdjacentElement('afterend',w.firstChild)}
+ });
+}catch(e){}finally{busy=false}}
+new MutationObserver(()=>{requestAnimationFrame(arruma)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(arruma,600);
+})();
+</script>
 </body></html>
