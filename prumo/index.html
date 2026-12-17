@@ -6641,4 +6641,113 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
   VIEWS.mais=function(){var h=_m.apply(this,arguments);try{if(UI.cfg&&!UI.pof&&!UI.pofv&&typeof h==='string'&&h.indexOf('data-bkcard')<0){var i=h.indexOf('<div class="card"><h3>Seus dados</h3>');if(i<0)return h+cartao();return h.slice(0,i)+cartao()+h.slice(i)}}catch(_){}return h};
 })();
 </script>
+<script>
+/* Prumo > Economia > Resumo: "Resumo do mês" com explicação em palavras, sugestões e como deveria ser.
+   Sem repetir: some o cartão solto "Total gasto" (virou parte do resumo) e o "Por origem" quando só há uma origem.
+   Só mostra e sugere; não muda nenhum lançamento. */
+(function(){
+  if(window.__rsx)return;window.__rsx=1;
+  var st=document.createElement('style');st.id='rsx-css';
+  st.textContent='.rsx{display:grid;gap:10px;margin-top:4px;border-top:1px solid var(--line,#e5e5ea);padding-top:12px}.rsx p{margin:0;line-height:1.5}.rsx .rl{display:grid;gap:6px}.rsx .lin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:14px}.rsx .br{grid-column:1/-1;height:8px;border-radius:6px;background:rgba(127,127,127,.18);overflow:hidden;position:relative}.rsx .br i{display:block;height:100%;border-radius:6px}.rsx .br u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#111;opacity:.55}.rsx ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px}.rsx details{border:1px solid var(--line,#e5e5ea);border-radius:12px;padding:10px 12px}.rsx summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center}';
+  document.head.appendChild(st);
+  var ESS={alim:1,transp:1,moradia:1,contas:1,saude:1};
+  var R2=function(n){return Math.round(n*100)/100},pc=function(a,b){return b>0?Math.round(a/b*100):0};
+  function nomeC(k){try{return cCat(k)}catch(_){return k}}
+  function dados(ym){
+    var G=cD().gastos.filter(function(g){return cIn(g.d||'',ym)}).map(function(g){return{t:g.desc||'Gasto',v:+g.v||0,c:g.cat||'outros'}});
+    var O=((S.orc&&S.orc.gastos)||[]).filter(function(g){return cIn(g.d||'',ym)}).map(function(g){return{t:g.t||'Gasto',v:+g.v||0,c:g.c||'outros'}});
+    var L=G.concat(O),gs=0;L.forEach(function(x){gs+=x.v});
+    var en=0;try{en=(+cRendaM(ym)||0)+(+cEnt(ym)||0)+(+cExtra(ym)||0)}catch(_){}try{en+=trNet(ym)}catch(_){}
+    var pa=cAdd(ym,-1),pv=0;
+    cD().gastos.forEach(function(g){if(cIn(g.d||'',pa))pv+=+g.v||0});((S.orc&&S.orc.gastos)||[]).forEach(function(g){if(cIn(g.d||'',pa))pv+=+g.v||0});
+    var cat={};L.forEach(function(x){cat[x.c]=(cat[x.c]||0)+x.v});
+    var cl=Object.keys(cat).map(function(k){return[k,cat[k]]}).filter(function(x){return x[1]>=.01}).sort(function(a,b){return b[1]-a[1]});
+    var top=L.slice().sort(function(a,b){return b.v-a.v})[0]||null;
+    return{L:L,gs:R2(gs),en:R2(en),pv:R2(pv),cat:cat,cl:cl,top:top,sd:R2(en-gs)};
+  }
+  function emPalavras(ym,d){
+    if(!d.L.length)return '<p>Nenhum gasto lançado em '+cMesN(ym)+' ainda. Lance seus gastos (pode ser falando) e eu explico aqui como o mês está indo.</p>';
+    var t='<p>Em '+cMesN(ym)+' você gastou <b>'+brl0(d.gs)+'</b>';
+    if(d.en>0){t+=' e entraram <b>'+brl0(d.en)+'</b>. '+(d.sd>=0?'Sobraram <b style="color:var(--ok)">'+brl0(d.sd)+'</b>':'Faltaram <b style="color:var(--bad)">'+brl0(-d.sd)+'</b>')+' ('+'você gastou '+pc(d.gs,d.en)+'% do que entrou).'}
+    else t+='. Ainda não foi informado quanto entra neste mês, por isso não dá para comparar.';
+    if(d.en>0&&ym===MKEY&&DAYN>=1&&DIM>0)t+=' Já passaram '+Math.min(100,Math.round(DAYN/DIM*100))+'% do mês.';
+    t+='</p>';
+    if(d.pv>0){var df=Math.abs(d.gs-d.pv);t+='<p>Isso é <b>'+brl0(df)+' '+(d.gs>d.pv?'a mais':'a menos')+'</b> que no mês anterior ('+brl0(d.pv)+').</p>'}
+    var c3=d.cl.slice(0,3).map(function(x){return '<b>'+esc(nomeC(x[0]))+'</b> ('+brl0(x[1])+', '+pc(x[1],d.gs)+'%)'});
+    if(c3.length)t+='<p>O que mais pesou: '+(c3.length>1?c3.slice(0,-1).join(', ')+' e '+c3[c3.length-1]:c3[0])+'.</p>';
+    if(d.top&&d.L.length>1)t+='<p>O maior gasto foi “'+esc(d.top.t)+'”: '+brl0(d.top.v)+' ('+pc(d.top.v,d.gs)+'% do mês).</p>';
+    return t;
+  }
+  function sugestoes(ym,d){
+    var s=[];if(!d.L.length)return s;
+    var out=d.cat.outros||0;
+    if(pc(out,d.gs)>=30)s.push('Cerca de <b>'+pc(out,d.gs)+'%</b> dos gastos está em “Outros” (como Pix sem descrição). Assim fica difícil ver onde cortar: em <b>Lançar</b>, escolha a categoria certa de cada um.');
+    if(d.top&&d.L.length>2&&pc(d.top.v,d.gs)>=25)s.push('Um único gasto (“'+esc(d.top.t)+'”) pesa '+pc(d.top.v,d.gs)+'% do mês. Vale conferir se foi planejado.');
+    if(d.en>0){
+      var ess=0,des=0;Object.keys(d.cat).forEach(function(k){if(ESS[k])ess+=d.cat[k];else des+=d.cat[k]});
+      if(d.sd<0)s.push('Está gastando mais do que entra. Escolha 1 ou 2 categorias que dá para apertar (lazer, roupas, “outros”) e tente cortar uns 10% nelas.');
+      if(pc(ess,d.en)>50)s.push('Os gastos essenciais (moradia, mercado, contas, transporte, saúde) já passam de 50% do que entra. O espaço para cortar é pequeno: vale pensar em renda extra ou renegociar contas.');
+      if(pc(des,d.en)>30)s.push('Os gastos “não essenciais” (lazer, roupas, outros) estão em '+pc(des,d.en)+'% do que entra. O ideal é ficar até 30%.');
+      if(d.sd>0&&pc(d.sd,d.en)>=20)s.push('Muito bom: sobrou mais de 20% do que entrou. Que tal mandar essa sobra para uma de suas metas?');
+      if(ym===MKEY&&DAYN>=5&&DIM>DAYN){var pr=d.gs/DAYN*DIM;if(pr>d.en*1.02)s.push('No ritmo de agora você fecha o mês gastando cerca de <b>'+brl0(pr)+'</b>, mais do que entra. Dá tempo de segurar os gastos que não são essenciais.')}
+    }
+    if(d.pv>0&&d.gs>d.pv*1.2)s.push('Você gastou mais de 20% a mais que no mês passado. Veja em “Por categoria” qual foi a que mais subiu.');
+    if(!s.length)s.push('Tudo certo por aqui: nada fora do normal neste mês. Continue lançando para o resumo ficar cada vez mais preciso.');
+    return s.slice(0,5);
+  }
+  function comoDeveria(d){
+    if(!(d.en>0))return '<p class="muted small">Informe quanto entra no mês (botão acima) para eu comparar com uma regra simples de organização.</p>';
+    var ess=0,des=0;Object.keys(d.cat).forEach(function(k){if(ESS[k])ess+=d.cat[k];else des+=d.cat[k]});
+    var sob=Math.max(0,d.sd);
+    function lin(rot,v,ref,cor,inv){var p=pc(v,d.en),ruim=inv?p<ref:p>ref;return '<div class="lin"><span>'+rot+'</span><b style="color:'+(ruim?'var(--bad)':'var(--ok)')+'">'+p+'% <span class="muted small" style="font-weight:500">· ideal '+(inv?'a partir de ':'até ')+ref+'%</span></b><div class="br"><i style="width:'+Math.min(100,p)+'%;background:'+cor+'"></i><u style="left:'+ref+'%"></u></div></div>'}
+    return '<p class="muted small">Uma regra simples para dividir o que entra: até 50% no essencial, até 30% no resto e pelo menos 20% guardado. É só uma referência: cada família é diferente.</p><div class="rl">'+
+      lin('🏠 Essencial (moradia, mercado, contas, transporte, saúde)',ess,50,'var(--sky,#2b7de9)')+lin('🎉 Resto (lazer, roupas, outros)',des,30,'var(--orange,#e8892b)')+lin('💰 Guardado (o que sobrou)',sob,20,'var(--ok,#16a34a)',true)+'</div>';
+  }
+  window.__rsiaTxt=window.__rsiaTxt||{};
+  function blocoIA(ym){var t=window.__rsiaTxt[ym];
+    return '<details><summary>🤖 Pedir uma análise explicada (opcional)</summary><div style="display:grid;gap:8px;margin-top:8px"><p class="muted small">A IA lê só os totais por categoria (sem nomes nem descrições) e explica o mês com outras palavras. Isso não muda nada do que você lançou.</p><button type="button" class="btn sm" data-rsia="'+ym+'">🤖 Analisar este mês</button><div id="rsia-out" role="status">'+(t||'')+'</div></div></details>';
+  }
+  var _h=window.heroCard;
+  window.heroCard=function(ym,GM){
+    var h=_h.apply(this,arguments);
+    try{
+      var d=dados(ym),sg=sugestoes(ym,d),i=h.lastIndexOf('</div>');if(i<0)return h;
+      var x='<div class="rsx"><b>💬 Em palavras</b>'+emPalavras(ym,d)+
+        (sg.length&&d.L.length?'<details><summary>💡 Sugestões para gastar melhor</summary><ul>'+sg.map(function(a){return '<li>'+a+'</li>'}).join('')+'</ul></details>':'')+
+        (d.L.length?'<details><summary>🎯 Como deveria ser</summary><div style="margin-top:8px;display:grid;gap:8px">'+comoDeveria(d)+'</div></details>':'')+
+        (d.L.length?blocoIA(ym):'')+'</div>';
+      return h.slice(0,i)+x+h.slice(i);
+    }catch(e){return h}
+  };
+  /* tira repetidos da aba Resumo */
+  var _c=window.casaView;
+  window.casaView=function(){
+    var h=_c.apply(this,arguments);
+    try{
+      if((UI.cs||'resumo')!=='resumo')return h;
+      var a=h.indexOf('<div class="card"><span class="muted small">Total gasto'),b=a<0?-1:h.indexOf('</div>',a);
+      if(a>=0&&b>0)h=h.slice(0,a)+h.slice(b+6);
+      var ym=cMes(),srcs={};cD().gastos.forEach(function(g){if(cIn(g.d||'',ym))srcs[g.src||'manual']=1});
+      if(Object.keys(srcs).length<=1){var p=h.indexOf('<div class="card"><h3>Por origem</h3>'),q=p<0?-1:h.indexOf('<details class="card fold"><summary>Maiores gastos',p);if(p>=0&&q>p)h=h.slice(0,p)+h.slice(q)}
+    }catch(e){}
+    return h;
+  };
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-rsia]');if(!b)return;e.preventDefault();e.stopPropagation();
+    var ym=b.getAttribute('data-rsia'),d=dados(ym),out=document.getElementById('rsia-out');
+    if(!d.L.length||!out)return;
+    var cats=d.cl.map(function(x){return nomeC(x[0])+': R$ '+Math.round(x[1])}).join('; ');
+    b.disabled=true;out.textContent='Analisando…';
+    var P='Você é um educador financeiro simples e gentil. Explique em português do Brasil, com frases curtas e fáceis, como foi o mês de gastos de uma família. Dados: gastou R$ '+Math.round(d.gs)+(d.en>0?'; entrou R$ '+Math.round(d.en):'; entrada não informada')+(d.pv>0?'; mês anterior gastou R$ '+Math.round(d.pv):'')+'; por categoria: '+cats+'. Diga onde está o maior peso, o que está bom, o que merece atenção e dê de 3 a 4 dicas práticas e realistas (sem inventar valores que não estão nos dados). Responda só JSON: {"resumo":"texto de 3 a 5 frases","dicas":["dica 1","dica 2","dica 3"]}';
+    Promise.resolve().then(function(){return claude.use('sample')}).then(function(m){return m.json(P)}).then(function(r){
+      var rs=r&&r.resumo?String(r.resumo):'',di=Array.isArray(r&&r.dicas)?r.dicas.slice(0,4):[];
+      if(!rs&&!di.length)throw 0;
+      var H='<div style="display:grid;gap:8px"><p>'+esc(rs)+'</p>'+(di.length?'<ul>'+di.map(function(z){return '<li>'+esc(String(z))+'</li>'}).join('')+'</ul>':'')+'<span class="muted small">Estimativa feita por IA: use como ideia, não como regra. Nada foi alterado.</span></div>';
+      window.__rsiaTxt[ym]=H;out.innerHTML=H;b.disabled=false;b.textContent='🤖 Analisar de novo';
+    }).catch(function(){out.textContent='Não consegui analisar agora. Tente de novo daqui a pouco.';b.disabled=false});
+  },true);
+  /* nomes certos nas caixinhas: "Maiores gastos" (era "Resumo do mês 2") e "Estimativa" (era "Déficit"/"Sobra") */
+  setInterval(function(){try{document.querySelectorAll('.t2-grid').forEach(function(g){if(!g._L)return;g._L.forEach(function(x){var h=x.el&&x.el.querySelector&&x.el.querySelector('summary,h3,b');var tt=h?h.textContent:'',nm=/^\s*Maiores gastos/i.test(tt)?['🔝','Maiores gastos']:/^\s*(Se você continuar gastando|Estimativa do m)/i.test(x.el.textContent||'')?['🔮','Estimativa']:null;if(!nm)return;var b=g.querySelector('.t2-b[data-t2="'+x.tx.replace(/"/g,'')+'"]');if(b&&b.dataset.ren!=='1'){b.dataset.ren='1';b.innerHTML='<span>'+nm[0]+'</span>'+nm[1]}})})}catch(_){}},400);
+})();
+</script>
 </body></html>
