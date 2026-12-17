@@ -5496,4 +5496,124 @@ window.simPanel=function(g,r){let h=oS.apply(this,arguments);try{const R0=UI.sim
  return h.replace('Estimativas com base em preços médios do Brasil, não é uma pesquisa em tempo real, e podem estar desatualizadas.','Médias estimadas pela IA para a época da viagem: não é pesquisa de preço em tempo real. Confirme antes de comprar.')};
 })();
 </script>
+<script>
+/* ---- Prumo: simulação da IA completa (hospedagem hotel x casa, passagem, 4 trechos do aeroporto, aluguel de carro, comida, passeios, comparativo) ---- */
+(function(){
+const N=v=>{v=+v;return v>0?v:0};
+const M=o=>{if(o==null)return{min:0,med:0,max:0};if(typeof o!=='object'){const v=N(o);return{min:v,med:v,max:v}}const med=N(o.med)||N(o.media)||N(o.v)||0,min=N(o.min)||med,max=N(o.max)||med;return{min:Math.min(min,med||min),med:med||Math.round((min+max)/2),max:Math.max(max,med)}};
+const R=v=>brl0(Math.round(N(v)));
+const RG=o=>o.med>0?(o.min&&o.max&&o.max>o.min?R(o.min)+' a '+R(o.max)+' (média '+R(o.med)+')':R(o.med)):'sem estimativa';
+SIML.casa=['Casa ou apartamento inteiro','por noite'];
+SIML.alug=['Aluguel de carro','por dia, carro econômico'];
+SIML.trf=['Aeroporto: casa→aeroporto→hotel e volta','total dos 4 trechos'];
+window.rotaSim=async function(btn){
+  const g=S.goals.find(x=>x.id===UI.plan);if(!g)return;const r=rotaDef(g);if(!r.dest){toast('Diga para onde vai.');return}
+  let sample=null;try{sample=await claude.use('sample')}catch(_){}if(!sample){toast('A IA não está disponível aqui. Preencha os valores.');return}
+  if(!r.modo){toast('Escolha antes se vai de carro ou de avião.');return}
+  const old=btn.textContent;btn.textContent='Analisando…';btn.disabled=true;
+  const noites=+r.noites>0?+r.noites:null,dias=noites?noites+1:null,pes=(()=>{try{return rotaGrp(g).pes}catch(_){return r.pessoas||1}})()||1;
+  try{
+   const ex='{"hotel":{"min":200,"med":300,"max":500},"casa":{"min":300,"med":450,"max":700},"ref":{"cafe":20,"almoco":55,"jantar":65},"tl":120,"alug":{"dia":150,"total":900,"caucao":1500,"comb_dia":60},"pa":80,"ppp":{"min":900,"med":1300,"max":2100},"bag":150,"trechos":{"casa_aeroporto":{"app":60,"pub":8},"aeroporto_hotel":{"app":55,"pub":6},"hotel_aeroporto":{"app":55,"pub":6},"aeroporto_casa":{"app":60,"pub":8}},"km":0,"ped":0,"preco":6.2,"seguro":80,"dica":"texto curto"}';
+   const q='Faça uma análise completa e realista de custos de uma viagem no Brasil, em reais (R$), padrão simples a intermediário, com preços médios de mercado para a época. Origem: '+(r.orig||'não informada')+'. Destino: '+r.dest+'. Meio: '+(r.modo==='carro'?'carro':'avião')+'. Pessoas: '+pes+'. Noites no destino: '+(noites||'não informado')+(dias?' (carro alugado por '+dias+' dias)':'')+'. Datas: '+(g.prazo&&/^\d{4}-\d{2}-\d{2}$/.test(g.prazo)?'ida em '+g.prazo+(r.noites>0?', volta em '+gAdd(g.prazo,+r.noites):''):(g.prazo?'época '+g.prazo:'não informadas'))+'. Significado dos campos: hotel = diária de hotel ou pousada por quarto; casa = aluguel de casa ou apartamento inteiro por noite; ref = refeição por pessoa; tl = transporte local por dia do grupo; alug = carro econômico (dia, total no período, caução, combustível por dia); pa = passeios por pessoa por dia; ppp = passagem aérea ida e volta por pessoa; bag = bagagem despachada por pessoa; trechos = custo de cada trecho para o grupo todo, de aplicativo e de transporte público; km = distância rodoviária de ida; ped = pedágios ida e volta de carro; preco = litro da gasolina; seguro = seguro viagem por pessoa; dica = uma dica curta de economia. Use 0 no que não se aplica. Responda SOMENTE o JSON, sem nenhum outro texto, neste formato (os números do exemplo são só para mostrar o formato; troque pelas suas estimativas): '+ex;
+   let x=null,falha=null;
+   for(let t=0;t<2&&!x;t++){try{x=await sample.json(q)}catch(e2){falha=e2;if(e2&&(e2.code==='not_granted'||e2.code==='rate_limited'||e2.code==='network_error'))break}}
+   if(!x||typeof x!=='object'){throw falha||{}}
+   const hotel=M(x.hotel),casa=M(x.casa),ppp=M(x.ppp),rf=x.ref||{},ref=N(rf.almoco&&rf.jantar?(+rf.almoco+ +rf.jantar)/2:rf.almoco||rf.jantar||x.ref),al=x.alug||{},T=x.trechos||{};
+   const leg=k=>{const t=T[k]||{};return{app:N(t.app),pub:N(t.pub)}};
+   const L={ca:leg('casa_aeroporto'),ah:leg('aeroporto_hotel'),ha:leg('hotel_aeroporto'),ac:leg('aeroporto_casa')};
+   const sum=m=>L.ca[m]+L.ah[m]+L.ha[m]+L.ac[m];
+   const trf=r.trft==='carona'?0:(r.trft==='pub'?(sum('pub')||sum('app')):sum('app')),alugD=N(al.dia)||(N(al.total)&&dias?N(al.total)/dias:0);
+   const vals={km:N(x.km),ped:N(x.ped),preco:N(x.preco),ref,tl:N(x.tl),pa:N(x.pa),ppp:ppp.med,bag:N(x.bag),trf,dia:hotel.med,casa:casa.med};
+   if(alugD&&(r.alugado||r.tlt==='alug'))vals.alug=alugD;
+   const keys=(r.modo==='carro'?['km','dia','ref','tl','pa','ped','preco']:['dia','ref','tl','pa','ppp','bag','trf']);
+   if(r.hosp==='casa'){const i=keys.indexOf('dia');if(i>=0)keys[i]='casa'}
+   if(vals.alug)keys.push('alug');
+   const items=[];keys.forEach(k=>{const v=vals[k];if(v>0){const man=r[k]!==''&&r[k]!=null&&!(r.sim&&r.sim[k]);items.push({k,v:k==='km'||k==='ped'?Math.round(v):+(+v).toFixed(2),on:!man,manual:man?r[k]:''})}});
+   if(!items.length)throw {};
+   UI.simRes={gid:g.id,items,rep:{hotel,casa,ppp,ref:{cafe:N(rf.cafe),almoco:N(rf.almoco),jantar:N(rf.jantar)},tl:vals.tl,pa:vals.pa,bag:vals.bag,L,al:{dia:alugD,total:N(al.total),caucao:N(al.caucao),comb:N(al.comb_dia)},seguro:N(x.seguro),dica:String(x.dica||'').slice(0,200),noites,dias,pes,modo:r.modo,km:vals.km,ped:vals.ped,preco:vals.preco}};
+   btn.disabled=false;btn.textContent=old;render(true);toast('Análise pronta. Veja o resumo e escolha o que usar.');
+  }catch(e){btn.textContent=old;btn.disabled=false;const c=e&&e.code;toast(c==='not_granted'?'Permissão da IA negada.':c==='rate_limited'?'Você usou todos os pedidos de IA de hoje. Tente amanhã ou preencha à mão.':c==='network_error'?'Sem conexão com a IA. Confira a internet e tente de novo.':c==='invalid_json'?'A IA respondeu fora do formato. Toque em Simular com IA de novo.':'Não consegui analisar agora ('+(c||'erro')+'). Tente de novo.')}
+};
+function relatorio(P){const n=P.noites||0,d=P.dias||0,pes=P.pes||1,H=P.hotel,C=P.casa,L=P.L,rf=P.ref,A=P.al;
+ const li=(a,b)=>b?`<li>${a}: <b>${b}</b></li>`:'';
+ const sub=m=>L.ca[m]+L.ah[m]+L.ha[m]+L.ac[m];
+ const comida=pes*((rf.cafe||0)+(rf.almoco||0)+(rf.jantar||0));
+ const sec=(t,l)=>l.replace(/\s/g,'')?`<div><b>${t}</b><ul class="steps">${l}</ul></div>`:'';
+ const trans=(P.tl||0)*d,pas=(P.pa||0)*pes*d;
+ let T1=0,T2=0,rotulo1='',rotulo2='';
+ if(P.modo==='aviao'){const vo=(P.ppp.med+(P.bag||0))*pes,base=vo+comida*d+pas+sub('app');
+  T1=base+H.med*n+trans;rotulo1='Hotel + aplicativo no destino';
+  const aluT=A.total||(A.dia?A.dia*d:0);if(C.med&&aluT){T2=base+C.med*n+aluT+(A.comb||0)*d;rotulo2='Casa + carro alugado'}}
+ else{const r0=(S.goals.find(x=>x.id===UI.plan)||{}).rota||{},cons=+r0.cons>0?+r0.cons:10,trechos=r0.iv===false?1:2,comb=P.km&&P.preco?P.km*trechos/cons*P.preco:0;
+  T1=comb+(P.ped||0)+H.med*n+comida*d+pas+trans;rotulo1='Gasolina, pedágios, hotel, comida e passeios'}
+ let h='';
+ if(T1>0){h+=`<div class="tip" style="border-left:6px solid #16A34A"><b>💰 Valor estimado da viagem</b><span class="big num" style="font-size:30px">${R(T1)}</span><span class="small">${rotulo1}${pes>1?' · cerca de '+R(T1/pes)+' por pessoa':''}</span>${T2>0?`<span class="small"><b>${R(T2)}</b> com ${rotulo2.toLowerCase()}. ${T2<T1?'Sai '+R(T1-T2)+' mais barato.':'Sai '+R(T2-T1)+' mais caro.'}</span>`:''}<span class="muted small">Soma das médias abaixo. Confira e ajuste antes de usar.</span></div>`}
+ h+='<details class="fold" open style="margin-top:6px"><summary>📊 Análise completa</summary><div style="display:grid;gap:10px;margin-top:8px">';
+ if(P.modo==='aviao'){
+  h+=sec('✈️ Passagem e bagagem',li('Passagem ida e volta, por pessoa',RG(P.ppp))+li('Para '+pes+(pes===1?' pessoa':' pessoas'),P.ppp.med?R(P.ppp.med*pes):'')+li('Bagagem despachada, por pessoa',P.bag?R(P.bag):'')+li('Seguro viagem, por pessoa',P.seguro?R(P.seguro):''));
+  h+=sec('🚖 De casa ao hotel e de volta',(sub('app')?li('1. Casa → aeroporto','app '+R(L.ca.app)+' · público '+R(L.ca.pub))+li('2. Aeroporto → hotel','app '+R(L.ah.app)+' · público '+R(L.ah.pub))+li('3. Hotel → aeroporto','app '+R(L.ha.app)+' · público '+R(L.ha.pub))+li('4. Aeroporto → casa','app '+R(L.ac.app)+' · público '+R(L.ac.pub))+li('Total dos 4 trechos','app '+R(sub('app'))+' · público '+R(sub('pub'))):''))}
+ else{h+=sec('🚗 Trajeto de carro',li('Distância de ida',P.km?Math.round(P.km).toLocaleString('pt-BR')+' km':'')+li('Pedágios, ida e volta',P.ped?R(P.ped):'')+li('Litro da gasolina',P.preco?'R$ '+(+P.preco).toFixed(2).replace('.',','):''))}
+ h+=sec('🏨 Onde ficar'+(n?' ('+n+(n===1?' noite':' noites')+')':''),li('Hotel ou pousada, por noite',H.med?RG(H):'')+(n&&H.med?li('Hotel, '+n+' noites',R(H.med*n)):'')+li('Casa ou apartamento, por noite',C.med?RG(C):'')+(n&&C.med?li('Casa ou apto, '+n+' noites',R(C.med*n)):'')+(n&&H.med&&C.med?`<li>${C.med*n<H.med*n?'Casa sai mais barata em <b>'+R(H.med*n-C.med*n)+'</b>.':'Hotel sai mais barato em <b>'+R(C.med*n-H.med*n)+'</b>.'} Com muita gente, a casa costuma compensar mais.</li>`:''));
+ h+=sec('🍽️ Comida',li('Café da manhã, por pessoa',rf.cafe?R(rf.cafe):'')+li('Almoço, por pessoa',rf.almoco?R(rf.almoco):'')+li('Jantar, por pessoa',rf.jantar?R(rf.jantar):'')+li('Por dia, '+pes+(pes===1?' pessoa':' pessoas'),comida?R(comida):'')+(d&&comida?li('Em '+d+' dias',R(comida*d)):''));
+ h+=sec('🚗 Carro alugado'+(d?' por '+d+' dias':''),li('Diária, carro econômico',A.dia?R(A.dia):'')+li(d?'Total em '+d+' dias':'Total do período',A.total?R(A.total):(A.dia&&d?R(A.dia*d):''))+li('Combustível por dia de uso',A.comb?R(A.comb):'')+li('Caução no cartão (devolvida)',A.caucao?R(A.caucao):''));
+ h+=sec('🎟️ No destino',li('Transporte por dia (aplicativo), grupo todo',P.tl?R(P.tl):'')+li('Passeios e ingressos, por pessoa por dia',P.pa?R(P.pa):''));
+ if(P.dica)h+=`<div class="note info">💡 ${esc(P.dica)}</div>`;
+ h+='</div></details>';return h}
+
+/* ---- datas de ida e de volta no começo de "Como você vai viajar?" ---- */
+const oRC=window.rotaCard;
+window.rotaCard=function(g){let h=oRC.apply(this,arguments);try{
+ if(h.indexOf('data-dt="ida"')>=0)return h;
+ const r=rotaDef(g),iso=/^\d{4}-\d{2}-\d{2}$/.test(g.prazo||''),ida=iso?g.prazo:'',nn=+r.noites>0?+r.noites:0,volta=ida&&nn?gAdd(ida,nn):'';
+ const bloco=`<div class="grid2"><label>Data de ida<input type="date" data-dt="ida" value="${ida}"></label><label>Data de volta<input type="date" data-dt="volta" value="${volta}"${ida?'':' disabled'}></label></div><p class="muted small" style="margin:0">${ida&&nn?'<b>'+nn+(nn===1?' noite':' noites')+'</b> no destino, calculadas pelas datas.':'Escolha a ida e a volta: o app conta as noites sozinho e a IA usa as datas para estimar os preços da época.'}</p>`;
+ const k='</div><div class="seg meta" role="group" aria-label="Meio de transporte">',i=h.indexOf(k);
+ if(i>=0)h=h.slice(0,i)+'</div>'+bloco+h.slice(i+6)}catch(_){}
+ return h};
+document.addEventListener('change',e=>{const i=e.target;if(!i||!i.dataset||!i.dataset.dt)return;
+ const g=S.goals.find(x=>x.id===UI.plan);if(!g)return;const r=rotaDef(g);e.stopImmediatePropagation();
+ if(i.dataset.dt==='ida'){g.prazo=i.value||g.prazo;if(i.value&&+r.noites>0){}}
+ else{const a=g.prazo,v=i.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(a||'')||!v)return;const d=Math.round((new Date(v+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);if(!(d>=1)){toast('A volta precisa ser depois da ida.');render(true);return}r.noites=d}
+ planSync(g);save();render(true)},true);
+
+/* ---- microfone não cobre o botão Salvar meta ---- */
+{const st=document.createElement('style');st.textContent='.savebar{padding-right:84px!important}';document.head.appendChild(st)}
+/* ---- falar a viagem inteira de uma vez ---- */
+const oRC2=window.rotaCard;
+window.rotaCard=function(g){let h=oRC2.apply(this,arguments);try{if(h.indexOf('data-viagemvoz')<0){const k='<div class="grid2">',i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+'<button class="btn" type="button" data-viagemvoz="1" style="min-height:52px;font-size:17px">🎤 Falar a viagem inteira</button><span class="muted small" style="margin-top:-4px">Ex.: “De Brasília para Recife, de 10 a 17 de fevereiro, cinco pessoas, de avião.”</span>'+h.slice(i)}}catch(_){}return h};
+const NUM={um:1,uma:1,dois:2,duas:2,tres:3,'três':3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
+function lerViagem(txt){const o={},s=String(txt||'').toLowerCase();
+ let m=s.match(/de\s+([a-zà-ú .]+?)\s+(?:para|pra|até|a)\s+([a-zà-ú .]+?)(?:[,.]|\s+(?:de|dia|em|com|no|na|\d)|$)/i);if(m){o.orig=m[1].trim();o.dest=m[2].trim()}
+ if(/avi[aã]o|voar|voo/.test(s))o.modo='aviao';else if(/carro|dirigindo|estrada/.test(s))o.modo='carro';
+ m=s.match(/(\d+|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez)\s+pessoas?/);if(m)o.pessoas=NUM[m[1].replace('ê','e')]||NUM[m[1]]||+m[1];
+ if(/casa|apartamento|airbnb/.test(s))o.hosp='casa';else if(/hotel|pousada/.test(s))o.hosp='hotel';
+ return o}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-viagemvoz]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(!window.VOZ_OUVIR)return toast('O microfone ainda está carregando.');
+ VOZ_OUVIR(function(txt){const g=S.goals.find(x=>x.id===UI.plan);if(!g)return false;
+  return (async()=>{let o=lerViagem(txt),ia=null;
+   try{const sample=await claude.use('sample');if(sample){ia=await sample.json('Hoje é '+TODAYISO+'. Extraia os dados de uma viagem de um texto falado em português. Texto: "'+String(txt).slice(0,500)+'". Responda SOMENTE um JSON, com null no que não foi dito: {"orig":"cidade de saída","dest":"cidade de destino","ida":"AAAA-MM-DD","volta":"AAAA-MM-DD","pessoas":número,"modo":"aviao" ou "carro","hosp":"hotel" ou "casa","alugado":true ou false}. Se o ano não for dito, use a próxima data futura.',{modelTier:'quick'})}}catch(_){}
+   const r=rotaDef(g);const A=ia&&typeof ia==='object'?ia:{};
+   const orig=String(A.orig||o.orig||'').trim().slice(0,50),dest=String(A.dest||o.dest||'').trim().slice(0,50),modo=A.modo==='aviao'||A.modo==='carro'?A.modo:o.modo,pes=Math.round(+A.pessoas||+o.pessoas||0),hosp=A.hosp==='casa'||A.hosp==='hotel'?A.hosp:o.hosp;
+   const iso=/^\d{4}-\d{2}-\d{2}$/,ida=iso.test(A.ida||'')?A.ida:'',volta=iso.test(A.volta||'')?A.volta:'';
+   const feito=[];
+   if(orig){r.orig=orig;feito.push('saída '+orig)}if(dest){r.dest=dest;feito.push('destino '+dest)}
+   if(modo){r.modo=modo;feito.push(modo==='aviao'?'de avião':'de carro')}
+   if(pes>0&&pes<60){r.pessoas=pes;r.adultos=pes;feito.push(pes+(pes===1?' pessoa':' pessoas'))}
+   if(hosp){r.hosp=hosp;feito.push(hosp==='casa'?'casa':'hotel')}
+   if(A.alugado===true){r.alugado=true;if(modo==='aviao')r.tlt='alug';feito.push('carro alugado')}
+   if(ida){g.prazo=ida;feito.push('ida '+fd(ida));if(volta){const d=Math.round((new Date(volta+'T12:00:00')-new Date(ida+'T12:00:00'))/864e5);if(d>=1){r.noites=d;feito.push('volta '+fd(volta)+' ('+d+(d===1?' noite':' noites')+')')}}}
+   if(!feito.length)return false;
+   planSync(g);save();render(true);return 'Preenchi: '+feito.join(', ')+'. Confira e toque em Simular com IA.'})()});
+},true);
+const oS=window.simPanel;
+window.simPanel=function(g,r){let h=oS.apply(this,arguments);try{const R0=UI.simRes;if(R0&&R0.gid===g.id&&R0.rep&&h.indexOf('data-v4rel')<0){
+  const k='<details class="fold" open style="margin-top:6px"><summary>📊 Análise completa';const a0=h.indexOf(k);
+  if(a0>=0){const e0=h.indexOf('</details>',a0);if(e0>0)h=h.slice(0,a0)+h.slice(e0+10)}
+  const rows=[];h=h.replace(/<div class="row"><button class="btn meta sm" data-act="simapply">[\s\S]*?<\/div>/g,m=>{rows.push(m);return '\u0001'});
+  if(rows.length){const bt='<div class="row"><button class="btn meta sm" data-act="simapply">✅ Usar a análise da IA</button><button class="btn ghost sm" data-act="simcancel">Deixar como está</button></div>';
+   const parts=h.split('\u0001');let o=parts[0];o+=bt+'<span data-v4rel style="display:none"></span>'+relatorio(R0.rep);for(let i=1;i<parts.length;i++)o+=(i==1?bt:'')+parts[i];h=o}}}catch(_){}
+ h=h.replace('Usar os itens marcados','✅ Usar a análise da IA').replace('>Cancelar<','>Deixar como está<');
+ return h.replace('Estimativas com base em preços médios do Brasil, não é uma pesquisa em tempo real, e podem estar desatualizadas.','Médias estimadas pela IA para a época da viagem: não é pesquisa de preço em tempo real. Confirme antes de comprar.')};
+})();
+</script>
 </body></html>
