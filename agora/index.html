@@ -851,4 +851,49 @@ var q=0;function go(){if(q)return;q=requestAnimationFrame(function(){q=0;try{org
 new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go();
 })();
 </script>
-</body></html>
+<script>
+/* __agNov: textos legiveis sobre a foto, Problema ou sugestao, Compartilhar no topico */
+(function(){
+if(window.__agNov)return;window.__agNov=1;
+var CSS='.stories .st b,.agh-t{background:var(--card);color:var(--ink);padding:3px 8px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.18)}'
++'.agh-t{display:inline-block;justify-self:start}'
++'.agfb textarea{min-height:110px}.agfb .agm{font-size:13px;color:var(--muted)}'
++'.agfb .agok{background:var(--okbg);color:var(--ok);border-radius:12px;padding:10px;font-weight:600}';
+var s=document.createElement('style');s.id='agnov-css';s.textContent=CSS;document.head.appendChild(s);
+function $(q){return document.querySelector(q)}
+function uid(){try{return window.IA_NUVEM_UID||null}catch(e){return null}}
+function dbx(){try{return window.firebase&&firebase.firestore&&uid()?firebase.firestore():null}catch(e){return null}}
+function bloco(){return '<div class="card agfb" id="agfb"><h3 style="margin:0">💬 Problema ou sugestão</h3><span class="agm">Teve dificuldade ou sentiu falta de algo? Conte aqui. Não escreva dados pessoais.</span>'
++'<textarea id="agfbt" maxlength="800" aria-label="Sua mensagem" placeholder="Escreva aqui…"></textarea>'
++'<div class="row"><button class="btn" id="agfbe">Enviar</button></div><div id="agfbr" role="status"></div></div>'}
+function aplica(){
+ var m=$('main');if(!m)return;
+ var t=$('#ttl');t=t?t.textContent:'';
+ if(/^Regras/.test(t)&&!$('#agfb'))m.insertAdjacentHTML('beforeend',bloco());
+ var rt=m.querySelector('[data-rtop]');
+ if(/^Tópico/.test(t)&&rt&&!m.querySelector('[data-agsh]')){var b=document.createElement('button');b.className='chip';b.setAttribute('data-agsh','1');b.style.marginTop='10px';b.textContent='📤 Compartilhar este debate';rt.parentNode.insertBefore(b,rt)}
+}
+var q=0;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;try{aplica()}catch(e){}},80)}).observe(document.body,{childList:true,subtree:true});
+function msg(t,ok){var r=$('#agfbr');if(r)r.innerHTML=ok?'<div class="agok">'+t+'</div>':'<span class="muted">'+t+'</span>'}
+document.addEventListener('click',function(e){
+ var sh=e.target.closest&&e.target.closest('[data-agsh]');
+ if(sh){var c=sh.closest('.card'),rx=c&&c.querySelector('[data-rx^="u|"]'),id=rx?rx.getAttribute('data-rx').split('|')[1]:'';
+  var h=c&&c.querySelector('h2'),ti=h?h.textContent:'Debate no Ágora';
+  var u=location.origin+location.pathname+(id?'#t='+encodeURIComponent(id):'');
+  if(navigator.share)navigator.share({title:ti,text:ti+' · venha debater no Ágora',url:u}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){alert('Link copiado. É só colar onde quiser.')},function(){prompt('Copie o link:',u)});
+  else prompt('Copie o link:',u);return}
+ var b=e.target.closest&&e.target.closest('#agfbe');if(!b)return;e.preventDefault();
+ var ta=$('#agfbt'),tx=ta?ta.value.trim():'';
+ if(tx.length<5){msg('Escreva um pouquinho mais para eu entender.');return}
+ var db=dbx();
+ if(!db){msg('Para enviar pelo app, entre na sua conta (o 👤 no alto). Se preferir, escreva para prumo91@yahoo.com.');return}
+ b.disabled=true;var ref=db.collection('contato').doc(uid());
+ ref.get().then(function(d){var it=d.exists&&Array.isArray((d.data()||{}).items)?d.data().items:[];
+  it.push({id:'f'+Date.now().toString(36),t:tx.slice(0,800),at:Date.now(),app:'agora',st:'novo'});
+  return ref.set({items:it.slice(-50)})}).then(function(){ta.value='';b.disabled=false;msg('Recebemos sua mensagem. Obrigado!',1)})
+ .catch(function(){b.disabled=false;msg('Não consegui enviar agora. Tente de novo mais tarde ou escreva para prumo91@yahoo.com.')})
+},true);
+try{aplica()}catch(e){}
+})();
+</script></html>
