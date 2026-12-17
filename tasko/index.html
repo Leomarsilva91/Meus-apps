@@ -4891,5 +4891,57 @@ setTimeout(ajusta,500);
   V.settings=function(){var h=_s.apply(this,arguments);try{if(typeof h==='string'&&h.indexOf('data-tbkcard')<0){var i=h.lastIndexOf('</main>');if(i<0)return h+cartao();return h.slice(0,i)+cartao()+h.slice(i)}}catch(_){}return h};
 })();
 </script>
+<script>
+/* Contratante&Trabalhador: telas mais limpas.
+   1) Início: os avisos "Falta CPF / data de nascimento / foto" ficam juntos numa caixa "Completar meu perfil", depois dos Atalhos.
+   2) Pedir um serviço: as partes opcionais ficam numa caixa "Mais opções do pedido" (+/−), perto do botão Publicar. Nada some: só fica recolhido. */
+(function(){
+  if(window.__tlimpa)return;window.__tlimpa=1;
+  var st=document.createElement('style');st.id='tl-css';
+  st.textContent='details.tl-box>summary{cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;list-style:none}details.tl-box>summary::-webkit-details-marker{display:none}details.tl-box>summary::after{content:"+";font-size:22px;line-height:1;color:var(--acc2,#c2410c)}details.tl-box[open]>summary::after{content:"−"}details.tl-box>.tl-in{display:grid;gap:12px;margin-top:10px}.tl-n{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#c2410c;color:#fff;font-size:13px;margin-left:6px;padding:0 6px}';
+  document.head.appendChild(st);
+  var ABERTO={perfil:false,opc:false};
+  function mk(id,tit,n){var d=document.createElement('details');d.className='card tl-box';d.id=id;d.innerHTML='<summary><span>'+tit+(n?'<b class="tl-n">'+n+'</b>':'')+'</span></summary><div class="tl-in"></div>';return d}
+  function perfil(m){
+    if(document.getElementById('tl-perfil'))return;
+    var at=m.querySelector(':scope > .atal');if(!at)return;
+    var L=[].filter.call(m.children,function(e){
+      if(e===at||e.id==='tl-perfil')return false;
+      var t=(e.innerText||'').trim();
+      if(e.tagName==='DETAILS'&&/^\S*\s*Falta\b/.test(t))return true;
+      if(/Colocar minha foto/.test(t)&&/foto/i.test(t)&&e.querySelectorAll('button').length<=3&&t.length<400)return true;
+      return false});
+    if(!L.length)return;
+    var d=mk('tl-perfil','📝 Completar meu perfil',L.length);if(ABERTO.perfil)d.open=true;
+    var c=d.querySelector('.tl-in');L.forEach(function(e){c.appendChild(e)});
+    at.insertAdjacentElement('afterend',d);
+    d.addEventListener('toggle',function(){ABERTO.perfil=d.open});
+  }
+  function pedido(m){
+    if(document.getElementById('tl-opc'))return;
+    var pub=m.querySelector(':scope > #pub'),rp=m.querySelector(':scope > #rproj');if(!pub||!rp)return;
+    var alvo=[].filter.call(m.children,function(e){
+      var t=(e.innerText||'').trim();
+      if(e.id==='rproj'||e.id==='rvbox'||e.id==='rvcam'||e.id==='rvgal')return true;
+      if(e.tagName==='LABEL'&&/serviço que vai se repetir/.test(t))return true;
+      if(e.tagName==='DIV'&&/^Usar minha localização/.test(t))return true;
+      if(e.tagName==='DIV'&&/^\S*\s*Pedido urgente com destaque/.test(t))return true;
+      return false});
+    if(alvo.length<3)return;
+    var d=mk('tl-opc','⚙️ Mais opções do pedido <span class="muted" style="font-weight:500;font-size:13px">(opcional)</span>',0);
+    if(ABERTO.opc)d.open=true;
+    var c=d.querySelector('.tl-in');alvo.forEach(function(e){c.appendChild(e)});
+    var ref=m.querySelector(':scope > #anbox')||pub;m.insertBefore(d,ref);
+    d.addEventListener('toggle',function(){ABERTO.opc=d.open});
+  }
+  function post(){
+    var m=document.querySelector('#app main');if(!m)return;
+    perfil(m);pedido(m);
+  }
+  var r0=window.render;
+  if(typeof r0==='function')window.render=render=function(){var x=r0.apply(this,arguments);try{post()}catch(_){}return x};
+  try{post()}catch(_){}
+})();
+</script>
 </body>
 </html>
