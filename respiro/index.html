@@ -2051,4 +2051,84 @@ new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;ajusta()}
 setTimeout(ajusta,500);
 })();
 </script>
+<script>
+/* ---- Respiro: fazendas e turismo rural, o que aceita (bike, moto, trilha...) e produtos da roça (só informação) ---- */
+(function(){
+if(window.__fzOn)return;window.__fzOn=1;
+try{TIPOS.fazenda=['Fazendas e turismo rural','--t-fazenda']}catch(_){return}
+var st=document.createElement('style');st.id='fz-css';
+st.textContent=':root{--t-fazenda:#6B8E23}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--t-fazenda:#A3C95A}}:root[data-theme=dark]{--t-fazenda:#A3C95A}.fz-card{border:2px solid var(--t-fazenda)}';
+document.head.appendChild(st);
+var AC=[['trilha','🥾','Trilha a pé'],['bike','🚲','Bicicleta'],['moto','🏍️','Moto'],['cav','🐴','Cavalgada'],['camp','⛺','Camping'],['grupo','👥','Visita de grupo']];
+var VD=[['queijo','🧀','Queijo e laticínios'],['ovos','🥚','Ovos'],['frango','🐔','Frango e galinha caipira'],['frutas','🍊','Frutas'],['verduras','🥬','Verduras e legumes'],['doces','🍰','Doces e quitandas'],['mel','🍯','Mel'],['cafe','☕','Café'],['outros','🧺','Outros da roça']];
+var FZ={ac:[],vd:[],tx:'',san:false};
+function es(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function lab(L,k){var x=L.find(function(y){return y[0]===k});return x?x[1]+' '+x[2]:''}
+var AB='https://prumo91.com.br/achei-barato/?origem=respiro';
+function box(){
+ var chips=function(L,key){return '<div class="row" style="gap:6px;flex-wrap:wrap">'+L.map(function(x){return '<button type="button" class="chip" data-fz'+key+'="'+x[0]+'" aria-pressed="'+(FZ[key==='a'?'ac':'vd'].indexOf(x[0])>=0)+'">'+x[1]+' '+x[2]+'</button>'}).join('')+'</div>'};
+ return '<details data-fzbox="1" '+((FZ.ac.length||FZ.vd.length||FZ.tx)?'open':'')+'><summary>🌱 Fazenda e roça (opcional)</summary><div class="dbody f">'
+ +'<p class="m">Para fazendas, sítios e chácaras. É só informação para quem passa por perto: o Respiro não vende nem intermedeia.</p>'
+ +'<b>O que a fazenda aceita</b>'+chips(AC,'a')+'<p class="m">Para bicicleta, moto e cavalgada, o visitante combina antes com o dono.</p>'
+ +'<b>Vende da roça?</b>'+chips(VD,'v')
+ +'<label for="fz_tx">O que vende e preços aproximados (opcional)<input id="fz_tx" maxlength="160" value="'+es(FZ.tx)+'" placeholder="Ex.: queijo minas R$ 40 o kg, ovos caipira, banana e mandioca"></label>'
+ +'<label class="row" style="gap:8px;font-weight:500"><input type="checkbox" id="fz_san" '+(FZ.san?'checked':'')+' style="width:22px;height:22px"> Declaro que o que vendo segue as regras sanitárias e de inspeção (necessário para quem vende produtos)</label>'
+ +'<p class="m">Não coloque telefone nem link neste campo: o contato do lugar já aparece na página. O dono é o responsável pelo que vende.</p>'
+ +'<a class="btn gh" href="'+AB+'" target="_blank" rel="noopener">🏷️ Também dá para anunciar no Achei Barato</a></div></details>'}
+function inject(){
+ var f=document.getElementById('cf');if(!f||f.querySelector('[data-fzbox]'))return;
+ var c=f.querySelector('details[data-k="cft"]');if(!c)return;var t=document.createElement('div');t.className='card';t.style.background='var(--bg)';t.innerHTML=box();c.parentNode.insertBefore(t,c);
+ var d=document.getElementById('c_t-d');}
+function subOpts(){
+ var d=document.getElementById('c_t-d');if(!d||d.querySelector('option[value=fz1]'))return;
+ var o=d.querySelector('option[value=o]');if(!o)return;
+ [['fz1','Fazenda ou turismo rural'],['fz2','Sítio de produção (queijo, café, frutas...)']].forEach(function(x){var e=document.createElement('option');e.value=x[0];e.textContent=x[1];d.insertBefore(e,o)});
+ if(FZ.sel){d.value=FZ.sel}}
+var oSub=window.rsSub;window.rsSub=function(id){var d=document.getElementById(id+'-d');if(d&&/^fz/.test(d.value)){return d.value==='fz1'?'Fazenda ou turismo rural':'Sítio de produção rural'}return oSub?oSub.apply(this,arguments):''};
+document.addEventListener('change',function(ev){var d=ev.target;if(!d)return;
+ if(d.id==='c_t-d'&&/^fz/.test(d.value)){FZ.sel=d.value;var o=document.getElementById('c_t');if(o){o.value='fazenda'}}
+ else if(d.id==='c_t-d'){FZ.sel=''}
+ if(d.id==='fz_san')FZ.san=d.checked},true);
+document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='fz_tx')FZ.tx=ev.target.value},true);
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-fza],[data-fzv],[data-fvd]');if(!b)return;ev.preventDefault();ev.stopImmediatePropagation();
+ if(b.dataset.fvd){S.fvd=!S.fvd;render();return}
+ var k=b.dataset.fza||b.dataset.fzv,L=b.dataset.fza?FZ.ac:FZ.vd,i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.push(k);b.setAttribute('aria-pressed',i<0?'true':'false')},true);
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-act=clr]');if(b)S.fvd=false},true);
+document.addEventListener('submit',function(ev){if(!ev.target||ev.target.id!=='cf')return;
+ var tx=(document.getElementById('fz_tx')||{}).value;if(tx!=null)FZ.tx=tx;
+ var san=document.getElementById('fz_san');if(san)FZ.san=san.checked;
+ var bad=function(m){ev.preventDefault();ev.stopImmediatePropagation();var d=document.querySelector('[data-fzbox]');if(d)d.open=true;try{toast(m)}catch(_){alert(m)}};
+ if(FZ.vd.length&&!FZ.san)return bad('Fazenda: marque a declaração sobre as regras sanitárias para vender produtos.');
+ if(/(\d{4,}|https?:|www\.|@|\.com)/i.test(FZ.tx||''))return bad('Fazenda: no campo do que vende, não coloque telefone nem link.');
+ window.__fzSnap=(FZ.ac.length||FZ.vd.length||(FZ.tx||'').trim())?{ac:FZ.ac.slice(),vd:FZ.vd.slice(),tx:String(FZ.tx||'').trim().slice(0,160)}:null},true);
+var oPub=window.RS_PUBCAD;
+window.RS_PUBCAD=async function(p){var s=window.__fzSnap;window.__fzSnap=null;if(s&&p)p.fz=s;FZ={ac:[],vd:[],tx:'',san:false};
+ var r;try{r=oPub?await oPub.apply(this,arguments):null}catch(_){}
+ try{if(p&&p.fz&&typeof DB!=='undefined'&&DB&&typeof UID!=='undefined'&&UID&&p.lat!=null){var ref=DB.collection('cadl').doc(UID),d=await ref.get(),it=(d.exists&&d.data().items)||[],x=it.find(function(i){return i.id===p.id});if(x){x.fz=p.fz;await ref.set({nick:(d.data()||{}).nick||'',items:it})}}}catch(_){}
+ return r};
+/* o que os outros cadastraram */
+var MAP={};
+function liga(){try{if(MAP.__on||typeof DB==='undefined'||!DB)return;MAP.__on=1;DB.collection('cadl').onSnapshot(function(sn){var m={__on:1};sn.docs.forEach(function(d){((d.data()||{}).items||[]).forEach(function(x){if(x&&x.id&&x.fz)m[x.id]=x.fz})});MAP=m;try{if(S.v==='det')render()}catch(_){}})}catch(_){MAP.__on=0}}
+function fzOf(p){return p&&(p.fz||MAP[p.id])||null}
+function temVd(p){var f=fzOf(p);return !!(f&&f.vd&&f.vd.length)}
+var oL=window.lista;if(typeof oL==='function')window.lista=lista=function(){var L=oL.apply(this,arguments);return S.fvd?L.filter(temVd):L};
+function card(p){var f=fzOf(p);if(!f||!(((f.ac||[]).length)||((f.vd||[]).length)))return '';
+ var ac=(f.ac||[]).map(function(k){return '<span class="tag ok">'+es(lab(AC,k))+'</span>'}).join(''),vd=(f.vd||[]).map(function(k){return '<span class="tag">'+es(lab(VD,k))+'</span>'}).join('');
+ var dg=String(p.tel||'').replace(/\D/g,''),wa=dg.length>=10?'https://wa.me/'+(dg.indexOf('55')===0&&dg.length>=12?dg:'55'+dg)+'?text='+encodeURIComponent('Olá! Vi sua fazenda no Respiro e queria combinar uma visita ou compra.'):'';
+ var h='<div class="card fz-card" style="gap:8px"><b>🌱 O que tem no lugar: fazenda e roça</b>';
+ if(ac){h+='<span class="m">Aceita visitantes para:</span><div class="row" style="gap:6px;flex-wrap:wrap">'+ac+'</div>';if((f.ac||[]).some(function(k){return k==='bike'||k==='moto'||k==='cav'}))h+='<p class="m" style="margin:0">Para bicicleta, moto e cavalgada, combine antes com o dono.</p>'}
+ if(vd){h+='<b>🧺 Da roça (venda direta)</b><div class="row" style="gap:6px;flex-wrap:wrap">'+vd+'</div>'+(f.tx?'<p style="margin:0">'+es(f.tx)+'</p>':'')
+  +(wa?'<a class="btn sun" href="'+wa+'" target="_blank" rel="noopener">💬 Combinar pelo WhatsApp</a>':'')
+  +'<p class="m" style="margin:0">O Respiro só mostra a informação. A compra é combinada direto com o dono, que é o responsável pelo que vende.</p>'}
+ h+='<a class="btn gh" href="'+AB+'" target="_blank" rel="noopener">🏷️ Ver ofertas da roça no Achei Barato</a></div>';return h}
+var oD=window.viewDet;
+if(typeof oD==='function')window.viewDet=viewDet=function(){var h=oD.apply(this,arguments);try{var p=byId(S.id),c=card(p);if(!c||h.indexOf('fz-card')>=0)return h;var k='<div class="card"><details data-k="d1"';var i=h.indexOf(k);return i<0?h+c:h.slice(0,i)+c+h.slice(i)}catch(_){return h}};
+function chipFiltro(){var b=document.querySelector('button[data-f="fdu"]');if(!b||document.querySelector('[data-fvd]'))return;var n=document.createElement('button');n.className='chip';n.type='button';n.dataset.fvd='1';n.setAttribute('aria-pressed',String(!!S.fvd));n.textContent='🧺 Da roça';b.parentNode.insertBefore(n,b.nextSibling)}
+function tudo(){try{inject();subOpts();chipFiltro();liga()}catch(_){}}
+var r0=window.render;if(typeof r0==='function')window.render=render=function(){var x=r0.apply(this,arguments);tudo();return x};
+document.addEventListener('click',function(){setTimeout(tudo,80)},true);
+setInterval(function(){if(!document.hidden)tudo()},1500);
+try{render()}catch(_){}
+})();
+</script>
 </body></html>
