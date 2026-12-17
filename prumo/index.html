@@ -6910,4 +6910,25 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
 const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
 setTimeout(ajusta,500);
 })();
+</script><script>
+/* __pl: links de reserva sem repeticao. Cada grupo mostra os 2 principais e esconde o resto em "+ Mais sites"; "No destino" aponta para Reservas e ofertas */
+(()=>{
+if(window.__pl)return;window.__pl=1;
+const st=document.createElement('style');st.id='pl-css';st.textContent='.pl-d{grid-column:1/-1}.pl-d>summary{cursor:pointer;font-weight:700;font-size:13px;padding:6px 2px;list-style:none}.pl-d>summary::-webkit-details-marker{display:none}.pl-d .pl-b{display:none}.pl-d[open] .pl-a{display:none}.pl-d[open] .pl-b{display:inline}.pl-d>.grid2{margin-top:6px}.pl-go{justify-self:start}';document.head.appendChild(st);
+function enxuga(grid,n){if(!grid||grid.dataset.pl)return;grid.dataset.pl='1';const k=[...grid.children];if(k.length<=n+1)return;
+ const d=document.createElement('details');d.className='pl-d';d.innerHTML='<summary><span class="pl-a">+ Mais sites ('+(k.length-n)+')</span><span class="pl-b">− Menos sites</span></summary><div class="grid2"></div>';
+ const box=d.querySelector('.grid2');k.slice(n).forEach(x=>box.appendChild(x));grid.appendChild(d)}
+function ajusta(){try{
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;
+ const lk=v.querySelector('details[data-vq="lk"]');
+ if(lk)lk.querySelectorAll('.grid2').forEach(g=>enxuga(g,2));
+ v.querySelectorAll('.vq-ctx').forEach(c=>{const b=c.querySelector('b.small');if(!b||c.dataset.pl)return;
+  if(/Ver preços reais|Ver preços de aluguel/.test(b.textContent)){c.dataset.pl='1';enxuga(c.querySelector('.grid2'),2);
+   const a=document.createElement('button');a.type='button';a.className='btn ghost sm pl-go';a.dataset.plgo='1';a.textContent='🧳 Ver todos os sites de reserva e passagens';b.insertAdjacentElement('afterend',a)}})
+}catch(e){}}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-plgo]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ UI.mgrp='res2';try{render(true)}catch(_){}setTimeout(()=>{const l=document.querySelector('details[data-vq="lk"]');if(l){l.open=true;l.scrollIntoView({behavior:'smooth',block:'start'})}},60)},true);
+const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
+setTimeout(ajusta,500);
+})();
 </script></html>
