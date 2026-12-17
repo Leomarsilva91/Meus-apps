@@ -2196,4 +2196,44 @@ try{render()}catch(_){}
   document.addEventListener('click',function(){setTimeout(function(){try{inject()}catch(_){}},120)},true);
 })();
 </script>
+<script>
+/* Respiro > Explorar: topo mais claro e fácil de entender, legível mesmo com foto clara no fundo.
+   📍 Sua localização (de onde partem todas as informações) · 🔎 Procurar perto de você · 🏙️ Procurar em outra cidade */
+(function(){
+  if(window.__rsTopo)return;window.__rsTopo=1;
+  var st=document.createElement('style');st.id='rt-css';
+  st.textContent='.rs-top .rt-c{background:var(--card,#fff);color:var(--ink,inherit);border:1px solid var(--line,#dfe6dc);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.12))}'+
+  '.rs-top .rt-c .rt-t{font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px}.rs-top .rt-c .rt-h{margin:0;font-size:13.5px;line-height:1.4;opacity:.85}'+
+  '.rs-top .rt-loc .rt-now{display:flex;align-items:center;gap:8px;background:var(--soft,#eef3ec);border-radius:12px;padding:10px 12px;font-size:15px}'+
+  '.rs-top .rt-loc [data-act=geo]{min-height:50px;width:100%;border-radius:14px;border:0;background:var(--pri,#2D6A4F);color:#fff;font-weight:800;font-size:16px}'+
+  '.rs-top .rt-loc [data-act=geo][aria-pressed=true]{background:var(--soft,#eef3ec);color:var(--ink,#14211c);border:1.5px solid var(--pri,#2D6A4F)}'+
+  '.rs-top{display:grid;gap:10px}.rs-lang.rt-lang{background:var(--card,#fff);border:1px solid var(--line,#dfe6dc);border-radius:16px;padding:8px 10px;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.1))}';
+  document.head.appendChild(st);
+  function fazer(){
+    var top=document.querySelector('.rs-top');if(!top||top.dataset.rt==='1')return;
+    var loc=top.querySelector('.rs-loc'),geo=loc&&loc.querySelector('[data-act=geo]'),ef=top.querySelector('form#endf');
+    if(!loc||!geo||!ef)return;
+    top.dataset.rt='1';
+    var b=loc.querySelector('b'),tx=b?b.textContent.trim():'',pl=tx.replace(/^Perto de\s*/i,''),i=pl.indexOf(' · '),lugar=i>0?pl.slice(0,i):pl,cont=i>0?pl.slice(i+3):'',gps=geo.getAttribute('aria-pressed')==='true';
+    var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})};
+    loc.className='rs-loc rt-c rt-loc';
+    loc.innerHTML='<div class="rt-t">📍 Sua localização</div>'+
+      '<p class="rt-h">É daqui que saem todas as informações do app: lugares, distâncias e trilhas. Toque no botão para usar onde você está agora.</p>'+
+      '<div class="rt-now" role="status"><span>'+(gps?'📡':'📌')+'</span><span><b>'+esc(gps?'Você (localização atual)':lugar||'Região escolhida')+'</b>'+(cont?'<br><span style="font-size:13px;opacity:.8">'+esc(cont)+'</span>':'')+'</span></div>';
+    geo.textContent=gps?'✓ Usando a minha localização (atualizar)':'📍 Usar minha localização';
+    loc.appendChild(geo);
+    ef.classList.add('rt-c');
+    var lb=ef.querySelector('label[for=end_q]');
+    if(lb){var n=lb.firstChild;if(n&&n.nodeType===3)n.nodeValue='Nome do lugar ou endereço'}
+    var h=document.createElement('div');h.innerHTML='<div class="rt-t">🔎 Procurar perto de você</div><p class="rt-h" style="margin-top:4px">Conforme a sua localização acima, até a distância que você escolher.</p>';
+    ef.insertBefore(h,ef.firstChild);
+    var lang=document.querySelector('.rs-lang');if(lang)lang.classList.add('rt-lang');
+  }
+  var r0=window.render;
+  if(typeof r0==='function')window.render=render=function(){var x=r0.apply(this,arguments);try{fazer()}catch(_){}return x};
+  setInterval(function(){try{fazer()}catch(_){}},1000);
+  document.addEventListener('click',function(){setTimeout(function(){try{fazer()}catch(_){}},150)},true);
+  try{fazer()}catch(_){}
+})();
+</script>
 </body></html>
