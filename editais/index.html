@@ -379,5 +379,47 @@ window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,'');let m;
   return false};
 })();
 </script>
+<script>
+/* Editais: 👤 conta e ⚙️ configurações no topo (no lugar do botão "Entrar" solto) */
+(function(){
+  if(window.__edTopo)return;window.__edTopo=1;
+  window.IA_SEM_CHIP=true;
+  var st=document.createElement('style');st.id='ed-topo-css';
+  st.textContent='#ia-chip{display:none!important}.top #ed-conta{margin-left:auto;margin-right:8px}.top #ed-conta .ed-bola{display:block;width:34px;height:34px;margin:auto}#ed-cfg-ov{position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;font:16px system-ui,sans-serif}#ed-cfg-ov .bx{background:#fff;color:#111;border-radius:18px;padding:18px;max-width:380px;width:100%;max-height:90vh;overflow:auto;display:grid;gap:10px}#ed-cfg-ov button,#ed-cfg-ov a.bt{min-height:48px;border-radius:12px;border:1.5px solid #cfd6d2;background:#fff;color:#111;font:inherit;font-weight:700;cursor:pointer;display:grid;place-items:center;text-decoration:none;padding:0 12px}#ed-cfg-ov .fe{background:#2e6b4f;color:#fff;border-color:#2e6b4f}';
+  document.head.appendChild(st);
+  var top=document.querySelector('.top');if(!top)return;
+  var A=function(){return window.IA_AUTH||null};
+  var lg=function(){try{return A()&&A().logado()}catch(_){return false}};
+  var c=document.createElement('button');c.type='button';c.id='ed-conta';
+  var g=document.createElement('button');g.type='button';g.id='ed-cfg';g.textContent='⚙️';g.setAttribute('aria-label','Configurações');
+  function pinta(){
+    try{if(lg()&&A().bola){c.innerHTML='<span class="ed-bola">'+A().bola(34)+'</span>';c.setAttribute('aria-label','Minha conta');return}}catch(_){}
+    c.textContent='👤';c.setAttribute('aria-label','Entrar na conta');
+  }
+  pinta();top.appendChild(c);top.appendChild(g);
+  addEventListener('ia-perfil',pinta);
+  c.onclick=function(){var a=A();if(!a)return;if(lg())a.perfil();else a.entrar()};
+  function fecha(){var o=document.getElementById('ed-cfg-ov');if(o)o.remove()}
+  g.onclick=function(){
+    fecha();var o=document.createElement('div');o.id='ed-cfg-ov';
+    var termos=new URL('../termos.html',location.href).href;
+    o.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-label="Configurações"><b style="font-size:18px">⚙️ Configurações</b>'+
+      '<div style="font-size:14px;color:#444">'+(lg()?'Você está com a conta ligada.':'Você está como visitante.')+'</div>'+
+      '<button type="button" data-a="conta">'+(lg()?'👤 Minha conta':'👤 Entrar na conta')+'</button>'+
+      (lg()?'<button type="button" data-a="sair">Sair da conta</button>':'')+
+      '<a class="bt" href="'+termos+'">Termos de uso e privacidade</a>'+
+      '<button type="button" class="fe" data-a="fecha">Fechar</button></div>';
+    o.addEventListener('click',function(e){
+      if(e.target===o){fecha();return}
+      var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+      if(a==='fecha')fecha();
+      else if(a==='conta'){fecha();c.onclick()}
+      else if(a==='sair'){if(confirm('Sair da sua conta neste aparelho?')){fecha();try{A().sair()}catch(_){}}}
+    });
+    document.body.appendChild(o);
+  };
+  var q=document.getElementById('ia-chip');if(q)q.remove();
+})();
+</script>
 </body>
 </html>
