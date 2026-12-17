@@ -4794,5 +4794,21 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   upd();if(!S.role||!wdocOk())return;const d=wdocDig(),isE=d.length===14;const x=document.createElement('button');x.dataset.go='signup';x.hidden=true;document.body.appendChild(x);x.click();x.remove();
   setTimeout(()=>{const f=isE?document.getElementById('cnpj'):document.getElementById('pcpf');if(f&&!f.value){f.value=isE?cnpjFmt(d):cpfFmt(d);f.dispatchEvent(new Event('input',{bubbles:true}))}},120)},true);
 })();
-</script></body>
+</script><script>
+/* ---- Contratante&Trabalhador: tela de entrada sem repetidos ---- */
+(function(){
+const st=document.createElement('style');st.textContent='.tk-hide{display:none!important}';document.head.appendChild(st);
+let q=0;
+function ajusta(){try{
+ const login=[...document.querySelectorAll('input')].some(i=>i.offsetParent&&/CPF/.test(i.placeholder||''));
+ const sair=document.getElementById('ia-sair');if(sair)sair.classList.toggle('tk-hide',login);
+ const ad=document.getElementById('ia-admlink');
+ if(ad){const tem=[...document.querySelectorAll('main p.muted button.link, main .muted button')].some(b=>/Termos de Uso/.test(b.textContent));
+  ad.querySelectorAll('a').forEach(a=>{if(/^Termos de uso e privacidade/.test(a.textContent.trim()))a.classList.toggle('tk-hide',tem)})}
+}catch(_){}}
+new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;ajusta()})}).observe(document.body,{childList:true,subtree:true});
+setTimeout(ajusta,500);
+})();
+</script>
+</body>
 </html>
