@@ -6931,4 +6931,160 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
 setTimeout(ajusta,500);
 })();
-</script></html>
+</script><script>
+/* __pl2: todos os links de reserva ficam so em "Reservas e ofertas" (cada grupo recolhido, abre mostrando todos); em "No destino" ficam so os valores e um botao que leva para la */
+(()=>{
+if(window.__pl2)return;window.__pl2=1;
+const st=document.createElement('style');st.id='pl2-css';st.textContent='.pl2-g{border:1px solid var(--line,#e3e3e8);border-radius:14px;background:var(--card,#fff)}.pl2-g>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:15px}.pl2-g>summary::-webkit-details-marker{display:none}.pl2-g>summary::after{content:"+";font-size:22px;line-height:1;width:26px;height:26px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;flex:none}.pl2-g[open]>summary::after{content:"−"}.pl2-g>.grid2{padding:0 12px 12px}.pl-go{justify-self:start}';document.head.appendChild(st);
+const AP=[['🌿 Respiro: hotéis fazenda, clubes e day use','https://prumo91.com.br/respiro/'],['🏷️ Achei Barato: promoções e comércios no destino','https://prumo91.com.br/achei-barato/']];
+const a=(t,u)=>{const x=document.createElement('a');x.className='btn ghost sm';x.href=u;x.target='_blank';x.rel='noopener noreferrer';x.style.cssText='justify-content:flex-start;text-align:left;white-space:normal';x.textContent=t;return x};
+UI.plo=UI.plo||{};
+function desembrulha(grid){grid.querySelectorAll('.pl-d').forEach(d=>{const i=d.querySelector('.grid2');while(i&&i.firstChild)grid.insertBefore(i.firstChild,d);d.remove()})}
+function ajusta(){try{
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;
+ const lk=v.querySelector('details[data-vq="lk"]');
+ if(lk&&!lk.dataset.pl2){lk.dataset.pl2='1';const body=lk.querySelector(':scope > div');
+  const gs=[...body.children].filter(x=>x.tagName==='DIV'&&x.querySelector(':scope > b.small')&&x.querySelector(':scope > .grid2'));
+  if(gs.length){const ult=gs[gs.length-1],nv=document.createElement('div');nv.innerHTML='<b class="small">🌿 Nossos apps</b><div class="grid2"></div>';AP.forEach(p=>nv.querySelector('.grid2').appendChild(a(p[0],p[1])));ult.insertAdjacentElement('afterend',nv);gs.push(nv)}
+  gs.forEach(g=>{const t=g.querySelector(':scope > b.small').textContent.trim(),grid=g.querySelector(':scope > .grid2');desembrulha(grid);const n=grid.children.length;
+   const d=document.createElement('details');d.className='pl2-g';d.dataset.k=t;if(UI.plo[t])d.open=true;
+   d.innerHTML='<summary><span>'+t.replace(/[<>&]/g,'')+' · '+n+' sites</span></summary>';d.appendChild(grid);g.innerHTML='';g.appendChild(d)})}
+ v.querySelectorAll('.vq-ctx').forEach(c=>{const b=c.querySelector('b.small');if(!b||c.dataset.pl2)return;
+  const al=/Ver preços de aluguel/.test(b.textContent);
+  if(al||/Ver preços reais/.test(b.textContent)){c.dataset.pl2='1';
+   c.querySelectorAll('.grid2').forEach(g=>{if(!g.closest('.pl2-g'))g.remove()});
+   b.textContent=al?'💰 Preços do aluguel de carro':'💰 Compare os preços';
+   let btn=c.querySelector('[data-plgo]');if(!btn){btn=document.createElement('button');btn.type='button';btn.className='btn ghost sm pl-go';btn.dataset.plgo='1';b.insertAdjacentElement('afterend',btn)}
+   btn.textContent='🧳 Buscar preços: veja os sites em “Reservas e ofertas”';
+   c.querySelectorAll('span.muted').forEach(x=>{if(/Abra um link/.test(x.textContent))x.innerHTML=x.innerHTML.replace('Abra um link,','Abra um site em “Reservas e ofertas”,')})}})
+}catch(e){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('pl2-g'))UI.plo[d.dataset.k]=d.open},true);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-plgo]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ UI.mgrp='res2';try{render(true)}catch(_){}setTimeout(()=>{const l=document.querySelector('details[data-vq="lk"]');if(l){l.open=true;l.scrollIntoView({behavior:'smooth',block:'start'})}},60)},true);
+const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
+setTimeout(ajusta,500);
+})();
+</script>
+<script>
+/* __he: "Escolhi esta hospedagem" (link, valor, pessoas por quarto/casa, fotos) em Reservas e ofertas; o valor vai para o plano e a escolha aparece em No destino */
+(()=>{
+if(window.__he)return;window.__he=1;
+const st=document.createElement('style');st.id='he-css';st.textContent='.he-f>div,.he-card{display:grid;gap:8px}.he-card{border:2px solid var(--meta,#2D6A4F);border-radius:14px;padding:10px;background:var(--card,#fff);margin:0 0 8px}.he-ph{display:flex;gap:6px;flex-wrap:wrap}.he-ph img{height:84px;width:auto;border-radius:10px;border:1px solid var(--line,#ddd);cursor:pointer}.he-ov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:14px}.he-ov img{max-width:100%;max-height:78vh;border-radius:12px}.he-ov .btn{position:absolute;top:14px;right:14px}.he-w{background:var(--warnbg,#FFF0CC);border-radius:10px;padding:8px;font-size:13px}.he-err{color:var(--bad,#B3261E);font-size:13px}';document.head.appendChild(st);
+UI.heo=UI.heo||{};let FOT=[];
+const m=n=>{try{return brl0(Math.round(n))}catch(e){return 'R$ '+Math.round(n)}};
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=x=>{const n=+String(x==null?'':x).replace(/\./g,'').replace(',','.');return n>0?n:0};
+const urlOk=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
+const gOf=()=>S.goals.find(x=>x.id===UI.plan);
+function encolhe(file){return new Promise((ok,no)=>{if(!file||!/^image\//.test(file.type||''))return no();const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.5))}catch(e){no()}};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function form(g,e){e=e||{};const t=e.t==='hotel'?'hotel':'casa';
+ return `<label class="small">O que você escolheu?<select id="he-t"><option value="casa"${t==='casa'?' selected':''}>Casa, apartamento ou flat inteiro</option><option value="hotel"${t==='hotel'?' selected':''}>Hotel, pousada ou quarto</option></select></label>
+ <label class="small">Nome ou descrição<input id="he-n" maxlength="70" placeholder="Ex.: Casa na praia, 3 quartos" value="${E(e.n||'')}"></label>
+ <label class="small">Link do anúncio (para quem compartilhar achar)<span class="row" style="flex-wrap:nowrap;gap:6px"><input id="he-l" inputmode="url" placeholder="https://…" value="${E(e.l||'')}" style="flex:1;min-width:0"><button type="button" class="btn ghost sm" data-hepaste="1" style="flex:none">📋 Colar</button></span></label>
+ <label class="small"><span id="he-vl">${t==='casa'?'Valor da casa por noite (R$, com taxas)':'Valor da diária de cada quarto (R$, com taxas)'}</span><input id="he-v" inputmode="decimal" placeholder="Ex.: 450" value="${e.v?String(e.v).replace('.',','):''}"></label>
+ <div class="he-h" style="display:${t==='hotel'?'grid':'none'}"><label class="small">👥 Quantas pessoas cabem em cada quarto?<input id="he-pq" inputmode="numeric" placeholder="Ex.: 4" value="${e.pq||''}"></label></div>
+ <div class="he-c grid2" style="display:${t==='casa'?'grid':'none'}"><label class="small">👥 Pessoas que a casa comporta<input id="he-pc" inputmode="numeric" placeholder="Ex.: 8" value="${e.pc||''}"></label><label class="small">🛏️ Quartos<input id="he-qc" inputmode="numeric" placeholder="Ex.: 3" value="${e.qc||''}"></label></div>
+ <div class="small"><label class="btn ghost sm" style="position:relative;overflow:hidden;display:inline-flex">📷 Adicionar foto (até 2)<input type="file" id="he-f" accept="image/*" multiple class="sr" style="position:absolute;inset:0;opacity:0"></label><div class="he-ph" id="he-pv" style="margin-top:6px">${FOT.map((f,i)=>`<img src="${f}" alt="Foto ${i+1}" data-heimg="${i}">`).join('')}</div></div>
+ <div class="he-err" id="he-e" role="alert"></div>
+ <div class="row"><button type="button" class="btn meta" data-hesave="1">Salvar e usar no plano</button></div>
+ <span class="muted small">O Prumo não lê o preço do site: cole o link e digite o valor que você viu. Ao salvar, o valor entra no plano e a escolha aparece em “No destino”.</span>`}
+function resumo(g,e,r){const G=rotaGrp(g),pes=Math.max(1,G.pes),nn=+r.noites>0?+r.noites:0;
+ const tot=nn?e.v*nn*(e.t==='hotel'?Math.max(1,+r.quartos||Math.ceil(pes/3)):1):0;
+ let cap='';
+ if(e.t==='casa'){if(e.pc){cap=e.pc>=pes?`<span class="small">✅ Comporta ${e.pc}; vão ${pes}.${e.qc?' Cerca de '+Math.ceil(pes/e.qc)+' por quarto.':''}</span>`:`<div class="he-w">⚠️ Comporta ${e.pc} e vão ${pes}: ${pes-e.pc===1?'falta 1 lugar':'faltam '+(pes-e.pc)+' lugares'}.</div>`}}
+ else if(e.pq){cap=`<span class="small">👥 ${e.pq} por quarto · ${pes} pessoas = <b>${Math.ceil(pes/e.pq)} ${Math.ceil(pes/e.pq)===1?'quarto':'quartos'}</b></span>`}
+ return `<b>✅ Hospedagem escolhida: ${E(e.n||(e.t==='hotel'?'Hotel':'Casa'))}</b><span class="small">${e.t==='hotel'?'Hotel/quarto':'Casa inteira'} · ${m(e.v)} por noite${e.t==='hotel'?' por quarto':''}${tot?' · cerca de '+m(tot)+' nas '+nn+' noites':''}</span>${cap}`}
+function cardDest(g,e,r){return `<div class="he-card">${resumo(g,e,r)}${(e.f||[]).length?`<div class="he-ph">${e.f.map((f,i)=>`<img src="${f}" alt="Foto da hospedagem ${i+1}" data-heimg="d${i}">`).join('')}</div>`:''}<div class="row" style="gap:6px;flex-wrap:wrap">${e.l?`<a class="btn ghost sm" href="${E(e.l)}" target="_blank" rel="noopener noreferrer">🔗 Abrir o anúncio</a><button type="button" class="btn ghost sm" data-hecp="1">📋 Copiar link</button>`:''}<button type="button" class="btn ghost sm" data-heedit="1">✏️ Editar</button>${e.ant?'<button type="button" class="btn ghost sm" data-heundo="1">↩️ Voltar ao valor anterior</button>':''}<button type="button" class="btn ghost sm" data-hedel="1">Tirar a escolha</button></div></div>`}
+function ajusta(){try{
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;const g=gOf();if(!g||g.tipo!=='viagem')return;const r=rotaDef(g),e=r.esc&&r.esc.v>0?r.esc:null;
+ const lk=v.querySelector('details[data-vq="lk"]');
+ if(lk&&!lk.querySelector('.he-f')){const body=lk.querySelector(':scope > div');if(body){const d=document.createElement('details');d.className='card fold he-f';if(UI.heo.open)d.open=true;
+  d.innerHTML=`<summary><b>${e?'✅ Hospedagem escolhida (editar)':'✅ Escolhi uma hospedagem (anotar)'}</b></summary><div style="margin-top:8px">${e&&!UI.heo.open?cardDest(g,e,r):form(g,UI.heo.open?(UI.heo.draft||e):e)}</div>`;
+  body.insertBefore(d,body.firstChild)}}
+ const ds=[...v.querySelectorAll('details.card')].find(x=>{const s=x.querySelector(':scope > summary');return s&&/No destino/.test(s.textContent)});
+ if(ds&&!ds.querySelector('.he-card,.he-vazio')){const s=ds.querySelector(':scope > summary');
+  const h=document.createElement('div');if(e){h.innerHTML=cardDest(g,e,r)}else{h.className='he-vazio';h.innerHTML='<button type="button" class="btn ghost sm" data-heedit="1">✅ Já escolheu onde ficar? Anote o link, o valor e as fotos</button>'}
+  s.insertAdjacentElement('afterend',h.firstElementChild||h)}
+}catch(x){}}
+function ler(){const t=document.getElementById('he-t').value;return{t,n:(document.getElementById('he-n').value||'').trim().slice(0,70),l:(document.getElementById('he-l').value||'').trim(),v:num(document.getElementById('he-v').value),pq:Math.round(num(document.getElementById('he-pq').value)),pc:Math.round(num(document.getElementById('he-pc').value)),qc:Math.round(num(document.getElementById('he-qc').value))}}
+function salva(){const g=gOf();if(!g)return;const X=ler(),er=document.getElementById('he-e');
+ if(!(X.v>0)){er.textContent='Digite o valor por noite.';return}
+ if(X.l&&!urlOk(X.l)){er.textContent='O link precisa começar com https://';return}
+ const r=rotaDef(g),G=rotaGrp(g),pes=Math.max(1,G.pes),old=r.esc||{};
+ const e={t:X.t,n:X.n,l:X.l?urlOk(X.l):'',v:X.v,pq:X.t==='hotel'?X.pq:0,pc:X.t==='casa'?X.pc:0,qc:X.t==='casa'?X.qc:0,f:FOT.slice(0,2),at:Date.now(),ant:old.ant||{hosp:r.hosp||'',casa:r.casa||'',dia:r.dia||'',quartos:r.quartos||'',un:{casa:(r.un&&r.un.casa)||'',dia:(r.un&&r.un.dia)||''},pqh:r.pqh||'',pqc:r.pqc||'',qc:r.qc||''}};
+ if(JSON.stringify(e).length>90000){er.textContent='As fotos ficaram pesadas. Use só uma foto ou outra imagem.';return}
+ if(!confirm('Usar este valor no plano da viagem? O valor atual da hospedagem será trocado (dá para voltar ao anterior).'))return;
+ r.un=r.un||{};
+ if(X.t==='casa'){r.hosp='casa';r.casa=String(X.v);r.un.casa='noite';r.pqc=X.pc?String(X.pc):'';r.qc=X.qc?String(X.qc):''}
+ else{r.hosp='hotel';r.dia=String(X.v);r.un.dia='noite';r.pqh=X.pq?String(X.pq):'';if(X.pq)r.quartos=String(Math.ceil(pes/X.pq))}
+ r.esc=e;UI.heo={};FOT=[];try{planSync(g)}catch(_){}try{save()}catch(_){}render(true);try{toast('Hospedagem escolhida salva. O valor já está no plano.')}catch(_){}}
+document.addEventListener('toggle',x=>{const d=x.target;if(d&&d.classList&&d.classList.contains('he-f'))UI.heo.open=d.open},true);
+document.addEventListener('change',async x=>{const t=x.target;if(!t)return;
+ if(t.id==='he-t'){const c=t.value==='casa',f=t.closest('.he-f')||document;f.querySelector('.he-c').style.display=c?'grid':'none';f.querySelector('.he-h').style.display=c?'none':'grid';document.getElementById('he-vl').textContent=c?'Valor da casa por noite (R$, com taxas)':'Valor da diária de cada quarto (R$, com taxas)'}
+ if(t.id==='he-f'&&t.files){for(const f of [...t.files]){if(FOT.length>=2)break;try{FOT.push(await encolhe(f))}catch(_){}}t.value='';const pv=document.getElementById('he-pv');if(pv)pv.innerHTML=FOT.map((f,i)=>`<img src="${f}" alt="Foto ${i+1}" data-heimg="${i}">`).join('')}},true);
+window.addEventListener('click',async x=>{const b=x.target.closest&&x.target.closest('[data-hesave],[data-hepaste],[data-hecp],[data-heedit],[data-heundo],[data-hedel],[data-heimg],[data-heov]');if(!b)return;
+ x.preventDefault();x.stopImmediatePropagation();const g=gOf();
+ if(b.dataset.heov!=null){const o=document.querySelector('.he-ov');if(o)o.remove();return}
+ if(b.dataset.heimg!=null){const k=b.dataset.heimg,e=g&&rotaDef(g).esc,src=k[0]==='d'?(e&&e.f||[])[+k.slice(1)]:FOT[+k];if(!src)return;const o=document.createElement('div');o.className='he-ov';o.innerHTML=`<button type="button" class="btn meta" data-heov="1">Fechar</button><img alt="Foto da hospedagem" src="${src}">`;document.body.appendChild(o);return}
+ if(b.dataset.hepaste!=null){try{const t=await navigator.clipboard.readText();const i=document.getElementById('he-l');if(i&&t)i.value=t.trim()}catch(_){const e=document.getElementById('he-e');if(e)e.textContent='Não consegui colar. Segure no campo e escolha Colar.'}return}
+ if(!g)return;const r=rotaDef(g);
+ if(b.dataset.hesave!=null)return salva();
+ if(b.dataset.hecp!=null){try{await navigator.clipboard.writeText(r.esc.l);toast('Link copiado.')}catch(_){}return}
+ if(b.dataset.heedit!=null){FOT=(r.esc&&r.esc.f||[]).slice();UI.heo={open:true,draft:r.esc||null};UI.mgrp='res2';render(true);setTimeout(()=>{const f=document.querySelector('details.he-f');if(f){f.open=true;f.scrollIntoView({behavior:'smooth',block:'start'})}},80);return}
+ if(b.dataset.heundo!=null){const a=r.esc&&r.esc.ant;if(!a||!confirm('Voltar ao valor de hospedagem que estava antes?'))return;r.hosp=a.hosp;r.casa=a.casa;r.dia=a.dia;r.quartos=a.quartos;r.un=r.un||{};r.un.casa=a.un&&a.un.casa||'';r.un.dia=a.un&&a.un.dia||'';r.pqh=a.pqh||'';r.pqc=a.pqc||'';r.qc=a.qc||'';delete r.esc.ant;try{planSync(g)}catch(_){}try{save()}catch(_){}render(true);return}
+ if(b.dataset.hedel!=null){if(!confirm('Tirar a escolha da tela? O valor continua no plano da viagem.'))return;delete r.esc;FOT=[];UI.heo={};try{planSync(g)}catch(_){}try{save()}catch(_){}render(true)}
+},true);
+const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
+setTimeout(ajusta,500);
+})();
+</script>
+<script>
+/* __rt: "Minha retrospectiva": cartao para compartilhar (imagem) com o historico do ano e a marca do Prumo. So le os dados, nao altera nada. */
+(()=>{
+if(window.__rt)return;window.__rt=1;
+const st=document.createElement('style');st.id='rt-css';st.textContent='.rt-ov{position:fixed;inset:0;z-index:85;background:var(--bg,#f6f4fb);overflow:auto}.rt-w{max-width:520px;margin:0 auto;padding:10px 14px 40px;display:grid;gap:10px}.rt-top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg,#f6f4fb);padding:8px 0;z-index:2}.rt-top h2{margin:0;font-size:18px}.rt-w canvas{width:100%;height:auto;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}.rt-o{display:grid;gap:8px;background:var(--card,#fff);border:1px solid var(--line,#e3e3e8);border-radius:14px;padding:10px}.rt-o label{display:flex;gap:8px;align-items:center;font-size:14px}.rt-o input{width:22px;height:22px;min-height:0}';document.head.appendChild(st);
+const Y=()=>String(typeof TODAYISO!=='undefined'?TODAYISO:new Date().toISOString()).slice(0,4);
+const R0=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+function dados(){const y=Y(),L=[];
+ (S.goals||[]).forEach(g=>{if(g._sh)return;const ap=(g.aportes||[]).filter(a=>String(a.d||'').slice(0,4)===y),rel=String(g.prazo||'').slice(0,4)===y||ap.length>0;if(!rel)return;
+  let done=false;try{done=gcalc(g).done}catch(e){}L.push({g,done,ano:ap.reduce((a,x)=>a+(+x.v||0),0)})});
+ const viag=L.filter(x=>x.g.tipo==='viagem'&&x.g.rota&&x.g.rota.dest).map(x=>{const r=x.g.rota;let nm=[];try{nm=(x.g.membros||[]).map(m=>String(m.nome||'').split(' ')[0]).filter(Boolean)}catch(e){}return{dest:String(r.dest).split(/[,-]/)[0].trim().slice(0,28),noites:+r.noites>0?+r.noites:0,done:x.done,nomes:nm.slice(0,6)}});
+ const guard=L.reduce((a,x)=>a+x.ano,0)||L.reduce((a,x)=>a+(+x.g.guardado||0),0);
+ return{y,n:L.length,conc:L.filter(x=>x.done).length,guard,viag,noites:viag.reduce((a,v)=>a+v.noites,0)}}
+function pinta(cv,o){const D=dados(),W=1080,H=1350,c=cv.getContext('2d');cv.width=W;cv.height=H;
+ const gr=c.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#3b1f8f');gr.addColorStop(.55,'#8a2fb0');gr.addColorStop(1,'#e0356f');c.fillStyle=gr;c.fillRect(0,0,W,H);
+ c.globalAlpha=.12;c.fillStyle='#fff';c.beginPath();c.arc(W-90,140,260,0,7);c.fill();c.beginPath();c.arc(60,H-300,200,0,7);c.fill();c.globalAlpha=1;
+ const F='system-ui,-apple-system,"Segoe UI",Roboto,"Noto Color Emoji","Segoe UI Emoji",sans-serif';c.textBaseline='top';c.fillStyle='#fff';
+ c.font='700 40px '+F;c.fillText('Prumo',70,70);
+ c.font='800 92px '+F;c.fillText('Minha retrospectiva',70,170);c.font='800 150px '+F;c.fillText(D.y,70,275);
+ let y=490;
+ const bloco=(emo,num,rot)=>{c.fillStyle='rgba(255,255,255,.16)';rr(c,70,y,W-140,150,28);c.fill();c.fillStyle='#fff';c.font='700 70px '+F;c.fillText(emo,100,y+36);c.font='800 74px '+F;c.fillText(num,210,y+22);c.font='500 34px '+F;c.fillText(rot,212,y+104);y+=175};
+ bloco('🎯',String(D.conc),D.conc===1?'meta concluída':'metas concluídas');
+ if(o.val&&D.guard>0)bloco('💰',R0(D.guard),'guardados em '+D.y);
+ else bloco('🗂️',String(D.n),D.n===1?'meta acompanhada':'metas acompanhadas');
+ if(o.dest&&D.viag.length){bloco('✈️',String(D.viag.length),(D.viag.length===1?'viagem':'viagens')+(D.noites?' · '+D.noites+(D.noites===1?' noite':' noites')+' fora':''));
+  c.font='600 38px '+F;c.fillStyle='#fff';D.viag.slice(0,4).forEach(v=>{let t='📍 '+v.dest+(v.noites?' · '+v.noites+' noites':'')+(v.done?' ✅':'');if(o.nom&&v.nomes.length)t+=' · com '+v.nomes.join(', ');c.fillText(t.length>46?t.slice(0,45)+'…':t,90,y);y+=58})}
+ c.fillStyle='rgba(255,255,255,.95)';c.font='700 44px '+F;c.fillText('Feito no Prumo',70,H-190);
+ c.font='500 32px '+F;c.fillText('Organize seu dinheiro e realize seus sonhos',70,H-130);c.font='700 34px '+F;c.fillText('prumo91.com.br',70,H-80)}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function abre(){const old=document.querySelector('.rt-ov');if(old)old.remove();const o={val:false,dest:true,nom:false},D=dados();
+ const d=document.createElement('div');d.className='rt-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Minha retrospectiva');
+ d.innerHTML=`<div class="rt-w"><div class="rt-top"><h2>🎁 Minha retrospectiva ${D.y}</h2><button type="button" class="btn meta" data-rt="fechar" style="min-height:40px">Fechar</button></div>${D.n?'':'<div class="note info">Você ainda não tem metas neste ano. Crie uma meta para ver a sua retrospectiva.</div>'}<canvas id="rt-cv" aria-label="Cartão da sua retrospectiva"></canvas>
+ <div class="rt-o"><b class="small">O que aparece no cartão</b><label><input type="checkbox" data-rto="dest" checked> Destinos das viagens</label><label><input type="checkbox" data-rto="val"> Valores em reais</label><label><input type="checkbox" data-rto="nom"> Nomes de quem foi na viagem</label><span class="muted small">Por padrão, valores e nomes ficam de fora. Nada sai do seu aparelho até você compartilhar.</span></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn meta" data-rt="share">📤 Compartilhar</button><button type="button" class="btn ghost" data-rt="baixar">⬇️ Baixar imagem</button></div></div>`;
+ document.body.appendChild(d);document.documentElement.style.overflow='hidden';d._o=o;const cv=d.querySelector('#rt-cv');pinta(cv,o);d._cv=cv}
+function blob(cv){return new Promise(ok=>cv.toBlob(ok,'image/png'))}
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rt],[data-rtopen]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.rtopen!=null)return abre();const d=document.querySelector('.rt-ov'),k=b.dataset.rt;if(!d)return;
+ if(k==='fechar'){d.remove();document.documentElement.style.overflow='';return}
+ const bl=await blob(d._cv),f=new File([bl],'minha-retrospectiva-prumo.png',{type:'image/png'});
+ if(k==='share'){try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Minha retrospectiva no Prumo',text:'Minha retrospectiva do ano, feita no Prumo: prumo91.com.br'});return}}catch(x){if(x&&x.name==='AbortError')return}}
+ const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='minha-retrospectiva-prumo.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);try{toast('Imagem baixada. Agora é só enviar para quem quiser.')}catch(_){}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.rto)return;const d=document.querySelector('.rt-ov');if(!d)return;d._o[t.dataset.rto]=t.checked;pinta(d._cv,d._o)},true);
+function ajusta(){try{const v=document.getElementById('v');if(!v||UI.tab!=='metas'||UI.plan||v.querySelector('[data-rtopen]'))return;const h=v.querySelector('.hero');if(!h)return;
+ const b=document.createElement('button');b.type='button';b.className='btn ghost';b.dataset.rtopen='1';b.style.cssText='justify-self:start;margin:8px 0';b.textContent='🎁 Minha retrospectiva do ano (compartilhar)';h.insertAdjacentElement('afterend',b)}catch(e){}}
+const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
+setTimeout(ajusta,500);
+})();
+</script>
+</body></html>
