@@ -7087,4 +7087,57 @@ const oR=window.render;window.render=function(){const x=oR.apply(this,arguments)
 setTimeout(ajusta,500);
 })();
 </script>
+<script>
+/* __m2: dentro da meta, "Reservas e ofertas" vira parte de "No destino"; Carro ou aviao vai para Transporte; Compartilhar vira botao no alto, junto de Editar e Apagar */
+(()=>{
+if(window.__m2)return;window.__m2=1;
+const st=document.createElement('style');st.id='m2-css';st.textContent='.mg-grid,.mg-bar{display:none!important}.m2-bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:0 0 8px}.m2-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 12px}.m2-b{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:2px 8px;text-align:left;min-height:64px;padding:10px;border:1px solid var(--line,#e3e3e8);border-radius:16px;background:var(--card,#fff);color:var(--ink,inherit);cursor:pointer;font:inherit}.m2-b span.i{font-size:26px;grid-row:1/3;text-align:center}.m2-b b{font:700 14px/1.15 var(--f-body,inherit)}.m2-b small{font:400 11.5px/1.2 var(--f-body,inherit);color:var(--muted,#667)}.m2-b[aria-pressed="true"]{background:var(--meta,#5b3fd0);color:#fff;border-color:transparent}.m2-b[aria-pressed="true"] small{color:#fff;opacity:.9}.m2-x{display:none!important}';document.head.appendChild(st);
+const GR=[
+ {k:'res',i:'📊',t:'Resumo',d:'Quanto falta e se dá para chegar',m:['Resumo','Viabilidade','Projeção']},
+ {k:'din',i:'💰',t:'Dinheiro juntado',d:'Lançar o que você já guardou',m:['Dinheiro']},
+ {k:'dad',i:'✏️',t:'Dados da viagem',d:'Nome, datas, pessoas e quem paga',m:['Nome','Dados','Trajeto','Pessoas']},
+ {k:'tra',i:'✈️',t:'Transporte',d:'Passagens, bagagem, carro ou avião',m:['Passagens e','Passagens','Estrada','Carro ou avião']},
+ {k:'des',i:'🏖️',t:'No destino',d:'Hospedagem, onde reservar, contratos e ofertas',m:['Destino','Reservar','Contratos','Ofertas']},
+ {k:'gas',i:'🧾',t:'Gastos e divisão',d:'Outros gastos e quanto cada um paga',m:['Gastos','Cada um']},
+ {k:'pdf',i:'📄',t:'PDF e envio',d:'Gerar PDF e enviar',m:['PDF e envio']}];
+const base=tx=>String(tx).replace(/ \d+$/,'');
+const grpDe=tx=>{const b=base(tx);if(b==='Compartilhar')return'shr';if(b==='Opções')return'_';const g=GR.find(x=>x.m.includes(b));return g?g.k:'pdf'};
+function arruma(L,v){
+ /* Carro ou aviao sai do pacote de reservas e vai para perto das passagens */
+ const rs=L.find(x=>x.tx==='Reservar'),pa=L.find(x=>/^Passagens/.test(x.tx));
+ if(rs){const c1=rs.el.querySelector('details[data-vq="c1"]');
+  if(c1&&pa){pa.el.insertAdjacentElement('afterend',c1);if(!L.some(x=>x.el===c1))L.push({el:c1,ic:'⚖️',tx:'Carro ou avião'})}
+  const c2=rs.el.querySelector('details[data-vq="c2"]'),lk=rs.el.querySelector('details[data-vq="lk"]');if(c2&&lk)rs.el.appendChild(lk)}
+ /* No destino: hospedagem, depois casa x hotel + sites, contratos e ofertas */
+ const de=L.find(x=>base(x.tx)==='Destino');
+ if(de){let ant=de.el;['Reservar','Contratos','Ofertas'].forEach(n=>{const x=L.find(y=>base(y.tx)===n);if(x&&x.el!==ant){ant.insertAdjacentElement('afterend',x.el);ant=x.el}})}
+ /* blocos repetidos de "comparar preços" e links soltos ficam escondidos (os dados continuam guardados) */
+ v.querySelectorAll('.vq-ctx').forEach(c=>{const b=c.querySelector('b.small');if(b&&/Compare os preços|Preços do aluguel de carro|Ver preços/.test(b.textContent))c.classList.add('m2-x')})}
+function build(){try{
+ document.querySelectorAll('.m2-bar,.m2-grid').forEach(x=>x.remove());
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;
+ if(UI.mgrp==='res2'){UI.m2='des';UI.mgrp=null}
+ const old=v.querySelector('.mt-grid'),top=v.querySelector('.card.grs'),g=S.goals.find(x=>x.id===UI.plan);
+ if(!old||!old._L||!top||!g)return;const L=old._L;arruma(L,v);
+ const pres=GR.filter(x=>L.some(y=>grpDe(y.tx)===x.k)),ks=pres.map(x=>x.k).concat(['shr']);
+ const sel=UI.m2&&ks.includes(UI.m2)?UI.m2:null;UI.m2=sel;
+ const bar=g._sh?'':`<div class="m2-bar"><button type="button" class="btn ghost sm" data-gr="edit" data-g="${g.id}">✏️ Editar meta</button><button type="button" class="btn meta sm" data-m2share="1" aria-pressed="${sel==='shr'}">👥 Compartilhar meta</button><button type="button" class="btn danger sm" data-del="goal:${g.id}" data-mcdel="1">🗑 Apagar meta</button></div>`;
+ const w=document.createElement('div');
+ w.innerHTML=bar+`<div class="m2-grid" role="group" aria-label="Partes da meta">`+pres.map(x=>`<button type="button" class="m2-b" data-m2="${x.k}" aria-pressed="${sel===x.k}"><span class="i">${x.i}</span><b>${x.t}</b><small>${x.d}</small></button>`).join('')+'</div>';
+ top.insertAdjacentElement('beforebegin',w);while(w.firstChild)w.parentNode.insertBefore(w.firstChild,w);w.remove();
+ L.forEach(x=>{const k=grpDe(x.tx),on=!!sel&&k===sel;x.el.classList.toggle('mt-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true});
+ v._m2L=L}catch(e){}}
+function vai(k){const v=document.getElementById('v'),x=(v&&v._m2L||[]).find(z=>grpDe(z.tx)===k);if(x)setTimeout(()=>x.el.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}
+const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);build();return x};
+window.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-m2],[data-m2share]');
+ if(b){e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.m2share!=null?'shr':b.dataset.m2;UI.m2=UI.m2===k?null:k;
+  UI.mgrp=UI.m2==='tra'?'tra':null;
+  if(UI.m2==='tra'){try{render(true)}catch(_){}}else build();
+  if(UI.m2)vai(UI.m2);return}
+ const p=e.target.closest&&e.target.closest('[data-plan],[data-act="planback"]');if(p){UI.m2=null;UI.mgrp=null}
+},true);
+setTimeout(build,450);
+})();
+</script>
 </body></html>
