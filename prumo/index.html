@@ -6817,4 +6817,61 @@ window.addEventListener('click',e=>{
 },true);
 setTimeout(build,400);
 })();
-</script></html>
+</script><script>
+/* __cav: "Carro ou aviao" calcula sozinho a distancia (mapa) e estima carro (combustivel, pedagio, hotel e comida na estrada) x aviao */
+(()=>{
+if(window.__cav)return;window.__cav=1;
+const brl0x=n=>{try{return brl0(Math.round(n))}catch(e){return 'R$ '+Math.round(n).toLocaleString('pt-BR')}};
+const vazio=x=>x===''||x==null||!(+x>0);
+function estima(g,km){
+ const c=JSON.parse(JSON.stringify(g)),q=rotaDef(c),usei=[];
+ q.km=km;
+ if(vazio(q.cons)){q.cons=10;usei.push('carro faz 10 km por litro')}
+ if(vazio(q.preco)){q.preco=6.3;usei.push('litro a R$ 6,30')}
+ if(vazio(q.ped)){q.ped=Math.round(km*(q.iv===false?1:2)*0.1/10)*10;usei.push('pedágio médio de R$ 0,10 por km')}
+ if(vazio(q.dia)&&vazio(q.casa)){q.dia=200;q.hosp='hotel';usei.push('hotel na estrada a R$ 200 por quarto')}
+ if(vazio(q.ref)){q.ref=35;usei.push('refeição na estrada a R$ 35 por pessoa')}
+ if(vazio(q.noites))q.noites=1;
+ const ppp0=vazio(q.ppp);
+ if(ppp0){q.ppp=Math.round((300+0.5*km)/10)*10;usei.push('passagem média de R$ '+q.ppp.toLocaleString('pt-BR')+' por pessoa (ida e volta)')}
+ if(vazio(q.trf)){q.trf=120;usei.push('R$ 120 de aplicativo até o aeroporto, ida e volta')}
+ const C=rotaCalc(c),G=rotaGrp(c),z=x=>(x===''||x==null)?0:+x;
+ const car=z(C.comb)+z(C.ped)+z(C.hot)+z(C.ref),air=z(C.pass)+z(C.bag)+z(C.trf);
+ return{C,G,car,air,usei,pp:G.pesPag>0?G.pesPag:1}}
+function pinta(el,g,km){
+ const r=rotaDef(g),E=estima(g,km),C=E.C,d=Math.abs(E.car-E.air),w=E.car<E.air?'carro':'avião';
+ const linha=(ic,t,v,sub)=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><span style="min-width:0"><b>${ic} ${t}</b><br><span class="muted small">${sub}</span></span><b class="num" style="flex:none;white-space:nowrap">${v}</b></div>`;
+ const z=x=>(x===''||x==null)?0:+x;
+ const car=linha('🚗','De carro',brl0x(E.car),`combustível ${brl0x(z(C.comb))} · pedágio ${brl0x(z(C.ped))}`+(z(C.hot)?` · hotel na estrada ${brl0x(z(C.hot))}`:'')+(z(C.ref)?` · comida na estrada ${brl0x(z(C.ref))}`:'')+`<br>${Math.round(km).toLocaleString('pt-BR')} km de ida · uns ${Math.round(C.horas)} h ao volante por trecho${C.par>0?` · ${C.par} ${C.par===1?'parada':'paradas'} para dormir`:''}`);
+ const air=linha('✈️','De avião',brl0x(E.air),`passagens ${brl0x(z(C.pass))}`+(z(C.bag)?` · bagagem ${brl0x(z(C.bag))}`:'')+(z(C.trf)?` · aeroporto ${brl0x(z(C.trf))}`:'')+`<br>${E.G.air} ${E.G.air===1?'passagem':'passagens'} · voo e aeroporto levam em torno de 5 h por trecho`);
+ const ver=d<1?'Os dois saem praticamente iguais.':`<b>Sai mais barato de ${w}</b>: ${brl0x(d)} a menos no total, ${brl0x(d/E.pp)} por pessoa que paga.`;
+ const dica=w==='carro'?'O carro compensa porque o custo é dividido entre todos que vão.':'Em viagem longa, hotel e comida na estrada pesam no carro, e o avião ainda economiza dias.';
+ const so=E.usei.length?`<div class="muted small"><b>Valores médios que usei, porque você ainda não preencheu:</b> ${E.usei.join('; ')}. Para usar os seus, preencha em <b>Dados da viagem</b> e <b>Transporte</b>.</div>`:'<div class="muted small">Calculado com os valores que você preencheu.</div>';
+ const bt=r.modo&&r.modo!==(w==='carro'?'carro':'aviao')?`<button type="button" class="btn ghost sm" data-rota="${w==='carro'?'carro':'aviao'}">Usar ${w==='carro'?'o carro':'o avião'} nesta meta</button>`:'';
+ const body=el.querySelector(':scope > div');if(!body)return;
+ body.innerHTML=car+'<hr style="border:0;border-top:1px solid var(--line);width:100%;margin:0">'+air+`<div class="note info">${ver}<br><span class="small">${dica} Considera ir e voltar.</span></div>`+bt+so;el.dataset.cav='1'}
+async function acha(g){
+ const r=rotaDef(g),key=(r.orig+'|'+r.dest).toLowerCase();UI._ck=UI._ck||{};if(UI._ck[key])return;UI._ck[key]='run';
+ let km=null;try{km=await rotaGratis([r.orig,r.dest])}catch(e){}
+ if(!km){try{const s=await claude.use('sample');const x=await s.json('Estime a distância rodoviária aproximada, em km, entre "'+r.orig+'" e "'+r.dest+'", considerando o trajeto de carro mais comum. Responda SOMENTE um JSON: {"km":número inteiro ou null se não souber}.',{modelTier:'quick'});if(x&&+x.km>0)km=Math.round(+x.km)}catch(e){}}
+ const g2=S.goals.find(x=>x.id===g.id);if(!g2)return;const r2=rotaDef(g2);
+ if(km>0&&vazio(r2.km)&&(r2.orig+'|'+r2.dest).toLowerCase()===key){r2.km=Math.round(km);r2.sim=r2.sim||{};r2.sim.km=true;UI._ck[key]='ok';try{planSync(g2)}catch(e){}try{save()}catch(e){}render(true)}
+ else UI._ck[key]=km>0?'ok':'fail'}
+function ajusta(){try{
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;
+ const el=v.querySelector('details[data-vq="c1"]');if(!el)return;
+ const g=S.goals.find(x=>x.id===UI.plan);if(!g||g.tipo!=='viagem')return;
+ const r=rotaDef(g),body=el.querySelector(':scope > div');if(!body)return;
+ if(!r.orig||!r.dest){body.innerHTML='<div class="note info">Preencha <b>Saindo de</b> e <b>Indo para</b> em “Dados da viagem”. O Prumo acha a distância sozinho e compara carro e avião.</div>';return}
+ const km=+r.km>0?+r.km:0;
+ if(km>0){pinta(el,g,km);return}
+ const key=(r.orig+'|'+r.dest).toLowerCase(),s=(UI._ck||{})[key];
+ if(s==='fail'){body.innerHTML='<div class="note">Não consegui achar a distância sozinho. Em “Dados da viagem”, toque em <b>Estimar a distância</b> ou digite os quilômetros.</div>';return}
+ body.innerHTML='<div class="note info">⏳ Calculando a distância entre '+String(r.orig).replace(/[<>&]/g,'')+' e '+String(r.dest).replace(/[<>&]/g,'')+'…</div>';
+ acha(g)}catch(e){}}
+const oR=window.render;
+window.render=function(){const x=oR.apply(this,arguments);ajusta();return x};
+setTimeout(ajusta,500);
+})();
+</script>
+</body></html>
