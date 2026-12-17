@@ -896,4 +896,169 @@ document.addEventListener('click',function(e){
 },true);
 try{aplica()}catch(e){}
 })();
-</script></html>
+</script><script>
+/* __agNov2: conversas particulares com protecoes, video nos debates, problema ou sugestao, compartilhar */
+(function(){
+if(window.__agNov2)return;window.__agNov2=1;var V1=!!window.__agNov;
+var CSS='.stories .st b,.agh-t{background:var(--card);color:var(--ink);padding:3px 8px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.18)}.agh-t{display:inline-block;justify-self:start}'
++'.agfb textarea{min-height:110px}.agfb .agm{font-size:13px;color:var(--muted)}.agok{background:var(--okbg);color:var(--ok);border-radius:12px;padding:10px;font-weight:600}'
++'#agc-btn{position:relative}.agc-b{position:absolute;top:2px;right:0;min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/17px sans-serif;text-align:center;padding:0 3px}'
++'.agc-dm{border:1px solid var(--line);background:var(--card);border-radius:999px;min-width:36px;min-height:36px;margin-left:auto;cursor:pointer;font-size:16px}'
++'#agc-ov{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;display:none}#agc-ov.on{display:block}'
++'.agc-w{max-width:640px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:10px}.agc-top{display:flex;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.agc-top h2{margin:0;font-size:18px;flex:1}'
++'.agc-it{display:grid;gap:2px;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;cursor:pointer}.agc-it b{display:flex;gap:6px;align-items:center}.agc-tag{font:700 11px sans-serif;background:var(--warnbg);color:var(--ink);border-radius:999px;padding:2px 8px}'
++'.agc-m{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}.agc-m.eu{margin-left:auto;background:var(--okbg)}.agc-m small{display:block;color:var(--muted);font-size:11px}'
++'.agc-av{background:var(--warnbg);border-radius:12px;padding:10px;font-size:13px}.agc-msgs{display:grid;gap:8px}.agc-cp{display:grid;gap:8px}.agc-cp textarea{min-height:70px}'
++'.agv{display:grid;gap:4px;margin-top:6px}.agv video{width:100%;max-height:62vh;border-radius:12px;background:#000}.agv iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}';
+var st=document.createElement('style');st.id='agnov2-css';st.textContent=CSS;document.head.appendChild(st);
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function lg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function uid(){try{return window.IA_NUVEM_UID||null}catch(e){return null}}
+function logado(){try{return !!window.IA_AUTH&&IA_AUTH.logado()&&localStorage.getItem('ia_google')==='1'&&!!uid()}catch(e){return false}}
+function nick(){return String(lg('ag_ap','')||'')}
+function say(t){try{var d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1A1F2B;color:#fff;padding:10px 16px;border-radius:12px;z-index:90;max-width:88vw;font-size:14px';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}catch(e){}}
+var DBP=null;function getDb(){if(!DBP)DBP=Promise.resolve(window.claude&&claude.use?claude.use('db'):null).then(function(d){if(!d)DBP=null;return d},function(){DBP=null;return null});return DBP}
+/* ===== 1) Problema ou sugestao (salva em apps/agora/contato/<uid>) ===== */
+function bloco(){return '<div class="card agfb" id="agfb"><h3 style="margin:0">💬 Problema ou sugestão</h3><span class="agm">Teve dificuldade ou sentiu falta de algo? Conte aqui. Não escreva dados pessoais.</span><textarea id="agfbt" maxlength="800" aria-label="Sua mensagem" placeholder="Escreva aqui…"></textarea><div class="row"><button class="btn" id="agfbe">Enviar</button></div><div id="agfbr" role="status"></div></div>'}
+function fmsg(t,ok){var r=$('#agfbr');if(r)r.innerHTML=ok?'<div class="agok">'+t+'</div>':'<span class="muted">'+t+'</span>'}
+function enviaFb(b){var ta=$('#agfbt'),tx=ta?ta.value.trim():'';
+ if(tx.length<5){fmsg('Escreva um pouquinho mais para eu entender.');return}
+ if(!logado()){fmsg('Para enviar pelo app, entre na sua conta (o 👤 no alto). Se preferir, escreva para prumo91@yahoo.com.');return}
+ b.disabled=true;getDb().then(function(db){if(!db)throw 0;var ref=db.collection('contato').doc(uid());
+  return ref.get().then(function(d){var it=d.exists&&Array.isArray((d.data()||{}).items)?d.data().items:[];
+   it.push({id:'f'+Date.now().toString(36),t:tx.slice(0,800),at:Date.now(),app:'agora',st:'novo'});return ref.set({items:it.slice(-50)})})})
+ .then(function(){ta.value='';b.disabled=false;fmsg('Recebemos sua mensagem. Obrigado!',1)},function(){b.disabled=false;fmsg('Não consegui enviar agora. Tente de novo mais tarde ou escreva para prumo91@yahoo.com.')})}
+/* ===== 2) Video ===== */
+var IAH='';try{IAH=new URL(window.IA_URL).host}catch(e){}
+var R2=null;function r2ok(){if(R2!==null)return R2;R2=false;try{Promise.resolve(window.claude&&claude.use?claude.use('assets'):null).then(function(a){R2=!!a;aplica()},function(){})}catch(e){}return R2}
+function ytId(u){try{var x=new URL(u),h=x.hostname.replace(/^www\.|^m\./,''),id='';
+ if(h==='youtu.be')id=x.pathname.slice(1).split('/')[0];else if(h==='youtube.com'){if(x.pathname==='/watch')id=x.searchParams.get('v')||'';else{var m=x.pathname.match(/^\/(shorts|embed|live)\/([\w-]{11})/);if(m)id=m[2]}}
+ return /^[\w-]{11}$/.test(id)?id:''}catch(e){return ''}}
+function vidUrl(u){try{var x=new URL(u);return x.protocol==='https:'&&IAH&&x.host===IAH&&/^\/vid\/[a-z0-9-]+\/\d{4}-\d{2}\/[0-9a-f]{24}\.[a-z0-9]{2,4}$/.test(x.pathname)}catch(e){return false}}
+function players(el){if(el.dataset.agv)return;el.dataset.agv='1';if(el.closest('.topico,button,a,#agc-ov'))return;
+ var tx=el.textContent,ms=tx.match(/https?:\/\/[^\s<>"']+/g)||[],box=null,n=0,novo=tx;
+ ms.forEach(function(u){if(n>=2)return;var id=ytId(u),isv=!id&&vidUrl(u);if(!id&&!isv)return;
+  if(!box){box=document.createElement('div');box.className='agv'}n++;
+  if(isv){var v=document.createElement('video');v.controls=true;v.preload='metadata';v.setAttribute('playsinline','');v.src=u;box.appendChild(v);novo=novo.replace(u,'')}
+  else{var b=document.createElement('button');b.className='chip';b.style.cssText='justify-content:center;min-height:56px;width:100%';b.textContent='▶ Assistir vídeo do YouTube aqui';b.setAttribute('data-agyt',id);box.appendChild(b)}});
+ if(box){if(novo!==tx)el.textContent=novo.replace(/\n{3,}/g,'\n\n').trim();el.insertAdjacentElement('afterend',box)}}
+function chipVideo(row){if(row.querySelector('.agv-chip')||!r2ok())return;
+ var l=document.createElement('label');l.className='chip agv-chip';l.style.cssText='cursor:pointer;display:inline-flex;align-items:center';l.innerHTML='🎬 Vídeo<input type="file" accept="video/*" class="sr" data-agvup="1">';row.appendChild(l)}
+function sobeVideo(inp){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;var lab=inp.closest('label');
+ if(!/^video\//.test(f.type||'')){say('Escolha um arquivo de vídeo.');return}
+ if(f.size>20*1024*1024){say('Vídeo grande demais (máximo 20 MB). Grave um mais curto.');return}
+ if(!logado()){try{IA_AUTH.entrar('Entre com seu e-mail para participar do Ágora.')}catch(e){}return}
+ var ta=null,p=inp.parentElement;while(p&&!ta){ta=p.querySelector('textarea');p=p.parentElement}
+ if(!ta){say('Abra a caixa de texto primeiro.');return}
+ var t0=lab.firstChild.nodeValue;lab.firstChild.nodeValue='⏳ Enviando…';
+ Promise.resolve(claude.use('assets')).then(function(a){return a.upload(f)}).then(function(r){
+  if(!r||!vidUrl(r.url))throw 0;ta.value=(ta.value.trim()+'\n'+r.url).trim();ta.dispatchEvent(new Event('input',{bubbles:true}));lab.firstChild.nodeValue='✓ Vídeo anexado';say('Vídeo anexado. Ele aparece quando você publicar.')})
+ .catch(function(){lab.firstChild.nodeValue=t0;say('Não consegui enviar o vídeo agora. Você também pode colar um link do YouTube no texto.')})}
+/* ===== 3) Conversas particulares ===== */
+var CH={me:null,list:[],ready:false,cur:null,msgs:[],sub:null,msub:null,open:false};
+function fica(){if(CH.me&&CH.me!==uid()){try{CH.sub&&CH.sub()}catch(e){}try{CH.msub&&CH.msub()}catch(e){}CH={me:null,list:[],ready:false,cur:null,msgs:[],sub:null,msub:null,open:CH.open};badge()}
+ if(!logado()||CH.sub)return;CH.me=uid();CH.sub=1;
+ getDb().then(function(db){if(!db){CH.sub=null;return}CH.sub=db.collection('ljchat').where('p','array-contains',CH.me).onSnapshot(function(sn){
+  CH.list=sn.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(c){return /^ag_/.test(c.id)}).sort(function(a,b){return((b.last||{}).at||0)-((a.last||{}).at||0)});CH.ready=true;badge();if(CH.open)draw()},function(){CH.sub=null})})}
+function outro(c){return (c.p||[]).filter(function(x){return x!==CH.me})[0]||''}
+function nomeDe(c){var o=outro(c);return (c.n&&c.n[o])||'Alguém'}
+function seen(){return lg('ag_cseen',{})}
+function oculto(id){return (lg('ag_chide',[])||[]).indexOf(id)>=0}
+function novos(){var s=seen(),n=0;CH.list.forEach(function(c){if(oculto(c.id)||!c.last)return;if(c.bl&&(c.bl[CH.me]))return;if(c.st==='pedido'&&c.ini!==CH.me)n++;else if(c.st==='ok'&&c.last.by!==CH.me&&c.last.at>(s[c.id]||0))n++});return n}
+function badge(){var b=$('#agc-btn .agc-b');if(!b)return;var n=novos();b.textContent=n>9?'9+':n;b.style.display=n?'':'none'}
+function msgOk(t){t=String(t||'').trim();if(t.length<1)return 'Escreva alguma coisa.';if(t.length>500)return 'Mensagem muito longa (máximo 500 letras).';
+ if(/((\d[\s().-]*){8,})/.test(t)||/https?:|www\.|@|\.com|\.br\b/i.test(t))return 'Por segurança, não é permitido enviar telefone, link ou e-mail aqui.';
+ if(/\b(pix|whats\s?app|zap|wpp|telegram|transfer[eê]ncia|dep[oó]sito|cart[aã]o|senha|cpf)\b/i.test(t))return 'Por segurança, não é permitido falar de dinheiro, Pix, senhas ou levar a conversa para outro aplicativo.';return ''}
+var ult=0;function limite(novoPedido){var h=lg('ag_chrl',[]).filter(function(x){return Date.now()-x<36e5});if(Date.now()-ult<2000)return 'Calma, espere um instante.';if(h.length>=30)return 'Muitas mensagens em pouco tempo. Tente mais tarde.';
+ if(novoPedido){var d=lg('ag_chpd',{});if(d.dia===new Date().toDateString()&&d.n>=5)return 'Limite de 5 pedidos de conversa por dia.'}return ''}
+function marca(novoPedido){var h=lg('ag_chrl',[]).filter(function(x){return Date.now()-x<36e5});h.push(Date.now());ls('ag_chrl',h);ult=Date.now();
+ if(novoPedido){var d=lg('ag_chpd',{}),hoje=new Date().toDateString();if(d.dia!==hoje)d={dia:hoje,n:0};d.n++;ls('ag_chpd',d)}}
+function abre(){var o=$('#agc-ov');if(!o){o=document.createElement('div');o.id='agc-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Conversas particulares');document.body.appendChild(o)}
+ CH.open=true;o.classList.add('on');document.documentElement.style.overflow='hidden';fica();draw()}
+function fecha(){CH.open=false;var o=$('#agc-ov');if(o)o.classList.remove('on');document.documentElement.style.overflow='';try{CH.msub&&CH.msub()}catch(e){}CH.msub=null;CH.cur=null}
+function aviso(){return '<div class="agc-av"><b>Para sua segurança:</b> aqui só vale texto simples. Nunca passe telefone, Pix, senhas ou dados pessoais, e desconfie de quem pedir. Você pode bloquear ou denunciar a qualquer momento.</div>'}
+function draw(){var o=$('#agc-ov');if(!o)return;
+ var top='<div class="agc-top">'+(CH.cur?'<button class="chip" data-agc="lista">‹ Conversas</button><h2>'+esc(CH.cur.nome)+'</h2>':'<h2>💬 Conversas particulares</h2>')+'<button class="btn" data-agc="fechar" style="min-height:40px">Fechar</button></div>';
+ if(!logado()){o.innerHTML='<div class="agc-w">'+top+'<div class="card">Entre com seu e-mail (o 👤 no alto) para conversar em particular.</div></div>';return}
+ if(!CH.cur){var L=CH.list.filter(function(c){return !oculto(c.id)});
+  o.innerHTML='<div class="agc-w">'+top+aviso()+(L.length?L.map(function(c){var s=seen(),tag='';if(c.st==='pedido')tag=c.ini===CH.me?'<span class="agc-tag">Aguardando resposta</span>':'<span class="agc-tag">Pedido novo</span>';else if(c.st==='recusado')tag='<span class="agc-tag">Recusado</span>';else if(c.last&&c.last.by!==CH.me&&c.last.at>(s[c.id]||0))tag='<span class="agc-tag">Nova</span>';
+   return '<button class="agc-it" data-agc="abrir" data-id="'+esc(c.id)+'"><b>'+esc(nomeDe(c))+' '+tag+'</b><span class="muted small">'+esc((c.last&&c.last.t)||'')+'</span></button>'}).join(''):'<div class="card">Nenhuma conversa ainda. Para começar, toque no 💬 ao lado do apelido de alguém, dentro de um debate.</div>')+'</div>';return}
+ var c=CH.list.filter(function(x){return x.id===CH.cur.id})[0],me=CH.me,ot=CH.cur.other,h='<div class="agc-w">'+top+aviso();
+ var bl=c&&c.bl||{},euBloq=!!bl[me],elBloq=!!bl[ot];
+ if(c){h+='<div class="agc-msgs" id="agc-ms">'+CH.msgs.map(function(m){return '<div class="agc-m'+(m.by===me?' eu':'')+'"><small>'+esc(m.by===me?'Você':nomeDe(c))+'</small>'+esc(m.t)+'</div>'}).join('')+'</div>'}
+ var cp='';
+ if(euBloq)cp='<div class="card">Você bloqueou esta pessoa.</div><button class="chip" data-agc="desbloq">Desbloquear</button>';
+ else if(elBloq)cp='<div class="card">Não é possível enviar mensagens nesta conversa.</div>';
+ else if(!c)cp='<div class="card">Sua primeira mensagem vai como <b>pedido de conversa</b>. A pessoa decide se aceita, e só depois vocês trocam mais mensagens.</div>'+comp('Enviar pedido');
+ else if(c.st==='pedido'&&c.ini!==me)cp='<div class="card"><b>'+esc(nomeDe(c))+'</b> quer conversar com você. Responder só depende de você.</div><div class="row"><button class="btn" data-agc="aceitar">Aceitar</button><button class="chip" data-agc="recusar">Recusar</button><button class="chip" data-agc="bloq">Bloquear</button></div>';
+ else if(c.st==='pedido')cp='<div class="card">Pedido enviado. Aguarde a pessoa aceitar.</div>';
+ else if(c.st==='recusado')cp=c.ini===me?'<div class="card">Esta pessoa não quer conversar agora.</div>':'<div class="card">Você recusou este pedido.</div><button class="chip" data-agc="aceitar">Aceitar mesmo assim</button>';
+ else cp=comp('Enviar');
+ h+='<div class="agc-cp">'+cp+'</div>';
+ if(c)h+='<details class="fold"><summary>Mais opções</summary><div><button class="chip" data-agc="den">🚩 Denunciar esta conversa</button> '+(euBloq?'':'<button class="chip" data-agc="bloq">🚫 Bloquear</button> ')+'<button class="chip" data-agc="ocultar">🙈 Ocultar da lista</button></div></details>';
+ o.innerHTML=h+'</div>';var m=$('#agc-ms');if(m&&m.lastChild)m.lastChild.scrollIntoView({block:'end'})}
+function comp(rot){return '<textarea id="agc-t" maxlength="500" aria-label="Sua mensagem" placeholder="Escreva sua mensagem…"></textarea><div class="row"><button class="btn" data-agc="enviar">'+rot+'</button></div><span class="muted small" id="agc-e" role="alert"></span>'}
+function erro(t){var e=$('#agc-e');if(e)e.textContent=t;else say(t)}
+function listaMsgs(cid){return getDb().then(function(db){if(!db)return;try{CH.msub&&CH.msub()}catch(e){}CH.msgs=[];CH.msub=db.collection('ljchat').doc(cid).collection('msgs').orderBy('at').limitToLast(200).onSnapshot(function(sn){CH.msgs=sn.docs.map(function(d){return d.data()});var s=seen();s[cid]=Date.now();ls('ag_cseen',s);badge();if(CH.open)draw()},function(){})})}
+function conversaCom(ou,on){if(!logado()){try{IA_AUTH.entrar('Entre com seu e-mail para conversar em particular.')}catch(e){}return}
+ if(!lg('ag_18',0)){say('Para conversar, confirme primeiro que tem 18 anos: publique ou responda em um debate uma vez.');return}
+ if(!nick()){say('Escolha seu apelido antes (⚙ Regras e apelido).');return}
+ if(ou===uid()){say('Essa é você 🙂');return}
+ fica();var cid='ag_'+[uid(),ou].sort().join('_');abre();CH.cur={id:cid,other:ou,nome:on||'Alguém'};
+ var c=CH.list.filter(function(x){return x.id===cid})[0];if(c)CH.cur.nome=nomeDe(c);draw();if(c)listaMsgs(cid)}
+function enviar(){var ta=$('#agc-t'),t=ta?ta.value.trim():'',c=CH.list.filter(function(x){return x.id===CH.cur.id})[0],novoP=!c;
+ var e=msgOk(t)||limite(novoP);if(e){erro(e);return}
+ getDb().then(function(db){if(!db)throw 0;var me=CH.me,ref=db.collection('ljchat').doc(CH.cur.id),at=Date.now(),last={t:t.slice(0,80),by:me,at:at},base;
+  if(novoP){var n={};n[me]=nick();n[CH.cur.other]=CH.cur.nome;base={p:[me,CH.cur.other].sort(),n:n,st:'pedido',ini:me,last:last}}else{base={p:c.p,last:last};if(c.st==='ok'){var nn={};nn[me]=nick();base.n=nn}}
+  return ref.set(base,{merge:true}).then(function(){return ref.collection('msgs').add({by:me,t:t,at:at})}).then(function(){marca(novoP);if(ta)ta.value='';if(novoP)listaMsgs(CH.cur.id)})})
+ .catch(function(){erro('Não consegui enviar agora. Tente de novo.')})}
+function atualiza(campos){return getDb().then(function(db){if(!db)throw 0;var c=CH.list.filter(function(x){return x.id===CH.cur.id})[0];if(!c)throw 0;return db.collection('ljchat').doc(c.id).set(Object.assign({p:c.p},campos),{merge:true})}).catch(function(){say('Não consegui agora. Tente de novo.')})}
+function denuncia(){var c=CH.list.filter(function(x){return x.id===CH.cur.id})[0];if(!c)return;if(!confirm('Denunciar esta conversa à administração? As últimas mensagens serão enviadas para análise.'))return;
+ var ult=CH.msgs.slice(-6).map(function(m){return (m.by===CH.me?'eu':'outro')+': '+String(m.t).slice(0,120)}).join(' | ');
+ getDb().then(function(db){var ref=db.collection('contato').doc(uid());return ref.get().then(function(d){var it=d.exists&&Array.isArray((d.data()||{}).items)?d.data().items:[];
+  it.push({id:'d'+Date.now().toString(36),t:('DENÚNCIA de conversa no Ágora. Denunciado: '+nomeDe(c)+' ('+outro(c)+'). Chat: '+c.id+'. '+ult).slice(0,800),at:Date.now(),app:'agora',st:'novo',tipo:'denuncia'});return ref.set({items:it.slice(-50)})})})
+ .then(function(){say('Denúncia enviada. Você também pode bloquear esta pessoa.')},function(){say('Não consegui enviar a denúncia agora. Tente de novo.')})}
+document.addEventListener('click',function(e){var t=e.target,a=t.closest&&t.closest('[data-agc]');
+ if(a){e.preventDefault();var k=a.getAttribute('data-agc');
+  if(k==='fechar')fecha();else if(k==='lista'){try{CH.msub&&CH.msub()}catch(x){}CH.msub=null;CH.cur=null;draw()}
+  else if(k==='abrir'){var c=CH.list.filter(function(x){return x.id===a.getAttribute('data-id')})[0];if(c){CH.cur={id:c.id,other:outro(c),nome:nomeDe(c)};draw();listaMsgs(c.id)}}
+  else if(k==='enviar')enviar();else if(k==='aceitar')atualiza({st:'ok'});else if(k==='recusar')atualiza({st:'recusado'});
+  else if(k==='bloq'){if(confirm('Bloquear esta pessoa? Ela não poderá mais lhe escrever.')){var b={};b[CH.me]=true;atualiza({bl:b})}}
+  else if(k==='desbloq'){var b2={};b2[CH.me]=false;atualiza({bl:b2})}
+  else if(k==='den')denuncia();else if(k==='ocultar'){var h=lg('ag_chide',[]);h.push(CH.cur.id);ls('ag_chide',h);CH.cur=null;draw()}return}
+ var bt=t.closest&&t.closest('#agc-btn');if(bt){e.preventDefault();if(!logado()){try{IA_AUTH.entrar('Entre com seu e-mail para conversar em particular.')}catch(x){}return}abre();return}
+ var dm=t.closest&&t.closest('.agc-dm');if(dm){e.preventDefault();e.stopPropagation();conversaCom(dm.getAttribute('data-ou'),dm.getAttribute('data-on'));return}
+ var yt=t.closest&&t.closest('[data-agyt]');if(yt){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(yt.getAttribute('data-agyt'))+'?rel=0';f.allow='fullscreen;picture-in-picture';f.setAttribute('allowfullscreen','');f.setAttribute('referrerpolicy','no-referrer');yt.replaceWith(f);return}
+ var sh=t.closest&&t.closest('[data-agsh]');
+ if(sh&&!V1){var c2=sh.closest('.card'),rx=c2&&c2.querySelector('[data-rx^="u|"]'),id=rx?rx.getAttribute('data-rx').split('|')[1]:'',h2=c2&&c2.querySelector('h2'),ti=h2?h2.textContent:'Debate no Ágora',u=location.origin+location.pathname+(id?'#t='+encodeURIComponent(id):'');
+  if(navigator.share)navigator.share({title:ti,text:ti+' · venha debater no Ágora',url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){say('Link copiado.')},function(){prompt('Copie o link:',u)});else prompt('Copie o link:',u);return}
+},true);
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#agfbe');if(!b)return;e.preventDefault();e.stopImmediatePropagation();enviaFb(b)},true);
+document.addEventListener('change',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-agvup'))sobeVideo(e.target)},true);
+/* ===== organizacao da tela ===== */
+var IDX=null,IDXT=0;
+function dono(id){if(!IDX||Date.now()-IDXT>20000){IDX={};IDXT=Date.now();var C=lg('ag_cc_agpo',null);if(C&&C.d)Object.keys(C.d).forEach(function(u){(C.d[u]||[]).forEach(function(x){if(x&&x.id)IDX[x.id]=u})})}return IDX[id]||''}
+function aplica(){
+ try{var t=$('#ttl');t=t?t.textContent:'';var m=$('main');
+ if(!$('#agc-btn')){var cta=$('#cta');if(cta){var b=document.createElement('button');b.className='ib';b.id='agc-btn';b.setAttribute('aria-label','Conversas particulares');b.innerHTML='💬<span class="agc-b" style="display:none"></span>';cta.parentNode.insertBefore(b,cta)}}
+ if(logado())fica();
+ if(m){
+  if(/^Regras/.test(t)&&!$('#agfb'))m.insertAdjacentHTML('beforeend',bloco());
+  var rt=m.querySelector('[data-rtop]');
+  if(!V1&&/^Tópico/.test(t)&&rt&&!m.querySelector('[data-agsh]')){var s=document.createElement('button');s.className='chip';s.setAttribute('data-agsh','1');s.style.marginTop='10px';s.textContent='📤 Compartilhar este debate';rt.parentNode.insertBefore(s,rt)}
+  $$('.txt',m).forEach(players);
+  $$('[data-anx]',m).forEach(function(i){var r=i.closest('.row');if(r)chipVideo(r)});
+  if(logado()&&/^Tópico/.test(t))$$('.ph',m).forEach(function(ph){if(ph.querySelector('.agc-dm'))return;var p=ph.parentElement,rx=null;if(!p)return;
+   $$('[data-rx^="u|"]',p).some(function(x){if(ph.compareDocumentPosition(x)&4){rx=x;return true}});if(!rx)return;
+   var id=rx.getAttribute('data-rx').split('|')[1],ou=dono(id);if(!ou||ou===uid())return;var nm=($('b',ph)||{}).textContent||'Alguém';
+   var d=document.createElement('button');d.className='agc-dm';d.setAttribute('data-ou',ou);d.setAttribute('data-on',nm);d.setAttribute('aria-label','Conversar em particular com '+nm);d.title='Conversar em particular';d.textContent='💬';ph.appendChild(d)})}
+ badge()}catch(e){}}
+var q=0;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;aplica()},100)}).observe(document.body,{childList:true,subtree:true});
+setInterval(function(){try{fica()}catch(e){}},6000);
+aplica();
+})();
+</script>
+</body></html>
