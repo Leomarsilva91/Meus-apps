@@ -4614,23 +4614,7 @@ function desenha(){let o=document.getElementById('tdocov');if(!D){if(o)o.remove(
  document.body.style.overflow='hidden'}
 document.addEventListener('input',e=>{const t=e.target;if(!D||!t.dataset||!t.dataset.df)return;D.f[t.dataset.df]=t.dataset.df==='v'?(parseFloat(String(t.value).replace(/\./g,'').replace(',','.'))||0):t.value;const x=document.getElementById('tdtxt');if(x)x.textContent=texto()},true);
 document.addEventListener('change',e=>{const t=e.target;if(!D||!t.dataset||!t.dataset.df)return;D.f[t.dataset.df]=t.value;const x=document.getElementById('tdtxt');if(x)x.textContent=texto()},true);
-function imprime(){const tx=texto(),tit=D.tipo==='rec'?'Recibo':'Contrato';const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const d=fr.contentWindow.document;d.open();d.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+tit+'</title><style>body{font:14px/1.55 Georgia,serif;margin:28mm 22mm;color:#111}pre{white-space:pre-wrap;font:inherit}h1{font:700 13px system-ui;color:#B8431A;letter-spacing:.08em;margin:0 0 18px}</style></head><body><h1>CONTRATANTE&TRABALHADOR</h1><pre></pre><script>
-/* ---- Contratante&Trabalhador: tela de entrada sem repetidos ---- */
-(function(){
-const st=document.createElement('style');st.textContent='.tk-hide{display:none!important}';document.head.appendChild(st);
-let q=0;
-function ajusta(){try{
- const login=[...document.querySelectorAll('input')].some(i=>i.offsetParent&&/CPF/.test(i.placeholder||''));
- const sair=document.getElementById('ia-sair');if(sair)sair.classList.toggle('tk-hide',login);
- const ad=document.getElementById('ia-admlink');
- if(ad){const tem=[...document.querySelectorAll('main p.muted button.link, main .muted button')].some(b=>/Termos de Uso/.test(b.textContent));
-  ad.querySelectorAll('a').forEach(a=>{if(/^Termos de uso e privacidade/.test(a.textContent.trim()))a.classList.toggle('tk-hide',tem)})}
-}catch(_){}}
-new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;ajusta()})}).observe(document.body,{childList:true,subtree:true});
-setTimeout(ajusta,500);
-})();
-</script>
-</body></html>');d.close();d.querySelector('pre').textContent=tx;setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(_){toast('Não consegui abrir a impressão neste aparelho. Use Copiar.')}setTimeout(()=>fr.remove(),60000)},300)}
+function imprime(){const tx=texto(),tit=D.tipo==='rec'?'Recibo':'Contrato';const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const d=fr.contentWindow.document;d.open();d.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+tit+'</title><style>body{font:14px/1.55 Georgia,serif;margin:28mm 22mm;color:#111}pre{white-space:pre-wrap;font:inherit}h1{font:700 13px system-ui;color:#B8431A;letter-spacing:.08em;margin:0 0 18px}</style></head><body><h1>CONTRATANTE&TRABALHADOR</h1><pre></pre></body></html>');d.close();d.querySelector('pre').textContent=tx;setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(_){toast('Não consegui abrir a impressão neste aparelho. Use Copiar.')}setTimeout(()=>fr.remove(),60000)},300)}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tdoc],[data-tdx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
  if(b.dataset.tdoc){const L=jget('ms_requests'),q=L.find(x=>x&&String(x.id)===b.dataset.q),p=jget('ms_proposals').find(x=>x&&String(x.id)===b.dataset.p);if(!q||!p)return toast('Não encontrei os dados deste pedido.');if(b.dataset.tdoc==='rec'&&!recOk(q,p))return toast('O recibo do Contratante&Trabalhador é só entre particulares.');return abre(b.dataset.tdoc,q,p)}
  const a=b.dataset.tdx;if(a==='fechar'){D=null;return desenha()}
