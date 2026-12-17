@@ -1061,4 +1061,25 @@ setInterval(function(){try{fica()}catch(e){}},6000);
 aplica();
 })();
 </script>
+<script>
+/* __agImg: foto ou print ja vale como resposta; nao exige texto quando ha imagem anexada */
+(()=>{
+if(window.__agImg)return;window.__agImg=1;
+const tem=(raiz)=>!!(raiz&&raiz.querySelector('.thumbs .th'));
+const campo=(id)=>document.getElementById(id);
+function dica(){try{
+ const rt=campo('rt');if(rt){const r=rt.closest('#cx')||rt.parentElement;const com=tem(r);if(com&&!rt.dataset.agi){rt.dataset.agi=rt.placeholder;rt.placeholder='Pode enviar só com a imagem. Se quiser, escreva algo (opcional).'}else if(!com&&rt.dataset.agi){rt.placeholder=rt.dataset.agi;delete rt.dataset.agi}}
+ const nx=campo('nx');if(nx){const r=nx.closest('.card')||nx.parentElement;const com=tem(r);if(com&&!nx.dataset.agi){nx.dataset.agi=nx.placeholder;nx.placeholder='Com imagem, o texto é opcional. Escreva só se quiser explicar.'}else if(!com&&nx.dataset.agi){nx.placeholder=nx.dataset.agi;delete nx.dataset.agi}}
+}catch(e){}}
+window.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-resp],[data-act="publicar"]');if(!b)return;
+ try{
+  if(b.matches('[data-resp]')){const rt=campo('rt');if(rt&&rt.value.trim().length<2&&tem(rt.closest('#cx')||rt.parentElement)){rt.value='📷'}}
+  else{const nx=campo('nx');if(nx&&nx.value.trim().length<10&&!nx.value.trim()&&tem(nx.closest('.card')||nx.parentElement)){nx.value='📷 Veja a imagem anexada.'}}
+ }catch(_){}
+},true);
+new MutationObserver(()=>{requestAnimationFrame(dica)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(dica,600);
+})();
+</script>
 </body></html>
