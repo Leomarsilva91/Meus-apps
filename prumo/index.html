@@ -6566,4 +6566,79 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
   document.head.appendChild(s);
 })();
 </script>
+<script>
+/* Prumo: cópia de segurança dos lançamentos (automática + arquivo) — só acrescenta, não muda nada do que já existe */
+(function(){
+  if(window.__bkp)return;window.__bkp=1;
+  var DBN='prumo_bkp',ST='b',MAXD=14,MAXP=6;
+  function idb(){return new Promise(function(ok,no){try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}})}
+  function tx(m,f){return idb().then(function(d){return new Promise(function(ok,no){var t=d.transaction(ST,m),s=t.objectStore(ST),q=f(s);t.oncomplete=function(){ok(q&&q.result)};t.onerror=function(){no(t.error)}})})}
+  var put=function(k,v){return tx('readwrite',function(s){return s.put(v,k)})},get=function(k){return tx('readonly',function(s){return s.get(k)})},del=function(k){return tx('readwrite',function(s){return s.delete(k)})},keys=function(){return tx('readonly',function(s){return s.getAllKeys()})};
+  function nIt(o){try{var m=o.mei||{};return (m.rev||[]).length+(m.exp||[]).length+(o.debts||[]).length+(o.goals||[]).length+((o.orc&&o.orc.gastos)||[]).length+((o.casa&&o.casa.gastos)||[]).length}catch(_){return 0}}
+  function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function fmt(t){var d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+  function ok(){try{return !GUEST&&!S.demo}catch(_){return false}}
+  function limpa(){return keys().then(function(ks){ks=ks||[];var d=ks.filter(function(k){return /^d:/.test(k)}).sort().reverse().slice(MAXD),p=ks.filter(function(k){return /^pre:/.test(k)}).sort().reverse().slice(MAXP);return Promise.all(d.concat(p).map(del))}).catch(function(){})}
+  /* tag: 'dia' (automática, 1 por dia) ou 'pre' (guarda antes de apagar/restaurar) */
+  function snap(tag){
+    if(!ok())return Promise.resolve();var n=nIt(S);if(!n)return Promise.resolve();
+    var j;try{j=JSON.stringify(S)}catch(_){return Promise.resolve()}
+    var rec={at:Date.now(),n:n,json:j};
+    if(tag==='pre')return put('pre:'+String(Date.now()),rec).then(limpa).catch(function(){});
+    var k='d:'+hoje();
+    return get(k).then(function(o){if(o&&o.n&&n<o.n*0.5)return;/* não troca uma cópia boa por uma muito menor */return put(k,rec).then(limpa)}).catch(function(){});
+  }
+  var ult=0;
+  function tick(){try{if(!ok()||S.t===ult)return;ult=S.t;snap('dia')}catch(_){}}
+  setTimeout(tick,6000);setInterval(tick,120000);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)tick()});
+  /* antes de "Apagar meus dados" guarda uma cópia */
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="wipe"]');if(b)snap('pre')},true);
+
+  function arquivo(){var o={app:'prumo',versao:1,em:new Date().toISOString(),dados:S};return new Blob([JSON.stringify(o)],{type:'application/json'})}
+  function nome(){return 'Prumo-copia-'+hoje()+'.json'}
+  function baixar(){try{var u=URL.createObjectURL(arquivo()),a=document.createElement('a');a.href=u;a.download=nome();document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500);toast('Cópia salva no celular (pasta Downloads).')}catch(e){toast('Não consegui baixar agora.')}}
+  function enviar(){try{var f=new File([arquivo()],nome(),{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Cópia do Prumo'}).catch(function(){});return}}catch(_){}baixar()}
+  function aplica(o,rot){
+    snap('pre').then(function(){
+      S=o;S.demo=false;S.t=Date.now();save();try{cloudPush(1)}catch(_){}UI.cfg=true;render();toast('Pronto! '+rot+' restaurada.');
+    });
+  }
+  function restaura(o,rot){
+    if(!o||!o.mei||!o.debts){toast('Esse arquivo não parece ser uma cópia do Prumo.');return}
+    if(!confirm('Restaurar '+rot+' ('+nIt(o)+' lançamentos)?\n\nO que está no app agora será guardado antes como cópia, então dá para voltar atrás.'))return;
+    aplica(o,rot);
+  }
+  function leArq(f){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o&&o.dados)o=o.dados;restaura(o,'a cópia do arquivo')}catch(_){toast('Não consegui ler esse arquivo.')}};r.readAsText(f)}
+
+  function cartao(){
+    var g=false;try{g=GUEST}catch(_){}
+    return '<details class="card fold" data-bkcard="1"><summary>💾 Cópia de segurança dos meus dados</summary><div style="display:grid;gap:10px;margin-top:10px">'+
+    '<p class="muted small" style="margin:0">'+(g?'<b>Você está como visitante: nada é salvo.</b> Toque no boneco lá em cima e entre na conta para seus lançamentos ficarem guardados. ':'Seus lançamentos ficam salvos neste aparelho e na sua conta. ')+'Além disso, o app guarda uma cópia automática por dia (até 14 dias) aqui no aparelho.</p>'+
+    '<div id="bk-info" class="muted small">Procurando cópias…</div>'+
+    '<div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn sm" data-bk="baixar">⬇️ Baixar cópia</button><button type="button" class="btn ghost sm" data-bk="enviar">📤 Enviar (WhatsApp, Drive)</button><button type="button" class="btn ghost sm" data-bk="arq">♻️ Restaurar de um arquivo</button></div>'+
+    '<div id="bk-lista" style="display:grid;gap:8px"></div>'+
+    '<input type="file" id="bk-file" accept=".json,application/json" hidden>'+
+    '<p class="muted small" style="margin:0">Dica: de vez em quando toque em “Baixar cópia” e guarde o arquivo no Drive ou mande para você no WhatsApp. Anexos de contratos não entram na cópia.</p></div></details>';
+  }
+  function preenche(){
+    var L=document.getElementById('bk-lista');if(!L||L.dataset.ok===String(UI.cfg)+(window.__bkv||0))return;L.dataset.ok=String(UI.cfg)+(window.__bkv||0);
+    keys().then(function(ks){ks=(ks||[]).filter(function(k){return /^(d|pre):/.test(k)}).sort().reverse();return Promise.all(ks.map(function(k){return get(k).then(function(v){return [k,v]})}))}).then(function(a){
+      a=a.filter(function(x){return x[1]&&x[1].json});var inf=document.getElementById('bk-info');
+      if(inf)inf.textContent=a.length?'Última cópia automática: '+fmt(a.filter(function(x){return /^d:/.test(x[0])}).map(function(x){return x[1].at}).sort().pop()||a[0][1].at)+'.':'Ainda não há cópia automática (ela é feita logo depois dos primeiros lançamentos).';
+      L.innerHTML=a.map(function(x){var k=x[0],v=x[1];return '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px"><span class="small"><b>'+(/^pre:/.test(k)?'Antes de uma troca':'Cópia do dia')+'</b><br>'+fmt(v.at)+' · '+v.n+' lançamentos</span><button type="button" class="btn ghost sm" data-bkr="'+k+'">Restaurar</button></div>'}).join('');
+    }).catch(function(){});
+  }
+  setInterval(preenche,600);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-bk]');
+    if(b){e.preventDefault();var a=b.getAttribute('data-bk');if(a==='baixar')baixar();else if(a==='enviar')enviar();else if(a==='arq'){var f=document.getElementById('bk-file');if(f)f.click()}return}
+    var r=e.target.closest&&e.target.closest('[data-bkr]');
+    if(r){e.preventDefault();var k=r.getAttribute('data-bkr');get(k).then(function(v){if(!v||!v.json){toast('Cópia não encontrada.');return}var o;try{o=JSON.parse(v.json)}catch(_){toast('Cópia danificada.');return}restaura(o,'a cópia de '+fmt(v.at));window.__bkv=(window.__bkv||0)+1})}
+  });
+  document.addEventListener('change',function(e){var f=e.target;if(f&&f.id==='bk-file'&&f.files&&f.files[0]){leArq(f.files[0]);f.value=''}});
+  var _m=VIEWS.mais;
+  VIEWS.mais=function(){var h=_m.apply(this,arguments);try{if(UI.cfg&&!UI.pof&&!UI.pofv&&typeof h==='string'&&h.indexOf('data-bkcard')<0){var i=h.indexOf('<div class="card"><h3>Seus dados</h3>');if(i<0)return h+cartao();return h.slice(0,i)+cartao()+h.slice(i)}}catch(_){}return h};
+})();
+</script>
 </body></html>
