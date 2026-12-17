@@ -7140,4 +7140,56 @@ window.addEventListener('click',e=>{
 setTimeout(build,450);
 })();
 </script>
+<script>
+/* __lk3: links de passagem, locadora e hospedagem logo onde a pessoa escolhe (recolhidos com + / −); botoes do alto lado a lado e coloridos; Voltar fecha a parte aberta e o botao Voltar do celular funciona */
+(()=>{
+if(window.__lk3)return;window.__lk3=1;
+const st=document.createElement('style');st.id='lk3-css';st.textContent='.lk3-d{border:1.5px solid var(--lc,#2F7DE1);border-radius:14px;background:var(--card,#fff);margin:6px 0}.lk3-d>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;font-weight:700;font-size:14.5px}.lk3-d>summary::-webkit-details-marker{display:none}.lk3-d>summary::after{content:"+";font-size:21px;line-height:1;width:26px;height:26px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--lc,#2F7DE1)}.lk3-d[open]>summary::after{content:"−"}.lk3-d>.grid2{padding:0 12px 12px;display:grid;gap:6px}.lk3-a{--lc:#2F7DE1}.lk3-c{--lc:#E8710A}.lk3-h{--lc:#1E9D58}.lk3-d>summary{background:color-mix(in srgb,var(--lc) 11%,transparent);border-radius:12px}.lk3-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.lk3-seg button{min-height:42px;border-radius:12px;border:1.5px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer}.lk3-seg button[aria-pressed="true"]{background:#E8710A;color:#fff;border-color:transparent}.m2-bar{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}.m2-bar .btn{width:100%;min-width:0;padding:0 4px;font-size:13px;white-space:nowrap;min-height:44px;justify-content:center;font-weight:700}.m2-bar [data-gr="edit"]{background:rgba(47,125,225,.15);color:#2F7DE1;border:1.5px solid rgba(47,125,225,.5)}.m2-bar [data-m2share]{background:rgba(30,157,88,.15);color:#1E9D58;border:1.5px solid rgba(30,157,88,.5)}.m2-bar [data-m2share][aria-pressed="true"]{background:#1E9D58;color:#fff}.m2-bar [data-mcdel]{background:rgba(217,48,37,.13);color:#D93025;border:1.5px solid rgba(217,48,37,.45)}.m2-b[data-m2="res"]{border-left:6px solid #2F7DE1}.m2-b[data-m2="din"]{border-left:6px solid #1E9D58}.m2-b[data-m2="dad"]{border-left:6px solid #8E5BD6}.m2-b[data-m2="tra"]{border-left:6px solid #19A7CE}.m2-b[data-m2="des"]{border-left:6px solid #E8710A}.m2-b[data-m2="gas"]{border-left:6px solid #D6447F}.m2-b[data-m2="pdf"]{border-left:6px solid #7A869A}';document.head.appendChild(st);
+UI.lko=UI.lko||{};
+const q=encodeURIComponent;
+const A=(u,t,i)=>`<a class="btn ghost sm" href="${u}" target="_blank" rel="noopener noreferrer" style="justify-content:flex-start;text-align:left;white-space:normal">${i} ${t}</a>`;
+function ctx(g){const r=rotaDef(g),G=rotaGrp(g),nn=+r.noites>0?+r.noites:0,ida=g.prazo||'',volta=ida&&nn&&typeof gAdd==='function'?gAdd(ida,nn):'',dest=String(r.dest||'').trim(),orig=String(r.orig||'').trim(),pes=Math.max(1,G.pes||1),kids=(G.ages||[]).length,ad=Math.max(1,pes-kids);return{r,nn,ida,volta,dest,orig,pes,ad,kids}}
+function sites(k,g){const c=ctx(g);
+ if(k==='ar'){const gf='https://www.google.com/travel/flights?q='+q('Voos de '+(c.orig||'minha cidade')+' para '+(c.dest||'meu destino')+(c.ida?' em '+c.ida:'')+(c.volta?' voltando em '+c.volta:''));
+  return['✈️ Sites de passagens aéreas','lk3-a',[A(gf,'Google Voos (compara datas)','🔎'),A('https://www.decolar.com/passagens-aereas/','Decolar','✈️'),A('https://www.skyscanner.com.br/','Skyscanner','✈️'),A('https://www.maxmilhas.com.br/','MaxMilhas','🎫'),A('https://www.123milhas.com/','123 Milhas','🎫'),A('https://www.latamairlines.com/br/pt','LATAM','✈️'),A('https://www.voegol.com.br/','GOL','✈️'),A('https://www.voeazul.com.br/','Azul','✈️'),A('https://www.clickbus.com.br/','ClickBus (ônibus)','🚌')]]}
+ if(k==='car')return['🚗 Sites de aluguel de carro','lk3-c',[A('https://www.rentcars.com/pt-br/','Rentcars (compara locadoras)','🔎'),A('https://www.localiza.com/brasil/pt-br','Localiza','🚘'),A('https://www.movida.com.br/','Movida','🚘'),A('https://www.unidas.com.br/','Unidas','🚘'),A('https://www.foxlux.com.br/','Fox Locadora','🚘'),A('https://www.kayak.com.br/carros','Kayak (compara)','🔎')]];
+ const ck=c.ida&&c.volta?'&checkin='+c.ida+'&checkout='+c.volta:'';
+ return['🏠 Sites de hotéis, casas e flats','lk3-h',[A('https://www.booking.com/searchresults.pt-br.html?ss='+q(c.dest||'')+ck+'&group_adults='+c.ad+'&group_children='+c.kids+'&no_rooms='+Math.max(1,+c.r.quartos||Math.ceil(c.pes/3)),'Booking (hotéis, flats e casas)','🏨'),A('https://www.airbnb.com.br/s/'+q(c.dest||'Brasil')+'/homes?adults='+c.ad+'&children='+c.kids+ck,'Airbnb (casas e apartamentos)','🏡'),A('https://www.google.com/travel/hotels/'+q(c.dest||''),'Google Hotéis (compara preços)','🔎'),A('https://www.hurb.com/','Hurb','🏖️'),A('https://www.decolar.com/hoteis/','Decolar Hotéis','🏨'),A('https://www.trivago.com.br/','Trivago (compara)','🔎'),A('https://www.hostelworld.com/','Hostelworld (hostels)','🛏️'),A('https://prumo91.com.br/respiro/','🌿 Respiro: hotéis fazenda, clubes e day use',''),A('https://prumo91.com.br/achei-barato/','🏷️ Achei Barato: promoções no destino','')]]}
+function caixa(k,g,key){const[t,cl,L]=sites(k,g),d=document.createElement('details');d.className='lk3-d '+cl;d.dataset.k=key;if(UI.lko[key])d.open=true;d.innerHTML='<summary><span>'+t+' · '+L.length+' sites</span></summary><div class="grid2">'+L.join('')+'</div>';return d}
+function poe(ref,k,g,key){if(!ref||!ref.parentNode)return;const d=caixa(k,g,key);ref.insertAdjacentElement('afterend',d)}
+function ajusta(){try{
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;const g=S.goals.find(x=>x.id===UI.plan);if(!g||!g.rota)return;
+ v.querySelectorAll('.lk3-d,.lk3-seg').forEach(x=>x.remove());const r=rotaDef(g);
+ document.querySelectorAll('#m2-bar-x').forEach(x=>x.remove());
+ v.querySelectorAll('.m2-bar [data-gr="edit"]').forEach(b=>{b.textContent='✏️ Editar';b.setAttribute('aria-label','Editar meta')});v.querySelectorAll('.m2-bar [data-m2share]').forEach(b=>{b.textContent='👥 Compartilhar';b.setAttribute('aria-label','Compartilhar meta')});v.querySelectorAll('.m2-bar [data-mcdel]').forEach(b=>{b.textContent='🗑 Apagar';b.setAttribute('aria-label','Apagar meta')});
+ /* 1) Como voce vai viajar: passagens (aviao) ou carro proprio/alugado + locadoras */
+ const h3=[...v.querySelectorAll('.card h3')].find(x=>/Como você vai viajar/.test(x.textContent)),seg=h3&&h3.closest('.card').querySelector('.seg');
+ if(seg){if(r.modo==='aviao')poe(seg,'ar',g,'ar1');
+  else if(r.modo==='carro'){const s=document.createElement('div');s.className='lk3-seg';s.innerHTML='<button type="button" data-lk3a="0" aria-pressed="'+!r.alugado+'">🚗 Carro próprio</button><button type="button" data-lk3a="1" aria-pressed="'+!!r.alugado+'">🔑 Carro alugado</button>';seg.insertAdjacentElement('afterend',s);if(r.alugado)poe(s,'car',g,'car1')}}
+ /* 2) Passagem aerea: valores */
+ const pp=v.querySelector('input[data-pr="ppp"]'),pg=pp&&pp.closest('.grid2');if(pg)poe(pg,'ar',g,'ar2');
+ /* 3) Estrada: carro alugado */
+ const al=v.querySelector('input[data-pr="alugado"]'),al2=al&&al.closest('label');if(al2&&al.checked)poe(al2,'car',g,'car2');
+ /* 4) No destino: hospedagem e locomocao */
+ const hs=v.querySelector('select[data-pr="hosp"]'),hl=hs&&hs.closest('label');if(hl){const nx=hl.nextElementSibling;poe(hl,'hos',g,'hos1')}
+ const tl=v.querySelector('select[data-pr="tlt"]'),tll=tl&&tl.closest('label');if(tll&&tl.value==='alug')poe(tll,'car',g,'car3');
+}catch(e){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('lk3-d'))UI.lko[d.dataset.k]=d.open},true);
+/* Voltar */
+function fechaParte(){
+ const ov=document.querySelector('.rt-ov,.he-ov');if(ov){const b=[...ov.querySelectorAll('button')].find(x=>/Fechar/.test(x.textContent));if(b){b.click();return true}}
+ if(UI.plan&&UI.tab==='metas'&&(UI.m2||UI.mgrp)){UI.m2=null;UI.mgrp=null;render(true);setTimeout(()=>{const g=document.querySelector('.m2-grid');if(g)g.scrollIntoView({block:'center'})},50);return true}
+ return false}
+window.addEventListener('click',e=>{
+ const s=e.target.closest&&e.target.closest('[data-lk3a]');
+ if(s){e.preventDefault();e.stopImmediatePropagation();const g=S.goals.find(x=>x.id===UI.plan);if(g){const r=rotaDef(g);r.alugado=s.dataset.lk3a==='1';if(r.sim)delete r.sim.alugado;try{planSync(g)}catch(_){}save();render(true)}return}
+ const b=e.target.closest&&e.target.closest('#navbar [data-nb="back"]');if(b&&fechaParte()){e.preventDefault();e.stopImmediatePropagation()}},true);
+/* botao Voltar do celular */
+try{if(!history.state)history.replaceState({pr:0},'')}catch(_){}
+function arma(){try{const nb=document.getElementById('navbar');if(nb&&(!history.state||history.state.pr!==1))history.pushState({pr:1},'')}catch(_){}}
+window.addEventListener('popstate',()=>{try{const nb=document.querySelector('#navbar [data-nb="back"]');if(nb)nb.click()}catch(_){}});
+const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);ajusta();arma();return x};
+setTimeout(()=>{ajusta();arma()},700);
+})();
+</script>
 </body></html>
