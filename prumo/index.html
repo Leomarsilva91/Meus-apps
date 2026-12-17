@@ -6557,4 +6557,13 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
 },true);
 })();
 </script>
+<script>
+/* Prumo: caixas do "Resumo de tudo que foi lançado" não passam mais da borda */
+(function(){
+  if(document.getElementById('rl-fix-css'))return;
+  var s=document.createElement('style');s.id='rl-fix-css';
+  s.textContent='.rl-t{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%}.rl-t .num{font-size:22px!important;overflow-wrap:anywhere}.card .grid2:has(.rl-t){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}';
+  document.head.appendChild(s);
+})();
+</script>
 </body></html>
