@@ -7192,4 +7192,30 @@ const oR=window.render;window.render=function(){const x=oR.apply(this,arguments)
 setTimeout(()=>{ajusta();arma()},700);
 })();
 </script>
+<script>
+/* __lk4: ao tocar numa caixinha, os 3 botoes do alto (Editar, Compartilhar, Apagar) voltam com texto curto e lado a lado */
+(()=>{
+if(window.__lk4)return;window.__lk4=1;
+const T=[['[data-gr="edit"]','✏️ Editar','Editar meta'],['[data-m2share]','👥 Compartilhar','Compartilhar meta'],['[data-mcdel]','🗑 Apagar','Apagar meta']];
+let busy=false;
+function arruma(){if(busy)return;busy=true;try{document.querySelectorAll('.m2-bar').forEach(bar=>T.forEach(([s,t,a])=>{const b=bar.querySelector(s);if(b&&b.textContent!==t){b.textContent=t;b.setAttribute('aria-label',a)}}))}catch(e){}busy=false}
+new MutationObserver(arruma).observe(document.body,{childList:true,subtree:true});
+arruma();
+})();
+</script>
+<script>
+/* __lk5: ao abrir uma caixinha da meta a tela mostra o comeco dela; ao tocar em Voltar, volta ao ponto onde estava */
+(()=>{
+if(window.__lk5)return;window.__lk5=1;
+let y0=null,vindo=null;
+const noTile=t=>t&&t.closest&&t.closest('[data-m2],[data-m2share]');
+function topo(){try{if(!UI.m2)return;const g=document.querySelector('.m2-grid');if(!g)return;let el=g.nextElementSibling;while(el&&!(el.offsetHeight>0&&!el.classList.contains('mt-hide')))el=el.nextElementSibling;if(!el)return;
+ const t=el.getBoundingClientRect().top+(window.scrollY||0)-66;window.scrollTo({top:Math.max(0,t),behavior:'smooth'})}catch(e){}}
+window.addEventListener('pointerdown',e=>{if(noTile(e.target)&&!UI.m2)y0=window.scrollY||0},true);
+window.addEventListener('pointerup',e=>{
+ if(noTile(e.target)){[150,420].forEach(ms=>setTimeout(topo,ms))}
+ else if(e.target.closest&&e.target.closest('#navbar [data-nb="back"]')&&UI.m2&&y0!=null){const y=y0;[150,450].forEach(ms=>setTimeout(()=>{if(!UI.m2)window.scrollTo({top:y})},ms))}
+},true);
+})();
+</script>
 </body></html>
