@@ -4810,5 +4810,86 @@ new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;ajusta()}
 setTimeout(ajusta,500);
 })();
 </script>
+<script>
+/* Contratante&Trabalhador: cópia de segurança dos dados que ficam só neste aparelho (despesas, equipe, pagamentos, entradas, projetos…).
+   Só acrescenta: restaurar nunca apaga nem troca o que já existe, só devolve o que sumiu. */
+(function(){
+  if(window.__tbk)return;window.__tbk=1;
+  var DBN='tasko_bkp',ST='b',MAXD=14,MAXP=6;
+  var CACHE={ms_session:1,ms_seenq:1,ms_lemb_seen:1,ms_rsl:1,ms_perto:1,ms_lastloc:1,ms_fotonag:1,ms_pout:1,ms_docsheet_off:1};
+  function idb(){return new Promise(function(ok,no){try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}})}
+  function tx(m,f){return idb().then(function(d){return new Promise(function(ok,no){var t=d.transaction(ST,m),s=t.objectStore(ST),q=f(s);t.oncomplete=function(){ok(q&&q.result)};t.onerror=function(){no(t.error)}})})}
+  var put=function(k,v){return tx('readwrite',function(s){return s.put(v,k)})},get=function(k){return tx('readonly',function(s){return s.get(k)})},del=function(k){return tx('readwrite',function(s){return s.delete(k)})},keys=function(){return tx('readonly',function(s){return s.getAllKeys()})};
+  /* só o que NÃO vai para a nuvem (o resto já fica guardado lá) */
+  function minhas(){var o={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^ms_/.test(k)||CACHE[k]||SYNCK[k])continue;var v=localStorage.getItem(k);if(v==null||v===''||v==='[]'||v==='{}'||v==='null')continue;o[k]=v;try{var j=JSON.parse(v);n+=Array.isArray(j)?j.length:1}catch(_){n+=1}}}catch(_){}return {o:o,n:n}}
+  function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function fmt(t){var d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+  function limpa(){return keys().then(function(ks){ks=ks||[];var d=ks.filter(function(k){return /^d:/.test(k)}).sort().reverse().slice(MAXD),p=ks.filter(function(k){return /^pre:/.test(k)}).sort().reverse().slice(MAXP);return Promise.all(d.concat(p).map(del))}).catch(function(){})}
+  function snap(tag){
+    var m=minhas();if(!m.n)return Promise.resolve();var rec={at:Date.now(),n:m.n,dados:m.o};
+    if(tag==='pre')return put('pre:'+String(Date.now()),rec).then(limpa).catch(function(){});
+    var k='d:'+hoje();
+    return get(k).then(function(o){if(o&&o.n&&m.n<o.n*0.5)return;return put(k,rec).then(limpa)}).catch(function(){});
+  }
+  var ult='';
+  function tick(){try{var m=minhas(),h=m.n+'|'+Object.keys(m.o).map(function(k){return k+m.o[k].length}).join(',');if(h===ult)return;ult=h;snap('dia')}catch(_){}}
+  setTimeout(tick,6000);setInterval(tick,120000);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)tick()});
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="wipe"]');if(b)snap('pre')},true);
+
+  /* devolve só o que falta: listas ganham os itens que sumiram (pelo id); o resto só volta se a chave estiver vazia */
+  function junta(dados){
+    var add=0,ch=0;
+    Object.keys(dados||{}).forEach(function(k){
+      if(!/^ms_/.test(k)||CACHE[k]||SYNCK[k])return;
+      var novo;try{novo=JSON.parse(dados[k])}catch(_){return}
+      var atual=localStorage.getItem(k),cj=null;try{cj=atual?JSON.parse(atual):null}catch(_){}
+      if(Array.isArray(novo)){
+        var base=Array.isArray(cj)?cj:[],ids={};base.forEach(function(x){if(x&&x.id!=null)ids[String(x.id)]=1});
+        var extra=novo.filter(function(x){return !(x&&x.id!=null&&ids[String(x.id)])&&(x&&x.id!=null||base.indexOf(x)<0&&base.map(function(y){return JSON.stringify(y)}).indexOf(JSON.stringify(x))<0)});
+        if(extra.length){try{store.setItem(k,JSON.stringify(base.concat(extra)));add+=extra.length;ch++}catch(_){}}
+      }else if(cj==null||cj===''||(typeof cj==='object'&&!Array.isArray(cj)&&!Object.keys(cj).length)){try{store.setItem(k,dados[k]);ch++;add++}catch(_){}}
+    });
+    return add;
+  }
+  function restaura(dados,rot){
+    if(!dados||typeof dados!=='object'){toast('Esse arquivo não parece ser uma cópia do app.');return}
+    if(!confirm('Devolver o que sumiu a partir de '+rot+'?\n\nNada que está no app agora será apagado nem trocado: só volta o que estiver faltando. E o que está no app é guardado antes como cópia.'))return;
+    snap('pre').then(function(){var n=junta(dados);try{render()}catch(_){}toast(n?'Pronto! Voltaram '+n+' item(ns) que estavam faltando.':'Não faltava nada: tudo dessa cópia já está no app.')});
+  }
+  function arquivo(){var m=minhas();return new Blob([JSON.stringify({app:'contratante-trabalhador',versao:1,em:new Date().toISOString(),dados:m.o})],{type:'application/json'})}
+  function nome(){return 'Contratante-Trabalhador-copia-'+hoje()+'.json'}
+  function baixar(){try{var u=URL.createObjectURL(arquivo()),a=document.createElement('a');a.href=u;a.download=nome();document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500);toast('Cópia salva no celular (pasta Downloads).')}catch(e){toast('Não consegui baixar agora.')}}
+  function enviar(){try{var f=new File([arquivo()],nome(),{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Cópia do Contratante&Trabalhador'}).catch(function(){});return}}catch(_){}baixar()}
+  function leArq(f){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);restaura(o&&o.dados,'a cópia do arquivo')}catch(_){toast('Não consegui ler esse arquivo.')}};r.readAsText(f)}
+
+  function cartao(){var m=minhas();
+    return '<details class="card" data-tbkcard="1" style="padding:12px 16px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700">💾 Cópia de segurança dos meus dados</summary><div style="display:grid;gap:10px;margin-top:10px">'+
+    '<p class="muted" style="margin:0">Pedidos, propostas e conversas ficam guardados na nuvem. Já os seus controles (despesas, equipe, pagamentos, entradas, projetos) ficam só neste aparelho, por isso o app guarda uma cópia automática por dia (até 14 dias). Agora há <b>'+m.n+'</b> itens desse tipo.</p>'+
+    '<div id="tbk-info" class="muted"></div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-tbk="baixar">⬇️ Baixar cópia</button><button type="button" class="btn ghost" data-tbk="enviar">📤 Enviar (WhatsApp, Drive)</button><button type="button" class="btn ghost" data-tbk="arq">♻️ Devolver de um arquivo</button></div>'+
+    '<div id="tbk-lista" style="display:grid;gap:8px"></div><input type="file" id="tbk-file" accept=".json,application/json" hidden>'+
+    '<p class="muted" style="margin:0;font-size:13px">Devolver nunca apaga nem troca nada: só traz de volta o que estiver faltando.</p></div></details>';
+  }
+  function preenche(){
+    var L=document.getElementById('tbk-lista');if(!L)return;var dt=L.closest('details');if(!dt||!dt.open||Date.now()-(+L.dataset.t||0)<4000)return;L.dataset.t=String(Date.now());
+    keys().then(function(ks){ks=(ks||[]).filter(function(k){return /^(d|pre):/.test(k)}).sort().reverse();return Promise.all(ks.map(function(k){return get(k).then(function(v){return [k,v]})}))}).then(function(a){
+      a=a.filter(function(x){return x[1]&&x[1].dados});var inf=document.getElementById('tbk-info');
+      if(inf){var ds=a.filter(function(x){return /^d:/.test(x[0])}).map(function(x){return x[1].at}).sort();inf.textContent=a.length?'Última cópia automática: '+fmt(ds.length?ds[ds.length-1]:a[0][1].at)+'.':'Ainda não há cópia automática (ela é feita logo depois dos primeiros lançamentos).'}
+      L.innerHTML=a.map(function(x){var k=x[0],v=x[1];return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px"><span style="font-size:14px"><b>'+(/^pre:/.test(k)?'Antes de uma troca':'Cópia do dia')+'</b><br>'+fmt(v.at)+' · '+v.n+' itens</span><button type="button" class="btn ghost" data-tbkr="'+k+'">Devolver</button></div>'}).join('');
+    }).catch(function(){});
+  }
+  setInterval(preenche,600);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-tbk]');
+    if(b){e.preventDefault();var a=b.getAttribute('data-tbk');if(a==='baixar')baixar();else if(a==='enviar')enviar();else if(a==='arq'){var f=document.getElementById('tbk-file');if(f)f.click()}return}
+    var r=e.target.closest&&e.target.closest('[data-tbkr]');
+    if(r){e.preventDefault();get(r.getAttribute('data-tbkr')).then(function(v){if(!v||!v.dados){toast('Cópia não encontrada.');return}restaura(v.dados,'a cópia de '+fmt(v.at))})}
+  });
+  document.addEventListener('change',function(e){var f=e.target;if(f&&f.id==='tbk-file'&&f.files&&f.files[0]){leArq(f.files[0]);f.value=''}});
+  var _s=V.settings;
+  V.settings=function(){var h=_s.apply(this,arguments);try{if(typeof h==='string'&&h.indexOf('data-tbkcard')<0){var i=h.lastIndexOf('</main>');if(i<0)return h+cartao();return h.slice(0,i)+cartao()+h.slice(i)}}catch(_){}return h};
+})();
+</script>
 </body>
 </html>
