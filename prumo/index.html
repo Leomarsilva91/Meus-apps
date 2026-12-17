@@ -6750,4 +6750,71 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
   setInterval(function(){try{document.querySelectorAll('.t2-grid').forEach(function(g){if(!g._L)return;g._L.forEach(function(x){var h=x.el&&x.el.querySelector&&x.el.querySelector('summary,h3,b');var tt=h?h.textContent:'',nm=/^\s*Maiores gastos/i.test(tt)?['🔝','Maiores gastos']:/^\s*(Se você continuar gastando|Estimativa do m)/i.test(x.el.textContent||'')?['🔮','Estimativa']:null;if(!nm)return;var b=g.querySelector('.t2-b[data-t2="'+x.tx.replace(/"/g,'')+'"]');if(b&&b.dataset.ren!=='1'){b.dataset.ren='1';b.innerHTML='<span>'+nm[0]+'</span>'+nm[1]}})})}catch(_){}},400);
 })();
 </script>
-</body></html>
+<script>
+/* __mg: dentro da meta, 18 botoes viram 8 (cada um com uma frase), Editar/Apagar sempre no alto, e a conta da passagem/bagagem explicada */
+(()=>{
+if(window.__mg)return;window.__mg=1;
+const st=document.createElement('style');st.id='mg-css';st.textContent=`
+.mt-grid{display:none!important}
+.mg-bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:0 0 8px}
+.mg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 12px}
+.mg-b{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:2px 8px;text-align:left;min-height:64px;padding:10px;border:1px solid var(--line,#e3e3e8);border-radius:16px;background:var(--card,#fff);color:var(--ink,inherit);cursor:pointer;font:inherit}
+.mg-b span.i{font-size:26px;grid-row:1/3;text-align:center}
+.mg-b b{font:700 14px/1.15 var(--f-body,inherit)}
+.mg-b small{font:400 11.5px/1.2 var(--f-body,inherit);color:var(--muted,#667)}
+.mg-b[aria-pressed="true"]{background:var(--meta,#5b3fd0);color:#fff;border-color:transparent}
+.mg-b[aria-pressed="true"] small{color:#fff;opacity:.9}
+.mg-conta{display:grid;gap:6px;border:1px dashed var(--line,#cfd);border-radius:14px;padding:10px;margin:0 0 10px;background:var(--card,#fff)}
+.mg-conta .r{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+`;document.head.appendChild(st);
+const GR=[
+ {k:'res',i:'📊',t:'Resumo',d:'Quanto falta e se dá para chegar',m:['Resumo','Viabilidade','Projeção']},
+ {k:'din',i:'💰',t:'Dinheiro juntado',d:'Lançar o que você já guardou',m:['Dinheiro']},
+ {k:'dad',i:'✏️',t:'Dados da viagem',d:'Nome, datas, pessoas e quem paga',m:['Nome','Dados','Trajeto','Pessoas']},
+ {k:'tra',i:'✈️',t:'Transporte',d:'Passagens, bagagem e estrada',m:['Passagens e','Passagens','Estrada']},
+ {k:'des',i:'🏖️',t:'No destino',d:'Hospedagem, comida e passeios',m:['Destino']},
+ {k:'gas',i:'🧾',t:'Gastos e divisão',d:'Outros gastos e quanto cada um paga',m:['Gastos','Cada um']},
+ {k:'res2',i:'🧳',t:'Reservas e ofertas',d:'Comparar preços, contratos, ofertas',m:['Reservar','Contratos','Ofertas']},
+ {k:'mais',i:'👥',t:'Grupo e PDF',d:'Compartilhar, gerar PDF e enviar',m:['Compartilhar','PDF e envio']}];
+const base=tx=>String(tx).replace(/ \d+$/,'');
+const grpDe=tx=>{const b=base(tx);const g=GR.find(x=>x.m.includes(b));return g?g.k:(b==='Opções'?'_':'mais')};
+const money=n=>{try{return (typeof brl==='function'?brl(n):'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2}))}catch(e){return 'R$ '+n}};
+function conta(g,el){try{
+ document.querySelectorAll('.mg-conta').forEach(x=>x.remove());
+ if(typeof rotaDef!=='function'||typeof rotaCalc!=='function'||typeof rotaGrp!=='function')return;
+ const r=rotaDef(g),C=rotaCalc(g),G=rotaGrp(g);if(r.modo!=='aviao')return;
+ const tot=k=>!!(r.un&&r.un[k]==='total'),rows=[];
+ if(+r.ppp>0)rows.push(`<div class="r"><span>✈️ Passagem: ${money(+r.ppp)}${tot('ppp')?' (valor total)':' × '+G.air+(G.air===1?' pessoa':' pessoas')}</span><b>${money(+C.pass||0)}</b></div>`);
+ if(+C.bag>0)rows.push(`<div class="r"><span>🧳 Bagagem: ${money(+r.bag)}${tot('bag')?' (valor total)':' × '+Math.max(1,G.pes-G.lap)+' pessoas'}</span><b>${money(+C.bag)}</b></div><button type="button" class="btn ghost sm" data-mgbag="1">Não pago bagagem: tirar do cálculo</button>`);
+ else rows.push('<div class="r"><span>🧳 Bagagem</span><b>não cobrada ✓</b></div>');
+ if(+C.trf>0)rows.push(`<div class="r"><span>🚖 Até o aeroporto</span><b>${money(+C.trf)}</b></div>`);
+ const d=document.createElement('div');d.className='mg-conta';d.innerHTML='<b>A conta do avião</b>'+rows.join('');el.insertAdjacentElement('beforebegin',d)}catch(e){}}
+function build(){try{
+ document.querySelectorAll('.mg-bar,.mg-grid').forEach(x=>x.remove());
+ const v=document.getElementById('v');if(!v||UI.tab!=='metas'||!UI.plan)return;
+ const old=v.querySelector('.mt-grid'),top=v.querySelector('.card.grs'),g=S.goals.find(x=>x.id===UI.plan);
+ if(!old||!old._L||!top||!g)return;
+ const L=old._L,pres=GR.filter(x=>L.some(y=>grpDe(y.tx)===x.k));
+ const sel=UI.mgrp&&pres.some(x=>x.k===UI.mgrp)?UI.mgrp:null;UI.mgrp=sel;
+ const w=document.createElement('div');
+ const bar=g._sh?'':`<div class="mg-bar"><button type="button" class="btn ghost sm" data-gr="edit" data-g="${g.id}">✏️ Editar meta</button><button type="button" class="btn danger sm" data-del="goal:${g.id}" data-mcdel="1">🗑 Apagar meta</button></div>`;
+ w.innerHTML=bar+`<div class="mg-grid" role="group" aria-label="Partes da meta">`+pres.map(x=>`<button type="button" class="mg-b" data-mg="${x.k}" aria-pressed="${sel===x.k}"><span class="i">${x.i}</span><b>${x.t}</b><small>${x.d}</small></button>`).join('')+'</div>';
+ top.insertAdjacentElement('beforebegin',w);while(w.firstChild)w.parentNode.insertBefore(w.firstChild,w);w.remove();
+ L.forEach(x=>{const k=grpDe(x.tx),on=!!sel&&k===sel;x.el.classList.toggle('mt-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true});
+ const pa=L.find(x=>/^Passagens/.test(x.tx));if(pa&&sel==='tra')conta(g,pa.el);else document.querySelectorAll('.mg-conta').forEach(x=>x.remove());
+ v._mgL=L}catch(e){}}
+const oR=window.render;
+window.render=function(){const r=oR.apply(this,arguments);build();return r};
+window.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-mg]');
+ if(b){e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.mg;UI.mgrp=UI.mgrp===k?null:k;build();
+  if(UI.mgrp){const v=document.getElementById('v'),x=(v&&v._mgL||[]).find(z=>grpDe(z.tx)===k);if(x)setTimeout(()=>x.el.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}return}
+ const z=e.target.closest&&e.target.closest('[data-mgbag]');
+ if(z){e.preventDefault();e.stopImmediatePropagation();const g=S.goals.find(x=>x.id===UI.plan);if(!g)return;
+  if(!confirm('Tirar a bagagem do cálculo? O valor some desta meta, mas você pode digitar de novo quando quiser.'))return;
+  const r=rotaDef(g);r.bag='';if(r.un)delete r.un.bag;try{save()}catch(_){}render(true)}
+ const p=e.target.closest&&e.target.closest('[data-plan],[data-act="planback"]');if(p)UI.mgrp=null;
+},true);
+setTimeout(build,400);
+})();
+</script></html>
