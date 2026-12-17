@@ -7218,4 +7218,46 @@ window.addEventListener('pointerup',e=>{
 },true);
 })();
 </script>
+<script>
+/* __org: "Tudo" vira "Organizador" (pode ter mais de um); quem nao e organizador ve so a propria parte; organizador ve a lista completa e "quem ainda falta pagar" */
+(()=>{
+if(window.__org)return;window.__org=1;
+const st=document.createElement('style');st.id='org-css';st.textContent='.org-falta{border:2px solid #E8710A;border-radius:14px;padding:10px;display:grid;gap:6px;background:rgba(232,113,10,.10);margin:0 0 8px}.org-falta .item{border-top:1px solid var(--line,#ddd)}.org-nota{font-size:13px;opacity:.85;margin:4px 0 0}.org-pill{display:inline-block;padding:2px 9px;border-radius:99px;background:rgba(142,91,214,.18);color:#8E5BD6;font-weight:700;font-size:12px}';document.head.appendChild(st);
+const T=s=>(s||'').replace(/\s+/g,' ').trim();
+const num=s=>{const m=/R\$\s*([\d.]+(?:,\d+)?)/.exec(s||'');return m?+m[1].replace(/\./g,'').replace(',','.'):0};
+let busy=false;
+function arruma(){if(busy)return;busy=true;try{
+ /* a) tela do dono: nome do nivel 3 */
+ document.querySelectorAll('.pseg button[data-v="3"]').forEach(b=>{if(b.textContent!=='👑 Organizador')b.textContent='👑 Organizador'});
+ document.querySelectorAll('#ms-card .muted.small').forEach(s=>{if(/Tudo = menos apagar/.test(s.textContent)&&!s.dataset.org){s.dataset.org='1';s.textContent=s.textContent.replace(/Tudo = menos apagar e parar de compartilhar\./,'Organizador = vê e altera tudo, menos apagar e parar de compartilhar. Pode haver mais de um organizador.')}});
+ document.querySelectorAll('#ms-card .pill.ok,#ms-card .muted.small').forEach(s=>{if(/Tudo, menos apagar/.test(s.textContent)&&!/Organizador/.test(s.textContent))s.textContent=s.textContent.replace(/✏️\s*Tudo, menos apagar e parar de compartilhar/,'👑 Organizador')});
+ /* b) tela de quem entrou */
+ const v=document.getElementById('v');if(!v)return;
+ const tx=T(v.innerText);const souOrg=/Tudo, menos apagar e parar de compartilhar\./.test(tx)||/Organizador: você/.test(tx);
+ v.querySelectorAll('.card .muted.small').forEach(s=>{if(/deixou você alterar: Tudo, menos apagar e parar de compartilhar\./.test(s.textContent)){s.innerHTML=s.innerHTML.replace(/deixou você alterar: Tudo, menos apagar e parar de compartilhar\./,'fez de você <span class="org-pill">👑 Organizador</span>: você vê e altera tudo, menos apagar e parar de compartilhar.')}});
+ const det=[...v.querySelectorAll('details.fold')].find(d=>/^Quanto cada um paga/.test(T(d.querySelector('summary')&&d.querySelector('summary').textContent))||d.dataset.org);
+ if(!det||det.dataset.orgDone)return;
+ const list=det.querySelector('.list');if(!list)return;
+ const rows=[...list.children].filter(r=>r.classList.contains('item'));
+ const meu=(/Você está na lista como\s+(.+?)\. Sua parte/.exec(tx)||[])[1];
+ det.dataset.orgDone='1';
+ const dados=rows.map(r=>{const b=r.querySelector('.l b');return{r,n:T(b&&b.textContent),falta:num((r.querySelector('.muted.small')||{}).textContent&&/falta\s*(R\$\s*[\d.,]+)/.exec(r.querySelector('.muted.small').textContent)?/falta\s*(R\$\s*[\d.,]+)/.exec(r.querySelector('.muted.small').textContent)[1]:'')}});
+ if(souOrg){
+  const fal=dados.filter(d=>d.falta>=1&&!/Guardado antes/.test(d.n)).sort((a,b)=>b.falta-a.falta);
+  const box=document.createElement('div');box.className='org-falta';
+  box.innerHTML=fal.length?'<b>💸 Quem ainda falta pagar ('+fal.length+')</b>'+fal.map(d=>'<div class="item"><span class="l"><b>'+d.n.replace(/[<>&]/g,'')+'</b></span><b class="r num">falta '+d.falta.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})+'</b></div>').join('')+'<span class="org-nota">Só você e os outros organizadores veem esta lista.</span>':'<b>✅ Todos estão em dia</b><span class="org-nota">Só os organizadores veem esta lista.</span>';
+  det.insertBefore(box,list);det.open=true;
+ }else if(meu){
+  dados.forEach(d=>{if(d.n!==meu&&!/Guardado antes/.test(d.n))d.r.style.display='none'});
+  const s=det.querySelector('summary');if(s)s.textContent='Quanto eu pago';
+  const n=document.createElement('p');n.className='muted small org-nota';n.textContent='Por privacidade, cada pessoa vê só a sua parte. Os organizadores veem a lista completa.';det.appendChild(n);
+ }else{
+  dados.forEach(d=>{if(!/Guardado antes/.test(d.n))d.r.style.display='none'});
+  const n=document.createElement('p');n.className='muted small org-nota';n.textContent='Escolha seu nome em “Quem é você na lista?” para ver a sua parte. Os organizadores veem a lista completa.';det.appendChild(n);
+ }
+}catch(e){}finally{busy=false}}
+new MutationObserver(()=>{requestAnimationFrame(arruma)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(arruma,600);
+})();
+</script>
 </body></html>
