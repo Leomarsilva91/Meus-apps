@@ -7260,4 +7260,42 @@ new MutationObserver(()=>{requestAnimationFrame(arruma)}).observe(document.body,
 setTimeout(arruma,600);
 })();
 </script>
+<script>
+/* __pi: em "Compartilhar com o grupo", lista de pessoas com WhatsApp/e-mail guardados; um toque envia o convite para a pessoa certa */
+(()=>{
+if(window.__pi)return;window.__pi=1;
+const st=document.createElement('style');st.id='pi-css';st.textContent='.pi-box{border:2px solid #1E9D58;border-radius:14px;background:var(--card,#fff);margin:0}.pi-box>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:700;background:rgba(30,157,88,.12);border-radius:12px}.pi-box>summary::-webkit-details-marker{display:none}.pi-box>summary::after{content:"+";font-size:22px;line-height:1;width:26px;height:26px;border:2px solid #1E9D58;color:#1E9D58;border-radius:50%;display:grid;place-items:center;flex:none}.pi-box[open]>summary::after{content:"−"}.pi-in{display:grid;gap:8px;padding:10px 12px 12px}.pi-p{display:grid;gap:6px;border-top:1px solid var(--line,#ddd);padding-top:8px}.pi-p:first-child{border-top:0;padding-top:0}.pi-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.pi-b{display:flex;gap:6px;flex-wrap:wrap}.pi-b .btn{flex:1 1 0;min-width:90px;justify-content:center}.pi-wa{background:rgba(30,157,88,.15);color:#1E9D58;border:1.5px solid rgba(30,157,88,.5)}.pi-ml{background:rgba(47,125,225,.15);color:#2F7DE1;border:1.5px solid rgba(47,125,225,.5)}.pi-sm{background:rgba(232,113,10,.14);color:#E8710A;border:1.5px solid rgba(232,113,10,.5)}.pi-pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(127,127,127,.18)}.pi-pill.w{background:rgba(232,113,10,.2);color:#E8710A}';document.head.appendChild(st);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tipo=v=>{v=String(v||'').trim();if(!v)return'';if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return'mail';const d=v.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return/^\d{10,11}$/.test(d)?'wa':'x'};
+const dm=iso=>/^\d{4}-\d{2}-\d{2}/.test(iso||'')?iso.slice(8,10)+'/'+iso.slice(5,7):'';
+function btns(m,g){const t=tipo(m.ct),B=(c,cl,l)=>`<button type="button" class="btn sm ${cl}" data-ms="invch" data-ch="${c}" data-g="${g.id}" data-m="${m.id}">${l}</button>`;
+ return t==='mail'?B('mail','pi-ml','✉️ E-mail'):t==='wa'?B('wa','pi-wa','💬 WhatsApp')+B('sms','pi-sm','📱 SMS'):B('wa','pi-wa','💬 WhatsApp')+B('mail','pi-ml','✉️ E-mail')+B('sms','pi-sm','📱 SMS')}
+function monta(){try{
+ const card=document.getElementById('ms-card');if(!card||!card.querySelector('[data-ms="shch"]'))return;card.querySelectorAll('[data-ms="goinv"]').forEach(o=>{o.style.display='none'});if(card.querySelector('.pi-box'))return;
+ const g=S.goals.find(x=>x.id===UI.plan);if(!g)return;
+ const old=card.querySelector('[data-ms="goinv"]');if(old)old.style.display='none';
+ const M=(g.membros||[]).filter(m=>m.t!=='c'&&m.pag!==false||m.t!=='c');
+ const box=document.createElement('details');box.className='pi-box';if(UI.piO!==false)box.open=true;
+ if(!M.length){box.innerHTML='<summary>👥 Convidar pessoa por pessoa</summary><div class="pi-in"><span class="muted small">Ainda não há pessoas na lista. Adicione os nomes em “Dados da viagem” → Pessoas e volte aqui: cada um terá WhatsApp e e-mail guardados.</span><button type="button" class="btn ghost sm" data-pi="add" style="justify-self:start">➕ Adicionar pessoas</button></div>'}
+ else box.innerHTML='<summary>👥 Convidar pessoa por pessoa ('+M.length+')</summary><div class="pi-in"><span class="muted small">Digite uma vez o WhatsApp (com DDD) ou o e-mail. Fica guardado no cadastro da pessoa. Depois é só tocar no botão.</span>'+M.map(m=>`<div class="pi-p" data-pim="${E(m.id)}"><div class="pi-h"><b>${E(m.nome)}</b><span class="pi-pill${m.inv?' w':''}">${m.inv?'⏳ Convidado em '+dm(m.inv):'Não convidado'}</span></div><input data-mct="${E(m.id)}" data-pi="ct" value="${E(m.ct||'')}" placeholder="WhatsApp com DDD ou e-mail" aria-label="Contato de ${E(m.nome)}" autocomplete="off" inputmode="email"><div class="pi-b">${btns(m,g)}</div></div>`).join('')+'</div>';
+ const alvo=[...card.children].find(c=>/Enviar o convite/.test(c.textContent))||card.querySelector('.card.flat');
+ if(alvo)alvo.insertAdjacentElement('afterend',box);else card.appendChild(box);
+}catch(e){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('pi-box'))UI.piO=d.open},true);
+/* ao digitar, so aparecem os botoes que combinam com o contato */
+document.addEventListener('input',e=>{const i=e.target;if(!i||i.dataset.pi!=='ct')return;const g=S.goals.find(x=>x.id===UI.plan),p=i.closest('.pi-p'),m=g&&(g.membros||[]).find(q=>q.id===i.dataset.mct);if(!m||!p)return;const sv=m.ct;m.ct=i.value;p.querySelector('.pi-b').innerHTML=btns(m,g);m.ct=sv},true);
+window.addEventListener('click',e=>{
+ const a=e.target.closest&&e.target.closest('[data-pi="add"]');
+ if(a){e.preventDefault();e.stopImmediatePropagation();UI.m2='dad';UI.mgrp=null;try{render(true)}catch(_){}setTimeout(()=>{const x=document.querySelector('.m2-grid');if(x)x.scrollIntoView({block:'start'})},80);return}
+ const b=e.target.closest&&e.target.closest('.pi-p [data-ms="invch"]');
+ if(b){const p=b.closest('.pi-p'),i=p.querySelector('[data-mct]'),g=S.goals.find(x=>x.id===UI.plan),m=g&&(g.membros||[]).find(q=>q.id===b.dataset.m);
+  if(m&&i){const v=i.value.trim().slice(0,80),t=tipo(v);
+   if(v&&t==='x'){e.preventDefault();e.stopImmediatePropagation();try{toast('Confira o WhatsApp (com DDD) ou o e-mail.')}catch(_){}return}
+   if(v!==m.ct){m.ct=v;try{save()}catch(_){}}}}
+},true);
+const oR=window.render;window.render=function(){const x=oR.apply(this,arguments);monta();return x};
+new MutationObserver(()=>{requestAnimationFrame(monta)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(monta,600);
+})();
+</script>
 </body></html>
