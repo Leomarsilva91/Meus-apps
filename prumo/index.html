@@ -7729,4 +7729,120 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 },true);
 })();
 </script>
+<script>
+/* __ap: (1) explica por que o cartão do mês (R$ 705) e o do "Todos os meses" (R$ 883) diferem e deixa as contas batendo;
+   (2) "📣 Meu apanhado": cartão bonito (imagem) com o que mais gastou, para compartilhar. Valores em R$ ficam ESCONDIDOS por padrão. */
+(()=>{
+if(window.__ap)return;window.__ap=1;
+const $=s=>document.querySelector(s);
+const R0=n=>{try{return brl0(Math.round(n))}catch(_){return 'R$ '+Math.round(n)}};
+const G=()=>{try{return cD().gastos||[]}catch(_){return[]}};
+const fut=g=>g.d&&g.d>TODAYISO;
+const somaCc=f=>G().filter(f).reduce((a,g)=>a+(+g.v||0),0);
+const num=t=>{const s=String(t||'');const d=s.replace(/[^\d,]/g,'').replace(',','.');const v=parseFloat(d)||0;return /[−-]\s*R\$|Falta/.test(s)?-v:v};
+const st=document.createElement('style');st.textContent=`
+.ap-nota{font-size:12.5px;line-height:1.35;color:var(--mut,#667);background:#F5F3FF;border:1.5px solid #C4B5FD;border-radius:12px;padding:8px 10px;margin:6px 0}
+.ap-btn{width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#0F766E,#16A34A);box-shadow:0 2px 6px rgba(0,0,0,.15);margin-top:8px}
+#ap-ov{position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
+#ap-box{background:var(--card,#fff);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px;display:grid;gap:10px;box-sizing:border-box}
+#ap-box canvas{width:100%;height:auto;border-radius:14px;border:1px solid #ddd}
+#ap-box .apr{display:flex;gap:8px;flex-wrap:wrap}#ap-box .apr>*{flex:1 1 140px}
+#ap-box button,#ap-box select,#ap-box input[type=text]{font-size:15px;padding:10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700}
+#ap-box .apg{background:#0F766E;color:#fff;border:0}#ap-box .apx{background:#fff}
+#ap-box input[type=checkbox]{width:24px!important;height:24px!important;flex:none;padding:0!important;margin:0}#ap-box label.apc{display:flex;gap:8px;align-items:center;font-size:14px}`;
+document.head.appendChild(st);
+/* ---------- (1) contas do cartão batendo ---------- */
+function acerta(){try{
+ const pend=somaCc(g=>fut(g)&&g.cc&&!g.fat);
+ const mh=$('.mhero');
+ if(mh&&pend>0&&!mh.querySelector('[data-apf]')){
+  const tiles=[...mh.querySelectorAll('.tile')];const t=tiles.find(x=>/Sobra depois de pagar o cartão|Falta para pagar o cartão/.test(x.textContent));
+  if(t){const liv=num(t.querySelector('b')&&t.querySelector('b').textContent);const fin=liv-pend;
+   const d=document.createElement('div');d.setAttribute('data-apf','1');d.className='ap-nota';
+   d.innerHTML='💳 <b>Parcelas do cartão que ainda vão vencer</b> (meses à frente): <b>'+R0(pend)+'</b>.<br>Elas não entram neste mês, mas entram no "Todos os meses". Contando elas, a sobra fica em <b style="color:'+(fin>=0?'#16A34A':'#DC2626')+'">'+(fin<0?'− ':'')+R0(Math.abs(fin))+'</b>.';
+   t.parentNode.insertBefore(d,t.nextSibling)}}
+ const ec=$('.ec-tudo .ec-in');
+ if(ec&&!ec.querySelector('[data-apg]')){
+  const hoje=somaCc(g=>g.cc&&!fut(g));
+  const d=document.createElement('div');d.setAttribute('data-apg','1');d.className='ap-nota';
+  d.innerHTML='💳 <b>Como o cartão entra aqui:</b> o que você já passou no cartão até hoje ('+R0(hoje)+') já está dentro do "Já gasto". O "Cartão a vencer" ('+R0(pend)+') são só as <b>parcelas futuras</b>, que ainda não foram lançadas no mês. Por isso a linha "Hoje, sem contar o cartão" é igual ao mês.';
+  ec.appendChild(d)}
+ if(ec&&!ec.querySelector('[data-apb]')){const b=document.createElement('button');b.type='button';b.className='ap-btn';b.setAttribute('data-apb','1');b.textContent='📣 Meu apanhado (compartilhar)';ec.appendChild(b)}
+}catch(_){}}
+/* ---------- (2) apanhado ---------- */
+const CAT=(()=>{const m={};try{GR.forEach(p=>m[p[0]]=p[1])}catch(_){}return m})();
+const FRASE={alim:'Muita comida! 🍔',transp:'Estrada e tanque cheio ⛽',roupa:'Roupa nova sempre 👕',lazer:'Diversão não faltou 🎉',moradia:'A casa pesou 🏠',contas:'Conta chegando toda hora 💡',saude:'Cuidando da saúde 💊',outros:'Um pouco de tudo 📦'};
+function anos(){const s=new Set([MKEY.slice(0,4)]);G().forEach(g=>g.d&&!fut(g)&&s.add(g.d.slice(0,4)));return[...s].sort().reverse()}
+function dados(per){
+ const ok=d=>per==='tudo'?true:per.length===4?(d||'').slice(0,4)===per:(d||'').slice(0,7)===per;
+ const cats={};let gas=0;
+ G().filter(g=>g.d&&ok(g.d)&&!fut(g)).forEach(g=>{const v=+g.v||0;gas+=v;const k=g.cat||'outros';cats[k]=(cats[k]||0)+v});
+ try{((S.orc&&S.orc.gastos)||[]).forEach(g=>{if(g.d&&ok(g.d)){const v=+g.v||0;gas+=v;const k=g.cat||'outros';cats[k]=(cats[k]||0)+v}})}catch(_){}
+ let ent=0;try{const ms=cMs();Object.keys(ms).forEach(k=>{if(/^\d{4}-\d{2}$/.test(k)&&k<=MKEY&&ok(k)){const m=ms[k];(m&&Array.isArray(m.ent)?m.ent:[]).forEach(x=>ent+=+x.v||0)}});
+  const ks=new Set(Object.keys(ms));G().forEach(g=>g.d&&ks.add(cKeyOf(g.d)));ks.forEach(k=>{if(/^\d{4}-\d{2}$/.test(k)&&k<=MKEY&&ok(k)){let r=0;try{r=cRendaM(k)}catch(_){}if(r>0)ent+=r}})}catch(_){}
+ const lista=Object.keys(cats).map(k=>({k,n:CAT[k]||k,v:cats[k]})).sort((a,b)=>b.v-a.v);
+ return{gas,ent,lista}}
+let ST={per:null,vals:false,tit:''};
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function desenha(cv){
+ const D=dados(ST.per),W=1080,H=1350,c=cv.getContext('2d');cv.width=W;cv.height=H;
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0F766E');g.addColorStop(1,'#16A34A');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='rgba(255,255,255,.1)';c.beginPath();c.arc(W-120,160,230,0,7);c.fill();
+ c.fillStyle='#fff';c.textBaseline='top';
+ c.font='800 60px system-ui,sans-serif';
+ const tit=ST.tit||(ST.per==='tudo'?'Meu apanhado com o Prumo':ST.per.length===4?'Meu '+ST.per+' com o Prumo':'Meu mês com o Prumo');
+ wrap(c,tit,70,70,W-140,70,2);
+ const top=D.lista[0];
+ c.font='600 40px system-ui,sans-serif';c.fillStyle='rgba(255,255,255,.92)';
+ if(top&&D.gas>0){const pc=Math.round(top.v/D.gas*100);
+  wrap(c,'Gastei mais com '+top.n.toLowerCase()+'!',70,230,W-140,52,2);
+  c.font='800 150px system-ui,sans-serif';c.fillStyle='#FDE68A';c.fillText(pc+'%',70,330);
+  c.font='600 38px system-ui,sans-serif';c.fillStyle='#fff';c.fillText('de tudo que gastei'+(ST.vals?' ('+R0(top.v)+')':''),70,500);
+  c.font='700 40px system-ui,sans-serif';c.fillStyle='#FDE68A';c.fillText(FRASE[top.k]||'',70,560)}
+ else{c.fillText('Ainda sem gastos para mostrar.',70,260)}
+ const L=D.lista.slice(0,5);let y=630;const max=L.length?L[0].v:1;
+ L.forEach((x,i)=>{const pc=D.gas>0?Math.round(x.v/D.gas*100):0;
+  c.font='700 38px system-ui,sans-serif';c.fillStyle='#fff';c.fillText(x.n,70,y);
+  c.textAlign='right';c.fillText(pc+'%'+(ST.vals?'  ·  '+R0(x.v):''),W-70,y);c.textAlign='left';
+  rr(c,70,y+52,W-140,26,13);c.fillStyle='rgba(255,255,255,.25)';c.fill();
+  rr(c,70,y+52,Math.max(26,(W-140)*x.v/max),26,13);c.fillStyle=i===0?'#FDE68A':'#fff';c.fill();y+=100});
+ if(ST.vals&&D.ent>0){c.font='700 36px system-ui,sans-serif';c.fillStyle='#fff';c.fillText('Entrou '+R0(D.ent)+' · Gastei '+R0(D.gas),70,H-170)}
+ else if(D.ent>0&&D.gas>0){const s=Math.round((D.ent-D.gas)/D.ent*100);c.font='700 36px system-ui,sans-serif';c.fillStyle='#fff';c.fillText((s>=0?'Sobrou ':'Faltou ')+Math.abs(s)+'% do que entrou',70,H-170)}
+ c.font='700 34px system-ui,sans-serif';c.fillStyle='rgba(255,255,255,.95)';c.fillText('🧭 Feito no Prumo · prumo91.com.br',70,H-100)}
+function wrap(c,t,x,y,w,lh,max){const ws=String(t).split(' ');let l='',n=0;for(let i=0;i<ws.length;i++){const tt=l?l+' '+ws[i]:ws[i];if(c.measureText(tt).width>w&&l){c.fillText(l,x,y+n*lh);n++;l=ws[i];if(n>=max)return}else l=tt}c.fillText(l,x,y+n*lh)}
+function texto(){const D=dados(ST.per);const t=D.lista[0];const L=D.lista.slice(0,4).map(x=>'• '+x.n+': '+(D.gas>0?Math.round(x.v/D.gas*100):0)+'%'+(ST.vals?' ('+R0(x.v)+')':'')).join('\n');
+ return (ST.tit||'Meu apanhado com o Prumo')+(t?'\nGastei mais com '+t.n.toLowerCase()+'! '+(FRASE[t.k]||''):'')+'\n\n'+L+'\n\nFeito no Prumo: https://prumo91.com.br'}
+function fecha(){const o=$('#ap-ov');if(o)o.remove();if(history.state&&history.state.ap){try{history.back()}catch(_){}}}
+function abre(){
+ if($('#ap-ov'))return;const an=anos();if(!ST.per)ST.per=MKEY.slice(0,4);
+ const o=document.createElement('div');o.id='ap-ov';
+ o.innerHTML='<div id="ap-box" role="dialog" aria-modal="true"><div class="apr" style="align-items:center"><b style="font-size:18px;flex:3">📣 Meu apanhado</b><button type="button" class="apx" data-apx="1" style="flex:1">Fechar</button></div>'
+ +'<div class="apr"><select id="ap-per">'+an.map(a=>'<option value="'+a+'">Ano de '+a+'</option>').join('')+'<option value="'+MKEY+'">Só este mês</option><option value="tudo">Tudo que lancei</option></select></div>'
+ +'<input type="text" id="ap-tit" placeholder="Título (ex.: Meu 2026 — gastei demais com comida!)">'
+ +'<label class="apc"><input type="checkbox" id="ap-vals"> Mostrar os valores em R$ (desligado: só porcentagens, mais seguro para postar)</label>'
+ +'<canvas id="ap-cv"></canvas>'
+ +'<div class="apr"><button type="button" class="apg" data-apx="share">📤 Compartilhar imagem</button><button type="button" class="apx" data-apx="copy">Copiar texto</button></div>'
+ +'<span class="muted small" style="font-size:12px;color:#667">Você escolhe o que mostrar. Nada é enviado sozinho; só sai daqui quando você compartilhar.</span></div>';
+ document.body.appendChild(o);try{history.pushState({ap:1},'')}catch(_){}
+ const per=$('#ap-per'),cv=$('#ap-cv');per.value=ST.per;$('#ap-tit').value=ST.tit;$('#ap-vals').checked=ST.vals;
+ const re=()=>{ST.per=per.value;ST.tit=$('#ap-tit').value;ST.vals=$('#ap-vals').checked;desenha(cv)};
+ ['change','input'].forEach(ev=>o.addEventListener(ev,re));re()}
+window.addEventListener('popstate',()=>{const o=$('#ap-ov');if(o)o.remove()});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest&&e.target.closest('[data-apb],[data-apx]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.hasAttribute('data-apb'))return abre();
+ const a=b.dataset.apx;
+ if(a==='1'){const o=$('#ap-ov');if(o)o.remove();if(history.state&&history.state.ap){try{history.back()}catch(_){}}return}
+ if(a==='copy'){try{await navigator.clipboard.writeText(texto());toast('Texto copiado.')}catch(_){toast('Não consegui copiar. Segure o texto e copie.')}return}
+ if(a==='share'){const cv=$('#ap-cv');
+  cv.toBlob(async bl=>{try{const f=new File([bl],'meu-apanhado-prumo.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:texto()});return}
+   if(navigator.share){await navigator.share({text:texto()});return}
+   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='meu-apanhado-prumo.png';document.body.appendChild(l);l.click();l.remove();toast('Imagem salva no aparelho.')}
+   catch(err){if(err&&err.name!=='AbortError')toast('Não deu para compartilhar agora.')}},'image/png')}
+},true);
+let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;acerta()},250)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});tick();
+})();
+</script>
 </body></html>
