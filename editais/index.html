@@ -459,4 +459,40 @@ window.addEventListener('load',agenda);agenda();
 })();
 </script>
 </body>
-</html>
+<script>
+window.__mk=1;
+(function(){
+var C={"n": "Edital Fácil", "s": "Licitações, crédito e fomento em um só lugar.", "c1": "#14532D", "c2": "#15803D", "c3": "#EAB308", "glow": "rgba(250,204,21,.28)", "dot": "#FDE047", "img": "", "emo": "📑"};
+function $(s){return document.querySelector(s)}
+function isRoot(){try{return !!(typeof S!=='undefined'&&!S.hist.length&&S.tab==='busca'&&!S.pj)}catch(_){return true}}
+var st=document.createElement('style');
+st.textContent='#mk-brand{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,'+C.c1+' 0%,'+C.c2+' 70%,'+C.c3+' 140%);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.22);position:relative;overflow:hidden;box-sizing:border-box;width:100%}'
++'#mk-brand:before{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:'+C.glow+'}'
++'#mk-brand .mkl{width:58px;height:58px;flex:none;border-radius:16px;box-shadow:0 0 0 2px rgba(255,255,255,.65),0 3px 8px rgba(0,0,0,.3);position:relative;background:#fff;display:grid;place-items:center;overflow:hidden;font-size:32px}'
++'#mk-brand .mkl img{width:100%;height:100%;display:block;object-fit:cover}'
++'#mk-brand .mkt{position:relative;min-width:0}'
++'#mk-brand .mkn{font-size:'+(C.n.length>14?'22':'30')+'px;line-height:1.05;font-weight:900;color:#fff;letter-spacing:.2px}'
++'#mk-brand .mkn i{font-style:normal;color:'+C.dot+'}'
++'#mk-brand .mks{font-size:13.5px;line-height:1.3;margin-top:5px;color:rgba(255,255,255,.9)}'
++(C.css||'');
+document.head.appendChild(st);
+function poe(){try{
+ var b=document.getElementById('mk-brand');
+ if(!isRoot()){if(b)b.remove();return}
+ var m=document.getElementById('app');if(!m)return;
+ var ref=null;
+ if(b&&b.parentNode===m&&b.previousElementSibling===ref&&(ref||m.firstElementChild===b))return;
+ if(b)b.remove();
+ b=document.createElement('div');b.id='mk-brand';
+ b.innerHTML='<div class="mkl">'+(C.img?'<img src="'+C.img+'" alt="">':C.emo)+'</div><div class="mkt"><div class="mkn">'+C.n+'<i>.</i></div><div class="mks">'+C.s+'</div></div>';
+ m.insertBefore(b,ref?ref.nextSibling:m.firstChild);
+}catch(e){}}
+var LAB={"#bk": "← Voltar", "#hm": "⌂ Início"};
+function lab(){try{Object.keys(LAB).forEach(function(s){var e=$(s);if(e&&e.textContent.trim()!==LAB[s])e.textContent=LAB[s]})}catch(_){}}
+var q=null;function tick(){if(q)return;q=setTimeout(function(){q=null;poe();lab()},200)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
+setInterval(function(){poe();lab()},2000);tick();
+})();
+</script>
+</body>
+</html>  
