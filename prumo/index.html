@@ -7707,4 +7707,26 @@ window.casaView=function(){
 };
 })();
 </script>
+<script>
+/* __ec5: em "Todos os meses" todos os quadradinhos viram atalho: Entrou -> entradas, Já gasto / Total -> gastos, Sobra -> tudo (como o do cartão) */
+(()=>{
+if(window.__ec5)return;window.__ec5=1;
+const st=document.createElement('style');st.textContent='.ec-tudo .rl-t[data-ecgo]{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}.ec-tudo .rl-t[data-ecgo]:active{transform:scale(.98)}.ec-tudo .rl-t[data-ecgo]::after{content:"›";position:absolute;right:10px;top:6px;font-size:20px;font-weight:800;opacity:.45}';
+document.head.appendChild(st);
+function mapa(el){const t=(el.textContent||'');
+ if(/Entrou/.test(t))return 'e';
+ if(/Cartão a vencer/.test(t))return null;
+ if(/Já gasto|Total de gastos/.test(t))return 'g';
+ if(/Sobra/.test(t))return 'all';
+ return null}
+function marca(){document.querySelectorAll('.ec-tudo .rl-t:not([data-td])').forEach(el=>{if(el.dataset.ecgo)return;const m=mapa(el);if(!m)return;el.dataset.ecgo=m;el.setAttribute('role','button');el.setAttribute('tabindex','0')})}
+let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;try{marca()}catch(_){}},200)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});tick();
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ec-tudo [data-ecgo]');if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ UI.cs='todos';UI.tdT=b.dataset.ecgo;if(UI.tdT==='e'||UI.tdT==='all')UI.tdC='';
+ render(true);try{window.scrollTo(0,0)}catch(_){}
+},true);
+})();
+</script>
 </body></html>
