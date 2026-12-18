@@ -7567,4 +7567,54 @@ const oR=window.render;window.render=function(){const r=oR.apply(this,arguments)
 setTimeout(sobe,500);
 })();
 </script>
+<script>
+/* __mx: o quadrinho "Resumo do mês" mostra só o resumo; "Maiores gastos" mostra só os maiores gastos + uma análise simples deles (e vai para o fim da faixa) */
+(()=>{
+if(window.__mx)return;window.__mx=1;
+const st=document.createElement('style');st.id='mx-css';st.textContent='.mx-an{display:grid;gap:8px;border:2px solid #7C3AED;background:#F5F0FF;border-radius:14px;padding:12px;margin:8px 0}.mx-an b.t{font-size:15px}.mx-an p{margin:0;line-height:1.45;font-size:14px}.mx-an ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:1.4}@media (prefers-color-scheme:dark){.mx-an{background:rgba(124,58,237,.14)}}';document.head.appendChild(st);
+const num=s=>{const m=String(s||'').replace(/\u00a0/g,' ').match(/[\d.]+,\d+|[\d.]+/);if(!m)return 0;return parseFloat(m[0].replace(/\./g,'').replace(',','.'))||0};
+const R=n=>{try{return brl0(n)}catch(_){return 'R$ '+Math.round(n)}};
+function conserta(g){
+ const L=g._L;if(!L)return;const mh=document.querySelector('.mhero');
+ const dup=L.filter(x=>x.tx==='Resumo do mês');
+ if(dup.length<2)return;
+ const outro=dup.find(x=>x.el!==mh);if(!outro)return;
+ outro.tx='Maiores gastos';
+ const bs=[...g.querySelectorAll('.t2-b[data-t2="Resumo do mês"]')];
+ if(bs.length>1){
+  bs[0].innerHTML='<span>📌</span>Resumo do mês';delete bs[0].dataset.ren;
+  bs[1].dataset.t2='Maiores gastos';bs[1].innerHTML='<span>🔝</span>Maiores gastos';bs[1].dataset.ren='1';
+  g.appendChild(bs[1])}
+ window.__t2=window.__t2||{};const k=g.dataset.key,sel=window.__t2[k];
+ g.querySelectorAll('.t2-b').forEach(b=>b.setAttribute('aria-pressed',sel&&b.dataset.t2===sel?'true':'false'));
+ L.forEach(x=>{const on=sel===x.tx;x.el.classList.toggle('t2-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true})}
+function analise(g){
+ const L=g._L;if(!L)return;
+ const x=L.find(z=>z.el&&z.el.querySelector&&/^\s*Maiores gastos/i.test((z.el.querySelector('summary,h3,b')||{}).textContent||''));
+ if(!x||x.el.querySelector('.mx-an'))return;
+ const rows=[...x.el.querySelectorAll('.list .item')].map(r=>{
+  const d=((r.querySelector('.l b')||{}).textContent||'').trim(),sub=((r.querySelector('.l span')||{}).textContent||'').trim(),v=num((r.querySelector('.r b')||{}).textContent),
+   pc=num(((r.querySelector('.r span,.r small')||{}).textContent||'').split('%')[0]);
+  const cat=(sub.split('·')[1]||'').trim();return{d,v,pc,cat}}).filter(r=>r.v>0);
+ if(rows.length<2)return;
+ const tot=rows.reduce((a,r)=>a+r.v,0),tp=rows.reduce((a,r)=>a+r.pc,0),t1=rows[0];
+ const li=[];
+ const por={};rows.forEach(r=>{(por[r.d]=por[r.d]||{n:0,v:0}).n++;por[r.d].v+=r.v});
+ Object.keys(por).filter(k=>por[k].n>=2).slice(0,2).forEach(k=>li.push('“'+k+'” aparece <b>'+por[k].n+' vezes</b> nesta lista, somando <b>'+R(por[k].v)+'</b>. Se for dinheiro que você mandou para você mesmo ou guardou, isso não é gasto de verdade: confira em ✏️ Corrigir.'));
+ const pc={};rows.forEach(r=>{if(r.cat)pc[r.cat]=(pc[r.cat]||0)+r.v});
+ const cs=Object.keys(pc).sort((a,b)=>pc[b]-pc[a]);
+ if(cs.length&&/outros/i.test(cs[0])&&pc[cs[0]]/tot>=.5)li.push('A maior parte está em <b>Outros</b>. Dar uma categoria para esses gastos (em ✏️ Corrigir) mostra melhor para onde o dinheiro foi.');
+ else if(cs.length)li.push('A categoria que mais aparece entre eles é <b>'+cs[0]+'</b> ('+R(pc[cs[0]])+').');
+ if(rows.length>=3&&tot>0)li.push('O maior sozinho é <b>'+Math.round(t1.v/tot*100)+'%</b> desta lista.');
+ const h='<div class="mx-an"><b class="t">🔎 O que dá para ver neles</b><p>Os '+rows.length+' maiores gastos somam <b>'+R(tot)+'</b>'+(tp>0?' (cerca de <b>'+Math.round(tp)+'%</b> de tudo que você gastou no mês)':'')+'. O maior foi <b>'+t1.d.replace(/</g,'&lt;')+'</b>: '+R(t1.v)+'.</p>'+(li.length?'<ul>'+li.map(z=>'<li>'+z+'</li>').join('')+'</ul>':'')+'<span class="muted small">É só uma leitura dos números. Nada foi alterado nos seus lançamentos.</span></div>';
+ const lst=x.el.querySelector('.list');if(lst)lst.insertAdjacentHTML('beforebegin',h)}
+function roda(){try{
+ if(UI.tab!=='casa')return;
+ document.querySelectorAll('.t2-grid:not(.t3-grid)').forEach(g=>{conserta(g);analise(g)})
+}catch(_){}}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);roda();setTimeout(roda,450);return r};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.t2-b'))setTimeout(roda,250)},true);
+setTimeout(roda,700);
+})();
+</script>
 </body></html>
