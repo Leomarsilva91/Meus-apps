@@ -7643,4 +7643,54 @@ function olha(){try{
 setInterval(olha,700);
 })();
 </script>
+<script>
+/* __tg: (1) aba Todos: a lista grande vira grupos por assunto com +/−; (2) faixa de atalhos fixa no alto também em Negócio, Dívidas e Cofrinho */
+(()=>{
+if(window.__tg)return;window.__tg=1;
+const st=document.createElement('style');st.id='tg-css';st.textContent=`
+.tg-g{border:1.5px solid var(--line,#e5e5ea);border-radius:14px;background:var(--card,#fff);margin:6px 0;overflow:hidden}
+.tg-g>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:11px 12px;font-weight:700}
+.tg-g>summary::-webkit-details-marker{display:none}
+.tg-g>summary .tg-n{flex:1;min-width:0}
+.tg-g>summary small{display:block;font-weight:500;color:var(--muted,#667);font-size:12.5px}
+.tg-g>summary .tg-v{font-weight:800;white-space:nowrap}
+.tg-g>summary::after{content:"+";font-size:22px;line-height:1;width:26px;height:26px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;flex:none}
+.tg-g[open]>summary::after{content:"−"}
+.tg-g .tg-in{padding:0 12px 8px}
+.tg-bar{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
+.t2-grid[data-key^="negocio|"],.t2-grid[data-key^="dividas|"],.t2-grid[data-key^="cofre|"],.t2-grid[data-key^="cofrinho|"],.t2-grid[data-key^="mais|"]{display:flex!important;gap:6px;overflow-x:auto;position:sticky;top:78px;z-index:6;padding:6px 2px;margin:0 0 8px;background:var(--bg,#f4f3fb);-webkit-overflow-scrolling:touch}
+.t2-grid[data-key^="negocio|"] .t2-b,.t2-grid[data-key^="dividas|"] .t2-b,.t2-grid[data-key^="cofre|"] .t2-b,.t2-grid[data-key^="cofrinho|"] .t2-b,.t2-grid[data-key^="mais|"] .t2-b{flex:0 0 auto;min-width:78px;min-height:46px;padding:4px 8px;grid-auto-flow:column;gap:6px;align-content:center;font-size:12px}
+.t2-grid[data-key^="negocio|"] .t2-b span,.t2-grid[data-key^="dividas|"] .t2-b span,.t2-grid[data-key^="cofre|"] .t2-b span,.t2-grid[data-key^="cofrinho|"] .t2-b span,.t2-grid[data-key^="mais|"] .t2-b span{font-size:16px}
+`;document.head.appendChild(st);
+window.__tgO=window.__tgO||{};
+const num=s=>{const m=String(s||'').replace(/\u00a0/g,' ').match(/[\d.]+,\d+|[\d.]+/);return m?(parseFloat(m[0].replace(/\./g,'').replace(',','.'))||0):0};
+const R=n=>{try{return brl(n)}catch(_){return 'R$ '+n.toFixed(2)}};
+function agrupa(){try{
+ if(UI.tab!=='casa'||(UI.cs||'')!=='todos')return;
+ const card=[...document.querySelectorAll('.card')].find(c=>{const h=c.querySelector(':scope>h3');return h&&/^Lançamentos$/.test(h.textContent.trim())});
+ if(!card||card.dataset.tg)return;
+ const lst=card.querySelector(':scope>.list');if(!lst)return;
+ const rows=[...lst.querySelectorAll(':scope>.item')];if(rows.length<4)return;
+ const G={};
+ rows.forEach(r=>{
+  const b=((r.querySelector('.l b')||{}).textContent||'').trim(),sp=((r.querySelector('.l span')||{}).textContent||'').trim(),pt=sp.split('·').map(x=>x.trim());
+  let nome;if(/^💵/.test(b))nome='💵 Entradas';else if(pt.length>=3&&!/^💳/.test(pt[1]))nome=pt[1];else nome='Sem categoria';
+  const v=num((r.querySelector('.r b.num')||{}).textContent),sg=/^💵/.test(b)?1:-1;
+  const g=G[nome]=G[nome]||{n:0,v:0,rows:[],e:sg>0};g.n++;g.v+=v;g.rows.push(r)});
+ const ord=Object.keys(G).sort((a,b)=>G[b].v-G[a].v);
+ const w=document.createElement('div');w.className='tg-w';
+ const bar=document.createElement('div');bar.className='tg-bar';bar.innerHTML='<button type="button" class="btn ghost sm" data-tg="abre">Abrir tudo</button><button type="button" class="btn ghost sm" data-tg="fecha">Fechar tudo</button>';
+ w.appendChild(bar);
+ ord.forEach(nome=>{const g=G[nome],d=document.createElement('details');d.className='tg-g';d.dataset.tgn=nome;if(window.__tgO[nome])d.open=true;
+  const s=document.createElement('summary');s.innerHTML='<span class="tg-n">'+nome.replace(/</g,'&lt;')+'<small>'+g.n+' '+(g.n===1?'lançamento':'lançamentos')+'</small></span><span class="tg-v" style="color:'+(g.e?'#16A34A':'inherit')+'">'+(g.e?'+':'')+R(g.v)+'</span>';
+  const inn=document.createElement('div');inn.className='tg-in list';g.rows.forEach(r=>inn.appendChild(r));
+  d.appendChild(s);d.appendChild(inn);w.appendChild(d)});
+ lst.insertAdjacentElement('afterbegin',w);card.dataset.tg='1'
+}catch(_){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('tg-g'))window.__tgO[d.dataset.tgn]=d.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tg]');if(!b)return;const a=b.dataset.tg;document.querySelectorAll('.tg-g').forEach(d=>{d.open=a==='abre'})},true);
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);agrupa();setTimeout(agrupa,300);return r};
+setTimeout(agrupa,500);
+})();
+</script>
 </body></html>
