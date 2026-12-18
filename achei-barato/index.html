@@ -5855,4 +5855,23 @@ new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 setInterval(poe,1500);tick();
 })();
 </script>
+<script>
+/* __qk2: os 4 quadradinhos de números (lojas, promoções, produtos, preços) voltam ao normal.
+   O arranjo dos links coloridos estava pegando o quadradinho "produtos" por engano. */
+(function(){
+if(window.__qk2)return;window.__qk2=1;
+var oq=Document.prototype.querySelector;
+document.querySelector=function(s){
+ if(s==='button[data-hist]:not(.hmr)')s='button.btn.ghost[data-hist]:not(.hmr)';
+ return oq.call(this,s)};
+/* se algum quadradinho já tiver sido levado para a faixa de links, a tela é redesenhada para ele voltar ao lugar */
+function conserta(){try{
+ var g=document.querySelector('.ab-qk');
+ if(g&&g.querySelector('[data-hist="var"],[data-hist="busca0"],[data-tab="stores"],[data-tab="promo"]')){
+  var b=document.querySelector('.stmini');
+  if(!b&&typeof render==='function')render()}
+}catch(_){}}
+setTimeout(conserta,600);
+})();
+</script>
 </body></html>
