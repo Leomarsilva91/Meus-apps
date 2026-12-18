@@ -5722,4 +5722,41 @@ new MutationObserver(()=>{requestAnimationFrame(pinta)}).observe(document.body,{
 setInterval(pinta,60000);setTimeout(pinta,800);
 })();
 </script>
+<script>
+/* navegacao: botao Voltar do celular + botoes visiveis (__nv) */
+(function(){
+if(window.__nv)return;window.__nv=1;
+var CSS="";
+var LAB={};
+function $(s){return document.querySelector(s)}
+function isRoot(){try{var n=document.getElementById('navbar');return !n||n.classList.contains('root')}catch(_){return true}}
+function goBack(){try{var b=document.querySelector('#navbar [data-nb="back"]');if(b)b.click()}catch(_){}}
+function vis(e){return !!(e&&(e.offsetParent!==null||getComputedStyle(e).position==='fixed'))}
+function fechaOv(){
+  var cs=[].slice.call(document.querySelectorAll('#mdl,#sh,.rt-ov,.he-ov,[role=dialog],.modal,.mdl')).filter(function(c){return c.children.length&&vis(c)||(c.id&&c.innerHTML.trim()&&vis(c))});
+  if(!cs.length)return false;
+  var c=cs[cs.length-1];
+  var bt=[].slice.call(c.querySelectorAll('button,[role=button]')).filter(function(b){return /^(✕|✖|×|Fechar|Cancelar)/.test((b.textContent||'').trim())});
+  if(bt.length){bt[bt.length-1].click();return true}
+  if(c.id==='mdl'||c.id==='sh'){c.innerHTML='';return true}
+  return false}
+function estilo(){
+  if(!document.getElementById('nv-css')){var s=document.createElement('style');s.id='nv-css';s.textContent=CSS;document.head.appendChild(s)}
+  Object.keys(LAB).forEach(function(sel){var e=$(sel);if(e&&e.getAttribute('data-nvl')!==LAB[sel]){e.textContent=LAB[sel];e.setAttribute('data-nvl',LAB[sel])}})}
+function st(){return history.state&&history.state.pr}
+function arma(){try{estilo();if(!isRoot()&&st()!==1)history.pushState({pr:1},'')}catch(_){}}
+try{history.replaceState({pr:0},'')}catch(_){}
+window.addEventListener('popstate',function(){
+  try{
+    if(fechaOv()){setTimeout(arma,200);return}
+    if(!isRoot()){goBack();setTimeout(arma,250)}
+  }catch(_){}
+});
+var tm=null;
+function agenda(){clearTimeout(tm);tm=setTimeout(arma,120)}
+new MutationObserver(agenda).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',function(){setTimeout(arma,300)},true);
+window.addEventListener('load',agenda);agenda();
+})();
+</script>
 </body></html>
