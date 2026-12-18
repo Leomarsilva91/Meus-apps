@@ -5687,4 +5687,39 @@ let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;a
 setTimeout(ajusta,500);
 })();
 </script>
+<script>
+/* __vc: promocoes que vencem ou venceram ganham cor (vermelho vencida, laranja hoje, amarelo em ate 3 dias) e botao para apagar as vencidas */
+(()=>{
+if(window.__vc)return;window.__vc=1;
+const st=document.createElement('style');st.id='vc-css';st.textContent='.vc-r{border-left:6px solid #D93025!important;background:rgba(217,48,37,.10)!important}.vc-l{border-left:6px solid #E8710A!important;background:rgba(232,113,10,.12)!important}.vc-y{border-left:6px solid #E0A800!important;background:rgba(224,168,0,.14)!important}.vc-b{display:inline-block;margin:0 0 0 6px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}.vc-b.r{background:#D93025;color:#fff}.vc-b.l{background:#E8710A;color:#fff}.vc-b.y{background:#E0A800;color:#222}.vc-res{border:2px solid #D93025;border-radius:14px;padding:10px;display:grid;gap:6px;background:rgba(217,48,37,.08);margin:6px 0}.vc-res .row{display:flex;gap:8px;flex-wrap:wrap}';document.head.appendChild(st);
+const dias=o=>{if(!o||typeof o.ate!=='string'||!/^\d{4}-\d\d-\d\d$/.test(o.ate))return null;return Math.round((new Date(o.ate+'T00:00:00')-NOW)/864e5)};
+const cls=d=>d==null?null:d<0?['r','vc-r','⛔ vencida']:d===0?['l','vc-l','⏰ vence hoje']:d===1?['y','vc-y','⚠️ vence amanhã']:d<=3?['y','vc-y','⚠️ vence em '+d+' dias']:null;
+const acha=id=>{try{return pubL.find(x=>x.id===id)||(typeof shOff!=='undefined'&&shOff.find(x=>x.id===id))||null}catch(e){return null}};
+let busy=false;
+function pinta(){if(busy)return;busy=true;try{
+ document.querySelectorAll('[data-mdel],[data-mprm],[data-mpe]').forEach(b=>{
+  const id=b.dataset.mdel||b.dataset.mprm||b.dataset.mpe,o=acha(id);if(!o)return;
+  const row=b.closest('.line')||b.closest('.box');if(!row||row.dataset.vc===o.ate)return;
+  row.classList.remove('vc-r','vc-l','vc-y');row.querySelectorAll('.vc-b').forEach(x=>x.remove());row.dataset.vc=o.ate;
+  const c=cls(dias(o));if(!c)return;row.classList.add(c[1]);
+  const alvo=row.querySelector('b')||row.querySelector('span');if(alvo){const s=document.createElement('span');s.className='vc-b '+c[0];s.textContent=c[2];alvo.insertAdjacentElement('afterend',s)}
+ });
+ /* resumo e botao no alto da lista de promocoes publicadas */
+ const t=[...document.querySelectorAll('b')].find(b=>/^Promoções publicadas \(/.test(b.textContent));
+ const ja=document.getElementById('vc-res');
+ if(t&&typeof pubL!=='undefined'){
+  const venc=pubL.filter(o=>{const d=dias(o);return d!=null&&d<0}),hoje=pubL.filter(o=>dias(o)===0),breve=pubL.filter(o=>{const d=dias(o);return d!=null&&d>=1&&d<=3});
+  const sig=venc.length+'|'+hoje.length+'|'+breve.length;
+  if(ja&&ja.dataset.s===sig&&ja.isConnected)return;
+  if(ja)ja.remove();
+  if(!venc.length&&!hoje.length&&!breve.length)return;
+  const box=document.createElement('div');box.id='vc-res';box.className='vc-res';box.dataset.s=sig;
+  box.innerHTML='<b>📅 Validade das promoções</b>'+(venc.length?'<span><span class="vc-b r">⛔ '+venc.length+' vencida'+(venc.length>1?'s':'')+'</span> já '+(venc.length>1?'passaram':'passou')+' da data.</span>':'')+(hoje.length?'<span><span class="vc-b l">⏰ '+hoje.length+'</span> vence'+(hoje.length>1?'m':'')+' hoje.</span>':'')+(breve.length?'<span><span class="vc-b y">⚠️ '+breve.length+'</span> vence'+(breve.length>1?'m':'')+' em até 3 dias.</span>':'')+((typeof adm!=='undefined'&&adm&&typeof DB!=='undefined'&&DB&&venc.length)?'<div class="row"><button class="chip" type="button" data-pubclean="1">🗑 Apagar as '+venc.length+' vencida'+(venc.length>1?'s':'')+'</button></div><span class="m">As vencidas também são apagadas sozinhas quando você abre o app.</span>':'');
+  const ref=t.nextElementSibling&&t.nextElementSibling.classList.contains('m')?t.nextElementSibling:t;ref.insertAdjacentElement('afterend',box)}
+ else if(ja)ja.remove();
+}catch(e){}finally{busy=false}}
+new MutationObserver(()=>{requestAnimationFrame(pinta)}).observe(document.body,{childList:true,subtree:true});
+setInterval(pinta,60000);setTimeout(pinta,800);
+})();
+</script>
 </body></html>
