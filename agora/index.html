@@ -1082,4 +1082,20 @@ new MutationObserver(()=>{requestAnimationFrame(dica)}).observe(document.body,{c
 setTimeout(dica,600);
 })();
 </script>
+<script>
+/* __agBusca: digitar na busca nao fecha mais o teclado; a busca roda ao tocar em "Ir"/lupa do teclado ou ao sair do campo */
+(()=>{
+if(window.__agBusca)return;window.__agBusca=1;
+let passa=false,ult=null;
+const ehBusca=t=>t&&t.id==='bq';
+window.addEventListener('input',e=>{if(!ehBusca(e.target)||passa)return;e.stopImmediatePropagation()},true);
+function envia(t){try{if(!t||!t.isConnected)return;if(ult===t.value)return;ult=t.value;passa=true;t.dispatchEvent(new Event('input',{bubbles:true}))}finally{passa=false}}
+window.addEventListener('keydown',e=>{if(!ehBusca(e.target)||e.key!=='Enter')return;e.preventDefault();e.stopImmediatePropagation();const t=e.target;envia(t);try{t.blur()}catch(_){}},true);
+window.addEventListener('focusout',e=>{if(ehBusca(e.target))envia(e.target)},true);
+window.addEventListener('focusin',e=>{if(ehBusca(e.target))ult=e.target.value},true);
+function ajusta(){const t=document.getElementById('bq');if(t&&!t.dataset.agb){t.dataset.agb='1';t.setAttribute('enterkeyhint','search');t.setAttribute('inputmode','search');t.placeholder='🔍 Buscar nos tópicos… (toque em Ir)'}}
+new MutationObserver(()=>{requestAnimationFrame(ajusta)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(ajusta,600);
+})();
+</script>
 </body></html>
