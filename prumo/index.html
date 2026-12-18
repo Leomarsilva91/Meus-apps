@@ -7994,4 +7994,123 @@ new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 setInterval(function(){poe();lab()},2000);tick();
 })();
 </script>
+<script>
+/* __cf: (1) "🔍 Conferir as contas": mostra de onde vem cada valor, mês a mês, e confirma que nada se perdeu;
+   (2) botão bem à vista "Iniciar o próximo mês" com as datas. Só LÊ os dados, não muda nenhum lançamento. */
+(()=>{
+if(window.__cf)return;window.__cf=1;
+const $=s=>document.querySelector(s);
+const R=n=>{try{return brl(n)}catch(_){return 'R$ '+(+n).toFixed(2)}};
+const F=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const st=document.createElement('style');
+st.textContent='.cf-btn{width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#5B21B6,#7C3AED);box-shadow:0 2px 6px rgba(0,0,0,.15);margin-top:8px}'
++'.cf-prox{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;border:2px solid #16A34A;background:#F0FDF4;color:#14532D;border-radius:16px;padding:11px 14px;font-weight:800;font-size:15px;text-align:left}'
++'.cf-prox small{display:block;font-weight:600;font-size:12.5px;opacity:.85;margin-top:2px}'
++'.cf-prox b.go{font-size:26px;line-height:1}'
++'#cf-ov{position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}'
++'#cf-box{background:var(--card,#fff);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px;display:grid;gap:10px;box-sizing:border-box}'
++'#cf-box .cfr{display:flex;gap:8px;align-items:center;justify-content:space-between}'
++'#cf-box button.cfx{font-size:15px;padding:10px 14px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-weight:800}'
++'#cf-box .cfok{background:#ECFDF5;border:1.5px solid #86EFAC;border-radius:12px;padding:8px 10px;font-size:13.5px;font-weight:700;color:#14532D}'
++'#cf-box .cfw{background:#FEF3C7;border-color:#FCD34D;color:#78350F}'
++'#cf-box details{border:1.5px solid #e2e8f0;border-radius:12px;padding:8px 10px}'
++'#cf-box summary{font-weight:800;cursor:pointer}'
++'#cf-box .cfi{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-top:1px solid #e5e7eb;padding:3px 0}'
++'#cf-box .cfd{background:#FFFBEB}'
++'#cf-box .cfs{font-size:13px;line-height:1.5}';
+document.head.appendChild(st);
+/* ---------- dados por mês (mesma conta do app) ---------- */
+function chaves(){const s=new Set([MKEY]);try{cD().gastos.forEach(g=>g.d&&s.add(cKeyOf(g.d)))}catch(_){}try{((S.orc&&S.orc.gastos)||[]).forEach(g=>g.d&&s.add(cKeyOf(g.d)))}catch(_){}try{Object.keys(cMs()).forEach(k=>{if(/^\d{4}-\d{2}$/.test(k))s.add(k)})}catch(_){}return[...s].sort()}
+function itens(k){const L=[];try{cD().gastos.filter(g=>g.d&&cIn(g.d,k)).forEach(g=>L.push({d:g.d,t:g.desc||'Gasto',v:+g.v||0,cc:!!g.cc,o:'lançamento'}))}catch(_){}try{((S.orc&&S.orc.gastos)||[]).filter(g=>cIn(g.d||'',k)).forEach(g=>L.push({d:g.d,t:g.desc||g.t||'Gasto',v:+g.v||0,cc:false,o:'orçamento'}))}catch(_){}return L.sort((a,b)=>a.d<b.d?1:-1)}
+function ent(k){let e=0;try{e=(+cRendaM(k)||0)+(+cEnt(k)||0)+(+cExtra(k)||0)}catch(_){}return e}
+function abre(){
+ if($('#cf-ov'))return;
+ let tot=0,totN=0;try{cD().gastos.forEach(g=>{tot+=+g.v||0;totN++});((S.orc&&S.orc.gastos)||[]).forEach(g=>{tot+=+g.v||0;totN++})}catch(_){}
+ const ks=chaves().reverse();let soma=0,somaN=0;
+ const dia=cDia();
+ const blocos=ks.map(k=>{const L=itens(k),gs=L.reduce((a,x)=>a+x.v,0),cc=L.filter(x=>x.cc).reduce((a,x)=>a+x.v,0),en=ent(k);soma+=gs;somaN+=L.length;
+  if(!L.length&&!en)return '';
+  const ini=cStart(k),fim=cEnd(k);
+  let sd=en-gs;try{sd=mesSd(k)}catch(_){}
+  const lin=L.map(x=>'<div class="cfi'+((x.d===ini||x.d===fim)?' cfd':'')+'"><span>'+F(x.d)+' · '+E(x.t)+(x.cc?' 💳':'')+(x.o==='orçamento'?' (orçamento)':'')+((x.d===ini||x.d===fim)?' ⚠ na divisa':'')+'</span><b>'+R(x.v)+'</b></div>').join('');
+  return '<details'+(k===MKEY?' open':'')+'><summary>'+E(cMesN(k))+(k===MKEY?' · atual':'')+'</summary><div class="cfs">Entrou <b>'+R(en)+'</b> · Gastou <b>'+R(gs)+'</b> (cartão '+R(cc)+') · Sobra <b>'+R(sd)+'</b><br><span style="opacity:.75">'+L.length+' lançamentos · de '+F(ini)+' a '+F(fim)+'</span></div>'+lin+'</details>'}).join('');
+ const bate=Math.abs(tot-soma)<0.01&&totN===somaN;
+ const o=document.createElement('div');o.id='cf-ov';
+ o.innerHTML='<div id="cf-box" role="dialog" aria-modal="true"><div class="cfr"><b style="font-size:18px">🔍 Conferir as contas</b><button type="button" class="cfx" data-cfx="1">Fechar</button></div>'
+ +'<div class="cfs">Seu mês começa no dia <b>'+dia+'</b>. Cada lançamento entra no mês pela <b>data</b> dele. Se você mudar o dia em que o mês começa, os lançamentos que estão na divisa (⚠) passam de um mês para o outro. Nada é apagado.</div>'
+ +'<div class="cfok'+(bate?'':' cfw')+'">'+(bate?'✅ Bate: '+totN+' lançamentos, total '+R(tot)+'. Somando todos os meses abaixo dá o mesmo valor, nada se perdeu.':'⚠️ Diferença: todos os lançamentos somam '+R(tot)+' ('+totN+'), mas os meses somam '+R(soma)+' ('+somaN+'). Me mande uma foto desta tela.')+'</div>'
+ +(blocos||'<div class="cfs">Ainda não há lançamentos.</div>')
+ +'</div>';
+ document.body.appendChild(o);try{history.pushState({cf:1},'')}catch(_){}}
+function fecha(){const o=$('#cf-ov');if(o)o.remove();if(history.state&&history.state.cf){try{history.back()}catch(_){}}}
+window.addEventListener('popstate',()=>{const o=$('#cf-ov');if(o)o.remove()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-cfb],[data-cfx],[data-cfp]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.hasAttribute('data-cfb'))return abre();
+ if(b.hasAttribute('data-cfx'))return fecha();
+ if(b.hasAttribute('data-cfp')){const alvo=b.dataset.cfp;UI.cm=alvo;UI.cs=(alvo>MKEY||alvo===MKEY)?'orc':'resumo';render(true);try{window.scrollTo(0,0)}catch(_){}toast(alvo>MKEY?'Próximo mês aberto. Lance a entrada dele aqui.':'Mês aberto.')}
+},true);
+/* ---------- botões ---------- */
+function poe(){try{
+ const ec=$('.ec-tudo .ec-in');
+ if(ec&&!ec.querySelector('[data-cfb]')){const b=document.createElement('button');b.type='button';b.className='cf-btn';b.setAttribute('data-cfb','1');b.textContent='🔍 Conferir as contas (de onde vem cada valor)';ec.appendChild(b)}
+ if(UI.tab==='casa'&&((UI.cs||'resumo')==='resumo'||UI.cs==='orc')&&!$('[data-cfp]')){
+  const seg=$('.seg.casa');if(!seg)return;
+  const cm=cMes(),nx=cAdd(cm,1),ehAtual=cm===MKEY,passou=cm<MKEY;
+  const alvo=passou?MKEY:nx;
+  if(!passou&&!ehAtual&&cm>MKEY)return;
+  const b=document.createElement('button');b.type='button';b.className='cf-prox';b.setAttribute('data-cfp',alvo);
+  b.innerHTML='<span>'+(passou?'Ir para o mês atual':'▶ Iniciar o próximo mês')+'<small>'+E(cMesN(alvo))+(passou?'':' · toque para lançar a entrada dele')+'</small></span><b class="go">›</b>';
+  seg.parentNode.insertBefore(b,seg.nextSibling)}
+}catch(_){}}
+let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;poe()},250)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});tick();
+})();
+</script>
+<script>
+/* __cp: cartão separado do resto, com dois cenários: pagar com o salário deste mês ou com o próximo (o normal).
+   Mostra também a fatura que veio do mês passado. Só muda o que aparece na tela; nenhum lançamento é alterado. */
+(()=>{
+if(window.__cp)return;window.__cp=1;
+const $=s=>document.querySelector(s);
+const R0=n=>{try{return brl0(Math.round(n))}catch(_){return 'R$ '+Math.round(n)}};
+const num=t=>{const s=String(t||'');const v=parseFloat(s.replace(/[^\d,]/g,'').replace(',','.'))||0;return /[−-]\s*R\$|Falta/.test(s)?-v:v};
+const st=document.createElement('style');
+st.textContent='.cp-box{border:2px solid #A78BFA;background:#F5F3FF;border-radius:16px;padding:12px;display:grid;gap:8px;margin:8px 0}'
++'.cp-box h4{margin:0;font-size:15px;color:#4C1D95}'
++'.cp-l{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;border-top:1px solid #DDD6FE;padding-top:6px}'
++'.cp-c{border-radius:12px;padding:9px 10px;font-size:13.5px;line-height:1.35}'
++'.cp-c b.v{display:block;font-size:20px;margin-top:2px}'
++'.cp-a{background:#FFF7ED;border:1.5px solid #FDBA74}.cp-b{background:#ECFDF5;border:1.5px solid #86EFAC}'
++'.cp-n{font-size:12.5px;color:#5B21B6}';
+document.head.appendChild(st);
+function unpaid(g){const f=(typeof ccFatOf==='function')?ccFatOf(g):null;return !(f&&f.pago)}
+function somaCc(k){try{return cD().gastos.filter(g=>g.cc&&g.d&&cIn(g.d,k)&&unpaid(g)).reduce((a,g)=>a+(+g.v||0),0)}catch(_){return 0}}
+function poe(){try{
+ if(UI.tab!=='casa'||(UI.cs||'resumo')!=='resumo')return;
+ const mh=$('.mhero');if(!mh)return;
+ const old=mh.parentNode.querySelector('.cp-box');
+ const k=cMes(),A=somaCc(k),P=somaCc(cAdd(k,-1));
+ const tiles=[...mh.querySelectorAll('.tile')];
+ const t=tiles.find(x=>/Sobra depois de pagar o cartão|Falta para pagar o cartão/.test(x.textContent));
+ const tem=(()=>{const r=[...mh.querySelectorAll('.tile')].find(x=>/Ficou na conta agora/.test(x.textContent));return r?num(r.querySelector('b').textContent):null})();
+ if(!t||tem==null||(A<=0.004&&P<=0.004)){if(old)old.remove();return}
+ const key=[k,Math.round(A*100),Math.round(P*100),Math.round(tem*100)].join('|');
+ if(old&&old.dataset.k===key)return;if(old)old.remove();
+ const a=tem-P-A,b=tem-P;
+ const nx=cAdd(k,1),pv=cAdd(k,-1);
+ const box=document.createElement('div');box.className='cp-box';box.dataset.k=key;
+ box.innerHTML='<h4>💳 Cartão: quando você paga?</h4>'
+ +(P>0.004?'<div class="cp-l"><span>Fatura que veio do mês passado (vence neste mês)</span><b>− '+R0(P)+'</b></div>':'')
+ +(A>0.004?'<div class="cp-l"><span>Compras no cartão deste mês (vencem no mês seguinte)</span><b>− '+R0(A)+'</b></div>':'')
+ +'<div class="cp-l"><span>Na conta agora, antes de pagar cartão</span><b>'+(tem<0?'− ':'')+R0(Math.abs(tem))+'</b></div>'
+ +(A>0.004?'<div class="cp-c cp-b">✅ <b>Pagando só a fatura antiga com este salário</b> (o normal)<b class="v" style="color:'+(b>=0?'#15803D':'#B91C1C')+'">Sobra '+(b<0?'− ':'')+R0(Math.abs(b))+'</b><span class="cp-n">As compras de agora ('+R0(A)+') saem do <b>próximo salário</b>, que já começa com − '+R0(A)+' de cartão.</span></div>'
+  +'<div class="cp-c cp-a">🟠 <b>Se pagar tudo já com este salário</b><b class="v" style="color:'+(a>=0?'#15803D':'#B91C1C')+'">Sobra '+(a<0?'− ':'')+R0(Math.abs(a))+'</b><span class="cp-n">Desconta também as compras deste mês ('+R0(A)+').</span></div>':'<div class="cp-c cp-b">✅ <b>Pagando a fatura antiga com este salário</b><b class="v" style="color:'+(b>=0?'#15803D':'#B91C1C')+'">Sobra '+(b<0?'− ':'')+R0(Math.abs(b))+'</b></div>');
+ t.parentNode.insertBefore(box,t.nextSibling);
+}catch(_){}}
+let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;poe()},300)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});setInterval(poe,2000);tick();
+})();
+</script>
 </body></html>
