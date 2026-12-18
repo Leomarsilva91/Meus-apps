@@ -7873,4 +7873,51 @@ let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;poe()},350)}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});tick();
 })();
 </script>
+<script>
+/* __dq: (1) onde tem data de lançamento (entrada, gasto, compra no cartão): botões "Hoje" e "Mês que vem" + aviso claro
+   de em qual mês o valor vai entrar; o app já manda a entrada para o mês da data; aqui fica à vista.
+   (2) botão "⌂ Início" ao lado de cada "← Voltar" de dentro das telas. */
+(()=>{
+if(window.__dq)return;window.__dq=1;
+const st=document.createElement('style');
+st.textContent='.dq-r{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0}'
++'.dq-r button{border:1.5px solid #86EFAC;background:#F0FDF4;color:#166534;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px}'
++'.dq-r button.mq{border-color:#C4B5FD;background:#F5F3FF;color:#5B21B6}'
++'.dq-i{flex:1 1 100%;font-size:13px;font-weight:800;color:#166534;background:#ECFDF5;border-radius:10px;padding:6px 9px}'
++'.dq-i.fu{color:#5B21B6;background:#F5F3FF}'
++'.dq-hr{display:flex;gap:8px;flex-wrap:wrap;justify-self:start}';
+document.head.appendChild(st);
+const IDS='#en-d,#cm-d,#cc_d';
+function key(v){try{return cKeyOf(v)}catch(_){return String(v).slice(0,7)}}
+function nome(k){try{return cMesN(k)}catch(_){return k}}
+function info(inp,box){const v=inp.value;if(!v){box.textContent='';return}
+ const k=key(v),fu=k>MKEY,pas=k<MKEY;
+ box.className='dq-i'+(fu?' fu':'');
+ box.textContent=(fu?'➡️ Vai para o mês que vem: ':pas?'↩️ Vai para um mês que já passou: ':'✅ Entra neste mês: ')+nome(k)}
+function soma1(inp){/* mesmo dia do mês seguinte, ou o começo do próximo período */
+ try{const base=UI&&UI.cm?UI.cm:MKEY;const prox=cAdd(base,1);const d=cStart(prox);return d}catch(_){const x=new Date();x.setMonth(x.getMonth()+1);return x.toISOString().slice(0,10)}}
+function poe(){document.querySelectorAll(IDS).forEach(inp=>{
+ if(inp.dataset.dq)return;inp.dataset.dq='1';
+ const anc=inp.closest('.grid2')||inp.closest('.row')||inp.closest('label')||inp.parentNode;
+ const r=document.createElement('div');r.className='dq-r';
+ r.innerHTML='<button type="button" data-dq="hoje">Hoje</button><button type="button" class="mq" data-dq="prox">Mês que vem</button><div class="dq-i"></div>';
+ anc.parentNode.insertBefore(r,anc.nextSibling);
+ const box=r.querySelector('.dq-i');
+ const set=v=>{const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;s.call(inp,v);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));info(inp,box)};
+ r.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;e.preventDefault();set(b.dataset.dq==='hoje'?TODAYISO:soma1(inp))});
+ inp.addEventListener('input',()=>info(inp,box));inp.addEventListener('change',()=>info(inp,box));
+ info(inp,box)});
+ /* Início ao lado do Voltar interno */
+ document.querySelectorAll('button').forEach(b=>{
+  if(b.dataset.dqh||b.dataset.go==='inicio')return;
+  if(!/^\s*(←\s*)?Voltar/i.test(b.textContent)||b.textContent.length>40)return;
+  if(b.closest('nav,.bn,.tabbar,[role=dialog],#ap-ov,#mdl,.rt-ov,.he-ov'))return;
+  try{if(getComputedStyle(b).position==='fixed'||getComputedStyle(b.parentNode).position==='fixed')return}catch(_){}
+  b.dataset.dqh='1';
+  const w=document.createElement('div');w.className='dq-hr';b.parentNode.insertBefore(w,b);w.appendChild(b);
+  const h=document.createElement('button');h.type='button';h.className='btn ghost sm';h.setAttribute('data-go','inicio');h.textContent='⌂ Início';w.appendChild(h)})}
+let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;try{poe()}catch(_){}},250)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});tick();
+})();
+</script>
 </body></html>
