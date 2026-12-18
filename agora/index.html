@@ -1204,4 +1204,36 @@ var q=null;function tick(){if(q)return;q=setTimeout(function(){q=null;poe()},200
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true,characterData:true});tick();
 })();
 </script>
+<script>
+window.__agMk=1;
+(function(){
+var LOGO='<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#1F2A44"/><path d="M20 70V40l28-16 28 16v30" fill="none" stroke="#E0A100" stroke-width="6" stroke-linejoin="round"/><path d="M30 70V46M44 70V46M58 70V46M72 70V46" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M16 74h64" stroke="#E0A100" stroke-width="6" stroke-linecap="round"/></svg>';
+var URI='url("data:image/svg+xml,'+encodeURIComponent(LOGO.replace('aria-hidden="true"',''))+'")';
+var st=document.createElement('style');
+st.textContent='#ag-brand{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#1F2A44 0%,#2B3A63 55%,#0F766E 130%);color:#fff;box-shadow:0 6px 18px rgba(31,42,68,.28);position:relative;overflow:hidden}'
++'#ag-brand:before{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(224,161,0,.22)}'
++'#ag-brand .agl{width:58px;height:58px;flex:none;border-radius:16px;box-shadow:0 0 0 2px rgba(255,255,255,.6);filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));position:relative}'
++'#ag-brand .agl svg{width:100%;height:100%;display:block}'
++'#ag-brand .agt{position:relative;min-width:0}'
++'#ag-brand .agn{font-size:30px;line-height:1;font-weight:900;letter-spacing:.3px;color:#fff}'
++'#ag-brand .agn i{font-style:normal;color:#F5C542}'
++'#ag-brand .ags{font-size:13.5px;line-height:1.3;margin-top:5px;color:rgba(255,255,255,.88)}'
++'#ttl.ag-lg{font-size:0!important;width:34px;height:34px;min-width:34px;flex:none;background:'+URI+' center/contain no-repeat;border-radius:9px}';
+document.head.appendChild(st);
+function isRoot(){var t=document.getElementById('ttl');return !t||/^Ágora( Debates)?$/.test(t.textContent.trim())}
+function poe(){try{
+ var t=document.getElementById('ttl');if(t)t.classList.toggle('ag-lg',isRoot());
+ var m=document.querySelector('main');if(!m)return;
+ var b=document.getElementById('ag-brand');
+ if(!isRoot()){if(b)b.remove();return}
+ if(b&&b.parentNode===m&&m.firstElementChild===b)return;
+ if(b)b.remove();
+ b=document.createElement('div');b.id='ag-brand';
+ b.innerHTML='<div class="agl">'+LOGO+'</div><div class="agt"><div class="agn">Ágora<i>.</i></div><div class="ags">Debates organizados por tópico, com respeito e todos os lados.</div></div>';
+ m.insertBefore(b,m.firstChild);
+}catch(e){}}
+var q=null;function tick(){if(q)return;q=setTimeout(function(){q=null;poe()},200)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true,characterData:true});tick();
+})();
+</script>
 </body></html>
