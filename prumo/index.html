@@ -7326,4 +7326,38 @@ new MutationObserver(()=>{requestAnimationFrame(arruma)}).observe(document.body,
 setTimeout(arruma,600);
 })();
 </script>
+<script>
+/* __dg: "Seu jeito de gastar" separa o dia em que as contas foram pagas do resto do mes e mostra os dias que mais gastou, com o que foi */
+(()=>{
+if(window.__dg)return;window.__dg=1;
+const orig=window.comportCard;if(typeof orig!=='function')return;
+const DS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],DSF=['domingos','segundas','terças','quartas','quintas','sextas','sábados'];
+const CN={alim:'Alimentação',transp:'Combustível e transporte',roupa:'Roupas e calçados',lazer:'Lazer e luxos',moradia:'Moradia',contas:'Contas da casa',saude:'Saúde e educação',outros:'Outros'};
+const wd=d=>new Date(d+'T12:00:00').getDay(),dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+const R=n=>{try{return brl0(n)}catch(e){return 'R$ '+Math.round(n)}};
+function novas(ym,L){
+ const D={};L.forEach(x=>{if(!x.d)return;const o=D[x.d]=D[x.d]||{d:x.d,v:0,c:{}};o.v+=x.v;o.c[x.c||'outros']=(o.c[x.c||'outros']||0)+x.v});
+ const dias=Object.values(D).sort((a,b)=>b.v-a.v);if(dias.length<2)return null;
+ const tot=dias.reduce((a,x)=>a+x.v,0),top=dias[0],res=dias.slice(1),mRes=res.reduce((a,x)=>a+x.v,0)/res.length;
+ const fixos=(top.c.moradia||0)+(top.c.contas||0)+(top.c.saude||0);
+ const contas=top.v>=Math.max(2.5*mRes,0.25*tot)&&(fixos/top.v>=0.4||top.v>=4*mRes);
+ const catsDe=o=>Object.entries(o.c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>CN[k]||k);
+ const out=[];
+ out.push(`Seu <b>dia de maior gasto</b> foi <b>${dm(top.d)} (${DS[wd(top.d)]})</b>: <b>${R(top.v)}</b>, principalmente em <b>${catsDe(top).join('</b> e <b>')}</b>.${contas?' Parece o dia em que o dinheiro entrou e você pagou as contas, por isso ele não conta como o seu jeito de gastar no dia a dia.':''}`);
+ const base=contas?res:dias,ini=(()=>{try{return cStart(ym)}catch(e){return dias.map(x=>x.d).sort()[0]}})();
+ const soma=[0,0,0,0,0,0,0],qt=[0,0,0,0,0,0,0];base.forEach(x=>{soma[wd(x.d)]+=x.v});
+ for(let i=0;i<(typeof DAYN==='number'?DAYN:30);i++){const t=new Date(+ini.slice(0,4),+ini.slice(5,7)-1,+ini.slice(8,10)+i,12),iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');if(contas&&iso===top.d)continue;qt[t.getDay()]++}
+ let mx=-1,w=-1;for(let i=0;i<7;i++){if(qt[i]>=2||(qt[i]>=1&&dias.length>=5)){const m=soma[i]/qt[i];if(m>mx){mx=m;w=i}}}
+ if(w>=0&&mx>0&&base.length>=3)out.push(`${contas?'No resto do mês, sem esse dia, ':''}o dia da semana em que você mais gasta é <b>${DS[w]}</b>: em média <b>${R(mx)}</b> por ${DS[w]} (média de ${qt[w]} ${DSF[w]}).`);
+ const t3=dias.slice(contas?1:0,contas?4:3).filter(x=>x.v>0);
+ if(t3.length>=2)out.push(`${contas?'Depois dele, os':'Os'} dias em que mais gastou: ${t3.map(x=>`<b>${dm(x.d)}</b> (${R(x.v)}, ${catsDe(x)[0]})`).join('; ')}.`);
+ return out}
+window.comportCard=function(ym,L){
+ const h=orig.apply(this,arguments);
+ try{if(!h)return h;const N=novas(ym,L);if(!N)return h;
+  const re=/<li>O dia da semana em que você mais gasta é[\s\S]*?<\/li>/;
+  if(!re.test(h))return h;
+  return h.replace(re,N.map(t=>'<li>'+t+'</li>').join(''))}catch(e){return h}};
+})();
+</script>
 </body></html>
