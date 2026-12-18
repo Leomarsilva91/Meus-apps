@@ -7693,4 +7693,18 @@ const oR=window.render;window.render=function(){const r=oR.apply(this,arguments)
 setTimeout(agrupa,500);
 })();
 </script>
+<script>
+/* __ec4: o quadrinho "Todos os meses" nunca mais some depois de abrir "Cartão a vencer" (filtro esquecido na aba Todos) */
+(()=>{
+if(window.__ec4)return;window.__ec4=1;
+const oV=window.casaView;if(typeof oV!=='function')return;
+const K=['tdT','tdM','tdC','tdN','tdA','tdB'];
+window.casaView=function(){
+ const cs=UI.cs||'resumo';
+ if(cs!=='resumo')return oV.apply(this,arguments);
+ const sv={};K.forEach(k=>{sv[k]=UI[k];UI[k]=undefined});
+ try{return oV.apply(this,arguments)}finally{K.forEach(k=>{UI[k]=sv[k]})}
+};
+})();
+</script>
 </body></html>
