@@ -1157,4 +1157,41 @@ setInterval(olha,1000);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="chats"]');if(b)setTimeout(olha,600)},true);
 })();
 </script>
+<script>
+/* __agNt: respostas para você que você já viu ficam lidas de verdade (não voltam outro dia) */
+(function(){
+if(window.__agNt)return;window.__agNt=1;
+var tm=null,vendo=false;
+function lista(){return document.querySelector('[data-mt="nt"][aria-pressed="true"]')&&document.querySelectorAll('[data-ntid]').length>0}
+function marcaTudo(){
+  try{
+    var ids=[].slice.call(document.querySelectorAll('[data-ntid]')).map(function(b){return b.getAttribute('data-ntid')}).filter(Boolean);
+    var a=[];try{a=JSON.parse(localStorage.getItem('ag_ntr')||'[]');if(!Array.isArray(a))a=[]}catch(_){a=[]}
+    ids.forEach(function(i){if(a.indexOf(i)<0)a.push(i)});
+    if(a.length>1000)a=a.slice(-1000);
+    localStorage.setItem('ag_ntr',JSON.stringify(a));
+    /* tudo que chegou até agora e foi visto fica lido, mesmo depois que a lista antiga de ids encher */
+    localStorage.setItem('ag_ntv',String(Date.now()));
+    [].slice.call(document.querySelectorAll('.ntb')).forEach(function(e){e.remove()});
+  }catch(_){}
+}
+function botao(){
+  try{
+    if(!lista()||document.getElementById('ag-lidas'))return;
+    var ab=document.querySelector('[data-mt="nt"]');var box=ab&&ab.closest('.abas');if(!box)return;
+    var b=document.createElement('button');b.type='button';b.id='ag-lidas';b.className='chip';b.textContent='✓ Marcar todas como lidas';
+    b.addEventListener('click',function(){marcaTudo();b.textContent='✓ Marcadas como lidas'});
+    box.insertAdjacentElement('afterend',b);
+  }catch(_){}
+}
+function olha(){
+  var v=lista();
+  if(v&&!vendo){vendo=true;clearTimeout(tm);tm=setTimeout(function(){if(lista())marcaTudo()},4000)}
+  if(!v){vendo=false;clearTimeout(tm)}
+  botao();
+}
+var q=0;try{new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;olha()},300)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+olha();
+})();
+</script>
 </body></html>
