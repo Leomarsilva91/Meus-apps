@@ -5759,4 +5759,41 @@ document.addEventListener('click',function(){setTimeout(arma,300)},true);
 window.addEventListener('load',agenda);agenda();
 })();
 </script>
+<script>
+window.__qk=1;
+(function(){
+var st=document.createElement('style');
+st.textContent='.ab-qk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}'
++'.ab-qk>button,.ab-qk>.chip{flex:1 1 calc(50% - 8px);min-width:140px;width:auto!important;margin:0!important;padding:9px 10px!important;font-size:13px!important;font-weight:800;line-height:1.2;border-radius:14px!important;border:0!important;text-align:center;color:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;gap:5px}'
++'.ab-qk>.qk0{background:linear-gradient(135deg,#0F766E,#14B8A6)}'
++'.ab-qk>.qk1{background:linear-gradient(135deg,#EA580C,#FB923C)}'
++'.ab-qk>.qk2{background:linear-gradient(135deg,#7C3AED,#A78BFA)}'
++'.ab-qk>.qk3{background:linear-gradient(135deg,#2563EB,#60A5FA)}'
++'.box[data-nc]{padding:8px 10px!important}.box[data-nc] .m{font-size:12px}';
+document.head.appendChild(st);
+var q=null;
+function arruma(){
+ var u=document.querySelector('[data-ulopen]');
+ var h=document.querySelector('button[data-hist]:not(.hmr)');
+ if(!u&&!h)return;
+ var ref=h||u;
+ if(ref.closest('.ab-qk'))return;
+ var g=document.createElement('div');g.className='ab-qk';
+ ref.parentNode.insertBefore(g,h||u.parentNode);
+ var n=0;
+ [h,u].forEach(function(el){
+  if(!el)return;var w=el.parentNode;
+  el.classList.remove('btn','ghost');
+  el.className=(el.className||'')+' qk'+(n++);
+  g.appendChild(el);
+  if(w&&w!==g&&!w.children.length&&w.tagName==='DIV'&&!w.className)w.style.display='none';
+ });
+ var h2=h&&h.textContent;
+ if(h&&h.textContent.indexOf('📊')===0)h.textContent=h.textContent.replace(/^📊\s*Ver como o preço de /,'📊 Preço de ').replace(/ variou$/,' variou');
+}
+function tick(){if(q)return;q=setTimeout(function(){q=null;try{arruma()}catch(e){}},250)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
+tick();
+})();
+</script>
 </body></html>
