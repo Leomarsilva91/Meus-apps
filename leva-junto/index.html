@@ -798,4 +798,26 @@ document.addEventListener('click',function(){setTimeout(arma,300)},true);
 window.addEventListener('load',agenda);agenda();
 })();
 </script>
+<script>
+/* __ljLd: conversas que você viu na lista ficam lidas de verdade (o 💬 e a bolinha verde não voltam) */
+(function(){
+if(window.__ljLd)return;window.__ljLd=1;
+var tm=null,ag=false;
+function naLista(){try{return S.v==='chat'&&!CH.cur}catch(_){return false}}
+function marca(){
+  try{
+    var s=chSeen(),ch=false,agora=Date.now();
+    (CH.list||[]).forEach(function(c){var a=+((c.last||{}).at)||0;if((s[c.id]||0)<a){s[c.id]=Math.max(agora,a);ch=true}});
+    if(ch){lss('lj_seen',s);try{topUpd()}catch(_){}try{render()}catch(_){}}
+  }catch(_){}
+}
+function olha(){
+  var v=naLista();
+  if(v&&!ag){ag=true;clearTimeout(tm);tm=setTimeout(function(){if(naLista())marca()},3500)}
+  if(!v){ag=false;clearTimeout(tm)}
+}
+setInterval(olha,1000);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="chats"]');if(b)setTimeout(olha,600)},true);
+})();
+</script>
 </body></html>
