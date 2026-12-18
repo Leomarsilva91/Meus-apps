@@ -7426,4 +7426,51 @@ const oR=window.render;window.render=function(){const r=oR.apply(this,arguments)
 setTimeout(acerta,500);
 })();
 </script>
+<script>
+/* __ec3: quadrinho "Resumo do mês" sempre à vista na faixa de cima + resumo do mês mais bonito (caixas coloridas) */
+(()=>{
+if(window.__ec3)return;window.__ec3=1;
+const st=document.createElement('style');st.id='ec3-css';st.textContent=`
+.t2-grid.t2-strip .t2-b:first-child{position:sticky;left:0;z-index:3;background:var(--card,#fff);box-shadow:6px 0 8px -4px rgba(0,0,0,.18)}
+.t2-grid.t2-strip .t2-b:first-child[aria-pressed="true"]{background:var(--pri,#d81b60)}
+.mhero .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mhero .tiles .tile{border-radius:14px;padding:10px 8px;border:2px solid var(--line,#e5e5ea);background:var(--card,#fff);display:grid;gap:4px;align-content:start}
+.mhero .tiles .tile>span{font-size:12.5px;line-height:1.2}
+.mhero .tiles .tile>b{font-size:17px;line-height:1.15;word-break:break-word}
+.mhero .tiles .tile:nth-child(1){border-color:#16A34A;background:#EEFBF2}
+.mhero .tiles .tile:nth-child(2){border-color:#C2410C;background:#FDF3EE}
+.mhero .tiles .tile:nth-child(3){border-color:#7C3AED;background:#F5F0FF}
+.mhero .ms-r{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--line,#e5e5ea);border-left-width:6px;border-radius:12px;padding:9px 12px;background:var(--card,#fff);margin:6px 0}
+.mhero .ms-in{border-color:#16A34A;background:#EEFBF2}
+.mhero .ms-out{border-color:#C2410C;background:#FDF3EE}
+.mhero .ms-cc{border-color:#7C3AED;background:#F5F0FF}
+.mhero .ms-ok{border-color:#16A34A;background:#EEFBF2}
+@media (prefers-color-scheme:dark){.mhero .tiles .tile,.mhero .ms-r{background:rgba(255,255,255,.06)!important}}
+`;document.head.appendChild(st);
+function pinta(){try{
+ const m=document.querySelector('.mhero');if(!m)return;
+ [...m.querySelectorAll('div')].forEach(d=>{
+  if(d.dataset.ms3||d.children.length<2||d.children.length>3)return;
+  if(d.closest('.tiles,.rsx,details'))return;
+  const t=(d.textContent||'').replace(/\s+/g,' ').trim();if(t.length>90)return;
+  const kids=[...d.children];if(kids.some(k=>k.tagName==='DIV'||k.tagName==='BUTTON'))return;
+  let c='';
+  if(/^\S*\s*Entrou/.test(t))c='ms-in';else if(/^\S*\s*Saiu da conta/.test(t))c='ms-out';else if(/^\S*\s*Cart[aã]o ainda a pagar/.test(t))c='ms-cc';else if(/^\S*\s*(Ficou na conta|Sobra depois)/.test(t))c='ms-ok';
+  if(!c)return;d.dataset.ms3='1';d.classList.add('ms-r',c)})
+}catch(_){}}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);pinta();return r};
+try{new MutationObserver(()=>{clearTimeout(window.__ec3t);window.__ec3t=setTimeout(pinta,150)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+/* nunca deixa a tela vazia: se nenhum quadrinho ficar aberto, volta para o Resumo do mês */
+function garante(){try{
+ if(UI.tab!=='casa'||(UI.cs||'resumo')!=='resumo')return;
+ const g=document.querySelector('.t2-grid:not(.t3-grid)');if(!g||!g._L||!g.querySelector('.t2-b'))return;
+ if(g.querySelector('.t2-b[aria-pressed="true"]'))return;
+ const b=g.querySelector('.t2-b[data-t2="Resumo do mês"]')||g.querySelector('.t2-b');
+ if(b){b.click();setTimeout(()=>{try{g.scrollIntoView({block:'start'})}catch(_){}},60)}
+}catch(_){}}
+try{new MutationObserver(()=>{clearTimeout(window.__ec3g);window.__ec3g=setTimeout(garante,300)}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']})}catch(_){}
+const oR2=window.render;window.render=function(){const r=oR2.apply(this,arguments);setTimeout(garante,350);return r};
+setTimeout(pinta,500);setTimeout(garante,700);
+})();
+</script>
 </body></html>
