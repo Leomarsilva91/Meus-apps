@@ -2308,4 +2308,33 @@ new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 setInterval(function(){poe();lab()},2000);tick();
 })();
 </script>
+<script>
+/* __mk2 Respiro: uma marca só em cima; o texto "Natureza e descanso..." fica dentro da faixa, recolhido com + */
+(function(){
+if(window.__mk2)return;window.__mk2=1;
+var st=document.createElement('style');
+st.textContent='#pr-nm{display:none!important}'
++'#mk-brand{align-items:flex-start}'
++'#mk-brand details.hero2{margin:6px 0 0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;order:0}'
++'#mk-brand details.hero2>summary{min-height:30px!important;padding:0!important;color:#fff!important;gap:8px}'
++'#mk-brand details.hero2>summary img{display:none!important}'
++'#mk-brand details.hero2 h1{font-size:14px!important;line-height:1.3!important;color:#fff!important;font-weight:600!important;margin:0!important}'
++'#mk-brand details.hero2 h1 span{color:#fff!important}'
++'#mk-brand details.hero2 p,#mk-brand details.hero2 .tag,#mk-brand details.hero2 .dbody{color:#fff!important}'
++'#mk-brand details.hero2>summary::after,#mk-brand details.hero2>summary::marker{color:#fff!important}'
++'#mk-brand .mkt{flex:1}';
+document.head.appendChild(st);
+function junta(){try{
+ var b=document.getElementById('mk-brand');if(!b)return;
+ var d=document.querySelector('#app details.hero2');
+ if(!d||b.contains(d))return;
+ var t=b.querySelector('.mkt');if(!t)return;
+ var s=t.querySelector('.mks');if(s)s.remove();
+ t.appendChild(d);
+}catch(_){}}
+var q=null;function tick(){if(q)return;q=setTimeout(function(){q=null;junta()},180)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
+setInterval(junta,1500);tick();
+})();
+</script>
 </body></html>
