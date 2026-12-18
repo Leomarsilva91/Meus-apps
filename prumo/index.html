@@ -7617,4 +7617,30 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.t2
 setTimeout(roda,700);
 })();
 </script>
+<script>
+/* __dmR: ao fechar a tela de Conversas, o que você viu nela fica lido (o número vermelho não volta) */
+(()=>{
+if(window.__dmR)return;window.__dmR=1;
+let keys=new Set(),aberto=false;
+function key(){return ((window.DMCFG||{}).key||'dm')+'_seen'}
+function marca(){try{
+  if(!keys.size)return;
+  let o={};try{o=JSON.parse(localStorage.getItem(key()))||{}}catch(_){}
+  const t=new Date(Date.now()+60000).toISOString();
+  keys.forEach(k=>{if(String(o[k]||'')<t)o[k]=t});
+  localStorage.setItem(key(),JSON.stringify(o));
+  keys=new Set();
+  document.querySelectorAll('[data-dmbadge]').forEach(x=>{x.hidden=true;x.textContent=''});
+  try{window.dispatchEvent(new Event('storage'))}catch(_){}
+  try{render(true)}catch(_){}
+}catch(_){}}
+function olha(){try{
+  const p=document.getElementById('dmx');
+  const vis=!!p&&!p.hidden&&getComputedStyle(p).display!=='none'&&getComputedStyle(p).visibility!=='hidden';
+  if(vis){aberto=true;p.querySelectorAll('[data-dmk]').forEach(x=>{if(x.dataset.dmk)keys.add(x.dataset.dmk)})}
+  else if(aberto){aberto=false;marca()}
+}catch(_){}}
+setInterval(olha,700);
+})();
+</script>
 </body></html>
