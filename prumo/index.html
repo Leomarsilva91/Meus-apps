@@ -7360,4 +7360,31 @@ window.comportCard=function(ym,L){
   return h.replace(re,N.map(t=>'<li>'+t+'</li>').join(''))}catch(e){return h}};
 })();
 </script>
+<script>
+/* __ec: o "Resumo de tudo que foi lançado" (todos os meses) passa para dentro do Resumo, recolhível com +/−; a aba Todos fica só com a lista */
+(()=>{
+if(window.__ec)return;window.__ec=1;
+const oV=window.casaView;if(typeof oV!=='function')return;
+const RE=/<div class="card" style="gap:10px"><b style="font-size:17px">📒 Resumo de tudo que foi lançado<\/b>[\s\S]*?(?=<div class="card" style="gap:8px"><b class="small">Período)/;
+const st=document.createElement('style');st.id='ec-css';st.textContent='.ec-tudo{border:2px solid #16A34A;border-radius:14px;margin-top:10px;background:var(--card,#fff)}.ec-tudo>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:700;background:rgba(22,163,74,.12);border-radius:12px}.ec-tudo>summary::-webkit-details-marker{display:none}.ec-tudo>summary::after{content:"+";font-size:22px;line-height:1;width:26px;height:26px;border:2px solid #16A34A;color:#16A34A;border-radius:50%;display:grid;place-items:center;flex:none}.ec-tudo[open]>summary::after{content:"−"}.ec-in{display:grid;gap:10px;padding:10px 12px 12px}';document.head.appendChild(st);
+window.__ecO=window.__ecO!==undefined?window.__ecO:true;
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('ec-tudo'))window.__ecO=d.open},true);
+window.casaView=function(){
+ const cs=UI.cs||'';
+ let h=oV.apply(this,arguments);
+ try{
+  if(cs==='todos'){return h.replace(RE,'')}
+  if(cs&&cs!=='resumo')return h;
+  const prev=UI.cs;let t='';UI.cs='todos';try{t=oV.apply(this,arguments)}finally{UI.cs=prev}
+  const m=RE.exec(t);if(!m)return h;
+  const inner=m[0].replace(/^<div class="card" style="gap:10px"><b style="font-size:17px">📒 Resumo de tudo que foi lançado<\/b>/,'').replace(/<\/div>\s*$/,'');
+  const box='<details class="ec-tudo"'+(window.__ecO?' open':'')+' data-ec="1"><summary><b>📒 Todos os meses juntos</b></summary><div class="ec-in">'+inner+'</div></details>';
+  const i=h.indexOf('card mhero');if(i<0)return h;
+  const j=h.indexOf('<details class="card fold',i);if(j<0)return h;
+  const k=h.lastIndexOf('</div>',j);if(k<i)return h;
+  return h.slice(0,k)+box+h.slice(k)
+ }catch(e){return h}};
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ec-tudo [data-td="t:c"]');if(b)UI.cs='todos'},true);
+})();
+</script>
 </body></html>
