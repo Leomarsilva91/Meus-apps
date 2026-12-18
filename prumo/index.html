@@ -7845,4 +7845,32 @@ let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;acerta()},250)}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});tick();
 })();
 </script>
+<script>
+/* __ap2: nas notinhas do cartão, "Ver quais são": lista cada compra/parcela que compõe o R$ 705 (fatura aberta do mês) e o R$ 884 (parcelas futuras) */
+(()=>{
+if(window.__ap2)return;window.__ap2=1;
+const fut=g=>g.d&&g.d>TODAYISO;
+const fd=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
+const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lista(itens){const tot=itens.reduce((a,g)=>a+(+g.v||0),0);
+ return '<details class="ap2" style="margin-top:6px"><summary style="font-weight:800;cursor:pointer">Ver quais são ('+itens.length+')</summary><div style="display:grid;gap:3px;margin-top:6px">'
+ +itens.map(g=>'<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-top:1px solid #DDD6FE;padding-top:3px"><span>'+fd(g.d)+' · '+esc2(g.desc||'Compra')+(g.card?' · '+esc2(g.card):'')+'</span><b>'+brl(+g.v||0)+'</b></div>').join('')
+ +'<div style="display:flex;justify-content:space-between;font-size:13px;border-top:2px solid #A78BFA;padding-top:4px"><b>Soma</b><b>'+brl(tot)+'</b></div></div></details>'}
+function poe(){try{
+ const G=cD().gastos||[];
+ const futuras=G.filter(g=>g.cc&&!g.fat&&fut(g)).sort((a,b)=>a.d<b.d?-1:1);
+ const aberta=G.filter(g=>g.cc&&!fut(g)&&cIn(g.d,MKEY)&&!(ccFatOf(g)&&ccFatOf(g).pago)).sort((a,b)=>a.d<b.d?-1:1);
+ const f=document.querySelector('[data-apf]');
+ if(f&&!f.querySelector('.ap2')&&futuras.length)f.insertAdjacentHTML('beforeend',lista(futuras));
+ const g=document.querySelector('[data-apg]');
+ if(g&&!g.querySelector('.ap2')&&futuras.length)g.insertAdjacentHTML('beforeend',lista(futuras));
+ const mh=document.querySelector('.mhero');
+ if(mh&&!mh.querySelector('[data-ap2a]')&&aberta.length){
+  const t=[...mh.querySelectorAll('.row.sp')].find(x=>/Cartão ainda a pagar/.test(x.textContent));
+  if(t){const d=document.createElement('div');d.setAttribute('data-ap2a','1');d.className='ap-nota';d.innerHTML='<b>Cartão ainda a pagar (fatura em aberto neste mês)</b>'+lista(aberta);t.parentNode.insertBefore(d,t.nextSibling)}}
+}catch(_){}}
+let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;poe()},350)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});tick();
+})();
+</script>
 </body></html>
