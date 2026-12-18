@@ -5851,4 +5851,26 @@ new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 setInterval(function(){poe();lab()},2000);tick();
 })();
 </script>
+<script>
+/* __mk3 Achei Barato: fica só a marca de cima (a faixa repetida some) e o texto do topo recolhe com + */
+(function(){
+if(window.__mk3)return;window.__mk3=1;
+var st=document.createElement('style');
+st.textContent='#mk-brand{display:none!important}header.top .brand{flex:1 1 100%!important}'
++'header.top:not(.mk-open) .pill{display:none!important}'
++'header.top.mk-open .tagline{display:block!important;flex-basis:100%;margin:2px 0 0}'
++'header.top .mk-plus{min-width:34px;height:32px;padding:0 12px!important;gap:6px;border-radius:999px;font-size:14px!important;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);color:#fff;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}';
+document.head.appendChild(st);
+function poe(){try{
+ var h=document.querySelector('header.top');if(!h||h.querySelector('.mk-plus'))return;
+ var br=h.querySelector('.brand');if(!br)return;
+ var b=document.createElement('button');b.type='button';b.className='mk-plus';b.setAttribute('aria-label','Mostrar ou esconder o texto do topo');b.innerHTML='<b style="font-size:20px">+</b> Sobre o app';
+ br.insertAdjacentElement('afterend',b);
+ b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var o=h.classList.toggle('mk-open');b.innerHTML=o?'<b style="font-size:20px">−</b> Sobre o app':'<b style="font-size:20px">+</b> Sobre o app'});
+}catch(_){}}
+var q=null;function tick(){if(q)return;q=setTimeout(function(){q=null;poe()},200)}
+new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
+setInterval(poe,1500);tick();
+})();
+</script>
 </body></html>
