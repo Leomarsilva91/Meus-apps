@@ -7387,4 +7387,43 @@ window.casaView=function(){
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ec-tudo [data-td="t:c"]');if(b)UI.cs='todos'},true);
 })();
 </script>
+<script>
+/* __ec2: "Todos os meses juntos" vira um quadrinho (igual aos outros) e o "Resumo do mês" ganha o seu quadrinho, para nunca mais sumir */
+(()=>{
+if(window.__ec2)return;window.__ec2=1;
+const oV=window.casaView;if(typeof oV!=='function')return;
+function fimDiv(h,ini){const re=/<div\b|<\/div>/g;re.lastIndex=ini;let d=0,m;while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0)return re.lastIndex}else d++}return -1}
+function fimDet(h,ini){const re=/<details\b|<\/details>/g;re.lastIndex=ini;let d=0,m;while((m=re.exec(h))){if(m[0]==='</details>'){d--;if(d===0)return re.lastIndex}else d++}return -1}
+const st=document.createElement('style');st.id='ec2-css';st.textContent='.ec-tudo{margin-top:0!important}';document.head.appendChild(st);
+window.casaView=function(){
+ let h=oV.apply(this,arguments);
+ try{
+  const a=h.indexOf('<details class="ec-tudo"');if(a<0)return h;
+  const b=fimDet(h,a);if(b<0)return h;
+  let box=h.slice(a,b);
+  const rest=h.slice(0,a)+h.slice(b);
+  const i=rest.indexOf('card mhero');if(i<0)return h;
+  const s=rest.lastIndexOf('<div',i);const e=fimDiv(rest,s);if(e<0)return h;
+  box=box.replace('<summary><b>📒 Todos os meses juntos</b></summary>','<summary><b>📒 Todos os meses</b></summary>');
+  return rest.slice(0,e)+box+rest.slice(e)
+ }catch(_){return h}};
+/* garante o quadrinho "Resumo do mês" (primeiro) e que ele volta a aparecer */
+function acerta(){try{
+ if(UI.tab!=='casa'||(UI.cs||'resumo')!=='resumo')return;
+ const g=document.querySelector('.t2-grid:not(.t3-grid)'),mh=document.querySelector('.mhero');if(!g||!g._L||!mh)return;
+ if(g._L.some(x=>x.el===mh))return;
+ const tx='Resumo do mês';
+ g._L.unshift({el:mh,ic:'📌',tx});
+ const bt=document.createElement('button');bt.type='button';bt.className='t2-b';bt.setAttribute('data-t2',tx);bt.setAttribute('aria-pressed','false');bt.innerHTML='<span>📌</span>'+tx;
+ g.insertBefore(bt,g.firstChild);
+ window.__t2=window.__t2||{};const k=g.dataset.key;
+ if(!(k in window.__t2)||window.__t2[k]==null||!g._L.some(x=>x.tx===window.__t2[k]))window.__t2[k]=tx;
+ const sel=window.__t2[k];
+ g._L.forEach(x=>{const on=sel===x.tx;x.el.classList.toggle('t2-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true});
+ g.querySelectorAll('.t2-b').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t2===sel?'true':'false'))
+}catch(_){}}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);acerta();return r};
+setTimeout(acerta,500);
+})();
+</script>
 </body></html>
