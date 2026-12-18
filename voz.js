@@ -59,7 +59,7 @@
     cs.textContent = '#vozf{position:fixed;z-index:62;width:44px;height:44px;border-radius:50%;border:0;background:rgba(15,118,110,.95);color:#fff;font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.25);display:none;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}#vozf.on{background:#DC2626;animation:vozp 1.2s infinite}body.voz-dit #vozb{display:none!important}';
     document.head.appendChild(cs);
     var f = document.createElement('button'); f.id = 'vozf'; f.type = 'button'; f.setAttribute('aria-label', 'Falar para escrever aqui'); f.title = 'Falar para escrever aqui'; f.textContent = '🎤';
-    var alvo = null, rd = null, base = '', ini = 0, fim = 0, ouv = false;
+    var alvo = null, rd = null, base = '', ini = 0, fim = 0, ouv = false, skip = 0, lastLen = 0, lastFinal = true;
     function ok(el) { if (!el || el.closest('#vozp')) return false; if (el.tagName === 'TEXTAREA') return !el.readOnly && !el.disabled; if (el.tagName !== 'INPUT') return false; var t = (el.type || 'text').toLowerCase(); if (/decimal|numeric|tel/.test(el.inputMode || '')) return false; return (t === 'text' || t === 'search') && !el.readOnly && !el.disabled && !/senha|password|cpf|cnpj|cart|card|cvv|email|e-mail|telefone|phone|valor|pre[cç]o|r\$/i.test((el.name || '') + ' ' + (el.id || '') + ' ' + (el.placeholder || '') + ' ' + (el.autocomplete || '') + ' ' + (el.inputMode || '')); }
     function pos() { if (!alvo) return; var r = alvo.getBoundingClientRect(), vh = window.visualViewport ? window.visualViewport.height : innerHeight; if (r.bottom < 0 || r.top > vh) { f.style.display = 'none'; return; } var top = r.top - 48; if (top < 4) top = Math.min(r.bottom + 4, vh - 50); f.style.top = top + 'px'; f.style.left = Math.min(r.right - 50, innerWidth - 52) + 'px'; f.style.display = 'grid'; }
     function solta() { setTimeout(function () { if (ouv) return; var a = document.activeElement; if (a !== alvo) { f.style.display = 'none'; alvo = null; document.body.classList.remove('voz-dit'); } }, 200); }
@@ -68,12 +68,15 @@
     window.addEventListener('scroll', pos, true); window.addEventListener('resize', pos); if (window.visualViewport) window.visualViewport.addEventListener('resize', pos);
     f.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     function poe(txt) { if (!alvo) return; var v = base.slice(0, ini), d = base.slice(fim), sp = v && !/\s$/.test(v) ? ' ' : '', t2 = sp + txt; var proto = alvo.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; var set = Object.getOwnPropertyDescriptor(proto, 'value').set; var max = alvo.maxLength > 0 ? alvo.maxLength : 1e6; set.call(alvo, (v + t2 + d).slice(0, max)); try { var c = Math.min((v + t2).length, max); alvo.setSelectionRange(c, c); } catch (_) {} alvo.dispatchEvent(new Event('input', { bubbles: true })); }
+    /* se a pessoa apagar ou digitar com o microfone ligado, o que ela falou antes não volta */
+    document.addEventListener('input', function (e) { if (!ouv || !alvo || e.target !== alvo || !e.isTrusted) return; base = alvo.value || ''; ini = fim = (alvo.selectionStart != null ? alvo.selectionStart : base.length); skip = Math.max(0, lastLen - (lastFinal ? 0 : 1)); }, true);
     window.addEventListener('click', function (ev) {
       if (!ev.target.closest || !ev.target.closest('#vozf')) return; ev.stopPropagation(); ev.preventDefault();
       if (!alvo) return; if (ouv) { try { rd.stop(); } catch (_) {} return; }
       base = alvo.value || ''; ini = alvo.selectionStart != null ? alvo.selectionStart : base.length; fim = alvo.selectionEnd != null ? alvo.selectionEnd : base.length;
+      skip = 0; lastLen = 0; lastFinal = true;
       rd = new SR(); rd.lang = 'pt-BR'; rd.interimResults = true; rd.continuous = true;
-      rd.onresult = function (e) { var s2 = ''; for (var i = 0; i < e.results.length; i++) s2 += e.results[i][0].transcript; s2 = s2.trim(); if (s2) poe(s2.charAt(0).toUpperCase() + s2.slice(1)); };
+      rd.onresult = function (e) { lastLen = e.results.length; lastFinal = !!(lastLen && e.results[lastLen - 1].isFinal); var s2 = ''; for (var i = skip; i < e.results.length; i++) s2 += e.results[i][0].transcript; s2 = s2.trim(); if (s2) poe(s2.charAt(0).toUpperCase() + s2.slice(1)); };
       rd.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') painel('<b>Microfone bloqueado</b><span class="vm">Libere em Configurações do celular › Apps › Chrome › Permissões › Microfone › Permitir.</span>'+rodape()); };
       rd.onend = function () { ouv = false; f.classList.remove('on'); if (alvo) { alvo.dispatchEvent(new Event('change', { bubbles: true })); try { alvo.focus(); } catch (_) {} } };
       try { rd.start(); ouv = true; f.classList.add('on'); } catch (_) {}
