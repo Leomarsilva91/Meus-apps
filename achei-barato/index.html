@@ -6583,4 +6583,47 @@ new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;fix()},3
 setTimeout(fix,800);
 })();
 </script>
+<script>
+/* Área do administrador: seção "Lojas sem preço" (para ir resolvendo uma a uma) */
+(function(){if(window.__ad)return;window.__ad=1;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function semPreco(){
+ var M=[];try{M=(typeof MER!=='undefined'&&MER.length)?MER:S.filter(function(s){return s.t==='mercado'})}catch(_){}
+ var cnt={};
+ try{Object.keys(PRICE).forEach(function(id){cnt[id]=Object.keys(PRICE[id]||{}).length})}catch(_){}
+ try{Object.keys(PHS).forEach(function(k){var x=PHS[k];if(!x||!x.loja)return;var st=null;try{st=stNk(x.loja)}catch(_){}if(st&&st.id)cnt[st.id]=(cnt[st.id]||0)+1})}catch(_){}
+ try{M.forEach(function(s){var P=PROD[cardKey(s)];if(P&&P.it){var n=Object.keys(P.it).length;if(n)cnt[s.id]=Math.max(cnt[s.id]||0,n)}})}catch(_){}
+ var L=[];M.forEach(function(s){if(cnt[s.id]>0)return;var d=0;try{d=dist(hp(),s)}catch(_){}L.push({s:s,d:d})});
+ L.sort(function(a,b){return a.d-b.d});return{L:L,tot:M.length}}
+function km(d){try{return km1(d)}catch(_){return (d||0).toFixed(1).replace('.',',')+' km'}}
+function secao(){
+ var R=semPreco(),L=R.L,all=!!(mem.adm&&mem.adm.sempAll),V=all?L:L.slice(0,30),op=!!(mem.adm&&mem.adm.semp);
+ var h='<details class="adm" data-adm="semp"'+(op?' open':'')+'><summary style="font-weight:700;font-size:16px;cursor:pointer;min-height:44px;display:flex;align-items:center">🕳️ Lojas sem preço ('+L.length+' de '+R.tot+')</summary><div style="display:grid;gap:8px;padding:6px 0 12px">';
+ if(!L.length)h+='<span class="m">Todas as lojas já têm algum preço. 🎉</span>';
+ else{
+  h+='<span class="m">Das mais perto de você para as mais longe. Abra a loja, veja no mapa e mande o preço (foto do encarte, da etiqueta ou da nota) ou peça ao dono para cadastrar.</span>'+
+   '<button type="button" class="chip" data-spcopy="1" style="justify-self:start;min-height:44px">📋 Copiar a lista</button>';
+  V.forEach(function(o){var s=o.s,q=encodeURIComponent((s.n||'')+' encarte promoção');
+   var mp=(isFinite(s.lat)&&isFinite(s.lng))?'https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lng:'';
+   h+='<div style="border-top:1px solid var(--line);padding:8px 0;display:grid;gap:6px"><span><b>'+esc(s.n)+'</b><br><span class="m">'+esc(s.end||'')+' · '+esc(km(o.d))+'</span></span>'+
+    '<span class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="chip" data-store="'+esc(s.id)+'" data-tabgo="stores" style="min-height:44px">📤 Abrir e mandar preços</button>'+
+    (mp?'<a class="chip" href="'+esc(mp)+'" target="_blank" rel="noopener noreferrer" style="min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:inherit">📍 Ver no mapa</a>':'')+
+    '<a class="chip" href="https://www.google.com/search?q='+q+'" target="_blank" rel="noopener noreferrer" style="min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:inherit">🔎 Procurar encarte</a></span></div>'});
+  if(L.length>30&&!all)h+='<button type="button" class="btn ghost" data-spall="1" style="min-height:46px">Ver todas as '+L.length+'</button>'}
+ return h+'</div></details>'}
+function aplica(){
+ if(typeof window.adminV!=='function'||window.adminV.__ad)return false;
+ var o=window.adminV;
+ var f=function(){var h=o.apply(this,arguments);try{if(typeof adm==='undefined'||!adm)return h;var s=secao();
+   var i=h.indexOf('<details class="adm" data-adm="mod"');return i>=0?h.slice(0,i)+s+h.slice(i):h+s}catch(_){return h}};
+ f.__ad=1;window.adminV=f;return true}
+var tv=setInterval(function(){if(aplica()){clearInterval(tv);try{if(mem.tab==='admin')render()}catch(_){}}},400);
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+ if(t.closest('[data-spall]')){e.preventDefault();e.stopPropagation();mem.adm=Object.assign({},mem.adm||{},{sempAll:1,semp:true});try{render()}catch(_){}return}
+ if(t.closest('[data-spcopy]')){e.preventDefault();e.stopPropagation();
+  var tx=semPreco().L.map(function(o){return o.s.n+' · '+(o.s.end||'')+' · '+km(o.d)}).join('\n');
+  try{navigator.clipboard.writeText(tx).then(function(){try{toast('Lista copiada.')}catch(_){}},function(){try{toast('Não consegui copiar.')}catch(_){}})}catch(_){try{toast('Não consegui copiar.')}catch(__){}}}
+},true);
+})();
+</script>
 </body></html>
