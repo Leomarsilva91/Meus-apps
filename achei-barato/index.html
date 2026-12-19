@@ -6506,4 +6506,35 @@ let q=null;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=null;resolv
 setInterval(resolve,3500);
 })();
 </script>
+<script>
+/* __ph2: os preços que vieram das notas fiscais das lojas também entram no cálculo do roteiro
+   (antes só valiam os encartes e os produtos cadastrados, e o app dizia "Sem preço nos encartes") */
+(function(){if(window.__ph2)return;window.__ph2=1;
+function extra(){try{
+ if(typeof PHS==='undefined'||typeof PRICE==='undefined'||typeof list==='undefined'||typeof I==='undefined')return;
+ var ids=Object.keys(list||{}).filter(function(k){return list[k]>0});if(!ids.length)return;
+ var itens=I.filter(function(i){return ids.indexOf(i.id)>=0});if(!itens.length)return;
+ var ws={};try{W.forEach(function(w){ws[w.id]=w})}catch(_){}
+ Object.keys(PHS).forEach(function(k){var x=PHS[k];
+  if(!x||!x.h||!x.h.length||!x.n||!x.loja)return;
+  var l=x.h[x.h.length-1];if(!l||!(+l.p>0))return;
+  var t=new Date(l.d+'T12:00:00').getTime();if(!(t>0)||Date.now()-t>60*864e5)return;
+  var st=null;try{st=stNk(x.loja)}catch(_){}if(!st||!st.id)return;
+  var nn=norm(x.n)+' '+szTok(x.n).join(' ');
+  itens.forEach(function(it){var ok=false,w=ws[it.id];
+   try{if(w&&w.k&&tokHit(w.k,nn))ok=true}catch(_){}
+   if(!ok){try{if(typeof matchItem==='function'&&matchItem(x.n)===it.id)ok=true}catch(_){}}
+   if(!ok)return;
+   PRICE[st.id]=PRICE[st.id]||{};var c=PRICE[st.id][it.id],p=+l.p;
+   if(!c||p<c.p)PRICE[st.id][it.id]={p:p,old:null,promo:false,ate:new Date(Date.now()+14*864e5),via:x.n}})})
+}catch(_){}}
+function envolve(){
+ if(typeof window.prodToPrice!=='function'||window.prodToPrice.__ph2)return false;
+ var o=window.prodToPrice;var f=function(){var r=o.apply(this,arguments);extra();return r};f.__ph2=1;window.prodToPrice=f;return true}
+var qq=0;
+function rotula(){try{document.querySelectorAll('b').forEach(function(b){if(b.textContent.trim()==='Sem preço nos encartes')b.textContent='Ainda sem preço (nem em encarte, nem em nota fiscal)'})}catch(_){}}
+new MutationObserver(function(){if(qq)return;qq=setTimeout(function(){qq=0;rotula()},300)}).observe(document.body,{childList:true,subtree:true});
+var tv=setInterval(function(){if(envolve()){clearInterval(tv);try{render()}catch(_){}}},400);
+})();
+</script>
 </body></html>
