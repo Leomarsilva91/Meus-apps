@@ -6466,4 +6466,44 @@ new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;atualiza
 setTimeout(function(){atualiza(false)},900);
 })();
 </script>
+<script>
+/* __rt2: se o nome do mercado que você citou não existe no app (e o app pôs outra loja no lugar), procura o lugar certo no mapa e usa ele na rota */
+(()=>{
+if(window.__rt2)return;window.__rt2=1;
+const KG='ab_geo';
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const GEN=new Set(['mercado','supermercado','mercadinho','posto','farmacia','drogaria','loja','padaria','acougue','restaurante','academia','feira','comida','roupas','pet','petshop','construcao','material','hortifruti','sacolao','quitanda','lanchonete','barzinho','bar','lugar','banco','oficina','atacado','atacadista','sorvete','sorveteria','hiper','hipermercado']);
+const lerC=()=>{try{return JSON.parse(localStorage.getItem(KG)||'{}')||{}}catch(_){return{}}};
+const gravaC=c=>{try{localStorage.setItem(KG,JSON.stringify(c))}catch(_){}};
+const falhou={};let ocupado=0,ult=0;
+const dist=(a,b)=>Math.hypot(a.lat-b.lat,(a.lng-b.lng)*Math.cos(a.lat*Math.PI/180));
+function origem(){try{if(home==='g'&&pos&&isFinite(pos.lat))return{lat:pos.lat,lng:pos.lng};const p=PLACES[home==='g'?0:home];return{lat:p[1],lng:p[2]}}catch(_){return null}}
+function toks(q){return norm(q).split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!GEN.has(w))}
+function poeS(nome,t,g){const id='g_'+norm(nome).replace(/[^a-z0-9]+/g,'_').slice(0,40);
+ if(S.some(x=>x.id===id))return false;
+ S.push({id,t:t||'loja',n:nome,lat:g.lat,lng:g.lng,end:g.end||'Encontrado no mapa',h:'confira no local',b:1,real:1,osm:1});PRICE[id]={};return true}
+async function acha(q){const o=origem();let u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=br&accept-language=pt-BR&q='+encodeURIComponent(q);
+ if(o){const d=.3;u+='&viewbox='+[o.lng-d,o.lat+d,o.lng+d,o.lat-d].join(',')+'&bounded=1'}
+ const r=await fetch(u,{headers:{Accept:'application/json'}});const j=await r.json();if(!Array.isArray(j)||!j.length)return null;
+ const L=j.map(x=>({lat:+x.lat,lng:+x.lon,end:String(x.display_name||'').split(',').slice(0,3).join(',')})).filter(x=>isFinite(x.lat));
+ if(o)L.sort((a,b)=>dist(o,a)-dist(o,b));return L[0]||null}
+async function resolve(){
+ if(ocupado||Date.now()-ult<1500)return;
+ try{if(!(mem.tab==='plan'&&mem.rt==='par'))return}catch(_){return}
+ let P=[];try{P=(JSON.parse(localStorage.getItem('ab_par')||'{}').st)||[]}catch(_){}
+ for(const st of P){
+  if(!st||!st.q||st.sid||falhou[norm(st.q)])continue;
+  const T=toks(st.q);if(!T.length)continue;
+  const ok=S.some(s=>{const n=norm(s.n||s.name);return T.some(w=>n.includes(w))});
+  if(ok)continue;
+  const k=norm(st.q);ocupado=1;ult=Date.now();
+  try{toast('Procurando “'+st.q+'” no mapa…');const g=await acha(st.q);
+   if(g){const c=lerC();const nome=st.q.charAt(0).toUpperCase()+st.q.slice(1);c[k]={n:nome,t:st.t,lat:g.lat,lng:g.lng,end:g.end};gravaC(c);poeS(nome,st.t,g);ocupado=0;render();return}
+   falhou[k]=1;toast('Não achei “'+st.q+'” no mapa perto de você. Escreva o nome completo ou o bairro.')}
+  catch(_){falhou[k]=1;toast('Sem internet para procurar “'+st.q+'” no mapa agora.')}
+  ocupado=0;return}}
+let q=null;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=null;resolve()},700)}).observe(document.body,{childList:true,subtree:true});
+setInterval(resolve,3500);
+})();
+</script>
 </body></html>
