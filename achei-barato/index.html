@@ -6094,4 +6094,70 @@ let q=null;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=null;resolv
 setInterval(resolve,3000);
 })();
 </script>
+<script>
+/* __lst: junta todas as listas numa caixa só ("Minhas listas", recolhível), deixa os botões lado a lado
+   para ocupar menos tela e põe um atalho na tela inicial. Só muda a organização da tela; nada é apagado. */
+(()=>{
+if(window.__lst)return;window.__lst=1;
+const KO='ab_lsm';
+const st=document.createElement('style');
+st.textContent='#lsm{border:2px solid var(--pri,#0F7B4F);gap:8px}'
++'#lsm>.lsh{background:none;border:0;padding:0;text-align:left;width:100%;cursor:pointer;color:inherit;min-height:48px;font:inherit;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}'
++'#lsm>.lsh b{font-size:17px;white-space:nowrap}#lsm>.lsh .ls-s{flex:1;min-width:0;font-size:13px;color:var(--muted,#5A6B62);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
++'#lsm>.lsh .ls-g{font-weight:800;font-size:1.4em;padding:0 4px;flex:none}'
++'#lsm>.lsc{display:grid;gap:8px}'
++'#lsm .lsr{display:flex;flex-wrap:wrap;gap:6px}#lsm .lsr>.chip{flex:1 1 auto}'
++'.lsg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}.lsg>.btn{grid-column:1/-1}.lsg>.chip,.lsg>label.pk{min-width:0!important;width:auto!important;max-width:none!important;flex:none!important;margin:0!important;padding-left:6px;padding-right:6px;font-size:14px;text-align:center;justify-content:center;white-space:normal;line-height:1.15}.lsg>input{display:none!important}'
++'#lsm[data-open="1"]~button[data-analisar]{display:none}'
++'body[data-lis="1"] #dzp{display:none}'
++'#lsh{border:2px solid var(--pri,#0F7B4F);padding:8px 10px}#lsh button{background:none;border:0;padding:0;width:100%;cursor:pointer;color:inherit;font:inherit;display:flex;align-items:center;gap:8px;min-height:46px;text-align:left}#lsh b{white-space:nowrap}#lsh .m{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lsh .go{flex:none;background:var(--acc,#FFB020);color:var(--acc-ink,#2B1A00);border-radius:12px;padding:8px 14px;font-weight:700}';
+document.head.appendChild(st);
+const ld=()=>{try{const a=JSON.parse(localStorage.getItem('ab_dia')||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}};
+const aberto=()=>{try{return localStorage.getItem(KO)!=='0'}catch(_){return true}};
+const lbN=()=>{try{return String(localStorage.getItem('ab_lt')||'').split('\n').filter(x=>x.trim()).length}catch(_){return 0}};
+function resumo(){const A=ld(),f=A.filter(x=>!x.ok).length,n=lbN();const p=[];if(A.length)p.push('faltam '+f+' de '+A.length);if(n)p.push(n+(n===1?' item':' itens')+' na lista de compras');return p.join(' · ')||'toque para abrir'}
+function arruma(){
+ try{document.body.dataset.lis=((document.getElementById('lbx')&&document.getElementById('diabx'))||document.getElementById('lsh'))?'1':''}catch(_){}
+ const dia=document.getElementById('diabx'),lb=document.getElementById('lbx'),lp=document.getElementById('lpbx');
+ if(!dia||!lb||!lp){home();return}
+ const wrap=dia.closest('.tgrid')||dia,host=wrap.parentElement;if(!host)return;
+ let m=document.getElementById('lsm');
+ if(!m){
+  m=document.createElement('div');m.id='lsm';m.className='box';m.dataset.open=aberto()?'1':'0';
+  m.innerHTML='<button type="button" class="lsh" data-lsm="1" aria-expanded="'+(aberto()?'true':'false')+'"><b>📋 Minhas listas</b><span class="ls-s"></span><span class="ls-g" aria-hidden="true">'+(aberto()?'−':'+')+'</span></button><div class="lsc"></div>';
+  host.insertBefore(m,wrap);
+  const c=m.querySelector('.lsc');c.style.display=aberto()?'grid':'none';
+  const D=(()=>{const u=document.querySelector('[data-ulopen]');return u?u.closest('.box'):null})();
+  c.appendChild(wrap);c.appendChild(lb);c.appendChild(lp);if(D&&D!==lb)c.appendChild(D)}
+ m.querySelector('.ls-s').textContent=resumo();
+ /* botões soltos lado a lado */
+ const pdf=document.querySelector('#diabx [data-diapdf]'),clr=document.querySelector('#diabx [data-diaclr]');
+ if(pdf&&clr&&!(pdf.parentNode===clr.parentNode&&pdf.parentNode.classList.contains('lsr'))){const r=document.createElement('div');r.className='lsr';clr.parentNode.insertBefore(r,pdf);r.appendChild(pdf);r.appendChild(clr)}
+ const an=lb.querySelector('[data-analisar]'),row=an&&an.parentNode;
+ if(row){if(!row.classList.contains('lsg')){row.classList.add('lsg');const ul=document.querySelector('[data-ulopen]');if(ul&&ul.parentNode!==row){const inp=[...row.children].find(x=>x.tagName==='INPUT');row.insertBefore(ul,inp||null)}}
+  row.style.setProperty('display','grid','important');row.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important');row.style.setProperty('gap','6px','important');
+  [...row.children].forEach(x=>{if(x.tagName==='INPUT')return;if(x===an)x.style.setProperty('grid-column','1 / -1','important');else{x.style.setProperty('grid-column','auto','important');x.style.setProperty('width','auto','important');x.style.setProperty('min-width','0','important');x.style.setProperty('margin','0','important')}})}
+ const D2=(document.querySelector('[data-ulopen]')||{}).closest&&document.querySelector('[data-dk]');
+ const dk=document.querySelector('details[data-dk]'),dbox=dk&&dk.closest('.box');
+ if(dbox&&dbox!==lb&&dbox.id!=='lsm'){const h=dbox.firstElementChild;if(h&&/Sua lista de compras/.test(h.textContent)&&h.tagName!=='DETAILS')h.style.display='none'}
+ /* texto explicativo longo some; "Adicionar item" vira recolhível */
+ const ex=[...lb.children].find(x=>x.tagName==='SPAN'&&x.classList.contains('m'));if(ex)ex.style.display='none';
+ const q=document.getElementById('la_q'),ab=q&&q.closest('.box');
+ if(ab&&ab.parentNode===lb&&!ab.dataset.lsd){ab.dataset.lsd='1';const d=document.createElement('details');d.className='fold';const s=document.createElement('summary');s.textContent='➕ Adicionar item com marca e peso';d.appendChild(s);lb.insertBefore(d,ab);d.appendChild(ab)}
+}
+/* atalho na tela inicial */
+function home(){
+ const hm=document.querySelector('div.hm');let c=document.getElementById('lsh');
+ if(!hm||document.getElementById('lbx')){if(c&&!hm)c.remove();return}
+ if(!c){c=document.createElement('div');c.id='lsh';c.className='box';c.innerHTML='<button type="button" data-lsh="1"><span style="font-size:22px">📋</span><b>Minhas listas</b><span class="m"></span><span class="go">Abrir</span></button>';hm.parentNode.insertBefore(c,hm)}
+ else if(c.nextElementSibling!==hm)hm.parentNode.insertBefore(c,hm);
+ const s=c.querySelector('.m');const t=resumo();if(s.textContent!==t)s.textContent=t}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lsm],[data-lsh]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.lsh!==undefined){try{localStorage.setItem(KO,'1')}catch(_){}mem.tab='plan';mem.rt='lis';mem.open='';render();scrollTo(0,0);return}
+ const m=document.getElementById('lsm');if(!m)return;const ab=m.dataset.open!=='1';m.dataset.open=ab?'1':'0';try{localStorage.setItem(KO,ab?'1':'0')}catch(_){}
+ b.setAttribute('aria-expanded',ab?'true':'false');b.querySelector('.ls-g').textContent=ab?'−':'+';m.querySelector('.lsc').style.display=ab?'grid':'none'},true);
+let q=null;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=null;arruma()},250)}).observe(document.body,{childList:true,subtree:true});
+setInterval(arruma,1500);arruma();
+})();
+</script>
 </body></html>
