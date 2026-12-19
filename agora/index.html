@@ -1254,4 +1254,53 @@ new MutationObserver(tick).observe(document.body,{childList:true,subtree:true,ch
 setInterval(labels,1500);tick();
 })();
 </script>
+<script>
+/* Fontes sérias de vários lados: para a pessoa ver outras opiniões e checar fatos, não só o que ela já gosta */
+(function(){if(window.__fv)return;window.__fv=1;var q=0;
+var G=[
+ ['📊','Dados e documentos oficiais','Números e leis direto da fonte, sem opinião no meio.',[
+  ['IBGE (estatísticas do Brasil)','https://www.ibge.gov.br'],['Ipea (pesquisa e estudos do governo)','https://www.ipea.gov.br'],
+  ['Portal da Transparência (gastos públicos)','https://portaldatransparencia.gov.br'],['Banco Central','https://www.bcb.gov.br'],
+  ['Agência Senado','https://www12.senado.leg.br/noticias'],['Agência Câmara','https://www.camara.leg.br/noticias'],
+  ['Our World in Data (dados do mundo)','https://ourworldindata.org']]],
+ ['✅','Checagem de fatos','Conferem se uma notícia ou frase é verdadeira.',[
+  ['Agência Lupa','https://www.agencialupa.org'],['Aos Fatos','https://www.aosfatos.org'],['Projeto Comprova','https://projetocomprova.com.br'],
+  ['Estadão Verifica','https://www.estadao.com.br/estadao-verifica'],['g1 Fato ou Fake','https://g1.globo.com/fato-ou-fake']]],
+ ['📰','Jornalismo: mais à esquerda','Perfil editorial geralmente apontado como mais à esquerda.',[
+  ['Brasil de Fato','https://www.brasildefato.com.br'],['CartaCapital','https://www.cartacapital.com.br'],['Le Monde Diplomatique Brasil','https://diplomatique.org.br']]],
+ ['📰','Jornalismo: centro e geral','Cobertura mais ampla; vale ler mesmo assim com olho crítico.',[
+  ['Agência Brasil (pública)','https://agenciabrasil.ebc.com.br'],['BBC News Brasil','https://www.bbc.com/portuguese'],['DW Brasil','https://www.dw.com/pt-br'],
+  ['Folha de S.Paulo','https://www.folha.uol.com.br'],['O Globo','https://oglobo.globo.com'],['Nexo Jornal','https://www.nexojornal.com.br'],['Poder360','https://www.poder360.com.br'],['revista piauí','https://piaui.folha.uol.com.br']]],
+ ['📰','Jornalismo: mais à direita','Perfil editorial geralmente apontado como mais liberal ou conservador.',[
+  ['Gazeta do Povo','https://www.gazetadopovo.com.br'],['O Estado de S. Paulo','https://www.estadao.com.br']]],
+ ['🧠','Análise e debate de ideias','Instituições que defendem pontos de vista diferentes. Leia mais de uma.',[
+  ['JOTA (direito e política)','https://www.jota.info'],['FGV (Fundação Getulio Vargas)','https://portal.fgv.br'],
+  ['Fundação Perseu Abramo (ligada à esquerda)','https://fpabramo.org.br'],['Instituto Millenium (liberal)','https://www.institutomillenium.org.br'],['Instituto Mises Brasil (liberal)','https://www.mises.org.br']]]];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function html(){
+ var h='<summary>📚 Fontes sérias, de vários lados</summary><div>'+
+ '<span class="muted" style="font-size:14px">Para pensar de verdade, leia mais de um lado. Escolha um assunto e compare como cada fonte conta. Nenhuma fonte é perfeita: confira os fatos em mais de uma.</span>'+
+ '<div style="display:flex;gap:6px"><input id="fvq" type="text" placeholder="🔎 Assunto para ver em várias fontes" autocomplete="off" style="flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:var(--card);color:inherit"><button type="button" class="btn acc" data-fvgo="1" style="flex:none">Ver</button></div>'+
+ '<span class="muted small">Abre o Google Notícias, que mostra o mesmo assunto em muitos jornais ao mesmo tempo.</span>';
+ G.forEach(function(g){
+  h+='<details class="fold"><summary>'+g[0]+' '+esc(g[1])+' ('+g[3].length+')</summary><div><span class="muted small">'+esc(g[2])+'</span>'+
+   g[3].map(function(l){return '<a href="'+esc(l[1])+'" target="_blank" rel="noopener noreferrer" style="display:block;padding:10px 4px;border-top:1px solid var(--line);color:var(--pri);font-weight:600;text-decoration:none">🔗 '+esc(l[0])+'</a>'}).join('')+'</div></details>'});
+ h+='<span class="muted small">Os grupos “esquerda”, “centro” e “direita” são só um guia geral, comum no debate público, e podem ser discutidos. Quem decide o que é verdade e o que pensar é você.</span></div>';
+ return h}
+function fix(){try{
+ if(document.getElementById('fvbx'))return;
+ var d=document.createElement('details');d.className='fold';d.id='fvbx';d.innerHTML=html();
+ var cx=document.getElementById('cx');
+ if(cx&&cx.parentNode){cx.parentNode.insertBefore(d,cx);var t=document.querySelector('main h1,main h2');var i=d.querySelector('#fvq');if(t&&i&&!i.value)i.value=t.textContent.trim().slice(0,80);return}
+ var cm=document.querySelector('button.compose[data-act="novo"]');
+ if(cm&&cm.parentNode){var f=cm.parentNode.querySelector('details.fold');if(f&&f.nextSibling)f.parentNode.insertBefore(d,f.nextSibling);else cm.parentNode.insertBefore(d,cm)}
+}catch(_){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fvgo]');if(!b)return;e.preventDefault();
+ var i=document.getElementById('fvq'),v=i?i.value.trim():'';if(v.length<2){if(i)i.focus();return}
+ window.open('https://news.google.com/search?q='+encodeURIComponent(v)+'&hl=pt-BR&gl=BR&ceid=BR:pt-419','_blank','noopener')},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='fvq'){e.preventDefault();var b=document.querySelector('[data-fvgo]');if(b)b.click()}},true);
+new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;fix()},250)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(fix,700);
+})();
+</script>
 </body></html>
