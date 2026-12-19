@@ -6205,4 +6205,104 @@ new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;fix()},2
 setTimeout(fix,600);
 })();
 </script>
+<script>
+/* Suas paradas: duas formas claras de montar o roteiro (escolher lugares OU usar a lista) + pegar itens da lista dentro de cada lugar */
+(function(){if(window.__pm)return;window.__pm=1;
+var q=0,KS='ab_pm';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function minhaLista(){var r=[],seen={};
+ try{(JSON.parse(localStorage.getItem('ab_dia')||'[]')||[]).forEach(function(x){if(x&&x.t&&!x.ok){var k=x.t.toLowerCase();if(!seen[k]){seen[k]=1;r.push(x.t)}}})}catch(_){}
+ try{String(localStorage.getItem('ab_lt')||'').split(/\n/).forEach(function(l){l=l.trim();if(l){var k=l.toLowerCase();if(!seen[k]){seen[k]=1;r.push(l)}}})}catch(_){}
+ return r}
+function boxAdd(){var r=null;document.querySelectorAll('.box').forEach(function(b){var f=b.firstElementChild;if(f&&/Aonde você precisa ir hoje/.test(f.textContent||'')&&!r)r=b});return r}
+function fix(){try{
+ var ba=boxAdd();
+ if(ba&&!ba.getAttribute('data-pm')){
+  ba.setAttribute('data-pm','1');
+  var n=document.querySelectorAll('.box[data-pc]').length;
+  var st=null;try{st=sessionStorage.getItem(KS)}catch(_){}
+  var open=st===null?(n===0):st==='1';
+  ba.style.background='#eaf1ff';ba.style.borderLeft='6px solid #2f6fe4';
+  ba.style.display=open?'':'none';
+  var ch=document.createElement('div');ch.id='pmch';
+  ch.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0;padding:0 4px';
+  var cs='border:0;border-radius:18px;padding:14px 10px;text-align:left;cursor:pointer;display:grid;gap:4px;min-height:120px;color:#0b2a1f;font:inherit';
+  ch.innerHTML='<div style="grid-column:1/-1;font-weight:800;font-size:17px">Como você quer montar o roteiro?</div>'+
+   '<button type="button" data-pmb="lug" style="'+cs+';background:#dce8ff;box-shadow:inset 0 0 0 2px #2f6fe4"><span style="font-size:26px">📍</span><b style="font-size:16px">Escolho os lugares</b><span style="font-size:13px;opacity:.85">Marco os lugares e anoto o que comprar em cada um.</span></button>'+
+   '<button type="button" data-pmb="lis" style="'+cs+';background:#d9f3e8;box-shadow:inset 0 0 0 2px #1fa77a"><span style="font-size:26px">📋</span><b style="font-size:16px">Uso minha lista</b><span style="font-size:13px;opacity:.85">O app procura os mercados que têm os produtos e monta o caminho.</span></button>';
+  ba.parentNode.insertBefore(ch,ba)}
+ document.querySelectorAll('.pcb').forEach(function(b){
+  if(b.getAttribute('data-pm'))return;
+  var ta=b.querySelector('[data-pita]'),add=b.querySelector('[data-piadd]');if(!ta||!add)return;
+  b.setAttribute('data-pm','1');
+  var bt=document.createElement('button');bt.type='button';bt.className='chip';bt.setAttribute('data-pml',ta.getAttribute('data-pita'));
+  bt.style.cssText='margin:6px 0;background:#d9f3e8;border:1.5px solid #1fa77a;font-weight:700;min-height:44px';
+  bt.textContent='📋 Pegar da minha lista';
+  var lb=ta.closest('label');(lb||ta).parentNode.insertBefore(bt,lb||ta);
+  var pn=document.createElement('div');pn.setAttribute('data-pmp','1');pn.style.cssText='display:none;background:#fff;border-radius:14px;padding:8px 10px;margin:4px 0 8px;border:1.5px solid #1fa77a';
+  bt.parentNode.insertBefore(pn,bt.nextSibling)})
+}catch(_){}}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+ var b=t.closest('[data-pmb]');
+ if(b){e.preventDefault();var w=b.getAttribute('data-pmb');
+  if(w==='lis'){try{mem.tab='plan';mem.rt='lis';mem.open='';render();scrollTo(0,0);if(typeof toast==='function')toast('Sua lista está aqui. Toque em "Analisar" para o app achar os mercados e o caminho.')}catch(_){}return}
+  var ba=boxAdd();if(!ba)return;var ab=ba.style.display==='none';ba.style.display=ab?'':'none';try{sessionStorage.setItem(KS,ab?'1':'0')}catch(_){}
+  if(ab){ba.scrollIntoView({block:'center',behavior:'smooth'});var i=ba.querySelector('input');if(i)setTimeout(function(){try{i.focus()}catch(_){}},400)}return}
+ var l=t.closest('[data-pml]');
+ if(l){e.preventDefault();var pn=l.nextSibling;if(!pn)return;
+  if(pn.style.display!=='none'){pn.style.display='none';return}
+  var it=minhaLista();
+  if(!it.length){pn.innerHTML='<span class="m">Sua lista está vazia. Monte em "Sua lista de compras".</span>'}
+  else{pn.innerHTML='<div style="font-weight:700;margin-bottom:4px">Marque o que vai comprar neste lugar:</div>'+it.map(function(x,i){return '<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-pmc="'+i+'" style="width:22px;height:22px;flex:none"><span>'+esc(x)+'</span></label>'}).join('')+
+   '<button type="button" class="btn acc" data-pmok="1" style="margin-top:6px">✓ Pôr os marcados neste lugar</button>';pn._it=it}
+  pn.style.display='';return}
+ var ok=t.closest('[data-pmok]');
+ if(ok){e.preventDefault();var p=ok.closest('[data-pmp]'),it2=p._it||[],sel=[];
+  p.querySelectorAll('[data-pmc]:checked').forEach(function(c){sel.push(it2[+c.getAttribute('data-pmc')])});
+  if(!sel.length)return;var bd=p.closest('.pcb'),ta=bd.querySelector('[data-pita]'),ad=bd.querySelector('[data-piadd]');
+  ta.value=sel.join('\n');ad.click()}
+},true);
+new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;fix()},300)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(fix,800);
+})();
+</script>
+<script>
+/* Lista única: o quadradinho "Lista do dia a dia" some; um só campo "Inserir" no topo de "Sua lista de compras"; Analisar já leva os itens do dia */
+(function(){if(window.__um)return;window.__um=1;var q=0;
+function fix(){try{
+ var lb=document.getElementById('lbx'),db=document.getElementById('diabx');
+ if(!lb||!db||lb.getAttribute('data-um'))return;
+ var inp=db.querySelector('#dia-i');if(!inp)return;
+ var row=inp.closest('.row');if(!row)return;
+ lb.setAttribute('data-um','1');
+ var wrap=document.createElement('div');wrap.id='umin';
+ wrap.style.cssText='background:#fff;border-radius:16px;padding:10px 12px;margin:8px 0;box-shadow:inset 0 0 0 2px #2f6fe4';
+ var tt=document.createElement('div');tt.style.cssText='font-weight:800;font-size:16px;margin-bottom:6px';
+ tt.textContent='✍️ O que você quer comprar hoje?';
+ var hint=document.createElement('div');hint.className='m';hint.style.marginBottom='6px';
+ hint.textContent='Escreva ou toque no 🎤 e vá falando. Cada item entra na lista. Diga “pronto” para parar.';
+ wrap.appendChild(tt);wrap.appendChild(hint);wrap.appendChild(row);
+ inp.setAttribute('placeholder','Ex.: leite, 2 arroz, café');
+ row.querySelectorAll('button[data-diaadd]').forEach(function(b){b.textContent='Inserir';b.classList.add('acc')});
+ var hd=lb.firstElementChild;
+ if(hd&&hd.nextSibling)lb.insertBefore(wrap,hd.nextSibling);else lb.appendChild(wrap);
+ /* some o quadradinho e deixa a lista (com os ✅) dentro de "Sua lista de compras" */
+ db.querySelectorAll('.m').forEach(function(m){if(!/Faltam/.test(m.textContent))m.style.display='none'});
+ var tg=db.parentNode;
+ lb.insertBefore(db,wrap.nextSibling);
+ db.style.cssText+=';grid-column:1/-1;width:100%;margin:6px 0';
+ if(tg&&tg.classList&&tg.classList.contains('tgrid')&&!tg.children.length)tg.style.display='none';
+}catch(_){}}
+document.addEventListener('click',function(e){
+ var a=e.target.closest&&e.target.closest('[data-analisar]');if(!a)return;
+ try{var ta=document.getElementById('lt');if(!ta)return;
+  var dia=JSON.parse(localStorage.getItem('ab_dia')||'[]'),have=ta.value.toLowerCase(),add=[];
+  dia.forEach(function(x){if(x&&x.t&&!x.ok&&have.indexOf(x.t.toLowerCase())<0)add.push(x.t)});
+  if(add.length){ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n':'')+add.join('\n');try{mem.lt=ta.value}catch(_){}}
+ }catch(_){}
+},true);
+new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;fix()},250)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(fix,700);
+})();
+</script>
 </body></html>
