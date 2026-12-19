@@ -6305,4 +6305,165 @@ new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;fix()},2
 setTimeout(fix,700);
 })();
 </script>
+<script>
+/* __nl: depois de guardar produtos de uma nota/lista numa loja, o app pergunta se você quer pôr os NOVOS na "lista do mês".
+   Mesmo produto = troca o preço (reconhece nome parecido). A lista do mês vai crescendo e dá para pôr na sua lista aos poucos ou tudo de uma vez. */
+(function(){if(window.__nl)return;window.__nl=1;
+var HK='ab_hist',q=0,AB={};
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
+function base(x){return norm(x).replace(/^\d+([.,]\d+)?\s*(x|kg|g|gr|l|lt|ml|un|und|pct|pcts|cx|dz)?\b\.?\s*(de\s+)?/,'').replace(/\s*x\s*\d+$/,'').replace(/\s+/g,' ').trim()}
+function ck(s){return norm(s).replace(/[^a-z0-9]/g,'')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function hist(){try{return JSON.parse(localStorage.getItem(HK)||'{}')||{}}catch(_){return{}}}
+function saveH(h){try{var ks=Object.keys(h).sort();while(ks.length>14)delete h[ks.shift()];localStorage.setItem(HK,JSON.stringify(h))}catch(_){}}
+function mesKey(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function mesNome(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}
+function brl(v){return 'R$ '+(+v).toFixed(2).replace('.',',')}
+function porKg(i){var p=+i.p;if(!(p>0))return '';var k=kgInfo(i);if(!k)return '';
+ var un=String(i.un||'').toLowerCase(),dir=(un==='kg'||un==='l'||un==='lt');
+ return (dir?'':'≈ ')+brl(k.v)+(k.u==='kg'?' o quilo':' o litro')}
+function tc(n){n=String(n||'').trim();if(/[a-zà-ú]/.test(n))return n;return n.toLowerCase().replace(/(^|[\s\/\-])([a-zà-ú])/g,function(m,a,b){return a+b.toUpperCase()}).replace(/\b(De|Da|Do|Das|Dos|E|Com|Em)\b/g,function(x){return x.toLowerCase()})}
+
+function kgInfo(i){var p=+i.p;if(!(p>0))return null;var un=String(i.un||'').toLowerCase();
+ if(un==='kg')return{v:p,u:'kg'};if(un==='l'||un==='lt')return{v:p,u:'l'};
+ var m=String(i.n||'').match(/(\d+(?:[.,]\d+)?)\s*(kg|g|l|ml)\b/i);if(!m)return null;
+ var v=parseFloat(m[1].replace(',','.')),u=m[2].toLowerCase();if(!(v>0))return null;
+ if(u==='g'){v=v/1000;u='kg'}if(u==='ml'){v=v/1000;u='l'}return{v:p/v,u:u}}
+function prcAll(){try{return JSON.parse(localStorage.getItem('ab_prc')||'{}')||{}}catch(_){return{}}}
+function prcSave(P){try{var ks=Object.keys(P);if(ks.length>1500){ks.sort(function(a,b){return(P[a][P[a].length-1].d)-(P[b][P[b].length-1].d)});ks.slice(0,ks.length-1500).forEach(function(k){delete P[k]})}localStorage.setItem('ab_prc',JSON.stringify(P))}catch(_){}}
+function chave(n){return base(n)||norm(n)}
+function ago(ts){var d=Math.floor((Date.now()-ts)/864e5);if(d<=0)return 'hoje';if(d===1)return 'ontem';if(d<30)return 'há '+d+' dias';var m=Math.floor(d/30);return 'há '+m+(m===1?' mês':' meses')}
+/* compara o preço de agora com o da compra anterior (usa o preço do quilo/litro quando existe) */
+function compara(cur,prev){if(!prev)return null;var a=cur.k&&prev.k&&cur.u===prev.u?[cur.k,prev.k,'/'+cur.u]:[cur.p,prev.p,''];
+ if(!(a[0]>0&&a[1]>0))return null;var df=(a[0]-a[1])/a[1]*100;
+ return{pct:df,antes:prev.p,antesK:prev.k,u:prev.u,d:prev.d,suf:a[2]}}
+function txtCmp(c){if(!c)return '';var pc=Math.abs(c.pct);
+ var seta=pc<1?'➖ igual':(c.pct>0?'🔺 subiu '+pc.toFixed(0)+'%':'🔻 baixou '+pc.toFixed(0)+'%');
+ return 'Antes '+brl(c.antes)+(c.antesK&&c.u?' ('+brl(c.antesK)+' o '+(c.u==='kg'?'quilo':'litro')+')':'')+', '+ago(c.d)+' · '+seta}
+function corCmp(c){if(!c)return '#555';var pc=c.pct;return Math.abs(pc)<1?'#555':(pc>0?'#b42318':'#0b7a3b')}
+function grava(items,loja){var P=prcAll(),now=Date.now(),out={};
+ items.forEach(function(i){var k=chave(i.n);if(!k||!(+i.p>0))return;var ki=kgInfo(i);
+  var cur={d:now,p:Math.round(i.p*100)/100,loja:String(loja||'').slice(0,40)};if(ki){cur.k=Math.round(ki.v*100)/100;cur.u=ki.u}
+  var L=P[k]||[],ult=L[L.length-1];
+  out[k]=compara(cur,ult&&ult.d<now-36e5?ult:(L.length>1?L[L.length-2]:null));
+  if(ult&&Math.abs(ult.d-now)<36e5&&ult.p===cur.p)return;
+  if(ult&&Math.abs(ult.d-now)<36e5){L[L.length-1]=cur}else L.push(cur);
+  P[k]=L.slice(-8)});
+ prcSave(P);return out}
+function ultCmp(nm){var L=prcAll()[chave(nm)];if(!L||!L.length)return null;var cur=L[L.length-1],prev=L.length>1?L[L.length-2]:null;return{cur:cur,cmp:compara(cur,prev)}}
+function noMes(){var H=hist(),m=H[mesKey()]||{};return m}
+function poeMes(lista){var H=hist(),m=mesKey();H[m]=H[m]||{};var n=0;
+ lista.forEach(function(nm){var k=base(nm)||norm(nm);if(!k||H[m][k])return;H[m][k]={t:nm,l:1,b:1,u:Date.now()};n++});
+ saveH(H);return n}
+
+/* ---- conserto: evita a corrida entre "Lista única" e "Minhas listas reunidas" (erro ao pôr itens na lista) ---- */
+function umGuard(){try{var lb=document.getElementById('lbx');if(lb&&!lb.getAttribute('data-um')&&!document.getElementById('lsm'))lb.setAttribute('data-um','p')}catch(_){}}
+function um2(){try{
+ var lb=document.getElementById('lbx'),db=document.getElementById('diabx');
+ if(!lb||!db||lb.getAttribute('data-um')!=='p'||!document.getElementById('lsm'))return;
+ var inp=db.querySelector('#dia-i');if(!inp)return;
+ var row=inp.closest('.row');if(!row)return;
+ lb.setAttribute('data-um','1');
+ var wrap=document.createElement('div');wrap.id='umin';
+ wrap.style.cssText='background:#fff;border-radius:16px;padding:10px 12px;margin:8px 0;box-shadow:inset 0 0 0 2px #2f6fe4';
+ var tt=document.createElement('div');tt.style.cssText='font-weight:800;font-size:16px;margin-bottom:6px';
+ tt.textContent='✍️ O que você quer comprar hoje?';
+ var hint=document.createElement('div');hint.className='m';hint.style.marginBottom='6px';
+ hint.textContent='Escreva ou toque no 🎤 e vá falando. Cada item entra na lista. Diga “pronto” para parar.';
+ wrap.appendChild(tt);wrap.appendChild(hint);wrap.appendChild(row);
+ inp.setAttribute('placeholder','Ex.: leite, 2 arroz, café');
+ row.querySelectorAll('button[data-diaadd]').forEach(function(b){b.textContent='Inserir';b.classList.add('acc')});
+ var hd=lb.firstElementChild;
+ if(hd&&hd.nextSibling)lb.insertBefore(wrap,hd.nextSibling);else lb.appendChild(wrap);
+ /* some o quadradinho e deixa a lista (com os ✅) dentro de "Sua lista de compras" */
+ db.querySelectorAll('.m').forEach(function(m){if(!/Faltam/.test(m.textContent))m.style.display='none'});
+ var tg=db.parentNode;
+ lb.insertBefore(db,wrap.nextSibling);
+ db.style.cssText+=';grid-column:1/-1;width:100%;margin:6px 0';
+ if(tg&&tg.classList&&tg.classList.contains('tgrid')&&!tg.children.length)tg.style.display='none';
+}catch(_){}}
+new MutationObserver(umGuard).observe(document.body,{childList:true,subtree:true});
+var qu=0;new MutationObserver(function(){if(qu)return;qu=setTimeout(function(){qu=0;um2()},320)}).observe(document.body,{childList:true,subtree:true});
+setInterval(um2,1500);umGuard();
+/* ---- 1) captura o clique de "guardar" da conferência de produtos ---- */
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-pnsave]'))window.__nlFl=1},true);
+/* ---- 1b) nota fiscal (QR code) enviada: guarda os itens e, quando o envio der certo, oferece a lista do mês ---- */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nf="send"]');if(!b)return;
+ try{var d=mem.nf&&mem.nf.d;if(!d||!d.itens||!d.itens.length)return;
+  var its=d.itens.map(function(x){return{n:tc(x.n),p:+x.vu,un:x.un||''}}).filter(function(x){return x.n.length>1&&x.p>0}),loja=d.loja||'a loja',t0=Date.now();
+  var iv=setInterval(function(){try{var N=mem.nf;if(Date.now()-t0>12000){clearInterval(iv);return}
+   if(N&&N.err){clearInterval(iv);return}
+   if(N&&!N.busy&&!N.d&&!N.err){clearInterval(iv);setTimeout(function(){oferta({n:loja,nota:1},its)},700)}}catch(_){clearInterval(iv)}},400)}catch(_){}},true);
+/* ---- 2) preço novo troca o antigo (mesmo produto, mesmo escrito diferente) e oferece a lista do mês ---- */
+function envolve(){
+ if(typeof window.prodSave!=='function'||window.prodSave.__nl)return false;
+ var o=window.prodSave;
+ var f=async function(s,itens){
+  var fl=window.__nlFl;window.__nlFl=0;var arr=itens;
+  if(fl){try{var ex=(typeof window.prodList==='function'?window.prodList(s):[])||[],M={};ex.forEach(function(i){M[ck(i.n)]=i.n});
+   arr=itens.map(function(i){var k=ck(i.n);return(M[k]&&M[k]!==i.n)?Object.assign({},i,{n:M[k]}):i})}catch(_){arr=itens}}
+  var r=await o.call(this,s,arr);
+  if(fl){try{var cp=arr.map(function(i){return{n:tc(i.n),p:+i.p,un:i.un||''}}).filter(function(i){return i.n.length>1});setTimeout(function(){oferta(s,cp)},700)}catch(_){}}
+  return r};
+ f.__nl=1;window.prodSave=f;return true}
+var tv=setInterval(function(){if(envolve())clearInterval(tv)},500);
+function oferta(s,L){
+ if(!L.length)return;var ja=noMes(),fresh=[],old=[];
+ var CMP=grava(L,s&&s.n);
+ L.forEach(function(i){var k=chave(i.n);i._c=CMP[k]||null;(ja[k]?old:fresh).push(i)});
+ var old0=document.getElementById('nlpan');if(old0)old0.remove();
+ var w=document.createElement('div');w.id='nlpan';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+ w.style.cssText='position:fixed;inset:0;z-index:2147481800;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)';
+ var rows=fresh.map(function(i,j){var kg=porKg(i);return '<label style="display:flex;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid #eee"><input type="checkbox" data-nlc="'+j+'" checked style="width:22px;height:22px;flex:none"><span style="flex:1"><b>'+esc(i.n)+'</b><br><span style="font-size:13px;opacity:.75">'+brl(i.p)+(kg?' · '+kg:'')+'</span>'+(i._c?'<br><span style="font-size:13px;font-weight:700;color:'+corCmp(i._c)+'">'+esc(txtCmp(i._c))+'</span>':'')+'</span></label>'}).join('');
+ var jaTx=old.length?'<div style="font-size:13px;opacity:.75;margin-top:6px">'+old.length+(old.length===1?' produto já estava':' produtos já estavam')+' na lista do mês e não se repete.</div>':'';
+ var mud=old.filter(function(i){return i._c});
+ if(mud.length)jaTx+='<div style="margin-top:6px;font-size:14px"><b>💲 Já na lista, comparando com a compra anterior:</b>'+mud.map(function(i){return '<div style="padding:4px 0;border-bottom:1px solid #eee"><b>'+esc(i.n)+'</b><br><span style="font-size:13px;font-weight:700;color:'+corCmp(i._c)+'">'+esc(brl(i.p)+' agora · '+txtCmp(i._c))+'</span></div>'}).join('')+'</div>';
+ w.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));display:grid;gap:8px">'+
+  '<div style="font-weight:800;font-size:18px">✅ '+(s&&s.nota?'Nota enviada: ':'Preços guardados em ')+esc(s&&s.n||'a loja')+'</div>'+
+  '<div style="font-size:15px">'+(s&&s.nota?'Os preços dessa compra entram em instantes. Para o mesmo produto, vale sempre o preço mais novo.':'Os produtos que já existiam na loja tiveram o preço trocado pelo novo.')+'</div>'+
+  (fresh.length?'<div style="font-weight:700;margin-top:4px">Quer pôr estes produtos na sua lista do mês?</div><div style="font-size:13px;opacity:.75">Desmarque os que não quer. Só entram os que ainda não estão na lista.</div><div>'+rows+'</div>'+jaTx+
+    '<button type="button" data-nlok="1" style="border:0;border-radius:14px;background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;font:700 16px system-ui;min-height:52px;cursor:pointer">➕ Sim, pôr '+fresh.length+(fresh.length===1?' produto':' produtos')+' na lista do mês</button>':
+    '<div style="font-weight:700">Todos esses produtos já estão na sua lista do mês.</div>')+
+  '<button type="button" data-nlfx="1" style="border:1.5px solid #cfd8d3;border-radius:14px;background:#fff;font:600 16px system-ui;min-height:48px;cursor:pointer">Fechar</button></div>';
+ w._f=fresh;document.body.appendChild(w)}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var w=document.getElementById('nlpan');
+ if(w&&t.closest('[data-nlfx]')){w.remove();return}
+ if(w&&t===w){w.remove();return}
+ if(w&&t.closest('[data-nlok]')){var sel=[];w.querySelectorAll('[data-nlc]').forEach(function(c){if(c.checked)sel.push(w._f[+c.getAttribute('data-nlc')].n)});
+  var n=poeMes(sel);w.remove();try{toast(n?(n+(n===1?' produto novo na lista do mês.':' produtos novos na lista do mês.')+' Veja em Roteiro > Sua lista de compras.'):'Nada novo para pôr.')}catch(_){}
+  try{if(mem.tab==='plan'&&mem.rt==='lis')render()}catch(_){}return}
+ /* ---- 3) caixa "Lista do mês" ---- */
+ var b=t.closest('[data-nlh]');if(b){AB.open=!AB.open;try{sessionStorage.setItem('ab_nl',AB.open?'1':'0')}catch(_){}atualiza(true);return}
+ var c=t.closest('[data-nli]');if(c){var k=c.getAttribute('data-nli');AB.off=AB.off||{};AB.off[k]=!AB.off[k];atualiza(true);return}
+ var d=t.closest('[data-nld]');if(d){var kk=d.getAttribute('data-nld'),H=hist(),m=mesKey();if(H[m]){delete H[m][kk];saveH(H)}atualiza(true);return}
+ var a=t.closest('[data-nla]');if(a){
+  var m2=noMes(),itens=Object.keys(m2).filter(function(k){return!(AB.off&&AB.off[k])}).map(function(k){return m2[k]});
+  var A=[];try{A=JSON.parse(localStorage.getItem('ab_dia')||'[]')||[]}catch(_){}
+  var ja=new Set(A.map(function(x){return base(x.t)})),n=0;
+  itens.forEach(function(x){var k=base(x.t);if(ja.has(k))return;ja.add(k);A.push({id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:x.t});n++});
+  try{localStorage.setItem('ab_dia',JSON.stringify(A))}catch(_){}
+  try{toast(n?n+(n===1?' item posto':' itens postos')+' na sua lista.':'Esses itens já estão na sua lista.')}catch(_){}
+  try{render()}catch(_){}}
+},true);
+function caixa(){
+ var m=noMes(),ks=Object.keys(m),op=!!AB.open;
+ var itens=ks.map(function(k){return[k,m[k]]}).sort(function(a,b){return a[1].t>b[1].t?1:-1});
+ var on=itens.filter(function(x){return!(AB.off&&AB.off[x[0]])}).length;
+ var h='<button type="button" data-nlh="1" aria-expanded="'+(op?'true':'false')+'" style="display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer"><b>🗓️ Lista do mês · '+esc(mesNome(mesKey()))+' ('+ks.length+(ks.length===1?' item':' itens')+')</b><span aria-hidden="true" style="font-weight:800;font-size:1.3em;padding:0 6px">'+(op?'−':'+')+'</span></button>';
+ if(op){
+  if(!ks.length)h+='<span class="m">Ainda vazia. Quando você guardar os produtos de uma nota ou lista numa loja, o app pergunta se quer pôr aqui. Produto repetido não entra duas vezes.</span>';
+  else h+='<span class="m">Toque no item para tirar do que vai comprar agora. A 🗑 apaga da lista do mês.</span><div style="display:grid;gap:4px">'+itens.map(function(x){var of=AB.off&&AB.off[x[0]];return '<div style="display:flex;gap:6px;align-items:center"><button type="button" class="chip" data-nli="'+esc(x[0])+'" aria-pressed="'+(of?'false':'true')+'" style="flex:1;text-align:left;min-height:44px;'+(of?'opacity:.5;text-decoration:line-through':'')+'">'+(of?'⬜ ':'✅ ')+esc(x[1].t)+(function(){var u=ultCmp(x[1].t);if(!u)return '';return '<br><span style="font-size:12px;font-weight:600">'+brl(u.cur.p)+(u.cur.k?' · '+brl(u.cur.k)+(u.cur.u==='kg'?'/kg':'/l'):'')+' · '+ago(u.cur.d)+(u.cmp?' · '+(Math.abs(u.cmp.pct)<1?'➖':(u.cmp.pct>0?'🔺+':'🔻')+u.cmp.pct.toFixed(0)+'%'):'')+'</span>'})()+'</button><button type="button" class="chip" data-nld="'+esc(x[0])+'" aria-label="Apagar da lista do mês" style="min-width:44px;min-height:44px">🗑</button></div>'}).join('')+'</div>'+
+   '<button type="button" class="btn acc" data-nla="1" style="min-height:48px">➕ Pôr '+on+(on===1?' item':' itens')+' na minha lista de compras</button><span class="m">Compre por etapas (desmarque o que fica para depois) ou tudo de uma vez.</span>'}
+ return h}
+function atualiza(f){try{
+ var lp=document.getElementById('lpbx');if(!lp||!lp.parentNode)return;
+ var b=document.getElementById('nlbx');
+ if(!b){b=document.createElement('div');b.id='nlbx';b.className='box';b.setAttribute('data-nc','1');b.style.cssText='gap:8px;border:2px solid #2f6fe4;background:#eaf1ff';lp.parentNode.insertBefore(b,lp)}
+ var h=caixa();if(f||b._h!==h){b.innerHTML=h;b._h=h}
+}catch(_){}}
+try{AB.open=sessionStorage.getItem('ab_nl')==='1'}catch(_){}
+new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;atualiza(false)},300)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(function(){atualiza(false)},900);
+})();
+</script>
 </body></html>
