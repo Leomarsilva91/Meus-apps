@@ -1332,4 +1332,130 @@ function envia(){try{
 setInterval(()=>{try{if(pronto())envia()}catch(_){}},2500);
 })();
 </script>
+<style id="agrx-css">
+[data-pk]{display:none!important}
+.pick,.mx{display:none!important}
+button[data-mx]{font-size:20px!important;font-weight:800;min-width:46px;padding:0 12px!important}
+#rxs{position:fixed;inset:0;z-index:9000;background:rgba(10,14,30,.45);display:flex;align-items:flex-end;justify-content:center}
+#rxs .rxs-p{width:100%;max-width:560px;background:var(--card,#fff);color:var(--ink,#1a1f2b);border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;max-height:88vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+#rxs .rxs-t{font-weight:800;font-size:16px;text-align:center}
+#rxs .rxs-e{display:flex;justify-content:space-between;gap:6px;background:var(--soft,#eaedf4);border-radius:18px;padding:8px 6px}
+#rxs .rxs-e button{flex:1;min-width:0;display:grid;place-items:center;gap:2px;border:2px solid transparent;border-radius:14px;background:transparent;font-size:30px;line-height:1.1;padding:6px 2px;cursor:pointer;color:inherit}
+#rxs .rxs-e button small{font:700 10.5px var(--fb,system-ui);color:var(--muted,#585f73);text-align:center}
+#rxs .rxs-e button[aria-pressed=true]{border-color:var(--pri,#3a3b9c);background:var(--card,#fff)}
+#rxs .rxs-l{display:flex;flex-wrap:wrap;gap:8px}
+#rxs .rxs-l button{border:1.5px solid var(--line,#e0dcee);background:var(--card,#fff);color:inherit;border-radius:999px;padding:11px 14px;font:700 15px var(--fb,system-ui);min-height:46px;cursor:pointer}
+#rxs .rxs-l button[aria-pressed=true]{border-color:var(--pri,#3a3b9c);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri,#3a3b9c) 30%,transparent)}
+#rxs .rxs-f{border:0;background:var(--soft,#eaedf4);color:inherit;border-radius:14px;min-height:48px;font:800 16px var(--fb,system-ui);cursor:pointer}
+button[data-rx^="u|"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+</style>
+<script>
+/* __agrx2: segure o dedo no 👍 Útil (ou toque em ⋯) e aparece a lista de reações e opções, como nas redes sociais. A tela fica mais limpa. Usa os botões que já existem, por trás. */
+(()=>{
+if(window.__agrx2)return;window.__agrx2=1;
+const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tm=null,sx=0,sy=0,seg=0,bypass=false,ocupado=false,atual='';
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const attrs=['data-rx','data-sv','data-share','data-copy','data-edit','data-apagar','data-den'];
+function pegaReais(id){
+  const out=[];
+  document.querySelectorAll('.pick button,.mx button').forEach(b=>{
+    for(const a of attrs){const v=b.getAttribute(a);if(v!==null&&(v===id||v.endsWith('|'+id))){out.push({b,a,v,pick:!!b.closest('.pick')});break}}});
+  return out}
+function botao(sel,id){return document.querySelector(sel+'="'+id+'"]')}
+async function liga(id){
+  bypass=true;
+  try{
+    if(!document.querySelector('.pick button[data-rx$="|'+id+'"]')){const p=botao('button[data-pk',id);if(p){p.click();await espera(60)}}
+    if(!document.querySelector('.mx button')||!pegaReais(id).some(x=>!x.pick)){const m=botao('button[data-mx',id);if(m){m.click();await espera(60)}}
+  }finally{bypass=false}}
+async function desliga(id){
+  bypass=true;
+  try{
+    if(pegaReais(id).some(x=>x.pick)){const p=botao('button[data-pk',id);if(p){p.click();await espera(60)}}
+    if(pegaReais(id).some(x=>!x.pick)){const m=botao('button[data-mx',id);if(m){m.click();await espera(60)}}
+  }finally{bypass=false}}
+function fecha(){const o=document.getElementById('rxs');if(o)o.remove()}
+async function abre(id){
+  if(ocupado)return;ocupado=true;
+  try{
+    fecha();await liga(id);
+    const R=pegaReais(id);
+    const E=R.filter(x=>x.pick).map((x,i)=>{const t=(x.b.innerHTML||'');return `<button type="button" data-xx="${i}" aria-pressed="${x.b.getAttribute('aria-pressed')==='true'}" aria-label="${esc2(x.b.getAttribute('aria-label')||'')}">${t}</button>`}).join('');
+    const L=R.filter(x=>!x.pick).map(x=>{const i=R.indexOf(x);return `<button type="button" data-xx="${i}" aria-pressed="${x.b.getAttribute('aria-pressed')==='true'}">${x.b.innerHTML}</button>`}).join('');
+    atual=id;window.__agrxR=R.map(x=>x.a+'='+x.v);
+    const o=document.createElement('div');o.id='rxs';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Reagir e mais opções');
+    o.innerHTML=`<div class="rxs-p"><div class="rxs-t">Como você reage?</div><div class="rxs-e">${E}</div><div class="rxs-l">${L}</div><button type="button" class="rxs-f" data-xx="fechar">Fechar</button></div>`;
+    document.body.appendChild(o);
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
+  }catch(_){}
+  ocupado=false}
+async function fechaTudo(){const id=atual;fecha();if(id){await desliga(id)}atual=''}
+document.addEventListener('pointerdown',e=>{try{
+  const b=e.target.closest&&e.target.closest('button[data-rx^="u|"]');if(!b||b.closest('#rxs'))return;
+  sx=e.clientX;sy=e.clientY;const id=(b.getAttribute('data-rx')||'').split('|')[1]||'';clearTimeout(tm);
+  tm=setTimeout(()=>{tm=null;seg=Date.now();abre(id)},450)}catch(_){}},true);
+document.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)){clearTimeout(tm);tm=null}},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(tm){clearTimeout(tm);tm=null}},true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('button[data-rx^="u|"],button[data-mx]'))e.preventDefault()},true);
+document.addEventListener('click',e=>{try{
+  if(bypass)return;
+  const t=e.target;if(!t||!t.closest)return;
+  if(Date.now()-seg<900&&t.closest('button[data-rx^="u|"]')&&!t.closest('#rxs')){e.preventDefault();e.stopImmediatePropagation();return}
+  const m=t.closest('button[data-mx]');
+  if(m&&!t.closest('#rxs')){e.preventDefault();e.stopImmediatePropagation();abre(m.getAttribute('data-mx'));return}
+  const o=document.getElementById('rxs');if(!o)return;
+  if(t===o){e.preventDefault();e.stopImmediatePropagation();fechaTudo();return}
+  const x=t.closest('[data-xx]');
+  if(x){e.preventDefault();e.stopImmediatePropagation();
+    const k=x.getAttribute('data-xx');
+    if(k==='fechar'){fechaTudo();return}
+    const R=pegaReais(atual),id=atual,i=+k;
+    const quer=(window.__agrxR||[])[i]||'';
+    const real=R.find(y=>(y.a+'='+y.v)===quer);
+    fecha();
+    if(real){real.b.click()}
+    setTimeout(()=>{atual='';desliga(id)},450);
+    return}
+}catch(_){}},true);
+let q=0;
+function arruma(){try{
+  document.querySelectorAll('button[data-mx]:not([data-agm])').forEach(b=>{b.setAttribute('data-agm','1');b.textContent='⋯';b.setAttribute('aria-label','Reagir e mais opções');b.removeAttribute('aria-expanded')});
+  if(document.querySelector('button[data-rx^="u|"]')&&!localStorage.getItem('ag_dica_hold')){localStorage.setItem('ag_dica_hold','1');setTimeout(()=>{try{const e=document.getElementById('toast');if(e){e.textContent='Dica: segure o dedo no 👍 Útil para ver todas as reações e opções.';e.hidden=false;setTimeout(()=>{e.hidden=true},4500)}}catch(_){}},1200)}
+}catch(_){}}
+try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;arruma()},200)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+arruma();
+})();
+</script>
+<script>
+/* __agC2: o "lido" dos avisos fica guardado na sua conta (nuvem). Corrige o __agC, que não enxergava o banco. Só junta, nunca apaga nada. */
+(()=>{
+if(window.__agC2)return;window.__agC2=1;
+const lerR=()=>{try{const a=JSON.parse(localStorage.getItem('ag_ntr')||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}};
+const lerV=()=>{try{return Number(JSON.parse(localStorage.getItem('ag_ntv')||'0'))||0}catch(_){return 0}};
+let db=null,pedindo=false,ref=null,uid0=null,lido=false,busy=false,nR=[],nV=0,ult='';
+const junta=(r1,v1,r2,v2)=>{const s=new Set(r1);let mud=false;(r2||[]).forEach(i=>{if(typeof i==='string'&&!s.has(i)){s.add(i);mud=true}});let a=[...s];if(a.length>1000)a=a.slice(-1000);const v=Math.max(v1||0,v2||0);if(v!==(v1||0))mud=true;return{r:a,v,mud}};
+function pegaDb(){if(db||pedindo)return;if(!window.claude||!claude.use)return;pedindo=true;
+  claude.use('dbany').then(d=>{db=d||null;pedindo=false}).catch(()=>{pedindo=false})}
+function pronto(){try{
+  const u=window.IA_NUVEM_UID;if(!u)return false;pegaDb();if(!db||!db.collection)return false;
+  if(ref&&uid0===u)return true;
+  uid0=u;lido=false;nR=[];nV=0;ult='';ref=db.collection('data/users/'+u).doc('agnt');
+  ref.get().then(s=>{const d=s&&s.exists?(s.data()||{}):{};let r=[];try{r=JSON.parse(d.r||'[]')||[]}catch(_){}
+    nR=Array.isArray(r)?r:[];nV=Number(d.v)||0;
+    const j=junta(lerR(),lerV(),nR,nV);
+    if(j.mud){try{localStorage.setItem('ag_ntr',JSON.stringify(j.r));localStorage.setItem('ag_ntv',String(j.v))}catch(_){}
+      try{[].slice.call(document.querySelectorAll('.ntb')).forEach(e=>e.remove())}catch(_){}
+      try{const b=document.querySelector('[data-mt="nt"][aria-pressed="true"]');if(b)b.click()}catch(_){}}
+    lido=true;envia()}).catch(()=>{ref=null;lido=false});
+  return true}catch(_){return false}}
+function envia(){try{
+  if(!ref||!lido||busy)return;
+  const j=junta(nR,nV,lerR(),lerV());const txt=JSON.stringify(j.r)+'|'+j.v;
+  if(txt===ult)return;
+  if(!j.mud&&ult===''&&JSON.stringify(nR)+'|'+nV===txt){ult=txt;return}
+  busy=true;ref.set({r:JSON.stringify(j.r),v:j.v,t:new Date().toISOString()}).then(()=>{nR=j.r;nV=j.v;ult=txt;busy=false}).catch(()=>{busy=false})}catch(_){busy=false}}
+setInterval(()=>{try{if(pronto())envia()}catch(_){}},2500);
+})();
+</script>
 </body></html>
