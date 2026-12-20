@@ -6787,4 +6787,28 @@ setInterval(fix,1000);fix();
 body:has(#pgfloat) #dzp{bottom:calc(232px + env(safe-area-inset-bottom,0px))!important}
 </style>
 <script>window.__lst3=1</script>
+<script>
+/* __e5: leitura de foto do cupom mais robusta (abre fotos grandes ou estranhas e mostra o motivo se não abrir) */
+(function(){if(window.__e5)return;window.__e5=1;
+if(typeof window.pnIA!=='function'||typeof PNP==='undefined')return;
+function carrega(src){return new Promise(function(ok,no){var u=URL.createObjectURL(src),im=new Image();im.onload=function(){ok({el:im,w:im.naturalWidth||im.width,h:im.naturalHeight||im.height,fim:function(){URL.revokeObjectURL(u)}})};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('a foto não abriu no aparelho'))};im.src=u})}
+async function abre(src){
+  try{var b=await createImageBitmap(src);return {el:b,w:b.width,h:b.height,fim:function(){try{b.close()}catch(_){}}}}catch(_){}
+  return carrega(src)}
+window.pnIA=async function(f,modo){
+  var kb=Math.round((f&&f.size||0)/1024)+' KB'+(f&&f.type?', '+f.type:', tipo ?');
+  try{
+    var sample=await claude.use('sample');
+    var src=f;try{var buf=await f.arrayBuffer();src=new Blob([buf],{type:f.type||'image/jpeg'})}catch(_){}
+    var img;try{img=await abre(src)}catch(e){throw new Error('a foto não abriu ('+kb+'). Tire de novo com a câmera, ou tire um print da tela do cupom')}
+    var blob=await new Promise(function(ok,no){try{var k=Math.min(1,1400/img.w,3200/img.h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.w*k));c.height=Math.max(1,Math.round(img.h*k));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img.el,0,0,c.width,c.height);img.fim();c.toBlob(function(b){b?ok(b):no(new Error('não consegui reduzir a foto'))},'image/jpeg',.85)}catch(e){no(e)}});
+    try{iaUsou()}catch(_){}
+    var r=await sample.json(PNP[modo],{images:[blob],modelTier:'default',cache:false});
+    var its=((r&&r.itens)||[]).map(function(x){return{n:String(x.n||'').trim(),p:pnum(x.p),pc:pnum(x.pc)||null,cl:x.cl&&typeof x.cl==='string'?x.cl:null,un:x.un||''}}).filter(function(x){return x.n&&+x.p>0});
+    window.__e4err=its.length?'':'a IA respondeu, mas não achou itens ('+kb+')';
+    return its
+  }catch(e){window.__e4err=String((e&&(e.code||e.message))||e).slice(0,140);throw e}
+};
+})();
+</script>
 </body></html>
