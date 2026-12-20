@@ -8113,4 +8113,28 @@ let q=null;function tick(){if(q)return;q=setTimeout(()=>{q=null;poe()},300)}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});setInterval(poe,2000);tick();
 })();
 </script>
+<script>
+/* __dmC: o "lido" das conversas também fica guardado na sua conta (nuvem). Assim, ao sair e entrar de novo (ou abrir por outro link/aparelho), o número vermelho não volta. Só junta, nunca apaga nada. */
+(()=>{
+if(window.__dmC)return;window.__dmC=1;
+const LK='prumo_dm_seen';
+const lerL=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(_){return{}}};
+const junta=(a,b)=>{const o={...a};let mudou=false;Object.keys(b||{}).forEach(k=>{const v=b[k];if(typeof v!=='string')return;if(String(o[k]||'')<v){o[k]=v;mudou=true}});return{o,mudou}};
+let ref=null,uid=null,nuvem={},ult='',busy=false,lido=false;
+function pronto(){try{const c=window.DMCFG;if(!c||!c.uid||!c.db)return false;const u=c.uid(),d=c.db();if(!u||!d)return false;
+  if(ref&&uid===u)return true;uid=u;ref=d.collection('data/users/'+u).doc('dmseen');nuvem={};ult='';lido=false;
+  ref.get().then(s=>{const v=s&&s.exists?(s.data()||{}):{};let m={};try{m=JSON.parse(v.s||'{}')||{}}catch(_){}nuvem=m;
+    const r=junta(lerL(),m);
+    if(r.mudou){try{localStorage.setItem(LK,JSON.stringify(r.o))}catch(_){}
+      document.querySelectorAll('[data-dmbadge]').forEach(x=>{x.hidden=true;x.textContent=''});
+      try{window.dispatchEvent(new Event('storage'))}catch(_){}
+      try{render(true)}catch(_){}}
+    lido=true;ult='';envia()}).catch(()=>{ref=null;lido=false});
+  return true}catch(_){return false}}
+function envia(){try{if(!ref||busy||!lido)return;const l=lerL(),j=junta(nuvem,l);const txt=JSON.stringify(j.o);
+  if(txt===ult||!j.mudou&&JSON.stringify(nuvem)===txt){ult=txt;return}
+  busy=true;ref.set({s:txt,t:new Date().toISOString()}).then(()=>{nuvem=j.o;ult=txt;busy=false}).catch(()=>{busy=false})}catch(_){busy=false}}
+setInterval(()=>{try{if(pronto())envia()}catch(_){}},2500);
+})();
+</script>
 </body></html>
