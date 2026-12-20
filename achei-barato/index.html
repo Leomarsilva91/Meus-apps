@@ -6743,4 +6743,16 @@ document.addEventListener('click',async e=>{try{
 }catch(_){}});
 })();
 </script>
+<script>
+/* __e4: mostra o motivo quando o cupom não é lido (para eu descobrir o que houve) */
+(function(){if(window.__e4)return;window.__e4=1;
+var o=window.pnIA;if(typeof o!=='function')return;
+window.pnIA=async function(f,m){window.__e4err='';
+  try{var r=await o.apply(this,arguments);if(!r||!r.length)window.__e4err='a IA respondeu, mas não achou itens (foto '+Math.round((f.size||0)/1024)+' KB)';return r}
+  catch(e){window.__e4err=String((e&&(e.code||e.message))||e).slice(0,120)+' (foto '+Math.round((f.size||0)/1024)+' KB)';throw e}};
+new MutationObserver(function(){var d=document.getElementById('e3o');if(!d||d.querySelector('[data-e4]'))return;
+  var s=d.querySelector('[role=status]');if(!s||s.textContent.indexOf('Não consegui ler os produtos')<0||!window.__e4err)return;
+  var p=document.createElement('span');p.className='m';p.setAttribute('data-e4','1');p.textContent='Detalhe: '+window.__e4err;s.after(p)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 </body></html>
