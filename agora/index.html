@@ -1511,4 +1511,41 @@ try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;roda()},150)}).o
 roda();
 })();
 </script>
+<style id="agrp-css">
+#cx{display:none!important}
+body.agrp #cx{display:grid!important}
+#cx .agrp-f{background:var(--soft,#eaedf4);color:var(--ink,#1a1f2b)}
+</style>
+<script>
+/* __agrp: a caixa de resposta só aparece quando a pessoa toca em "Dar minha opinião" ou em "Responder" numa mensagem. O botão vira "Enviar" e, depois de enviar (ou tocar em Fechar), a caixa some. */
+(()=>{
+if(window.__agrp)return;window.__agrp=1;
+const B=document.body;let ult='',q=0;
+const abre=()=>B.classList.add('agrp'),fecha=()=>B.classList.remove('agrp');
+function idPost(){try{const r=document.querySelector('[data-rtop]');const c=r&&r.closest('.card');const u=c&&c.querySelector('button[data-rx^="u|"]');return u?(u.getAttribute('data-rx').split('|')[1]||''):''}catch(_){return''}}
+document.addEventListener('click',e=>{try{
+  const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('[data-rto],[data-rtop]')){abre();return}
+  const f=t.closest('[data-agrfecha]');
+  if(f){e.preventDefault();e.stopImmediatePropagation();fecha();const c=document.querySelector('[data-rcancel]');if(c)c.click();return}
+  if(t.closest('[data-rcancel]')){fecha();return}
+  if(t.closest('[data-resp]')){
+    const n0=document.querySelectorAll('#app .resp,#app .filha').length,t0=Date.now();(function p(){const to=document.getElementById('toast');
+      if(to&&!to.hidden&&/Resposta publicada/i.test(to.textContent||'')){fecha();return}
+      if(document.querySelectorAll('#app .resp,#app .filha').length>n0){fecha();return}
+      if(Date.now()-t0<4000)setTimeout(p,150)})()}
+}catch(_){}},true);
+function arruma(){try{
+  const cx=document.getElementById('cx');
+  if(!cx){fecha();ult='';return}
+  const id=idPost();if(id!==ult){if(ult)fecha();ult=id}
+  const r=cx.querySelector('[data-resp]');
+  if(r&&!r.hasAttribute('data-agrp')){r.setAttribute('data-agrp','1');r.textContent='Enviar';
+    const f=document.createElement('button');f.type='button';f.className='btn ghost agrp-f';f.setAttribute('data-agrfecha','1');f.textContent='Fechar';
+    r.parentNode.appendChild(f)}
+}catch(_){}}
+try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;arruma()},120)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+arruma();
+})();
+</script>
 </body></html>
