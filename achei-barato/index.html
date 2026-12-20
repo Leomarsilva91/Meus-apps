@@ -6755,4 +6755,31 @@ new MutationObserver(function(){var d=document.getElementById('e3o');if(!d||d.qu
   var p=document.createElement('span');p.className='m';p.setAttribute('data-e4','1');p.textContent='Detalhe: '+window.__e4err;s.after(p)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<style id="lst2-css">
+#dzp{font-size:0!important;width:52px!important;height:52px!important;min-height:52px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;gap:2px;opacity:.9;left:8px!important}
+#dzp::before{content:"📅";font-size:20px;line-height:1}
+#dzp::after{content:attr(data-n);font:800 15px system-ui,sans-serif;line-height:1}
+</style>
+<script>
+/* __lst2: a lista do dia a dia não pula mais ao marcar (fica na mesma ordem e no mesmo ponto da rolagem); o botão flutuante fica pequeno */
+(function(){if(window.__lst2)return;window.__lst2=1;
+var saved=0,lastInner=null,pend=0;
+function ids(){try{var a=JSON.parse(localStorage.getItem('ab_dia')||'[]')||[],m={};a.forEach(function(x,i){if(x&&x.id)m[x.id]=i});return m}catch(_){return {}}}
+function ordena(root){var m=ids();var btns=[].slice.call(root.querySelectorAll('[data-diatk]'));if(btns.length<2)return;
+  var rows=[],seen=[];btns.forEach(function(b){var r=b.closest('.row');if(r&&seen.indexOf(r)<0&&r.parentNode){seen.push(r);rows.push({r:r,i:m[b.getAttribute('data-diatk')]})}});
+  if(rows.length<2)return;var par=rows[0].r.parentNode;if(rows.some(function(x){return x.r.parentNode!==par||x.i===undefined}))return;
+  var sorted=rows.slice().sort(function(a,b){return a.i-b.i}),igual=sorted.every(function(x,k){return x===rows[k]});if(igual)return;
+  var anchor=rows[0].r.previousSibling;sorted.forEach(function(x){par.insertBefore(x.r,anchor?anchor.nextSibling:par.firstChild);anchor=x.r})}
+function fix(){pend=0;try{
+  var dz=document.getElementById('dz');
+  if(dz){ordena(dz);var inner=dz.firstElementChild;if(inner&&inner!==lastInner){lastInner=inner;if(saved>0)inner.scrollTop=saved}}
+  else{saved=0;lastInner=null}
+  var bx=document.getElementById('diabx');if(bx)ordena(bx);
+  var p=document.getElementById('dzp');if(p){var mt=(p.textContent||'').match(/faltam\s+(\d+)/),n=mt?mt[1]:'✅';if(p.getAttribute('data-n')!==n){p.setAttribute('data-n',n)}p.setAttribute('aria-label',p.textContent||'Minha lista')}
+}catch(_){}}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.parentNode&&t.parentNode.id==='dz')saved=t.scrollTop},true);
+new MutationObserver(function(){if(pend)return;pend=1;requestAnimationFrame(fix)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setInterval(fix,1000);fix();
+})();
+</script>
 </body></html>
