@@ -1303,4 +1303,33 @@ new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;fix()},2
 setTimeout(fix,700);
 })();
 </script>
+<script>
+/* __agC: o "lido" dos avisos também fica guardado na sua conta (nuvem). Assim, mesmo se o celular apagar a memória do app, ou você entrar por outro aparelho, as respostas que você já viu não voltam como "Nova". Só junta, nunca apaga nada. */
+(()=>{
+if(window.__agC)return;window.__agC=1;
+const lerR=()=>{try{const a=JSON.parse(localStorage.getItem('ag_ntr')||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}};
+const lerV=()=>{try{return Number(JSON.parse(localStorage.getItem('ag_ntv')||'0'))||0}catch(_){return 0}};
+let ref=null,uid0=null,lido=false,busy=false,nR=[],nV=0,ult='';
+const junta=(r1,v1,r2,v2)=>{const s=new Set(r1);let mud=false;(r2||[]).forEach(i=>{if(typeof i==='string'&&!s.has(i)){s.add(i);mud=true}});let a=[...s];if(a.length>1000)a=a.slice(-1000);const v=Math.max(v1||0,v2||0);if(v!==(v1||0))mud=true;return{r:a,v,mud}};
+function pronto(){try{
+  const u=window.IA_NUVEM_UID;if(!u||typeof DB==='undefined'||!DB)return false;
+  if(ref&&uid0===u)return true;
+  uid0=u;lido=false;nR=[];nV=0;ult='';ref=DB.collection('data/users/'+u).doc('agnt');
+  ref.get().then(s=>{const d=s&&s.exists?(s.data()||{}):{};let r=[];try{r=JSON.parse(d.r||'[]')||[]}catch(_){}
+    nR=Array.isArray(r)?r:[];nV=Number(d.v)||0;
+    const j=junta(lerR(),lerV(),nR,nV);
+    if(j.mud){try{localStorage.setItem('ag_ntr',JSON.stringify(j.r));localStorage.setItem('ag_ntv',String(j.v))}catch(_){}
+      try{[].slice.call(document.querySelectorAll('.ntb')).forEach(e=>e.remove())}catch(_){}
+      try{render()}catch(_){}}
+    lido=true;envia()}).catch(()=>{ref=null;lido=false});
+  return true}catch(_){return false}}
+function envia(){try{
+  if(!ref||!lido||busy)return;
+  const j=junta(nR,nV,lerR(),lerV());const txt=JSON.stringify(j.r)+'|'+j.v;
+  if(txt===ult)return;
+  if(!j.mud&&ult===''&&JSON.stringify(nR)+'|'+nV===txt){ult=txt;return}
+  busy=true;ref.set({r:JSON.stringify(j.r),v:j.v,t:new Date().toISOString()}).then(()=>{nR=j.r;nV=j.v;ult=txt;busy=false}).catch(()=>{busy=false})}catch(_){busy=false}}
+setInterval(()=>{try{if(pronto())envia()}catch(_){}},2500);
+})();
+</script>
 </body></html>
