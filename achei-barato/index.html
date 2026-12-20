@@ -6632,4 +6632,115 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
 #v .tgrid>.bxtile:only-child:not(:has(>.bxh[aria-expanded="true"])),#v .tgrid>details:only-child:not([open]),#v .tgrid>button.ccent:only-child{min-height:72px!important}
 </style>
 <script>window.__tg1=1;</script>
+<style id="e3-css">
+#envbox[data-e3]>.m,#envbox[data-e3] .envm{display:none!important}
+#envbox[data-e3] .envsec,#envbox[data-e3] .envsec[hidden],#envbox[data-e3] .envloja,#envbox[data-e3] .envloja[hidden]{display:grid!important}
+#envbox[data-e3] [data-paste],#envbox[data-e3] [data-tgread],#envbox[data-e3] [data-tgman],#envbox[data-e3] .envsec>.m{display:none!important}
+#envbox[data-e3] .envsec>.row:has(label.pk),#envbox[data-e3] .envsec>.row:has([data-nfimg]){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important}
+#envbox[data-e3]:not([data-e3f]) .row:has([data-fly]){display:none!important}
+#envbox[data-e3] .e3b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}
+#envbox[data-e3] .e3b button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;font:800 14px inherit;font-family:inherit;cursor:pointer;text-align:center;line-height:1.15}
+#envbox[data-e3] .e3b button:active{border-color:#7C3AED;background:color-mix(in srgb,#7C3AED 10%,#fff)}
+#envbox[data-e3] .e3b button.e3w{grid-column:1/-1}
+</style>
+<script>
+/* __e3: Enviar preço mais limpo: só botõezinhos que já fazem a ação (foto da etiqueta, galeria, encarte/PDF, QR da nota, QR do cardápio, várias promoções, digitar). Também: Voltar visível nas telas de dentro de "Mais" e a tela não volta ao início ao atualizar. */
+(()=>{
+if(window.__e3)return;window.__e3=1;
+const aviso=t=>{try{toast(t)}catch(_){}};
+function lojaOk(){const i=document.getElementById('tl');const v=(i&&i.value||'').trim();if(v.length>=3)return true;
+  if(i){try{i.scrollIntoView({block:'center',behavior:'smooth'});i.focus()}catch(_){}}aviso('Primeiro diga onde você viu (nome da loja). Depois toque no botão.');return false}
+function monta(){try{
+  const W=document.getElementById('envbox');if(!W)return;
+  const f=(typeof FLYF!=='undefined'&&FLYF&&FLYF.length)?'1':'';
+  if(f){W.setAttribute('data-e3f','1')}else W.removeAttribute('data-e3f');
+  const fr=W.querySelector('[data-fly]');if(fr&&f){fr.textContent='Ler encarte ('+FLYF.length+' arquivo'+(FLYF.length>1?'s':'')+')'}
+  if(!W.hasAttribute('data-e3')){
+    W.setAttribute('data-e3','1');
+    const b=document.createElement('div');b.className='e3b';b.setAttribute('role','group');b.setAttribute('aria-label','Como enviar o preço');
+    b.innerHTML='<button type="button" data-e3="tfc">📷 Foto da etiqueta</button><button type="button" data-e3="tf">🖼️ Foto da galeria</button><button type="button" data-e3="ff">📄 Encarte ou PDF</button><button type="button" data-e3="nf">🧾 Nota ou cupom</button><button type="button" data-e3="qr">🍽️ QR do cardápio</button><button type="button" data-e3="mu">🛍️ Várias promoções</button><button type="button" class="e3w" data-e3="man">✍️ Digitar o preço, sem foto</button>';
+    const lj=W.querySelector('.envloja');if(lj)lj.after(b);else W.appendChild(b)}
+  document.querySelectorAll('#v [data-qrtag],#v [data-muon]').forEach(x=>{if(!x.closest('#envbox'))x.style.display='none'});
+}catch(_){}}
+document.addEventListener('click',e=>{try{
+  const b=e.target.closest&&e.target.closest('button[data-e3]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const k=b.getAttribute('data-e3');
+  if(k==='tfc'||k==='tf'){if(!lojaOk())return;const i=document.getElementById(k);if(i)i.click();return}
+  if(k==='ff'){if(!lojaOk())return;const i=document.getElementById('ff');if(i)i.click();return}
+  if(k==='nf'){if(!lojaOk())return;cupIn().click();return}
+  if(k==='qr'){const x=document.querySelector('[data-qrtag]');if(x)x.click();return}
+  if(k==='mu'){const x=document.querySelector('[data-muon]');if(x)x.click();return}
+  if(k==='man'){if(!lojaOk())return;const x=document.querySelector('[data-tgman]');if(x)x.click();return}
+}catch(_){}},true);
+/* depois de escolher arquivos do encarte, já mostra o botão de ler e leva até ele */
+document.addEventListener('change',e=>{try{const i=e.target;if(!i||(i.id!=='ff'&&i.id!=='ffc'))return;setTimeout(()=>{monta();const r=document.querySelector('[data-fly]');if(r)r.scrollIntoView({block:'center',behavior:'smooth'})},400)}catch(_){}},false);
+
+/* Voltar visível também nas telas de dentro de "Mais" (Enviar preço, Comunidade...) */
+function nav(){try{const nb=document.getElementById('navbar');if(nb&&typeof mem!=='undefined')nb.classList.toggle('ab-hide',['plan','mais','leilao'].includes(mem.tab))}catch(_){}}
+/* ao atualizar a página, volta para a mesma tela, e o Voltar leva à anterior */
+const OK=['promo','plan','stores','online','com','tag','merch','leilao','mais'],PRIM=['promo','plan','stores','online','leilao','mais'];
+let mexeu=false;document.addEventListener('click',()=>{mexeu=true},true);
+let libera=false,salvo='';try{salvo=sessionStorage.getItem('ab_tab2')||''}catch(_){}
+function guarda(){try{if(libera&&typeof mem!=='undefined'&&mem.tab)sessionStorage.setItem('ab_tab2',mem.tab)}catch(_){}}
+setTimeout(()=>{try{
+  if(!(mexeu||typeof mem==='undefined'||mem.tab!=='home'||location.hash)){
+    const s=salvo;if(s&&s!=='home'&&OK.indexOf(s)>=0){
+      if(PRIM.indexOf(s)<0){mem.tab='mais';render()}
+      mem.tab=s;render()}}
+  }catch(_){}libera=true;guarda()},1600);
+setInterval(nav,400);
+let q=0;
+try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;monta();nav();guarda()},90)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+monta();nav();
+
+/* ---- Nota ou cupom: tenta o QR code; se não der, a IA lê a foto do cupom/comprovante; você confere e guarda ---- */
+let CUPIN=null;
+function cupIn(){if(CUPIN&&document.body.contains(CUPIN))return CUPIN;const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.hidden=true;i.id='e3cup';document.body.appendChild(i);
+  i.addEventListener('change',()=>{const F=[...i.files];i.value='';if(F.length)cupom(F)});CUPIN=i;return i}
+const ESC=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let CUP={itens:[],loja:'',u:''};
+function ov(){let o=document.getElementById('e3o');if(!o){o=document.createElement('div');o.id='e3o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';document.body.appendChild(o);
+  try{history.pushState({e3o:1},'')}catch(_){}}
+  return o}
+function fecha(){const o=document.getElementById('e3o');if(o)o.remove()}
+window.addEventListener('popstate',()=>{if(document.getElementById('e3o'))fecha()});
+function caixa(h){const o=ov();o.innerHTML='<div style="background:var(--card,#fff);color:inherit;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px">'+h+'</div>';
+  const c=o.querySelector('[data-e3x]');if(c)c.onclick=()=>{fecha();try{if(history.state&&history.state.e3o)history.back()}catch(_){}}}
+const BX='border:1px solid var(--line,#ccc);border-radius:10px;padding:8px;background:var(--card,#fff);min-width:0;font:inherit;color:inherit';
+function lista(msg){
+  const it=CUP.itens;
+  caixa('<b style="font-size:17px">🧾 Confira os produtos ('+it.length+')</b><span class="m">'+ESC(CUP.loja)+' · Corrija o nome ou o preço, tire o que não quiser (✕) e toque em guardar. A IA pode errar.</span>'+(msg?'<span class="m" role="alert"><b>'+ESC(msg)+'</b></span>':'')+
+   '<div style="display:grid;grid-template-columns:1fr 84px 34px;gap:6px">'+it.map((x,k)=>'<input data-e3n="'+k+'" value="'+ESC(x.n)+'" style="'+BX+'"><input data-e3p="'+k+'" value="'+ESC(String(x.p).replace('.',','))+'" inputmode="decimal" style="'+BX+'"><button type="button" data-e3r="'+k+'" aria-label="Tirar" style="'+BX+';padding:0">✕</button>').join('')+'</div>'+
+   '<button type="button" data-e3g="1" style="min-height:48px;border-radius:14px;border:0;background:#7C3AED;color:#fff;font:800 16px inherit">Guardar na loja</button><button type="button" data-e3x="1" style="min-height:44px;border-radius:14px;border:2px solid var(--line,#ccc);background:transparent;color:inherit;font:800 15px inherit">Fechar</button>')}
+function ler(){const o=document.getElementById('e3o');if(!o)return;o.querySelectorAll('[data-e3n]').forEach(i=>{const k=+i.getAttribute('data-e3n');if(CUP.itens[k])CUP.itens[k].n=i.value.trim()});
+  o.querySelectorAll('[data-e3p]').forEach(i=>{const k=+i.getAttribute('data-e3p');if(CUP.itens[k])CUP.itens[k].p=pnum(i.value)})}
+async function cupom(F){
+  CUP={itens:[],loja:(document.getElementById('tl')||{}).value||'',u:''};CUP.loja=CUP.loja.trim();
+  const msg=t=>caixa('<b style="font-size:17px">🧾 Nota ou cupom</b><span class="m" role="status">'+ESC(t)+'</span><button type="button" data-e3x="1" style="min-height:44px;border-radius:14px;border:2px solid var(--line,#ccc);background:transparent;color:inherit;font:800 15px inherit">Fechar</button>');
+  msg('Procurando o QR code na foto…');
+  let u='';try{u=await nfQR(F[0])}catch(_){}
+  if(u&&/^https?:\/\/[^\s]+\.gov\.br\//i.test(u)&&window.IA_URL){
+    try{msg('Abrindo a nota na SEFAZ…');const d=await nfFetch(u);const it=(d.itens||[]).map(x=>({n:x.n,p:x.vu,un:x.un})).filter(x=>x.n&&+x.p>0);if(it.length){CUP.itens=it;CUP.u=u;CUP.d=d;return lista('')}}catch(_){}}
+  try{if(!(await claude.use('sample')))throw 0}catch(_){return msg(typeof IAOFF!=='undefined'?IAOFF:'A leitura por IA não está disponível agora.')}
+  let acc=[],falhou=0;
+  for(let k=0;k<F.length;k++){const q=typeof iaHora==='function'?iaHora():'';if(q){if(acc.length)break;return msg(q)}
+    msg('Lendo a foto '+(k+1)+' de '+F.length+' com IA…');
+    try{acc=pnJunta(acc,await pnIA(F[k],'foto'))}catch(_){falhou++}}
+  if(!acc.length)return msg('Não consegui ler os produtos. Tire a foto reta, com boa luz, mostrando o cupom inteiro. Se tiver o QR code, mostre ele também.');
+  CUP.itens=acc;lista(falhou?falhou+' foto(s) não deram para ler.':'')}
+document.addEventListener('click',async e=>{try{
+  const o=document.getElementById('e3o');if(!o||!o.contains(e.target))return;
+  const r=e.target.closest('[data-e3r]');if(r){ler();CUP.itens.splice(+r.getAttribute('data-e3r'),1);return lista('')}
+  const g=e.target.closest('[data-e3g]');if(!g)return;ler();
+  const it=CUP.itens.filter(x=>x.n&&+x.p>0);if(!it.length)return lista('Nenhum produto para guardar.');
+  if(!(typeof DB!=='undefined'&&DB&&typeof UID!=='undefined'&&UID))return lista('Entre pelo 👤 no topo para guardar.');
+  const lj=CUP.loja;let st=null;try{st=S.find(x=>sameN(x.n,lj))||S.find(x=>nz(x.n).includes(nz(lj))||nz(lj).includes(nz(x.n)))}catch(_){}
+  g.disabled=true;g.textContent='Guardando…';
+  try{window.__nlFl=1;await prodSave(st||{n:lj},it);
+    if(CUP.u&&CUP.d){try{await submitPub({k:'nf',u:CUP.u,loja:(CUP.d.loja||lj).slice(0,80),n:'Nota fiscal · '+it.length+' itens',p:CUP.d.total||null,ni:it.length,dt:CUP.d.dt||'',st:'Processando'})}catch(_){}}
+    fecha();try{if(history.state&&history.state.e3o)history.back()}catch(_){}aviso('Produtos guardados'+(st?' na loja.':'. Essa loja ainda não está na lista; ficaram no seu nome.'))}
+  catch(_){lista('Não consegui guardar agora. Tente de novo.')}
+}catch(_){}});
+})();
+</script>
 </body></html>
