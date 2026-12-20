@@ -1458,4 +1458,57 @@ function envia(){try{
 setInterval(()=>{try{if(pronto())envia()}catch(_){}},2500);
 })();
 </script>
+<style id="agnv-css">
+.agnv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.agnv.fim{margin:14px 0 0}
+.agnv button{min-height:48px;padding:0 6px;font-weight:800;font-size:14px;white-space:nowrap;border-radius:14px;border:1.5px solid var(--line,#e0dcee);background:var(--card,#fff);color:var(--ink,#1a1f2b);cursor:pointer}
+.agnv button[data-agnv="fechar"]{background:var(--soft,#eaedf4)}
+.agnv button[aria-disabled="true"]{opacity:.38;pointer-events:none}
+.agedit{color:var(--pri,#3a3b9c);font-weight:700}
+</style>
+<script>
+/* __agnv: (1) no tópico, botões ◀ Anterior · ✕ Fechar · Próximo ▶ no alto e no fim, para andar de um tópico a outro sem voltar à lista; (2) o aviso "editado" fica bem visível */
+(()=>{
+if(window.__agnv)return;window.__agnv=1;
+let seq=[];try{seq=JSON.parse(sessionStorage.getItem('ag_seq')||'[]')}catch(_){seq=[]}
+const app=()=>document.getElementById('app')||document.body;
+function guarda(){try{
+  if(document.querySelector('[data-rtop]'))return;
+  const ids=[];app().querySelectorAll('[data-top]').forEach(b=>{const i=b.getAttribute('data-top');if(i&&ids.indexOf(i)<0)ids.push(i)});
+  if(ids.length&&JSON.stringify(ids)!==JSON.stringify(seq)){seq=ids;try{sessionStorage.setItem('ag_seq',JSON.stringify(ids))}catch(_){}}
+}catch(_){}}
+function idAtual(){try{const r=document.querySelector('[data-rtop]');const c=r&&r.closest('.card');const u=c&&c.querySelector('button[data-rx^="u|"]');return u?(u.getAttribute('data-rx').split('|')[1]||''):''}catch(_){return''}}
+function barra(fim,id){
+  const i=seq.indexOf(id),ant=i>0?seq[i-1]:'',prox=i>=0&&i<seq.length-1?seq[i+1]:'';
+  const d=document.createElement('div');d.className='agnv'+(fim?' fim':'');d.setAttribute('role','group');d.setAttribute('aria-label','Mover entre tópicos');
+  d.innerHTML=`<button type="button" data-agnv="prev" data-to="${ant.replace(/"/g,'')}" aria-disabled="${ant?'false':'true'}">◀ Anterior</button><button type="button" data-agnv="fechar">✕ Fechar</button><button type="button" data-agnv="next" data-to="${prox.replace(/"/g,'')}" aria-disabled="${prox?'false':'true'}">Próximo ▶</button>`;
+  return d}
+function poe(){try{
+  const m=document.querySelector('#app main')||document.querySelector('main');if(!m||!document.querySelector('[data-rtop]')){return}
+  if(m.querySelector('.agnv'))return;
+  const id=idAtual();if(!id)return;
+  m.insertBefore(barra(false,id),m.firstChild);m.appendChild(barra(true,id));
+}catch(_){}}
+function editado(){try{
+  document.querySelectorAll('.ph .muted.small:not([data-agE])').forEach(s=>{
+    s.setAttribute('data-agE','1');const t=s.textContent||'';const k=t.indexOf(' · editado');if(k<0)return;
+    s.textContent=t.slice(0,k)+' · ';const b=document.createElement('span');b.className='agedit';b.textContent='✏️ editado';b.title='Este texto foi editado depois de publicado';s.appendChild(b)})
+}catch(_){}}
+function espera(sel,ms,fn){const t0=Date.now();(function p(){const e=document.querySelector(sel);if(e&&!document.querySelector('[data-rtop]')){fn(e);return}if(Date.now()-t0<ms)setTimeout(p,80)})()}
+document.addEventListener('click',e=>{try{
+  const b=e.target.closest&&e.target.closest('[data-agnv]');if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const k=b.getAttribute('data-agnv'),to=b.getAttribute('data-to')||'';
+  if(b.getAttribute('aria-disabled')==='true')return;
+  const volta=document.querySelector('header [data-act="voltar"],[data-act="voltar"]');
+  if(k==='fechar'){if(volta)volta.click();return}
+  if(!to){return}
+  if(volta)volta.click();
+  espera('[data-top="'+to.replace(/"/g,'')+'"]',1800,x=>{x.click();setTimeout(()=>{try{window.scrollTo(0,0)}catch(_){}},60)});
+}catch(_){}},true);
+let q=0;function roda(){guarda();poe();editado()}
+try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;roda()},150)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+roda();
+})();
+</script>
 </body></html>
