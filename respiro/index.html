@@ -1862,7 +1862,9 @@ document.addEventListener('submit',async function(ev){if(!ev.target||ev.target.i
  CMSG='';CR=[];BUSY=1;pinta();CR=await busca(q);BUSY=0;
  if(!CR.length)CMSG=navigator.onLine===false?'Sem internet agora. Confira a conexão e tente de novo.':'Não achei essa cidade. Confira o nome ou escreva com o estado (ex.: Bonito MS).';
  if(CR.length===1)return escolhe(CR[0]);pinta()},true);
-function escolhe(x){S.cll={k:'cid',n:x.n,lat:x.lat,lon:x.lon};S.cx=null;S.br=false;CR=[];CQ='';CMSG='';try{S.endr=''}catch(_){}render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}try{toast('Mostrando lugares em '+x.n+' e arredores.')}catch(_){}}
+function pegaEu(){try{if(S.ultLoc&&isFinite(S.ultLoc.lat))return;if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(g){if(S.ultLoc&&isFinite(S.ultLoc.lat))return;S.ultLoc={k:'eu',n:'você',lat:+g.coords.latitude.toFixed(6),lon:+g.coords.longitude.toFixed(6),acc:Math.round(g.coords.accuracy||0),t:Date.now()};try{render()}catch(_){}},function(){},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}catch(_){}}
+setInterval(function(){try{if(S.v==='ex'&&S.cll&&S.cll.k==='cid'&&!(S.ultLoc&&isFinite(S.ultLoc.lat))&&!pegaEu.t){pegaEu.t=1;pegaEu()}}catch(_){}},2000);
+function escolhe(x){try{if(S.cll&&S.cll.k!=='cid'&&isFinite(S.cll.lat))S.ultLoc=S.cll}catch(_){}pegaEu();S.cll={k:'cid',n:x.n,lat:x.lat,lon:x.lon};S.cx=null;S.br=false;CR=[];CQ='';CMSG='';try{S.endr=''}catch(_){}render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}try{toast('Mostrando lugares em '+x.n+' e arredores.')}catch(_){}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-cidi],[data-cidvolta]');if(!b)return;ev.preventDefault();ev.stopPropagation();
  if(b.dataset.cidvolta){CQ='';CR=[];CMSG='';S.cll=S.ultLoc||null;S.cx=null;render();var g=document.querySelector('[data-act=geo]');if(g)g.click();setTimeout(function(){var i=document.getElementById('cid_q');if(i){i.value='';try{i.focus({preventScroll:true})}catch(_){}}},400);return}
  var x=CR[+b.dataset.cidi];if(x)escolhe(x)},true);
@@ -2261,7 +2263,11 @@ try{render()}catch(_){}
     loc.className='rs-loc rt-c rt-loc';
     loc.innerHTML='<div class="rt-t">📍 Sua localização</div>'+
       '<p class="rt-h">É daqui que saem todas as informações do app: lugares, distâncias e trilhas. Toque no botão para usar onde você está agora.</p>'+
-      '<div class="rt-now" role="status"><span>'+(gps?'📡':'📌')+'</span><span><b>'+esc(gps?'Você (localização atual)':lugar||'Região escolhida')+'</b>'+(cont?'<br><span style="font-size:13px;opacity:.8">'+esc(cont)+'</span>':'')+'</span></div>';
+      (function(){var cid=null,u=null;try{cid=S.cll&&S.cll.k==='cid'?S.cll:null;u=S.ultLoc}catch(_){}
+        if(!cid)return '<div class="rt-now" role="status"><span>'+(gps?'📡':'📌')+'</span><span><b>'+esc(gps?'Você (localização atual)':lugar||'Região escolhida')+'</b>'+(cont?'<br><span style="font-size:13px;opacity:.8">'+esc(cont)+'</span>':'')+'</span></div>';
+        var un=u&&isFinite(u.lat)?(u.n==='você'?'Você (localização atual)':'Perto de '+String(u.n).split(',')[0]):'Pegando a sua localização…';
+        return '<div class="rt-now" role="status"><span>📡</span><span><b>'+esc(un)+'</b><br><span style="font-size:13px;opacity:.8">As distâncias “de você” saem daqui.</span></span></div>'+
+         '<div class="rt-now" style="background:#fff7e6"><span>🏙️</span><span><b>Vendo agora: '+esc(String(cid.n).split(',')[0])+'</b>'+(cont?'<br><span style="font-size:13px;opacity:.8">'+esc(cont)+' a partir de lá</span>':'')+'</span><button type="button" class="chip" data-cidvolta="1" style="margin-left:auto">Voltar para perto de mim</button></div>'})();
     geo.textContent=gps?'✓ Usando a minha localização (atualizar)':'📍 Usar minha localização';
     loc.appendChild(geo);
     ef.classList.add('rt-c');
