@@ -319,7 +319,7 @@ ${Object.entries(PLANOS).map(([k,v])=>`<label for="pl_${k}" class="tile" style="
 ${n?`<div class="card"><details data-k="cfm" ${op('cfm',true)}><summary>Seus cadastros (${n})</summary><div class="dbody">${S.mine.map(p=>`<div class="row sp"><span>${esc(p.n)}${p.emp?`<br><span class="m">${esc(p.emp.n)}${p.emp.cnpj?' · CNPJ '+esc(p.emp.cnpj):''} · Plano: ${PLANOS[p.pl||'g'][0]}</span>`:''}</span><span class="row"><button class="chip" data-open="${p.id}">Ver</button><button class="chip" data-act="del" data-id="${p.id}">Excluir</button></span></div>${ownRev(p)}`).join('')}</div></details></div>`:''}`}
 
 /* ---------- comunidade e avaliações (banco compartilhado, só funciona aberto pelo Claude com login) ---------- */
-let DB=null,UID=null,ADM=false,comOn=true,cobOn=false,comAll=[],revAll=[],comX={},comR={},comL={},comLoaded=false,comFail=false,dirty=false,grpAll=[],gmAll=[],gmsgAll=[],orrAll=[],dmAll=[],trlAll=[],trofAll={},avmAll=[],avvAll=[];
+let RDB=null,DB=null,UID=null,ADM=false,comOn=true,cobOn=false,comAll=[],revAll=[],comX={},comR={},comL={},comLoaded=false,comFail=false,dirty=false,grpAll=[],gmAll=[],gmsgAll=[],orrAll=[],dmAll=[],trlAll=[],trofAll={},avmAll=[],avvAll=[];
 const op=(k,d)=>(k in S.op?S.op[k]:d)?'open':'';
 const dv=(k,d)=>k in S.dr?S.dr[k]:d;
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'agora';if(m<60)return m+' min';const h=Math.round(m/60);if(h<24)return h+' h';const d=Math.round(h/24);return d<30?d+' d':new Date(t).toLocaleDateString('pt-BR')};
@@ -629,7 +629,16 @@ document.addEventListener('focusout',()=>{if(dirty)setTimeout(()=>{const a=docum
 async function initDb(){let cl=null;try{cl=typeof claude!=='undefined'?claude:null}catch(_){}if(!cl)return;
  try{const u=await cl.use('user');if(u){ADM=!!(await u.canEdit());UID=await u.id()}}catch(_){}
  try{DB=await cl.use('db')}catch(_){DB=null}
- if(!DB){render();return}
+ if(!DB){/* visitante sem conta: vê lugares, fotos, vídeos, trilhas e notas; comunidade, grupos e gravação continuam só com conta */
+  try{RDB=await cl.use('dbany')}catch(_){RDB=null}
+  if(RDB){try{const R=RDB;
+   R.collection('rev').onSnapshot(sn=>{revAll=sn.docs.map(d=>({uid:d.id,nick:d.data().nick||'',items:d.data().items||[]}));refresh()},()=>{});
+   R.collection('comx').onSnapshot(sn=>{comX={};sn.docs.forEach(d=>{comX[d.id]=1});refresh()},()=>{});
+   R.collection('avm').onSnapshot(sn=>{avmAll=sn.docs.map(d=>({uid:d.id,nick:d.data().nick||'',items:d.data().items||[]}));refresh()},()=>{});
+   R.collection('avv').onSnapshot(sn=>{avvAll=sn.docs.map(d=>({uid:d.id,items:d.data().items||[]}));refresh()},()=>{});
+   R.collection('trof').onSnapshot(sn=>{trofAll={};sn.docs.forEach(d=>{const x=d.data();if(x&&x.pts)trofAll[d.id]=x});refresh()},()=>{});
+   R.collection('trl').onSnapshot(sn=>{trlAll=sn.docs.map(d=>({uid:d.id,nick:d.data().nick||'',items:d.data().items||[]}));refresh()},()=>{})}catch(_){}}
+  render();return}
  const tm=setTimeout(()=>{if(!comLoaded){comFail=true;render()}},10000);
  try{DB.collection('com').onSnapshot(sn=>{comAll=sn.docs.map(d=>({uid:d.id,nick:d.data().nick||'',items:d.data().items||[]}));comLoaded=true;comFail=false;clearTimeout(tm);refresh()},()=>{comFail=true;render()});
   DB.collection('rev').onSnapshot(sn=>{revAll=sn.docs.map(d=>({uid:d.id,nick:d.data().nick||'',items:d.data().items||[]}));refresh()},()=>{});
@@ -1109,7 +1118,7 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
  var it={pid:b.dataset.pid,k:b.dataset.k,v:b.dataset.obn,at:Date.now()},d=new Date().toDateString();
  try{var ref=DB.collection('obn').doc(eu()),sn=await ref.get(),cur=sn.exists?sn.data()||{}:{},L=(cur.items||[]).filter(function(x){return !(x.pid===it.pid&&x.k===it.k&&new Date(x.at).toDateString()===d)});L.push(it);await ref.set({items:L.slice(-300)});
   toast(it.v==='s'?'Obrigado! Marcado que você viu hoje.':'Obrigado! Marcado que você passou e não viu hoje.')}catch(_){try{toast('Não consegui salvar agora.')}catch(__){}}},true);
-var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d){if(++tr>40)clearInterval(iv);return}ini=1;clearInterval(iv);
+var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB||RDB}catch(_){}if(!d){if(++tr>40)clearInterval(iv);return}ini=1;clearInterval(iv);
  try{d.collection('obn').onSnapshot(function(sn){OBN=sn.docs.map(function(x){return {uid:x.id,items:(x.data()||{}).items||[]}});try{if(S.v==='det'){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}}catch(_){}},function(){})}catch(_){}},500);
 window.RSEPOCA=function(pid,k){try{var M=dados(pid),a=M[k];if(!a)return '';var x=resumo(a),MF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],fx=function(ms){if(!ms.length)return '';var r=[],i=0,S=ms.slice().sort(function(a,b){return a-b});while(i<S.length){var j=i;while(j+1<S.length&&S[j+1]===S[j]+1)j++;r.push(j>i?MF[S[i]]+(j===i+1?' e ':' a ')+MF[S[j]]:MF[S[i]]);i=j+1}return r.length>1?r.slice(0,-1).join(', ')+' e '+r[r.length-1]:r[0]},hj=new Date().getMonth(),t=[];
  if(x.ms.length)t.push('Costuma ser visto em '+fx(x.ms)+'.');if(x.ms.indexOf(hj)>=0)t.push('Estamos na época: fique atento.');
@@ -1145,13 +1154,14 @@ function fotos(pid){return todas().filter(function(x){var v=x.ok||(x.dono&&!x.no
 function pend(pid){return todas().filter(function(x){return (!pid||x.pid===pid)&&!x.ok&&!x.no&&!x.dono})}
 function ehDono(pid){try{return S.mine.some(function(m){return m.id===pid})}catch(_){return false}}
 function minhas(){var d=FOT.find(function(x){return x.uid===eu()});return d?(d.items||[]):[]}
+function gira(src){return new Promise(function(ok,no){var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=im.height;c.height=im.width;var x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);var q=.85,d=c.toDataURL('image/jpeg',q);while(!OK(d)&&q>.35){q-=.08;d=c.toDataURL('image/jpeg',q)}OK(d)?ok(d):no()}catch(_){no()}};im.onerror=no;im.src=src})}
 function reduz(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){try{var k=Math.min(1,LADO/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);var q=.72,d=c.toDataURL('image/jpeg',q);
  while(d.length>MAXB*1.37&&q>.35){q-=.07;d=c.toDataURL('image/jpeg',q)}var sc2=.75;while(d.length>MAXB*1.37&&sc2>.25){c.width=Math.round(w*sc2);c.height=Math.round(h*sc2);x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.6);sc2-=.12}URL.revokeObjectURL(u);OK(d)?ok(d):no()}catch(_){no()}};im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
 function card(p){if(!p)return '';var L=fotos(p.id),PM=pend(p.id).filter(function(x){return x.uid===eu()}),dono=false;try{dono=S.mine.some(function(m){return m.id===p.id})}catch(_){}var meus=todas().filter(function(x){return cp(x.pid)===p.id&&x.uid===eu()&&!x.no}).length,pode=!!(typeof DB!=='undefined'&&DB&&eu()),aberto='open';try{aberto=op('fot',true)}catch(_){}
  return '<div class="card"><details data-k="fot" '+aberto+'><summary>📷 Fotos do lugar ('+L.length+')</summary><div class="dbody">'+(L.length?'<div class="fotg">'+L.map(function(x,i){return '<div class="fi"><button type="button" data-fotv="'+e(p.id)+'|'+i+'" aria-label="Ver foto '+(i+1)+'"><img src="'+x.img+'" alt="Foto de '+e(x.nick)+'" loading="lazy">'+(x.hid?'<span class="tag warn" style="position:absolute;left:4px;top:4px">Retirada</span>':x.pe?'<span class="tag warn" style="position:absolute;left:4px;top:4px">Aguardando</span>':'')+'</button>'+acoes(x,false)+'</div>'}).join('')+'</div>':'<p class="m">Ainda não tem fotos deste lugar.</p>')+(PM.length?'<p class="m"><b style="color:var(--ink)">'+PM.length+' foto'+(PM.length>1?'s suas aguardando':' sua aguardando')+' a equipe.</b></p>':'')+(adm()&&pend(p.id).length?'<p class="m"><b style="color:var(--ink)">Administrador: '+pend(p.id).length+' foto(s) deste lugar aguardando aprovação no Painel.</b></p>':'')
  +(pode?(meus<((dono||adm())?POR_DONO:POR_LUGAR)&&minhas().length<POR_PESSOA?'<label class="btn gh" style="position:relative;overflow:hidden;cursor:pointer">📷 '+(adm()?'Colocar foto (administrador)':dono?'Colocar foto do meu lugar':'Enviar foto para a equipe')+'<input type="file" accept="image/*" data-fotup="'+e(p.id)+'" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Mandar foto deste lugar"></label>':'<p class="m">Você já mandou '+(meus>=((dono||adm())?POR_DONO:POR_LUGAR)?((dono||adm())?POR_DONO:POR_LUGAR)+' fotos deste lugar, o máximo':POR_PESSOA+' fotos no total, o máximo')+'. Para mandar outra, apague uma das suas.</p>'):'<p class="m">Entre na sua conta para mandar fotos.</p>')
  +'<p class="m">'+(adm()?'Suas fotos entram direto. Para trocar ou apagar, use os botões embaixo de cada foto sua.':dono?'Como dono, suas fotos entram direto, até '+POR_DONO+' fotos. Para trocar, abra a foto e toque em Trocar foto. Fotos com denúncia podem ser retiradas pela moderação.':'As fotos são colocadas pela equipe do Respiro e pelo dono do lugar. Esteve aqui? Envie a sua: a equipe confere e publica. Até '+POR_LUGAR+' fotos por pessoa em cada lugar.')+' O app reduz a foto para não pesar. Só fotos do lugar, sem rosto de outras pessoas.</p></div></details></div>'}
-function acoes(x,big){var meu=x.uid===eu(),A=[];if(meu){A.push('<label class="fa">✏️ Trocar<input type="file" accept="image/*" data-fottroca="'+e(x.id)+'" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Trocar esta foto"></label>');A.push('<button type="button" class="fa" data-fotdel="'+e(x.id)+'">🗑️ Apagar</button>')}else if(big&&eu())A.push('<button type="button" class="fa" data-fotrep="'+e(x.id)+'">🚩 Denunciar</button>');if(adm()&&!meu)A.push('<button type="button" class="fa" data-fothide="'+e(x.id)+'">'+(x.hid?'👁️ Mostrar':'🚫 Retirar')+'</button>');return A.length?'<div class="fac'+(big?' big':'')+'">'+A.join('')+'</div>':''}
+function acoes(x,big){var meu=x.uid===eu(),A=[];if(meu){A.push('<label class="fa">✏️ Trocar<input type="file" accept="image/*" data-fottroca="'+e(x.id)+'" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Trocar esta foto"></label>');A.push('<button type="button" class="fa" data-fotdel="'+e(x.id)+'">🗑️ Apagar</button>')}else if(big&&eu())A.push('<button type="button" class="fa" data-fotrep="'+e(x.id)+'">🚩 Denunciar</button>');if(adm()&&!meu)A.push('<button type="button" class="fa" data-fothide="'+e(x.id)+'">'+(x.hid?'👁️ Mostrar':'🚫 Retirar')+'</button>');if(big&&(meu||adm())&&typeof DB!=='undefined'&&DB)A.push('<button type="button" class="fa" data-fotrot="'+e(x.id)+'">↻ Girar e salvar</button>');return A.length?'<div class="fac'+(big?' big':'')+'">'+A.join('')+'</div>':''}
 function abre(pid,i){var L=fotos(pid),x=L[i];var el=document.getElementById('fotv');if(!el){el=document.createElement('div');el.id='fotv';document.body.appendChild(el)}if(!x){el.innerHTML='';VIS=null;return}VIS={pid:pid,i:i};
  var meu=x.uid===eu();el.innerHTML='<div class="r"><span>'+e(x.nick)+' · '+new Date(x.at).toLocaleDateString('pt-BR')+' · '+(i+1)+' de '+L.length+'</span><button type="button" data-fotx="1">Fechar</button></div><img src="'+x.img+'" alt="Foto do lugar"><div style="display:grid;gap:8px">'+acoes(x,true)+'<div class="r"><button type="button" data-fotn="-1"'+(L.length>1?'':' disabled')+'>‹ Anterior</button><button type="button" data-fotn="1"'+(L.length>1?'':' disabled')+'>Próxima ›</button></div></div>'}
 async function salva(fn){var ref=DB.collection('fot').doc(eu()),sn=await ref.get(),cur=sn.exists?sn.data()||{}:{};var nk='';try{nk=S.nick||''}catch(_){}await ref.set({nick:nk||cur.nick||'Visitante',items:fn((cur.items||[]).slice()).slice(-POR_PESSOA)})}
@@ -1165,9 +1175,13 @@ document.addEventListener('change',async function(ev){var t=ev.target;if(!t||!t.
  try{await salva(function(L){return L.concat([{id:nid,pid:pid,img:d,at:Date.now(),dono:dono?1:0}])});if(adm()){try{await DB.doc('config/fotok').set({ok:OKS.ok.concat([nid]).slice(-3000),no:OKS.no.slice(-3000)});toast('Foto publicada.')}catch(_){toast('A foto foi salva, mas ficou aguardando: este aparelho ainda não está cadastrado como administrador no Firebase (coleção admins).')}}else toast(dono?'Foto publicada no seu lugar.':'Foto enviada para a equipe. Obrigado! Ela aparece depois de conferida.')}catch(_){toast('Não consegui enviar agora. Tente de novo.')}},true);
 document.addEventListener('change',async function(ev){var t=ev.target;if(!t||!t.dataset||!t.dataset.fottroca)return;var f=t.files&&t.files[0],id=t.dataset.fottroca;t.value='';if(!f||!/^image\//.test(f.type))return;toast('Preparando a foto…');var d;try{d=await reduz(f)}catch(_){return toast('Não consegui usar essa foto. Tente outra.')}
  var rv=!adm()&&!todas().some(function(x){return x.id===id&&x.dono});try{await salva(function(L){return L.map(function(x){return x.id===id?Object.assign({},x,{img:d,at:Date.now()},rv?{id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}:{}):x})});abre(null,-1);toast(rv?'Foto trocada. A nova vai para a equipe conferir antes de aparecer para todos.':'Foto trocada.');try{render()}catch(_){}}catch(_){toast('Não consegui trocar agora.')}},true);
-document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-fotv],[data-fotx],[data-fotn],[data-fotdel],[data-fotrep],[data-fothide]');if(!b)return;ev.preventDefault();ev.stopPropagation();var D=b.dataset;
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-fotv],[data-fotx],[data-fotn],[data-fotdel],[data-fotrep],[data-fothide],[data-fotrot]');if(!b)return;ev.preventDefault();ev.stopPropagation();var D=b.dataset;
  if(D.fotv){var a=D.fotv.split('|');abre(a[0],+a[1]);return}
  if(D.fotx){abre(null,-1);return}
+ if(D.fotrot){var fx=todas().filter(function(y){return y.id===D.fotrot})[0];if(!fx||!(fx.uid===eu()||adm())||typeof DB==='undefined'||!DB)return;toast('Girando a foto…');
+  try{var gd=await gira(fx.img),troca=function(L){return L.map(function(y){return y.id===fx.id?Object.assign({},y,{img:gd}):y})};
+   if(fx.uid===eu())await salva(troca);else{var gr=DB.collection('fot').doc(fx.uid),gs=await gr.get(),gc=gs.exists?gs.data()||{}:{};await gr.set(Object.assign({},gc,{items:troca((gc.items||[]).slice())}))}
+   toast('Foto girada e salva para todos.');if(VIS)abre(VIS.pid,VIS.i)}catch(_){toast('Não consegui girar agora. Tente de novo.')}return}
  if(D.fotn&&VIS){var nL=0;try{nL=fotos(VIS.pid).length}catch(_){}var ni=VIS.i+(+D.fotn);if(nL>0)ni=(ni%nL+nL)%nL;abre(VIS.pid,ni);return}
  if(D.fotdel){if(!confirm('Apagar esta foto?'))return;try{await salva(function(L){return L.filter(function(x){return x.id!==D.fotdel})});abre(null,-1);toast('Foto apagada.');try{render()}catch(_){}}catch(_){toast('Não consegui apagar agora.')}return}
  if(D.fotrep){try{var r=DB.collection('comr').doc(eu()),sn=await r.get(),c=sn.exists?sn.data()||{}:{};await r.set({ids:[...new Set([...(c.ids||[]),D.fotrep])].slice(-100),lk:c.lk||[]});toast('Denúncia enviada. A equipe vai conferir.')}catch(_){toast('Não consegui enviar agora.')}return}
@@ -1198,7 +1212,7 @@ document.addEventListener('submit',function(ev){if(!ev.target||ev.target.id!=='c
  if(typeof DB==='undefined'||!DB||!eu()){toast('O lugar foi salvo, mas as fotos precisam da sua conta. Entre e coloque pelo botão 📷 Fotos.');return}
  try{await salva(function(A){return A.concat(L.map(function(d,i){return {id:'f'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,4),pid:pl.id,img:d,at:Date.now()+i,dono:1}}))});toast('Lugar e fotos salvos.')}catch(_){toast('O lugar foi salvo, mas não consegui enviar as fotos. Tente pelo botão 📷 Fotos.')}},300)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&VIS)abre(null,-1)});
-var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d){if(++tr>40)clearInterval(iv);return}ini=1;clearInterval(iv);
+var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB||RDB}catch(_){}if(!d){if(++tr>40)clearInterval(iv);return}ini=1;clearInterval(iv);
  try{d.doc('config/fotok').onSnapshot(function(s){var v=s.exists?s.data()||{}:{};OKS={ok:Array.isArray(v.ok)?v.ok:[],no:Array.isArray(v.no)?v.no:[]};try{if(['det','ex','fav','adm'].indexOf(S.v)>=0)render()}catch(_){}},function(){})}catch(_){}
  try{d.collection('fot').onSnapshot(function(sn){FOT=sn.docs.map(function(x){var v=x.data()||{};return {uid:x.id,nick:v.nick||'',items:v.items||[]}});try{var a=document.activeElement;if(['det','ex','fav'].indexOf(S.v)>=0&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(_){}},function(){})}catch(_){}},500);
 })();
@@ -1352,7 +1366,7 @@ document.addEventListener('input',axRec,true);document.addEventListener('change'
 document.addEventListener('focusout',function(e){if(!PEND)return;setTimeout(function(){if(PEND&&!axTyping()){PEND=0;try{render()}catch(_){}}},150)},true);
 document.addEventListener('toggle',function(e){var d=e.target;if(!d||!d.getAttribute||!d.getAttribute('data-axpid'))return;if(d.open)EDP=d.getAttribute('data-axpid');else if(EDP===d.getAttribute('data-axpid')&&!AXD[EDP])EDP=null},true);
 window.axClear=function(id){delete AXD[id]};window.PXof=function(id){return PX[id]};
-var iv=setInterval(function(){var d=null;try{d=DB}catch(_){}if(!d){if(++tr>40)clearInterval(iv);return}clearInterval(iv);if(ini)return;ini=1;
+var iv=setInterval(function(){var d=null;try{d=DB||RDB}catch(_){}if(!d){if(++tr>40)clearInterval(iv);return}clearInterval(iv);if(ini)return;ini=1;
   d.doc('config/plx').onSnapshot(function(sn){var v=sn.exists?sn.data()||{}:{};PX=v.L&&typeof v.L==='object'?v.L:{};try{render()}catch(_){}},function(){})},800);
 var fdt=function(t){var d=new Date(t);return d.toLocaleDateString('pt-BR')};
 function selo(p){var o=PX[p.id];if(!o||!(o.vis||o.visn))return '';return '<div class="card" style="border:2px solid var(--ok,#2E7D32);background:color-mix(in srgb,var(--ok,#2E7D32) 8%,var(--card))"><b>✔ Visitado pela equipe do Respiro'+(o.vis>1?' em '+fdt(o.vis):'')+'</b><span class="m"> As informações foram conferidas no local.</span>'+(o.visn?'<p style="margin:6px 0 0">'+esc(o.visn)+'</p>':'')+'</div>'}
@@ -1611,7 +1625,7 @@ const RT={hosp:'🏨 Hospedagem',pass:'🥾 Passeio ou guia',rest:'🍽️ Resta
 let RA=[],started=false,ED=null;const hj=()=>new Date().toISOString().slice(0,10),E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const waN=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=10&&d.length<=13?(d.length<=11?'55'+d:d):''},lnOk=v=>/^https:\/\/[^\s<>"]+$/i.test(v||'')?v:'';
 let OK={};const sigA=a=>([a.tt,a.loja,a.tx,a.wa,a.ln,a.cid].map(x=>String(x||'')).join('|')+(a.tel?'|'+a.tel:'')).slice(0,400);
-function start(){if(started||typeof DB==='undefined'||!DB)return;started=true;DB.collection('radok').doc('main').onSnapshot(d=>{OK=(d.exists&&d.data().ok)||{}},()=>{});DB.collection('rads').onSnapshot(sn=>{RA=sn.docs.map(d=>({uid:d.id,nick:(d.data()||{}).nick||'',items:(d.data()||{}).items||[]}));try{if(['ex','cad','adm'].includes(S.v)&&typeof refresh==='function')refresh()}catch(_){}},()=>{started=false})}
+function start(){const DD=DB||RDB;if(started||!DD)return;started=true;DD.collection('radok').doc('main').onSnapshot(d=>{OK=(d.exists&&d.data().ok)||{}},()=>{});DD.collection('rads').onSnapshot(sn=>{RA=sn.docs.map(d=>({uid:d.id,nick:(d.data()||{}).nick||'',items:(d.data()||{}).items||[]}));try{if(['ex','cad','adm'].includes(S.v)&&typeof refresh==='function')refresh()}catch(_){}},()=>{started=false})}
 setInterval(start,1500);
 const all=()=>{const L=[];RA.forEach(u=>(u.items||[]).forEach(a=>{if(a&&a.id)L.push({...a,uid:u.uid})}));return L};
 const act=()=>{const t=hj(),h=Math.floor(Date.now()/36e5);return all().filter(a=>{const k=OK[a.id];return k&&k.s===sigA(a)&&k.from<=t&&t<=k.to}).map(a=>({...a,st:'No ar',from:OK[a.id].from,to:OK[a.id].to})).filter(a=>a.from<=t&&t<=a.to).map(a=>({a,o:((h*31+String(a.id).split('').reduce((x,c)=>x+c.charCodeAt(0),0))%97)})).sort((x,y)=>x.o-y.o).map(x=>x.a)};
@@ -1866,7 +1880,7 @@ function coords(t){t=String(t||'');var m=t.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3
 function mescla(){try{for(var i=P0.length-1;i>=0;i--)if(P0[i]&&P0[i].ind)P0.splice(i,1);
  IA.forEach(function(u){(u.items||[]).forEach(function(x){if(!x||!x.id||OKD.no[x.id]||!isFinite(x.lat)||!isFinite(x.lon))return;var ok=!!OKD.ok[x.id];
   P0.push({id:'uu'+x.id,ind:1,iuid:u.uid,n:String(x.n||'').slice(0,60),t:TIPOS[x.t]?x.t:'parque',sub:(x.sb?String(x.sb).slice(0,40)+' · ':'')+(ok?'Indicado por usuário · conferido':'Indicado por usuário · ainda não conferido'),lat:+x.lat,lon:+x.lon,x:0,y:0,du:0,dias:TODOS,hor:'Não informado',pr:[0,0],prx:1,k:1,pet:0,pis:0,tri:0,est:0,ob:(x.ob?String(x.ob).slice(0,240)+' ':'')+(ok?'(Conferido pela equipe do Respiro.)':'(Indicado por '+(u.nick||'um usuário')+'. A equipe do Respiro ainda vai conferir: confirme antes de ir.)')+(x.ap?' Localização aproximada.':''),tel:'Não informado',site:/^https?:\/\//.test(x.site||'')?x.site:'',ou:''})})})}catch(_){}}
-function liga(){var D=db();if(ON||!D)return;ON=1;
+function liga(){var D=db()||RDB;if(ON||!D)return;ON=1;
  try{D.collection('lugu').onSnapshot(function(sn){IA=sn.docs.map(function(d){var v=d.data()||{};return {uid:d.id,nick:v.nick||'',items:v.items||[]}});mescla();try{render()}catch(_){}},function(){});
   D.collection('luguok').doc('main').onSnapshot(function(d){var v=(d.exists&&d.data())||{};OKD={ok:v.ok||{},no:v.no||{}};mescla();try{render()}catch(_){}},function(){})}catch(_){ON=0}}
 setInterval(liga,1500);
@@ -1946,7 +1960,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 function mescla(){try{for(var i=P0.length-1;i>=0;i--)if(P0[i]&&P0[i].cdn)P0.splice(i,1);var meus={};(S.mine||[]).forEach(function(m){meus[m.id]=1});
  CA.forEach(function(u){(u.items||[]).forEach(function(x){if(!x||!x.id||meus[x.id]||OK.no[x.id]||!isFinite(x.lat)||!isFinite(x.lon))return;var ok=!!OK.ok[x.id];
   P0.push({id:x.id,cdn:1,cuid:u.uid,n:String(x.n||'').slice(0,60),t:TIPOS[x.t]?x.t:'parque',sub:(x.sb?String(x.sb).slice(0,40)+' · ':'')+(ok?'Cadastrado pelo responsável · conferido':'Cadastrado pelo responsável · em conferência'),lat:+x.lat,lon:+x.lon,x:0,y:0,du:x.du?1:0,dias:Array.isArray(x.dias)?x.dias:TODOS,hor:String(x.hor||'Consulte').slice(0,80),pr:Array.isArray(x.pr)?x.pr:[0,0],k:x.k?1:0,pet:x.pet?1:0,pis:0,tri:x.tri?1:0,trof:x.trof||null,est:1,pl:x.pl||'g',promo:String(x.promo||'').slice(0,140),ob:ok?'Cadastrado pelo responsável e conferido pela equipe do Respiro.':'Cadastrado pelo responsável. A equipe do Respiro ainda está conferindo: confirme preço e horário antes de ir.',tel:String(x.tel||'Não informado').slice(0,40),site:/^https?:\/\//.test(x.site||'')?x.site:'',ou:''})})})}catch(_){}}
-function liga(){var D=db();if(ON||!D)return;ON=1;try{D.collection('cadl').onSnapshot(function(sn){CA=sn.docs.map(function(d){var v=d.data()||{};return {uid:d.id,nick:v.nick||'',items:v.items||[]}});mescla();try{render()}catch(_){}},function(){});
+function liga(){var D=db()||RDB;if(ON||!D)return;ON=1;try{D.collection('cadl').onSnapshot(function(sn){CA=sn.docs.map(function(d){var v=d.data()||{};return {uid:d.id,nick:v.nick||'',items:v.items||[]}});mescla();try{render()}catch(_){}},function(){});
  D.collection('cadok').doc('main').onSnapshot(function(d){var v=(d.exists&&d.data())||{};OK={ok:v.ok||{},no:v.no||{}};mescla();try{render()}catch(_){}},function(){});
  setTimeout(function(){if(adm())D.collection('posse').onSnapshot(function(sn){PO={};sn.docs.forEach(function(d){((d.data()||{}).items||[]).forEach(function(x){if(x&&x.pid)PO[x.pid]=x})});try{if(S.v==='adm')render()}catch(_){}},function(){})},2500)}catch(_){ON=0}}
 setInterval(liga,1500);
@@ -2019,7 +2033,7 @@ const ST={m:['Madura','🟢'],v:['Verde','🥬'],x:['Já acabou','🚫']};
 let ALLF=[],ini=0,tent=0,SH=null;
 const e=x=>{try{return esc(x)}catch(_){return String(x)}},eu=()=>{try{return UID}catch(_){return null}};
 const fname=k=>{const f=FM[k];return f?f[2]:(String(k).startsWith('o:')?k.slice(2):k)},ficon=k=>FM[k]?FM[k][1]:'🌳';
-function listen(){if(ini)return;let d=null;try{d=DB}catch(_){}if(!d){if(++tent>40)return;setTimeout(listen,500);return}ini=1;
+function listen(){if(ini)return;let d=null;try{d=DB||RDB}catch(_){}if(!d){if(++tent>40)return;setTimeout(listen,500);return}ini=1;
  try{d.collection('obn').onSnapshot(sn=>{ALLF=[];sn.docs.forEach(x=>{((x.data()||{}).items||[]).forEach(i=>{if(i&&String(i.k||'').startsWith('fr:')&&i.lat!=null)ALLF.push({...i,uid:x.id})})});try{if(S.v==='det'||S.v==='trl'||S.v==='ex'){const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!document.getElementById('frsheet'))render()}}catch(_){}},()=>{})}catch(_){}}
 function resume(L){const M={};L.forEach(r=>{const k=r.k.slice(3),a=M[k]=M[k]||{k,pes:new Set(),meses:new Set(),ult:0,st:'m',n:0};a.pes.add(r.uid);a.meses.add(new Date(r.at).getMonth());a.n++;if(r.at>=a.ult){a.ult=r.at;a.st=r.st||'m'}});return Object.values(M).sort((a,b)=>b.ult-a.ult)}
 function dias(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'hoje':d===1?'ontem':'há '+d+' dias'}
@@ -2131,7 +2145,7 @@ window.RS_PUBCAD=async function(p){var s=window.__fzSnap;window.__fzSnap=null;if
  return r};
 /* o que os outros cadastraram */
 var MAP={};
-function liga(){try{if(MAP.__on||typeof DB==='undefined'||!DB)return;MAP.__on=1;DB.collection('cadl').onSnapshot(function(sn){var m={__on:1};sn.docs.forEach(function(d){((d.data()||{}).items||[]).forEach(function(x){if(x&&x.id&&x.fz)m[x.id]=x.fz})});MAP=m;try{if(S.v==='det')render()}catch(_){}})}catch(_){MAP.__on=0}}
+function liga(){try{var DD=DB||RDB;if(MAP.__on||!DD)return;MAP.__on=1;DD.collection('cadl').onSnapshot(function(sn){var m={__on:1};sn.docs.forEach(function(d){((d.data()||{}).items||[]).forEach(function(x){if(x&&x.id&&x.fz)m[x.id]=x.fz})});MAP=m;try{if(S.v==='det')render()}catch(_){}})}catch(_){MAP.__on=0}}
 function fzOf(p){return p&&(p.fz||MAP[p.id])||null}
 function temVd(p){var f=fzOf(p);return !!(f&&f.vd&&f.vd.length)}
 var oL=window.lista;if(typeof oL==='function')window.lista=lista=function(){var L=oL.apply(this,arguments);return S.fvd?L.filter(temVd):L};
@@ -2209,7 +2223,7 @@ try{render()}catch(_){}
   };
   /* mostra a atividade digitada na página do lugar (a minha e a dos outros) */
   var MAP={};
-  function liga(){try{if(MAP.__on||typeof DB==='undefined'||!DB)return;MAP.__on=1;DB.collection('cadl').onSnapshot(function(sn){var m={__on:1};sn.docs.forEach(function(d){((d.data()||{}).items||[]).forEach(function(x){if(x&&x.id&&x.fz&&x.fz.ax)m[x.id]=String(x.fz.ax)})});MAP=m;try{if(S.v==='det')render()}catch(_){}})}catch(_){MAP.__on=0}}
+  function liga(){try{var DD=DB||RDB;if(MAP.__on||!DD)return;MAP.__on=1;DD.collection('cadl').onSnapshot(function(sn){var m={__on:1};sn.docs.forEach(function(d){((d.data()||{}).items||[]).forEach(function(x){if(x&&x.id&&x.fz&&x.fz.ax)m[x.id]=String(x.fz.ax)})});MAP=m;try{if(S.v==='det')render()}catch(_){}})}catch(_){MAP.__on=0}}
   var oD=window.viewDet;
   if(typeof oD==='function'){
     var nd=function(){var h=oD.apply(this,arguments);try{var p=byId(S.id),ax=clean((p&&p.fz&&p.fz.ax)||MAP[S.id]||'');if(!ax||BAD.test(ax))return h;var k='<span class="m">Aceita visitantes para:</span><div class="row" style="gap:6px;flex-wrap:wrap">',i=h.indexOf(k);if(i<0)return h;i+=k.length;return h.slice(0,i)+'<span class="tag ok">📌 '+es(ax)+'</span>'+h.slice(i)}catch(_){return h}};
@@ -2411,7 +2425,7 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
     try{var nv={id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),pid:D.vds,u:u,t:t,at:Date.now()};await grava(VL.concat([nv]));VL=VL.concat([nv]);fecha(true);say('Vídeo colocado.');try{render()}catch(_){}}catch(_){say('Não consegui salvar. Confira se você está cadastrado como administrador.')}return}
   if(D.vdd){if(!adm()||!confirm('Apagar este vídeo?'))return;try{var nl=VL.filter(function(x){return x.id!==D.vdd});await grava(nl);VL=nl;say('Vídeo apagado.');try{render()}catch(_){}}catch(_){say('Não consegui apagar agora.')}}
 },true);
-var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d){if(++tr>60)clearInterval(iv);return}ini=1;clearInterval(iv);
+var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB||RDB}catch(_){}if(!d){if(++tr>60)clearInterval(iv);return}ini=1;clearInterval(iv);
   try{d.doc('config/videos').onSnapshot(function(s){var v=s.exists?s.data()||{}:{};VL=Array.isArray(v.l)?v.l.filter(function(x){return x&&x.id&&x.pid&&typeof x.u==='string'&&/^https?:\/\//i.test(x.u)}):[];try{var a=document.activeElement;if(S.v==='det'&&!document.getElementById('vdv')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(_){}},function(){})}catch(_){}},500);
 })();
 </script>
@@ -2482,7 +2496,7 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
   if(D.v2o||D.v2n){if(!ehAdm())return;var id=D.v2o||D.v2n,ok=OK.ok.filter(function(x){return x!==id}),no=OK.no.filter(function(x){return x!==id});if(D.v2o)ok.push(id);else no.push(id);
     try{await gravaOK({ok:ok,no:no});say(D.v2o?'Vídeo publicado.':'Vídeo recusado.');recarrega()}catch(_){say('Não consegui salvar. Confira se você está cadastrado como administrador.')}}
 },true);
-var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d){if(++tr>80)clearInterval(iv);return}ini=1;clearInterval(iv);
+var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB||RDB}catch(_){}if(!d){if(++tr>80)clearInterval(iv);return}ini=1;clearInterval(iv);
   function fim(){try{var a=document.activeElement;if(S.v==='det'&&!document.getElementById('v2o')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(_){}}
   try{d.doc('config/videos').onSnapshot(function(s){var v=s.exists?s.data()||{}:{};A=Array.isArray(v.l)?v.l.filter(function(x){return x&&x.id&&x.pid&&typeof x.u==='string'&&/^https?:\/\//i.test(x.u)}):[];fim()},function(){})}catch(_){}
   try{d.doc('config/videosok').onSnapshot(function(s){var v=s.exists?s.data()||{}:{};OK={ok:Array.isArray(v.ok)?v.ok:[],no:Array.isArray(v.no)?v.no:[]};fim()},function(){})}catch(_){}
