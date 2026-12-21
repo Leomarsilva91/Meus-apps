@@ -6811,4 +6811,70 @@ window.pnIA=async function(f,modo){
 };
 })();
 </script>
+<style id="shp-css">
+.shpc .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.shpc .shg:has(>:only-child){grid-template-columns:1fr}
+.shpc .sht{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px;background:var(--card,#fff);min-width:0;min-height:68px;align-content:start}
+.shpc .sht b{font-size:13.5px;overflow-wrap:anywhere;line-height:1.2}
+.shpc .sht .m{font-size:12px}
+#shpo{position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#shpo .bx{background:var(--card,#fff);color:inherit;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+#shpo input,#shpo select{border:1px solid var(--line,#ccc);border-radius:10px;padding:10px;font:inherit;min-width:0;width:100%;box-sizing:border-box;background:var(--card,#fff);color:inherit}
+</style>
+<script>
+/* __shp: lojas dentro do shopping. Em um shopping/galeria, as pessoas cadastram as lojas que existem lá dentro. */
+(function(){if(window.__shp)return;window.__shp=1;
+var ALL={},ini=0,tr=0,OPEN={},FIL={};
+var TIPOS=[['mercado','🛒','Mercado'],['roupas','👕','Roupas e calçados'],['comida','🍽️','Comida e lanche'],['farmacia','💊','Farmácia'],['saude','🩺','Saúde e beleza'],['servico','🛠️','Serviços'],['pet','🐾','Pet shop'],['academia','🏋️','Academia'],['loja','🏬','Outras lojas']];
+function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(t){try{toast(t)}catch(_){}}
+function ehAdm(){try{return adm===true}catch(_){return false}}
+function eu(){try{return UID||''}catch(_){return ''}}
+function N(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+var RX=/\b(shopping|galeria|mall|centro comercial|conjunto nacional|boulevard|plaza|conic|patio|outlet)\b/;
+function eShop(s,L){return RX.test(N(s&&s.n))||L.length>0}
+function itens(sid){var o=[];Object.keys(ALL).forEach(function(u){(ALL[u]||[]).forEach(function(x){if(x&&x.sid===sid&&x.n)o.push(Object.assign({u:u},x))})});return o.sort(function(a,b){return N(a.n)<N(b.n)?-1:1})}
+function tp(k){return TIPOS.filter(function(x){return x[0]===k})[0]||TIPOS[TIPOS.length-1]}
+function card(s){var L=itens(s.id),f=FIL[s.id]||'',A=L.filter(function(x){return !f||x.t===f}),aberto=OPEN[s.id]!==false;
+  var tipos=TIPOS.filter(function(t){return L.some(function(x){return x.t===t[0]})});
+  return '<div class="box shpc" data-shpc="'+h(s.id)+'" data-nc="1"><div class="row sp" style="align-items:center"><b>🏬 Lojas dentro deste shopping ('+L.length+')</b><button type="button" class="chip" data-shpt="'+h(s.id)+'" aria-expanded="'+aberto+'">'+(aberto?'−':'+')+'</button></div>'+
+   (aberto?(L.length?'<span class="m">Toque numa loja para ver o que ela é e mandar preço.</span>':'<span class="m">Ainda ninguém cadastrou as lojas daqui. Seja o primeiro!</span>')+
+   (tipos.length>1?'<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="chip" data-shpf="" data-shps="'+h(s.id)+'" aria-pressed="'+(!f)+'">Tudo</button>'+tipos.map(function(t){return '<button type="button" class="chip" data-shpf="'+t[0]+'" data-shps="'+h(s.id)+'" aria-pressed="'+(f===t[0])+'">'+t[1]+' '+t[2]+'</button>'}).join('')+'</div>':'')+
+   (A.length?'<div class="shg">'+A.map(function(x){var t=tp(x.t);return '<button type="button" class="sht" data-shpv="'+h(x.id)+'" data-shps="'+h(s.id)+'"><span style="font-size:20px">'+t[1]+'</span><b>'+h(x.n)+'</b><span class="m">'+h(x.pi||t[2])+'</span></button>'}).join('')+'</div>':'')+
+   '<button type="button" class="btn" data-shpa="'+h(s.id)+'" data-shpn="'+h(s.n)+'" style="min-height:46px">＋ Cadastrar uma loja daqui de dentro</button>':'')+'</div>'}
+var _sv=window.storeV||storeV;if(typeof _sv!=='function')return;
+var nv=function(s){var h0=_sv.apply(this,arguments);try{if(!s||!s.id)return h0;var L=itens(s.id);if(!eShop(s,L))return h0;
+  var mk='<div style="display:grid;gap:12px">',k=h0.indexOf(mk);var c=card(s);return k>=0?h0.slice(0,k+mk.length)+c+h0.slice(k+mk.length):h0+c}catch(_){return h0}};
+try{storeV=nv}catch(_){}window.storeV=nv;
+function refresh(sid){var e=document.querySelector('[data-shpc="'+(window.CSS&&CSS.escape?CSS.escape(sid):sid)+'"]');if(!e)return;var t=document.createElement('div'),s=null;t.innerHTML=card({id:sid,n:''});if(t.firstElementChild)e.replaceWith(t.firstElementChild)}
+function caixa(inner){var d=document.getElementById('shpo');if(!d){d=document.createElement('div');d.id='shpo';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);try{history.pushState({shpo:1},'')}catch(_){}}d.innerHTML='<div class="bx">'+inner+'</div>'}
+function fecha(v){var d=document.getElementById('shpo');if(d)d.remove();if(v){try{if(history.state&&history.state.shpo)history.back()}catch(_){}}}
+window.addEventListener('popstate',function(){if(document.getElementById('shpo'))fecha(false)});
+var FX='<button type="button" class="btn ghost" data-shpx="1" style="min-height:46px">Fechar</button>';
+function form(sid,nome){caixa('<b style="font-size:17px">🏬 Cadastrar loja em '+h(nome||'este shopping')+'</b><label class="m">Nome da loja<input id="shp-n" maxlength="60" placeholder="Ex.: Lojas Americanas" autocomplete="off"></label><label class="m">O que ela vende<select id="shp-t">'+TIPOS.map(function(t){return '<option value="'+t[0]+'">'+t[1]+' '+t[2]+'</option>'}).join('')+'</select></label><label class="m">Piso ou número (opcional)<input id="shp-p" maxlength="30" placeholder="Ex.: Piso 2, loja 215"></label><label class="m">Telefone (opcional)<input id="shp-f" inputmode="tel" maxlength="20" placeholder="(61) 90000-0000"></label><button type="button" class="btn" data-shps2="'+h(sid)+'" style="min-height:48px">Salvar loja</button>'+FX)}
+function ver(id,sid){var x=null;Object.keys(ALL).forEach(function(u){(ALL[u]||[]).forEach(function(y){if(y&&y.id===id)x=Object.assign({u:u},y)})});if(!x)return;var t=tp(x.t),pode=(x.u===eu())||ehAdm();
+  caixa('<b style="font-size:18px">'+t[1]+' '+h(x.n)+'</b><span class="m">'+h(t[2])+(x.pi?' · '+h(x.pi):'')+'</span>'+(x.tel?'<a class="btn ghost" href="tel:'+h(String(x.tel).replace(/[^\d+]/g,''))+'" style="text-align:center">📞 Ligar: '+h(x.tel)+'</a>':'')+
+   '<button type="button" class="btn" data-shpp="'+h(x.id)+'" data-shps="'+h(sid||x.sid)+'" style="min-height:48px">📸 Mandar preço desta loja</button>'+(pode?'<button type="button" class="btn ghost" data-shpd="'+h(x.id)+'" data-shpu="'+h(x.u)+'" data-shps="'+h(sid||x.sid)+'">🗑️ Apagar esta loja</button>':'')+FX)}
+async function ler(u){var s=await DB.collection('shop').doc(u).get();var v=s.exists?s.data()||{}:{};return Array.isArray(v.l)?v.l:[]}
+async function grava(u,l){await DB.collection('shop').doc(u).set({l:l.slice(-80),at:Date.now()});ALL[u]=l.slice(-80)}
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-shpt],[data-shpf],[data-shpa],[data-shpv],[data-shpx],[data-shps2],[data-shpd],[data-shpp]');if(!b){if(ev.target&&ev.target.id==='shpo')fecha(true);return}
+  ev.preventDefault();ev.stopPropagation();var D=b.dataset;
+  if(D.shpx!==undefined){fecha(true);return}
+  if(D.shpt){OPEN[D.shpt]=OPEN[D.shpt]===false;refresh(D.shpt);return}
+  if(D.shpf!==undefined&&D.shps){FIL[D.shps]=D.shpf;refresh(D.shps);return}
+  if(D.shpa){if(!(typeof DB!=='undefined'&&DB&&eu()))return say('Entre pelo 👤 no topo para cadastrar uma loja.');form(D.shpa,D.shpn);return}
+  if(D.shpv){ver(D.shpv,D.shps);return}
+  if(D.shpp){var x=null;Object.keys(ALL).forEach(function(u){(ALL[u]||[]).forEach(function(y){if(y&&y.id===D.shpp)x=y})});fecha(true);var nome=x?x.n:'';
+    try{mem.tab='tag';render();setTimeout(function(){var i=document.getElementById('tl');if(i){i.value=nome+' (no shopping)';i.dispatchEvent(new Event('input',{bubbles:true}))}},600)}catch(_){}return}
+  if(D.shps2){var n=((document.getElementById('shp-n')||{}).value||'').trim();if(n.length<2)return say('Escreva o nome da loja.');
+    var it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),sid:D.shps2,n:n.slice(0,60),t:(document.getElementById('shp-t')||{}).value||'loja',pi:((document.getElementById('shp-p')||{}).value||'').trim().slice(0,30),tel:((document.getElementById('shp-f')||{}).value||'').trim().slice(0,20),at:Date.now()};
+    var ja=itens(D.shps2).some(function(y){return N(y.n)===N(n)});if(ja)return say('Essa loja já está cadastrada aqui.');
+    b.disabled=true;try{var me=eu(),l=await ler(me);if(l.length>=80)throw 1;l.push(it);await grava(me,l);fecha(true);refresh(D.shps2);say('Loja cadastrada. Obrigado!')}catch(_){b.disabled=false;say('Não consegui cadastrar agora. Tente de novo.')}return}
+  if(D.shpd){if(!confirm('Apagar esta loja do shopping?'))return;try{var u=D.shpu,l2=(await ler(u)).filter(function(y){return y.id!==D.shpd});await grava(u,l2);fecha(true);refresh(D.shps);say('Loja apagada.')}catch(_){say('Não consegui apagar agora.')}}
+},true);
+var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d){if(++tr>80)clearInterval(iv);return}ini=1;clearInterval(iv);
+  try{d.collection('shop').onSnapshot(function(sn){var A={};sn.docs.forEach(function(x){var v=x.data()||{};A[x.id]=Array.isArray(v.l)?v.l.filter(function(y){return y&&y.id&&y.sid&&y.n}):[]});ALL=A;
+    try{var a=document.activeElement;if(document.querySelector('[data-shpc]')&&!document.getElementById('shpo')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))document.querySelectorAll('[data-shpc]').forEach(function(e){refresh(e.getAttribute('data-shpc'))})}catch(_){}},function(){})}catch(_){}},500);
+})();
+</script>
 </body></html>
