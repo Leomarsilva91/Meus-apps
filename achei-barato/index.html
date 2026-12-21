@@ -6916,4 +6916,79 @@ var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d)
   try{d.collection('shop').onSnapshot(function(sn){var A={};sn.docs.forEach(function(x){var v=x.data()||{};A[x.id]=Array.isArray(v.l)?v.l:[]});ALL=A;try{if(mem.tab==='stores'&&!mem.open&&(mem.stq||mem.stT)){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}}catch(_){}},function(){})}catch(_){}},500);
 })();
 </script>
+<style id="shp4-css">
+.shpav{display:grid;gap:8px;border-top:1px dashed var(--line,#ccc);padding-top:8px}
+.shpav .avl{display:grid;gap:4px}
+.shpav .avi{display:flex;justify-content:space-between;gap:8px;border-radius:10px;padding:6px 8px;background:var(--soft,#eef6f2)}
+.shpav .avc{display:flex;flex-wrap:wrap;gap:6px}
+.shpp{display:grid;gap:6px;border-top:1px dashed var(--line,#ccc);padding-top:8px}
+.shpp .pri{display:flex;justify-content:space-between;gap:8px;align-items:center;border-radius:10px;padding:6px 8px;background:var(--soft,#eef6f2)}
+#x4o{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#x4o .bx{background:var(--card,#fff);color:inherit;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+#x4o input{border:1px solid var(--line,#ccc);border-radius:10px;padding:10px;font:inherit;min-width:0;width:100%;box-sizing:border-box;background:var(--card,#fff);color:inherit}
+</style>
+<script>
+/* __shp4: avisos de quem está no shopping (cheio, estacionamento…) e produtos e preços dentro de cada loja do shopping. Tudo aberto para todos verem. */
+(function(){if(window.__shp4)return;window.__shp4=1;
+var AV=[['👥','Está cheio'],['✅','Está tranquilo'],['🅿️','Estacionamento caro'],['🅿️','Estacionamento com vaga'],['🏷️','Tem loja em promoção'],['⏳','Fila grande'],['🛗','Elevador ou escada parada'],['🚧','Obra ou reforma']];
+var P={},ini=0,tr=0,ABRE={};
+function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(t){try{toast(t)}catch(_){}}
+function eu(){try{return UID||''}catch(_){return ''}}
+function ehAdm(){try{return adm===true}catch(_){return false}}
+function N(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function nomeLoja(id){try{var s=S.find(function(y){return y.id===id});return s?s.n:''}catch(_){return ''}}
+/* ---------- avisos do shopping ---------- */
+function avisosDe(nome){var now=Date.now(),L=[];try{L=tipsAll()}catch(_){}
+  var g={};L.forEach(function(t){if(t&&t.tp==='aviso'&&t.at&&now-t.at<8*36e5&&N(t.loja)===N(nome)&&AV.some(function(a){return a[0]+' '+a[1]===t.txt})){var k=t.txt;g[k]=g[k]||{n:0,at:0};g[k].n++;g[k].at=Math.max(g[k].at,t.at)}});
+  return Object.keys(g).map(function(k){return{txt:k,n:g[k].n,at:g[k].at}}).sort(function(a,b){return b.at-a.at})}
+function avHtml(sid){var nome=nomeLoja(sid),A=avisosDe(nome),ab=ABRE['av'+sid];
+  return '<b>📢 Avisos de quem está lá agora</b>'+(A.length?'<div class="avl">'+A.map(function(x){return '<div class="avi"><span>'+h(x.txt)+'</span><span class="m">'+x.n+' pessoa'+(x.n>1?'s':'')+' · '+(typeof quando==='function'?quando(x.at):'')+'</span></div>'}).join('')+'</div><span class="m">Relatos de usuários nas últimas 8 horas. Confira no local.</span>':'<span class="m">Nenhum aviso agora. Quem está no shopping pode avisar.</span>')+
+   '<button type="button" class="chip" data-x4av="'+h(sid)+'" aria-expanded="'+!!ab+'" style="justify-self:start">'+(ab?'−':'+')+' Avisar o que está acontecendo</button>'+
+   (ab?'<div class="avc">'+AV.map(function(a,i){return '<button type="button" class="chip" data-x4s="'+h(sid)+'" data-x4i="'+i+'">'+a[0]+' '+a[1]+'</button>'}).join('')+'</div>':'')}
+function poeAvisos(){var po=document.getElementById('shpo');if(po){var bt=po.querySelector('[data-shps2],[data-shpp]');var sd=bt&&(bt.getAttribute('data-shps2')||bt.getAttribute('data-shps'));if(sd&&eFeira(sd))retexto(po)}
+  document.querySelectorAll('[data-shpc]').forEach(function(c){if(eFeira(c.getAttribute('data-shpc')))retexto(c);if(c.querySelector('.shpav'))return;var sid=c.getAttribute('data-shpc');if(!nomeLoja(sid))return;
+  var d=document.createElement('div');d.className='shpav';d.setAttribute('data-x4a',sid);d.innerHTML=avHtml(sid);c.appendChild(d)})}
+function refAv(sid){var d=document.querySelector('[data-x4a="'+sid+'"]');if(d)d.innerHTML=avHtml(sid)}
+var FT=[['Lojas dentro deste shopping','Barracas e stands desta feira'],['Cadastrar uma loja daqui de dentro','Cadastrar uma barraca ou stand'],['Ainda ninguém cadastrou as lojas daqui','Ainda ninguém cadastrou as barracas daqui'],['Cadastrar loja em ','Cadastrar barraca ou stand em ']];
+function eFeira(id){try{var s=S.find(function(y){return y.id===id});return !!s&&s.t==='feira'}catch(_){return false}}
+function retexto(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var t=n.nodeValue,m=t;FT.forEach(function(p){m=m.split(p[0]).join(p[1])});if(m!==t)n.nodeValue=m}}
+var _sv0=storeV;storeV=function(s){var o;
+  if(s&&s.t==='feira'&&s.id){var s2=Object.assign({},s,{n:s.n+' shopping'});o=_sv0.call(this,s2);if(typeof o==='string'){o=o.split(h(s.n)+' shopping').join(h(s.n)).split(s.n+' shopping').join(s.n);FT.forEach(function(p){o=o.split(p[0]).join(p[1])})}return o}
+  return _sv0.apply(this,arguments)};
+var _sv=storeV;storeV=function(s){var o=_sv.apply(this,arguments);try{if(!s||!s.id||typeof o!=='string'||o.indexOf('data-shpc')>=0)return o;var mk='<div style="display:grid;gap:12px">',k=o.indexOf(mk),b='<div class="box shpav" data-x4a="'+h(s.id)+'" data-nc="1">'+avHtml(s.id)+'</div>';return k>=0?o.slice(0,k+mk.length)+b+o.slice(k+mk.length):o+b}catch(_){return o}};
+/* ---------- produtos e preços dentro da loja do shopping ---------- */
+function prods(cid){var o={},A=[];Object.keys(P).forEach(function(u){(P[u]||[]).forEach(function(x){if(x&&x.cid===cid&&x.n&&+x.p>0)A.push(Object.assign({u:u},x))})});
+  A.sort(function(a,b){return (b.at||0)-(a.at||0)}).forEach(function(x){var k=N(x.n);if(!o[k])o[k]=x});return Object.keys(o).map(function(k){return o[k]}).sort(function(a,b){return N(a.n)<N(b.n)?-1:1})}
+function pHtml(cid,sid){var L=prods(cid),me=eu(),ad=ehAdm();
+  return '<b>🛍️ Produtos e preços desta loja ('+L.length+')</b>'+(L.length?L.map(function(x){var pd=ad||x.u===me;return '<div class="pri"><span>'+h(x.n)+'<br><span class="m">'+(typeof quando==='function'?quando(x.at):'')+'</span></span><span style="display:flex;gap:6px;align-items:center"><b>'+(typeof brl==='function'?brl(x.p):x.p)+'</b>'+(pd?'<button type="button" class="chip" data-x4d="'+h(x.id)+'" data-x4u="'+h(x.u)+'" aria-label="Apagar">🗑️</button>':'')+'</span></div>'}).join('')+'<span class="m">Preços enviados por usuários. Confira a etiqueta na loja.</span>':'<span class="m">Ainda ninguém colocou produtos desta loja.</span>')+
+   '<button type="button" class="btn" data-x4p="'+h(cid)+'" data-x4q="'+h(sid)+'" style="min-height:46px">＋ Colocar produto e preço</button>'}
+function poeProds(){var o=document.getElementById('shpo');if(!o||o.querySelector('.shpp'))return;var b=o.querySelector('[data-shpp]');if(!b)return;var cid=b.getAttribute('data-shpp'),sid=b.getAttribute('data-shps');
+  var d=document.createElement('div');d.className='shpp';d.setAttribute('data-x4c',cid);d.innerHTML=pHtml(cid,sid);b.parentNode.insertBefore(d,b.nextSibling)}
+function refProds(cid){var d=document.querySelector('[data-x4c="'+cid+'"]');if(d){var b=document.querySelector('#shpo [data-shpp]');d.innerHTML=pHtml(cid,b?b.getAttribute('data-shps'):'')}}
+var pend=0;new MutationObserver(function(){if(pend)return;pend=1;requestAnimationFrame(function(){pend=0;try{poeAvisos();poeProds()}catch(_){}})}).observe(document.body,{childList:true,subtree:true});
+/* ---------- janela de preço ---------- */
+function caixa(inner){var d=document.getElementById('x4o');if(!d){d=document.createElement('div');d.id='x4o';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d)}d.innerHTML='<div class="bx">'+inner+'</div>'}
+function fecha(v){var d=document.getElementById('x4o');if(d)d.remove()}
+window.addEventListener('popstate',function(){if(document.getElementById('x4o'))fecha(false)});
+async function lerP(u){var s=await DB.collection('shopp').doc(u).get();var v=s.exists?s.data()||{}:{};return Array.isArray(v.l)?v.l:[]}
+async function gravaP(u,l){l=l.filter(function(x){return Date.now()-(x.at||0)<60*864e5}).slice(-100);await DB.collection('shopp').doc(u).set({l:l,at:Date.now()});P[u]=l}
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-x4av],[data-x4s],[data-x4p],[data-x4x],[data-x4g],[data-x4d]');if(!b)return;ev.preventDefault();ev.stopPropagation();var D=b.dataset;
+  if(D.x4x!==undefined)return fecha(true);
+  if(D.x4av){ABRE['av'+D.x4av]=!ABRE['av'+D.x4av];return refAv(D.x4av)}
+  if(D.x4s){if(!(typeof DB!=='undefined'&&DB&&eu()))return say('Entre pelo 👤 no topo para avisar.');var a=AV[+D.x4i],txt=a[0]+' '+a[1],nome=nomeLoja(D.x4s);if(!a||!nome)return;
+    var ja=false;try{ja=tipsU.some(function(t){return t.uid===eu()&&N(t.loja)===N(nome)&&t.txt===txt&&Date.now()-(t.at||0)<2*36e5})}catch(_){}if(ja)return say('Você já avisou isso há pouco. Obrigado!');
+    b.disabled=true;var ok=false;try{ok=await tipPub(nome,'aviso',txt)}catch(_){}b.disabled=false;
+    if(ok){say('Aviso enviado. Todos vão ver.');ABRE['av'+D.x4s]=false;refAv(D.x4s);try{if(typeof flashBox==='function'&&mem.tab==='promo')render()}catch(_){}}else say('Não consegui enviar agora. Tente de novo.');return}
+  if(D.x4p){if(!(typeof DB!=='undefined'&&DB&&eu()))return say('Entre pelo 👤 no topo para colocar preço.');caixa('<b style="font-size:17px">🛍️ Colocar produto e preço</b><label class="m">Produto<input id="x4-n" maxlength="60" placeholder="Ex.: Camiseta básica" autocomplete="off"></label><label class="m">Preço (R$)<input id="x4-p" inputmode="decimal" placeholder="Ex.: 49,90" autocomplete="off"></label><button type="button" class="btn" data-x4g="'+h(D.x4p)+'" style="min-height:48px">Salvar</button><button type="button" class="btn ghost" data-x4x="1" style="min-height:46px">Fechar</button>');return}
+  if(D.x4g){var n=((document.getElementById('x4-n')||{}).value||'').trim(),p=pnum((document.getElementById('x4-p')||{}).value);if(n.length<2)return say('Escreva o nome do produto.');if(!(p>0&&p<100000))return say('Escreva o preço, por exemplo 49,90.');
+    var sid=(document.querySelector('#shpo [data-shpp]')||{getAttribute:function(){return ''}}).getAttribute('data-shps');
+    b.disabled=true;try{var me=eu(),l=await lerP(me);l.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),cid:D.x4g,sid:sid,n:n.slice(0,60),p:Math.round(p*100)/100,at:Date.now()});await gravaP(me,l);fecha(true);refProds(D.x4g);say('Preço colocado. Todos vão ver.')}catch(_){b.disabled=false;say('Não consegui salvar agora. Tente de novo.')}return}
+  if(D.x4d){if(!confirm('Apagar este preço?'))return;try{var u=D.x4u,l2=(await lerP(u)).filter(function(x){return x.id!==D.x4d});await gravaP(u,l2);var c=document.querySelector('#shpo [data-shpp]');if(c)refProds(c.getAttribute('data-shpp'));say('Preço apagado.')}catch(_){say('Não consegui apagar agora.')}}
+},true);
+var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d){if(++tr>80)clearInterval(iv);return}ini=1;clearInterval(iv);
+  try{d.collection('shopp').onSnapshot(function(sn){var X={};sn.docs.forEach(function(x){var v=x.data()||{};X[x.id]=Array.isArray(v.l)?v.l:[]});P=X;try{var c=document.querySelector('#shpo [data-shpp]');if(c&&!document.getElementById('x4o'))refProds(c.getAttribute('data-shpp'))}catch(_){}},function(){})}catch(_){}},500);
+setInterval(function(){try{document.querySelectorAll('[data-x4a]').forEach(function(e){if(!ABRE['av'+e.getAttribute('data-x4a')])refAv(e.getAttribute('data-x4a'))})}catch(_){}},60000);
+})();
+</script>
 </body></html>
