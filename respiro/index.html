@@ -2466,4 +2466,38 @@ var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d)
   try{d.collection('vid').onSnapshot(function(sn){var X={};sn.docs.forEach(function(x){var v=x.data()||{};X[x.id]=Array.isArray(v.l)?v.l.filter(function(y){return y&&y.id&&y.pid&&typeof y.u==='string'&&/^https?:\/\//i.test(y.u)}):[]});B=X;fim()},function(){})}catch(_){}},500);
 })();
 </script>
-</body></html>
+<style id="tof-css">
+.rgrp>.dbody>.rdup>details>summary{display:none!important}
+.rgrp>.dbody>.rdup>details>.dbody{padding-top:0!important}
+</style>
+<script>
+/* __tof: (1) traçado oficial pode ser enviado em arquivo GPX pelo administrador e pelo dono; (2) tira o título repetido dentro dos blocos (ex.: "Como chegar" duas vezes) */
+(function(){if(window.__tof)return;window.__tof=1;
+function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dono(p){try{return S.mine.some(function(m){return m.id===p.id})}catch(_){return false}}
+if(typeof trOfiCard==='function'){var _o=trOfiCard;
+ trOfiCard=function(p){var base=_o.apply(this,arguments);try{
+   if(!p||trOfi(p))return base;var A=!!ADM,O=dono(p);if(!A&&!O)return base;
+   var R=[];try{R=A?relatos(p.id).filter(function(r){return r.pts&&r.pts.length>1}).slice(0,6):[]}catch(_){}
+   if(!A&&!p.tri&&!O)return base;if(A&&!p.tri&&!R.length&&!O)return base;
+   return '<div class="card"><details data-k="tofn" open><summary>🗺️ Traçado oficial da trilha</summary><div class="dbody"><p class="m">Este lugar ainda não tem o traçado oficial. '+(A?'Envie o arquivo da trilha (GPX)'+(R.length?' ou escolha um relato de visitante abaixo.':'.'):'Envie o arquivo da sua trilha (GPX).')+'</p>'+
+    '<label class="btn" style="text-align:center;cursor:pointer;display:block">📁 Escolher arquivo GPX<input type="file" id="tof_gpx" data-pid="'+h(p.id)+'" accept=".gpx,application/gpx+xml,.xml" hidden></label><div id="tof_msg" class="m" role="status" aria-live="polite"></div>'+
+    R.map(function(r){var d='';try{d=mtxt(trStats(r.pts).d)}catch(_){}return '<div class="row sp" style="align-items:center"><span class="m">Relato de '+h(r.nick||'visitante')+(d?' · '+h(d):'')+'</span><button class="chip" data-act="tofset" data-id="'+h(r.id)+'">⭐ Tornar oficial</button></div>'}).join('')+
+    '</div></details></div>'}catch(_){return base}}}
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='tof_gpx')return;var f=t.files&&t.files[0],pid=t.getAttribute('data-pid'),m=document.getElementById('tof_msg');if(!f)return;
+ function say(x){if(m)m.textContent=x;try{toast(x)}catch(_){}}
+ if(f.size>3e6)return say('Arquivo grande demais (máximo 3 MB).');
+ f.text().then(function(x){var d=new DOMParser().parseFromString(x,'application/xml'),P=[].slice.call(d.querySelectorAll('trkpt,rtept')).map(function(n){return[+(+n.getAttribute('lat')).toFixed(6),+(+n.getAttribute('lon')).toFixed(6)]}).filter(function(q){return isFinite(q[0])&&isFinite(q[1])&&Math.abs(q[0])<=90&&Math.abs(q[1])<=180}),st=Math.max(1,Math.ceil(P.length/400));
+  P=P.filter(function(_,i){return i%st===0||i===P.length-1});if(P.length<2)return say('Não achei o traçado neste arquivo. Confira se é um GPX de trilha.');
+  if(ADM&&DB){DB.collection('trof').doc(pid).set({pts:P,src:'adm',at:Date.now(),de:'gpx'}).then(function(){say('Pronto! Agora é o traçado oficial do lugar.')}).catch(function(){say('Não consegui salvar. Confira se você é administrador.')})}
+  else{var p=S.mine.filter(function(q){return q.id===pid})[0];if(!p)return say('Só o dono do lugar ou a equipe pode enviar.');p.trof={pts:P,src:'dono'};p.tri=1;save();say('Pronto! Agora é o traçado oficial do seu lugar.');try{render()}catch(_){}}
+ }).catch(function(){say('Não consegui ler este arquivo.')})},true);
+function limpa(c){return String(c||'').replace(/^[^A-Za-zÀ-ú0-9]+/,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function dedup(){try{document.querySelectorAll('.rgrp').forEach(function(g){var sm=g.querySelector(':scope > summary'),w=g.querySelector(':scope > .dbody');if(!sm||!w)return;var gt=limpa(sm.textContent);
+  [].slice.call(w.children).forEach(function(c){if(c.classList.contains('rdup'))return;var s=c.querySelector(':scope > details > summary');if(!s)return;var st=limpa(s.textContent);
+   if(st&&(st===gt||gt.indexOf(st)===0||st.indexOf(gt)===0)){c.classList.add('rdup');var d=c.querySelector(':scope > details');if(d)d.open=true}})})}catch(_){}}
+var pend=0;new MutationObserver(function(){if(pend)return;pend=1;requestAnimationFrame(function(){pend=0;dedup()})}).observe(document.body,{childList:true,subtree:true});dedup();
+})();
+</script>
+</body>
+</html>
