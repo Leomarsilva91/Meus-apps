@@ -2499,5 +2499,17 @@ function dedup(){try{document.querySelectorAll('.rgrp').forEach(function(g){var 
 var pend=0;new MutationObserver(function(){if(pend)return;pend=1;requestAnimationFrame(function(){pend=0;dedup()})}).observe(document.body,{childList:true,subtree:true});dedup();
 })();
 </script>
+<script>
+/* __cam: botão "Tirar foto agora" (abre a câmera direto) ao lado de "Colocar foto". A foto é reduzida do mesmo jeito, não pesa. */
+(function(){if(window.__cam)return;window.__cam=1;
+function poe(){try{document.querySelectorAll('input[data-fotup]:not([capture])').forEach(function(i){var l=i.closest('label');if(!l||!l.parentNode)return;var pid=i.getAttribute('data-fotup');
+  if(l.parentNode.querySelector('.camx[data-pid="'+pid+'"]'))return;
+  var n=l.cloneNode(true);n.classList.add('camx');n.setAttribute('data-pid',pid);var ni=n.querySelector('input');ni.setAttribute('capture','environment');ni.setAttribute('aria-label','Tirar foto agora');
+  var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),t;while(t=w.nextNode()){if(/\S/.test(t.nodeValue)){t.nodeValue='📸 Tirar foto agora';break}}
+  var w2=document.createTreeWalker(l,NodeFilter.SHOW_TEXT),t2;while(t2=w2.nextNode()){if(/\S/.test(t2.nodeValue)){t2.nodeValue='🖼️ Buscar foto do celular';break}}
+  l.parentNode.insertBefore(n,l)})}catch(_){}}
+var pend=0;new MutationObserver(function(){if(pend)return;pend=1;requestAnimationFrame(function(){pend=0;poe()})}).observe(document.body,{childList:true,subtree:true});poe();
+})();
+</script>
 </body>
 </html>
