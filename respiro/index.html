@@ -2392,4 +2392,78 @@ var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d)
   try{d.doc('config/videos').onSnapshot(function(s){var v=s.exists?s.data()||{}:{};VL=Array.isArray(v.l)?v.l.filter(function(x){return x&&x.id&&x.pid&&typeof x.u==='string'&&/^https?:\/\//i.test(x.u)}):[];try{var a=document.activeElement;if(S.v==='det'&&!document.getElementById('vdv')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(_){}},function(){})}catch(_){}},500);
 })();
 </script>
+<style id="vid2-css">
+.vdc:not(.vdc2){display:none!important}
+.vdc2 .vl{display:grid;gap:8px}
+.vdc2 .vi{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line,#ddd);border-radius:12px;padding:6px;background:var(--card,#fff)}
+.vdc2 .vi button.pl{all:unset;cursor:pointer;display:block;position:relative;width:96px;height:60px;border-radius:8px;overflow:hidden;background:#222;color:#fff;text-align:center;font-size:26px;line-height:60px}
+.vdc2 .vi button.pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vdc2 .vi button.pl span{position:relative;text-shadow:0 1px 6px #000}
+.vdc2 .vi .t{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+#v2o{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px}
+#v2o .bx{background:var(--card,#fff);color:inherit;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px;padding:14px;display:grid;gap:10px}
+#v2o iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+#v2o input{border:1px solid var(--line,#ccc);border-radius:10px;padding:10px;font:inherit;min-width:0;width:100%;box-sizing:border-box}
+</style>
+<script>
+/* __vid2: vídeos por link também pelo dono do lugar (o administrador confere antes de aparecer para todos) */
+(function(){if(window.__vid2)return;window.__vid2=1;
+var A=[],B={},OK={ok:[],no:[]},ini=0,tr=0;
+function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ehAdm(){try{return !!ADM}catch(_){return false}}
+function eu(){try{return UID||''}catch(_){return ''}}
+function ehDono(pid){try{return S.mine.some(function(m){return m.id===pid})}catch(_){return false}}
+function say(t){try{toast(t)}catch(_){}}
+function norm(u){u=String(u||'').trim();if(!u)return '';if(/^(javascript|data|vbscript):/i.test(u))return '';if(!/^https?:\/\//i.test(u))u='https://'+u;try{var x=new URL(u);return /^https?:$/.test(x.protocol)&&x.hostname.indexOf('.')>0?x.href:''}catch(_){return ''}}
+function info(u){var m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i);if(m)return{k:'yt',id:m[1]};m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/i);if(m)return{k:'vm',id:m[1]};return{k:'ext'}}
+function lista(pid){var o=[],me=eu(),ad=ehAdm();
+  A.forEach(function(v){if(v&&v.pid===pid)o.push(Object.assign({st:'ok',src:'A'},v))});
+  Object.keys(B).forEach(function(u){(B[u]||[]).forEach(function(v){if(!v||v.pid!==pid)return;var st=OK.ok.indexOf(v.id)>=0?'ok':OK.no.indexOf(v.id)>=0?'no':'pend';
+    if(st==='ok'||((st==='pend')&&(ad||u===me))||(st==='no'&&(ad||u===me)))o.push(Object.assign({st:st,src:'B',u:u},v))})});
+  return o.sort(function(a,b){return (a.at||0)-(b.at||0)})}
+function vcard(p){if(!p||!p.id)return '';var L=lista(p.id),ad=ehAdm(),dono=ehDono(p.id),pode=ad||(dono&&eu());var vis=L.filter(function(x){return x.st==='ok'}).length;
+  if(!L.length&&!pode)return '';
+  return '<div class="card vdc vdc2"><details data-k="vid2"'+(L.length?' open':'')+'><summary>🎬 Vídeos do lugar ('+vis+')</summary><div class="dbody"><div class="vl">'+
+   (L.length?L.map(function(v){var i=info(v.u),th=i.k==='yt'?'<img src="https://i.ytimg.com/vi/'+i.id+'/mqdefault.jpg" alt="" loading="lazy">':'',me=eu(),meu=v.src==='B'&&v.u===me,pd=ad||meu;
+     var tag=v.st==='pend'?'<br><span class="tag warn">Aguardando conferência</span>':v.st==='no'?'<br><span class="tag warn">Recusado</span>':'';
+     var acoes=(ad&&v.src==='B'&&v.st!=='ok'?'<button type="button" class="chip" data-v2o="'+h(v.id)+'">✅</button>':'')+(ad&&v.src==='B'&&v.st==='pend'?'<button type="button" class="chip" data-v2n="'+h(v.id)+'">✖</button>':'')+(pd?'<button type="button" class="chip" data-v2d="'+h(v.id)+'" aria-label="Apagar vídeo">🗑️</button>':'');
+     return '<div class="vi"><button type="button" class="pl" data-v2p="'+h(v.id)+'" aria-label="Assistir: '+h(v.t||'vídeo')+'">'+th+'<span>▶</span></button><span class="t">'+h(v.t||'Vídeo do lugar')+tag+'</span><span class="row" style="gap:4px;flex-wrap:nowrap">'+acoes+'</span></div>'}).join(''):'<p class="m">Ainda não tem vídeos deste lugar.</p>')+'</div>'+
+   (pode?'<button type="button" class="btn ghost" data-v2a="'+h(p.id)+'">＋ Colocar vídeo (link)</button>':'')+
+   '<p class="m">Vídeos curtos do lugar, por link (YouTube, Vimeo, Instagram…). O dono do lugar pode colocar; a equipe do Respiro confere antes de aparecer para todos.</p></div></details></div>'}
+var _t=window.trCard;if(typeof _t!=='function')return;
+window.trCard=function(p){var o=_t.apply(this,arguments),v='';try{v=vcard(p)}catch(_){}return v+o};
+function caixa(inner){var d=document.getElementById('v2o');if(!d){d=document.createElement('div');d.id='v2o';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);try{history.pushState({v2o:1},'')}catch(_){}}d.innerHTML='<div class="bx">'+inner+'</div>'}
+function fecha(v){var d=document.getElementById('v2o');if(d)d.remove();if(v){try{if(history.state&&history.state.v2o)history.back()}catch(_){}}}
+window.addEventListener('popstate',function(){if(document.getElementById('v2o'))fecha(false)});
+var FX='<button type="button" class="btn ghost" data-v2x="1" style="min-height:46px">Fechar</button>';
+function acha(id){var r=null;A.forEach(function(v){if(v&&v.id===id)r=Object.assign({src:'A'},v)});Object.keys(B).forEach(function(u){(B[u]||[]).forEach(function(v){if(v&&v.id===id)r=Object.assign({src:'B',u:u},v)})});return r}
+function ver(id){var v=acha(id);if(!v)return;var i=info(v.u),t='<b style="font-size:17px">'+h(v.t||'Vídeo do lugar')+'</b>';
+  if(i.k==='yt')return caixa(t+'<iframe src="https://www.youtube-nocookie.com/embed/'+i.id+'?rel=0&playsinline=1" title="Vídeo" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn ghost" href="'+h(v.u)+'" target="_blank" rel="noopener noreferrer" style="text-align:center">Abrir no YouTube</a>'+FX);
+  if(i.k==='vm')return caixa(t+'<iframe src="https://player.vimeo.com/video/'+i.id+'" title="Vídeo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'+FX);
+  caixa(t+'<span class="m">Esse vídeo abre no site ou aplicativo de origem.</span><a class="btn" href="'+h(v.u)+'" target="_blank" rel="noopener noreferrer" style="text-align:center">▶ Abrir o vídeo</a>'+FX)}
+async function lerB(u){var s=await DB.collection('vid').doc(u).get();var v=s.exists?s.data()||{}:{};return Array.isArray(v.l)?v.l:[]}
+async function gravaB(u,l){await DB.collection('vid').doc(u).set({l:l.slice(-10),at:Date.now()});B[u]=l.slice(-10)}
+async function gravaA(l){await DB.doc('config/videos').set({l:l.slice(-300)});A=l.slice(-300)}
+async function gravaOK(o){await DB.doc('config/videosok').set({ok:o.ok.slice(-3000),no:o.no.slice(-3000)});OK=o}
+function recarrega(){try{render()}catch(_){}}
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-v2p],[data-v2d],[data-v2a],[data-v2x],[data-v2s],[data-v2o],[data-v2n]');if(!b){if(ev.target&&ev.target.id==='v2o')fecha(true);return}
+  ev.preventDefault();ev.stopPropagation();var D=b.dataset;
+  if(D.v2x!==undefined)return fecha(true);
+  if(D.v2p)return ver(D.v2p);
+  if(D.v2a){if(!eu()&&!ehAdm())return say('Entre pelo 👤 no topo para colocar vídeo.');caixa('<b style="font-size:17px">🎬 Colocar vídeo do lugar</b><label class="m">Link do vídeo<input id="v2-u" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label><label class="m">Título (opcional)<input id="v2-t" maxlength="70" placeholder="Ex.: Cachoeira em dezembro" autocomplete="off"></label>'+(ehAdm()?'':'<span class="m">Depois de enviar, a equipe confere e o vídeo aparece para todos.</span>')+'<button type="button" class="btn" data-v2s="'+h(D.v2a)+'" style="min-height:48px">Salvar vídeo</button>'+FX);return}
+  if(D.v2s){var u=norm((document.getElementById('v2-u')||{}).value),t=((document.getElementById('v2-t')||{}).value||'').trim().slice(0,70);if(!u)return say('Cole o link do vídeo (começa com https://).');
+    var nv={id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),pid:D.v2s,u:u,t:t,at:Date.now()};b.disabled=true;
+    try{if(ehAdm()){await gravaA(A.concat([nv]));say('Vídeo colocado.')}else{if(!ehDono(D.v2s))throw 0;var me=eu(),l=await lerB(me);if(l.length>=10){b.disabled=false;return say('Você já enviou 10 vídeos. Apague algum antes.')}l.push(nv);await gravaB(me,l);say('Vídeo enviado. A equipe vai conferir.')}
+      fecha(true);recarrega()}catch(_){b.disabled=false;say('Não consegui salvar agora. Tente de novo.')}return}
+  if(D.v2d){if(!confirm('Apagar este vídeo?'))return;var v=acha(D.v2d);if(!v)return;try{if(v.src==='A'){if(!ehAdm())return;await gravaA(A.filter(function(x){return x.id!==v.id}))}else{await gravaB(v.u,(await lerB(v.u)).filter(function(x){return x.id!==v.id}))}say('Vídeo apagado.');recarrega()}catch(_){say('Não consegui apagar agora.')}return}
+  if(D.v2o||D.v2n){if(!ehAdm())return;var id=D.v2o||D.v2n,ok=OK.ok.filter(function(x){return x!==id}),no=OK.no.filter(function(x){return x!==id});if(D.v2o)ok.push(id);else no.push(id);
+    try{await gravaOK({ok:ok,no:no});say(D.v2o?'Vídeo publicado.':'Vídeo recusado.');recarrega()}catch(_){say('Não consegui salvar. Confira se você está cadastrado como administrador.')}}
+},true);
+var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d){if(++tr>80)clearInterval(iv);return}ini=1;clearInterval(iv);
+  function fim(){try{var a=document.activeElement;if(S.v==='det'&&!document.getElementById('v2o')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(_){}}
+  try{d.doc('config/videos').onSnapshot(function(s){var v=s.exists?s.data()||{}:{};A=Array.isArray(v.l)?v.l.filter(function(x){return x&&x.id&&x.pid&&typeof x.u==='string'&&/^https?:\/\//i.test(x.u)}):[];fim()},function(){})}catch(_){}
+  try{d.doc('config/videosok').onSnapshot(function(s){var v=s.exists?s.data()||{}:{};OK={ok:Array.isArray(v.ok)?v.ok:[],no:Array.isArray(v.no)?v.no:[]};fim()},function(){})}catch(_){}
+  try{d.collection('vid').onSnapshot(function(sn){var X={};sn.docs.forEach(function(x){var v=x.data()||{};X[x.id]=Array.isArray(v.l)?v.l.filter(function(y){return y&&y.id&&y.pid&&typeof y.u==='string'&&/^https?:\/\//i.test(y.u)}):[]});B=X;fim()},function(){})}catch(_){}},500);
+})();
+</script>
 </body></html>
