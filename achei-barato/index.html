@@ -6895,4 +6895,25 @@ storesV=function(){if(mem.stT!=='shopping'||mem.open)return _sv.apply(this,argum
 storesV.ul=_sv.ul;
 })();
 </script>
+<script>
+/* __shp3: lojas cadastradas dentro de shoppings aparecem também na busca de lojas e no filtro por tipo */
+(function(){if(window.__shp3)return;window.__shp3=1;
+var ALL={},ini=0,tr=0;
+var TIPOS={mercado:['🛒','Mercado'],roupas:['👕','Roupas e calçados'],comida:['🍽️','Comida e lanche'],farmacia:['💊','Farmácia'],saude:['🩺','Saúde e beleza'],servico:['🛠️','Serviços'],pet:['🐾','Pet shop'],academia:['🏋️','Academia'],loja:['🏬','Outras lojas']};
+function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function N(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function todas(){var o=[];Object.keys(ALL).forEach(function(u){(ALL[u]||[]).forEach(function(x){if(x&&x.sid&&x.n)o.push(x)})});return o}
+function nomeShop(id){try{var s=S.find(function(y){return y.id===id});return s?s.n:''}catch(_){return ''}}
+var _sv=storesV;
+storesV=function(){var out=_sv.apply(this,arguments);
+  try{if(mem.open||mem.stT==='shopping')return out;var kq=N(mem.stq||'').trim(),tp=mem.stT||'';if(!kq&&!tp)return out;
+    var L=todas().filter(function(x){return (!tp||x.t===tp)&&(!kq||N(x.n).indexOf(kq)>=0)}).slice(0,24);if(!L.length)return out;
+    var b='<div class="box" data-nc="1" style="margin-bottom:8px"><b>🏬 Lojas dentro de shoppings ('+L.length+')</b><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">'+
+     L.map(function(x){var t=TIPOS[x.t]||TIPOS.loja,sh=nomeShop(x.sid);return '<button type="button" class="chip" data-store="'+h(x.sid)+'" style="display:grid;gap:2px;text-align:left;border-radius:12px;padding:8px;min-width:0;height:auto"><span style="font-size:18px">'+t[0]+'</span><b style="font-size:13.5px;overflow-wrap:anywhere">'+h(x.n)+'</b><span class="m" style="font-size:12px">'+(sh?'em '+h(sh):'dentro de um shopping')+(x.pi?' · '+h(x.pi):'')+'</span></button>'}).join('')+'</div></div>';
+    return b+out}catch(_){return out}};
+storesV.ul=_sv.ul;
+var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d){if(++tr>80)clearInterval(iv);return}ini=1;clearInterval(iv);
+  try{d.collection('shop').onSnapshot(function(sn){var A={};sn.docs.forEach(function(x){var v=x.data()||{};A[x.id]=Array.isArray(v.l)?v.l:[]});ALL=A;try{if(mem.tab==='stores'&&!mem.open&&(mem.stq||mem.stT)){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}}catch(_){}},function(){})}catch(_){}},500);
+})();
+</script>
 </body></html>
