@@ -1153,7 +1153,7 @@ function card(p){if(!p)return '';var L=fotos(p.id),PM=pend(p.id).filter(function
  +'<p class="m">'+(adm()?'Suas fotos entram direto. Para trocar ou apagar, use os botões embaixo de cada foto sua.':dono?'Como dono, suas fotos entram direto, até '+POR_DONO+' fotos. Para trocar, abra a foto e toque em Trocar foto. Fotos com denúncia podem ser retiradas pela moderação.':'As fotos são colocadas pela equipe do Respiro e pelo dono do lugar. Esteve aqui? Envie a sua: a equipe confere e publica. Até '+POR_LUGAR+' fotos por pessoa em cada lugar.')+' O app reduz a foto para não pesar. Só fotos do lugar, sem rosto de outras pessoas.</p></div></details></div>'}
 function acoes(x,big){var meu=x.uid===eu(),A=[];if(meu){A.push('<label class="fa">✏️ Trocar<input type="file" accept="image/*" data-fottroca="'+e(x.id)+'" style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Trocar esta foto"></label>');A.push('<button type="button" class="fa" data-fotdel="'+e(x.id)+'">🗑️ Apagar</button>')}else if(big&&eu())A.push('<button type="button" class="fa" data-fotrep="'+e(x.id)+'">🚩 Denunciar</button>');if(adm()&&!meu)A.push('<button type="button" class="fa" data-fothide="'+e(x.id)+'">'+(x.hid?'👁️ Mostrar':'🚫 Retirar')+'</button>');return A.length?'<div class="fac'+(big?' big':'')+'">'+A.join('')+'</div>':''}
 function abre(pid,i){var L=fotos(pid),x=L[i];var el=document.getElementById('fotv');if(!el){el=document.createElement('div');el.id='fotv';document.body.appendChild(el)}if(!x){el.innerHTML='';VIS=null;return}VIS={pid:pid,i:i};
- var meu=x.uid===eu();el.innerHTML='<div class="r"><span>'+e(x.nick)+' · '+new Date(x.at).toLocaleDateString('pt-BR')+' · '+(i+1)+' de '+L.length+'</span><button type="button" data-fotx="1">Fechar</button></div><img src="'+x.img+'" alt="Foto do lugar"><div style="display:grid;gap:8px">'+acoes(x,true)+'<div class="r"><button type="button" data-fotn="-1"'+(i?'':' disabled')+'>‹ Anterior</button><button type="button" data-fotn="1"'+(i<L.length-1?'':' disabled')+'>Próxima ›</button></div></div>'}
+ var meu=x.uid===eu();el.innerHTML='<div class="r"><span>'+e(x.nick)+' · '+new Date(x.at).toLocaleDateString('pt-BR')+' · '+(i+1)+' de '+L.length+'</span><button type="button" data-fotx="1">Fechar</button></div><img src="'+x.img+'" alt="Foto do lugar"><div style="display:grid;gap:8px">'+acoes(x,true)+'<div class="r"><button type="button" data-fotn="-1"'+(L.length>1?'':' disabled')+'>‹ Anterior</button><button type="button" data-fotn="1"'+(L.length>1?'':' disabled')+'>Próxima ›</button></div></div>'}
 async function salva(fn){var ref=DB.collection('fot').doc(eu()),sn=await ref.get(),cur=sn.exists?sn.data()||{}:{};var nk='';try{nk=S.nick||''}catch(_){}await ref.set({nick:nk||cur.nick||'Visitante',items:fn((cur.items||[]).slice()).slice(-POR_PESSOA)})}
 var _tc=trCard;trCard=function(p){return card(p)+_tc.apply(this,arguments)};
 var _t=tileP;tileP=function(p){var h=_t.apply(this,arguments),L=p?fotos(p.id):[];if(!L.length)return h;var i=h.indexOf('>');return h.slice(0,i+1)+'<img class="tfot" src="'+L[0].img+'" alt="" loading="lazy">'+h.slice(i+1)};
@@ -1168,7 +1168,7 @@ document.addEventListener('change',async function(ev){var t=ev.target;if(!t||!t.
 document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-fotv],[data-fotx],[data-fotn],[data-fotdel],[data-fotrep],[data-fothide]');if(!b)return;ev.preventDefault();ev.stopPropagation();var D=b.dataset;
  if(D.fotv){var a=D.fotv.split('|');abre(a[0],+a[1]);return}
  if(D.fotx){abre(null,-1);return}
- if(D.fotn&&VIS){abre(VIS.pid,VIS.i+(+D.fotn));return}
+ if(D.fotn&&VIS){var nL=0;try{nL=fotos(VIS.pid).length}catch(_){}var ni=VIS.i+(+D.fotn);if(nL>0)ni=(ni%nL+nL)%nL;abre(VIS.pid,ni);return}
  if(D.fotdel){if(!confirm('Apagar esta foto?'))return;try{await salva(function(L){return L.filter(function(x){return x.id!==D.fotdel})});abre(null,-1);toast('Foto apagada.');try{render()}catch(_){}}catch(_){toast('Não consegui apagar agora.')}return}
  if(D.fotrep){try{var r=DB.collection('comr').doc(eu()),sn=await r.get(),c=sn.exists?sn.data()||{}:{};await r.set({ids:[...new Set([...(c.ids||[]),D.fotrep])].slice(-100),lk:c.lk||[]});toast('Denúncia enviada. A equipe vai conferir.')}catch(_){toast('Não consegui enviar agora.')}return}
  if(D.fothide){try{(comX[D.fothide]?DB.collection('comx').doc(D.fothide).delete():DB.collection('comx').doc(D.fothide).set({h:1})).then(function(){toast('Pronto.');abre(null,-1)})}catch(_){toast('Não consegui agora.')}return}},true);
@@ -1743,13 +1743,15 @@ var OPEN=window.__gOpen=window.__gOpen||{dados:true};
 var G=[['dados','📋 Dados do lugar',/^(Funcionamento|Day use e funcionamento|Preço estimado|Contato)/],
 ['chegar','🧭 Como chegar',/^Como chegar/],
 ['trilha','🥾 Trilhas e bike',/^(🥾|Trilhas? |Parques e trilhas)/],
-['agora','⚡ Agora, fotos e épocas',/^(⚡|📷|📅)/],
+['agora','⚡ Agora e épocas',/^(⚡|📅)/],
 ['com','💬 Avaliações e conversa',/^(💬|Avaliações dos visitantes|Avaliar este lugar)/],
 ['mais','⚙️ Mais opções',/^(📤|Informar erro|Fonte:)/]];
 function titulo(c){var s=c.querySelector(':scope > details > summary,:scope > h2,:scope > b,:scope > button,:scope > p');return (s?s.textContent:c.textContent).replace(/\s+/g,' ').trim()}
 function org(){try{
  if(typeof S==='undefined'||S.v!=='det')return;var app=document.getElementById('app');if(!app||app.querySelector('.rgrp'))return;
  var cs=[].slice.call(app.children).filter(function(c){return c.classList&&c.classList.contains('card')&&!c.classList.contains('pop')});
+ var top=app.querySelector(':scope > .card.pop'),mv=cs.filter(function(c){return /^(📷 Fotos do lugar|🎬 Vídeos do lugar)/.test(titulo(c))});
+ if(top){var at=top;mv.forEach(function(c){at.parentNode.insertBefore(c,at.nextSibling);at=c})}cs=cs.filter(function(c){return mv.indexOf(c)<0});
  var by={};cs.forEach(function(c){var t=titulo(c);for(var i=0;i<G.length;i++){if(G[i][2].test(t)){(by[G[i][0]]=by[G[i][0]]||[]).push(c);return}}});
  var first=null;cs.forEach(function(c){if(!first&&c.parentNode&&G.some(function(g){return (by[g[0]]||[]).indexOf(c)>=0}))first=c});
  var ref=document.createComment('');if(first)first.parentNode.insertBefore(ref,first);
