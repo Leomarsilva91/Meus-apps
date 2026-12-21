@@ -1764,7 +1764,7 @@ function titulo(c){var s=c.querySelector(':scope > details > summary,:scope > h2
 function org(){try{
  if(typeof S==='undefined'||S.v!=='det')return;var app=document.getElementById('app');if(!app||app.querySelector('.rgrp'))return;
  var cs=[].slice.call(app.children).filter(function(c){return c.classList&&c.classList.contains('card')&&!c.classList.contains('pop')});
- var top=app.querySelector(':scope > .card.pop'),mv=cs.filter(function(c){return /^(📷 Fotos do lugar|🎬 Vídeos do lugar)/.test(titulo(c))});
+ var top=app.querySelector(':scope > .card.pop'),mv=cs.filter(function(c){return /^(📷 Fotos do lugar|🎬 Vídeos do lugar|🏪 Barracas)/.test(titulo(c))});
  if(top){var at=top;mv.forEach(function(c){at.parentNode.insertBefore(c,at.nextSibling);at=c})}cs=cs.filter(function(c){return mv.indexOf(c)<0});
  var by={};cs.forEach(function(c){var t=titulo(c);for(var i=0;i<G.length;i++){if(G[i][2].test(t)){(by[G[i][0]]=by[G[i][0]]||[]).push(c);return}}});
  var first=null;cs.forEach(function(c){if(!first&&c.parentNode&&G.some(function(g){return (by[g[0]]||[]).indexOf(c)>=0}))first=c});
@@ -1871,7 +1871,7 @@ document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='cid
 <script>
 /* ===== Indicar um lugar: qualquer usuário com conta indica; aparece na hora para todos; o administrador confere depois ===== */
 (function(){
-var IA=[],OKD={ok:{},no:{}},ON=0,LOC=null,SHOW=0,MSG='';
+var IA=[],OKD={ok:{},no:{}},ON=0,LOC=null,SHOW=0,MSG='',EID=null,EDU=null;
 var es=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function db(){try{return typeof DB!=='undefined'&&DB?DB:null}catch(_){return null}}
 function uid(){try{return typeof UID!=='undefined'?UID:null}catch(_){return null}}
@@ -1888,18 +1888,20 @@ function tipos(){return Object.keys(TIPOS).map(function(k){return '<option value
 function folha(){var d=document.getElementById('indsh');if(d)d.remove();if(!SHOW)return;d=document.createElement('div');d.id='indsh';
  d.style.cssText='position:fixed;inset:0;z-index:2147480000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
  var lt=LOC?('✅ '+(LOC.ap?'Ponto aproximado do mapa':'Localização marcada')+' ('+LOC.lat.toFixed(5)+', '+LOC.lon.toFixed(5)+')'):'Ainda sem localização.';
- d.innerHTML='<form id="indf" class="card f" novalidate style="width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;gap:8px;margin:0"><div class="row sp"><b style="font-size:18px">📍 Indicar um lugar</b><button type="button" class="btn gh" data-indx="1">Fechar</button></div>'
- +'<p class="m" style="margin:0">Conhece um lugar de natureza ou descanso que não está no app? Indique. Ele aparece na hora para todos, com o aviso de que a equipe ainda vai conferir.</p>'
- +'<label for="ind_n">Nome do lugar<input id="ind_n" maxlength="60" placeholder="Ex.: Cachoeira do Poço Azul"></label>'
+ d.innerHTML='<form id="indf" class="card f" novalidate style="width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;gap:8px;margin:0"><div class="row sp"><b style="font-size:18px">'+(EID?'✏️ Editar o local':'📍 Indicar ou criar um local')+'</b><button type="button" class="btn gh" data-indx="1">Fechar</button></div>'
+ +'<p class="m" style="margin:0">'+(EID?'Corrija o nome e conte o que tem lá. A mudança aparece na hora para todos.':'Conhece um lugar que não está no app? Pode ser um parque, uma cachoeira ou até um ponto sem nome, como o estacionamento de um parque com barracas. Dê o nome e conte o que tem. Ele aparece na hora para todos, com o aviso de que a equipe ainda vai conferir.')+'</p>'
+ +'<label for="ind_n">Nome do local<input id="ind_n" maxlength="60" placeholder="Ex.: Estacionamento do Taguaparque"></label>'
  +'<label for="ind_t">Tipo<select id="ind_t">'+tipos()+'</select></label>'
  +'<div style="display:grid;gap:6px"><b style="font-size:14.5px">Onde fica</b><button type="button" class="btn" data-indgps="1">📍 Estou no lugar agora (GPS)</button>'
  +'<label for="ind_lk" style="font-size:14px">Ou cole o link ou as coordenadas do Google Maps<input id="ind_lk" maxlength="400" placeholder="Ex.: -17.7441, -48.6253"></label>'
  +'<button type="button" class="btn gh" data-indmap="1">Usar o centro da busca atual (aproximado)</button><span class="m" id="ind_lt">'+es(lt)+'</span></div>'
- +'<label for="ind_ob">Conte um pouco (opcional)<textarea id="ind_ob" maxlength="240" rows="3" placeholder="Ex.: tem day use, entrada R$ 30, aceita pet, estrada de terra no fim"></textarea></label>'
+ +'<label for="ind_ob">O que tem lá (opcional)<textarea id="ind_ob" maxlength="240" rows="3" placeholder="Ex.: barracas de comida à noite, brinquedos para criança, banheiro, aceita pet"></textarea></label>'
  +'<label for="ind_s">Site ou Instagram do lugar (opcional)<input id="ind_s" type="url" maxlength="120" placeholder="https://..."></label>'
- +'<p class="m" id="ind_e" style="color:#B3261E;margin:0">'+es(MSG)+'</p><button class="btn" type="submit">Indicar o lugar</button></form>';
- document.body.appendChild(d)}
-function abre(){if(!uid()){try{toast('Entre na sua conta (boneco no topo) para indicar um lugar.')}catch(_){}return}SHOW=1;LOC=null;MSG='';folha()}
+ +'<p class="m" id="ind_e" style="color:#B3261E;margin:0">'+es(MSG)+'</p><button class="btn" type="submit">'+(EID?'Salvar alterações':'Criar o local')+'</button></form>';
+ document.body.appendChild(d);if(EID){var it0=acha(EDU,EID);if(it0){var sv=function(i,v){var e=document.getElementById(i);if(e&&v!=null)e.value=v};sv('ind_n',it0.n);sv('ind_t',it0.t);sv('ind_ob',it0.ob);sv('ind_s',it0.site)}}}
+function acha(u,id){var r=null;IA.forEach(function(x){if(x.uid===u)(x.items||[]).forEach(function(y){if(y&&y.id===id)r=y})});return r}
+window.RS_INDED=function(pid){var id=String(pid||'').replace(/^uu/,''),dono=null;IA.forEach(function(x){(x.items||[]).forEach(function(y){if(y&&y.id===id)dono=x.uid})});if(!dono||!(dono===uid()||adm()))return;var it=acha(dono,id);EID=id;EDU=dono;SHOW=1;MSG='';LOC=it&&isFinite(it.lat)?{lat:+it.lat,lon:+it.lon,ap:it.ap?1:0}:null;folha()};
+function abre(){if(!uid()){try{toast('Entre na sua conta (boneco no topo) para indicar um lugar.')}catch(_){}return}SHOW=1;LOC=null;MSG='';EID=null;EDU=null;folha()}
 window.RS_INDICAR=abre;
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-indab],[data-indx],[data-indgps],[data-indmap],[data-indok],[data-indno]');if(!b)return;ev.preventDefault();ev.stopPropagation();
  if(b.dataset.indab)return abre();
@@ -1914,9 +1916,11 @@ document.addEventListener('submit',async function(ev){if(!ev.target||ev.target.i
  var D=db(),U=uid(),er=document.getElementById('ind_e'),v=function(i){var e=document.getElementById(i);return e?String(e.value).trim():''};var say=function(t){MSG=t;if(er)er.textContent=t};
  if(!D||!U)return say('Entre na sua conta para indicar.');var n=v('ind_n');if(n.length<3)return say('Escreva o nome do lugar.');if(!LOC)return say('Marque onde fica: GPS, link do Google Maps ou centro da busca.');
  var ob=v('ind_ob'),st=v('ind_s');if(/(\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/.test(ob))return say('No texto, não coloque telefone.');if(st&&!/^https?:\/\/\S+\.\S+/.test(st))return say('O site deve começar com https://');
+ if(EID){try{var rE=D.collection('lugu').doc(EDU),dE=await rE.get(),cE=dE.exists?dE.data():{},iE=(cE.items||[]).map(function(x){return x&&x.id===EID?Object.assign({},x,{n:n,t:v('ind_t'),sb:(window.rsSub&&rsSub('ind_t'))||x.sb||'',ob:ob,site:st,lat:+LOC.lat.toFixed(6),lon:+LOC.lon.toFixed(6),ap:LOC.ap?1:0,ed:Date.now()}):x});await rE.set(Object.assign({},cE,{items:iE}));SHOW=0;EID=null;folha();try{toast('Local atualizado para todos.')}catch(_){}}catch(_){say('Não consegui salvar agora. Tente de novo.')}return}
+ try{var q0=all().find(function(p){return lugIgual(p,{n:n,lat:LOC.lat,lon:LOC.lon})});if(q0)return say('Este local já está no Respiro: “'+String(q0.n).replace(' (exemplo)','')+'”. Abra ele para ver ou acrescentar as barracas e o que tem lá.')}catch(_){}
  try{var ref=D.collection('lugu').doc(U),d=await ref.get(),cur=d.exists?d.data():{},it=(cur.items||[]).slice();var hj=it.filter(function(x){return Date.now()-(x.at||0)<864e5}).length;if(hj>=10)return say('Você já indicou 10 lugares hoje. Amanhã dá para indicar mais.');
   it.push({id:'i'+Date.now().toString(36),n:n,t:v('ind_t'),sb:(window.rsSub&&rsSub('ind_t'))||'',lat:+LOC.lat.toFixed(6),lon:+LOC.lon.toFixed(6),ap:LOC.ap?1:0,ob:ob,site:st,at:Date.now()});
-  var nick='';try{nick=S.nick||''}catch(_){}await ref.set({nick:nick,items:it.slice(-100)});SHOW=0;folha();try{toast('Obrigado! O lugar já aparece no mapa para todos.')}catch(_){}}catch(_){say('Não consegui enviar agora. Tente de novo.')}},true);
+  var nick='';try{nick=S.nick||''}catch(_){}await ref.set({nick:nick,items:it.slice(-100)});SHOW=0;folha();try{toast('Pronto! O local já aparece no mapa para todos. Abra ele para acrescentar as barracas.')}catch(_){}}catch(_){say('Não consegui enviar agora. Tente de novo.')}},true);
 function lista(){var L=[];IA.forEach(function(u){(u.items||[]).forEach(function(x){if(x&&x.id)L.push({x:x,u:u})})});L.sort(function(a,b){return (b.x.at||0)-(a.x.at||0)});return L}
 function caixaAdm(){var L=lista(),pend=L.filter(function(r){return !OKD.ok[r.x.id]&&!OKD.no[r.x.id]});
  return '<details class="card" '+(pend.length?'open':'')+' style="gap:8px"><summary><b>📍 Lugares indicados por usuários: '+pend.length+' para conferir · '+L.length+' no total</b></summary>'
@@ -2574,6 +2578,52 @@ var pend=0;new MutationObserver(function(){if(pend)return;pend=1;requestAnimatio
   if(e.pointerType!=='mouse'&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<12){var n=Date.now();if(n-tap<320){tap=0;zoomAt(st.s>1?1:2.5,e.clientX,e.clientY)}else tap=n}}
  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
  document.addEventListener('keydown',function(e){if(!st||!document.querySelector('#fotv img'))return;if(e.key==='+'||e.key==='='){zoomAt(st.s*1.5)}else if(e.key==='-'){zoomAt(st.s/1.5)}else if(e.key==='0'){st.s=1;ap()}});
+})();
+</script>
+<script>
+/* ===== Barracas e pontos dentro de um local: quem tem conta acrescenta; cada um edita ou apaga o que pôs; o administrador apaga qualquer um ===== */
+(function(){
+var BA={},ON=0,SHOW=0,PID=null,EIDB=null,EUB=null,MSG='';
+var es=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function dbw(){try{return typeof DB!=='undefined'&&DB?DB:null}catch(_){return null}}
+function uid(){try{return typeof UID!=='undefined'?UID:null}catch(_){return null}}
+function adm(){try{return typeof ADM!=='undefined'&&ADM}catch(_){return false}}
+var VALE=180*864e5;
+function doLugar(pid){var o=[];Object.keys(BA).forEach(function(u){(BA[u].items||[]).forEach(function(x){if(x&&x.id&&x.n&&cp(x.pid)===pid&&Date.now()-(x.ed||x.at||0)<VALE)o.push(Object.assign({u:u,nick:BA[u].nick||''},x))})});return o.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'pt-BR')})}
+function liga(){var D=dbw()||(typeof RDB!=='undefined'?RDB:null);if(ON||!D)return;ON=1;try{D.collection('barr').onSnapshot(function(sn){var A={};sn.docs.forEach(function(d){var v=d.data()||{};A[d.id]={nick:v.nick||'',items:Array.isArray(v.items)?v.items:[]}});BA=A;try{var a=document.activeElement;if(S.v==='det'&&!document.getElementById('barsh')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(_){}},function(){ON=0})}catch(_){ON=0}}
+setInterval(liga,1500);
+function fdt(t){var d=new Date(t||0);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
+function card(p){if(!p||!p.id)return '';var L=doLugar(p.id),me=uid(),A=adm(),dono=p.ind&&(p.iuid===me||A);
+ var ed=dono?'<button type="button" class="btn gh" data-baed="'+es(p.id)+'" style="justify-self:start">✏️ Editar nome e o que tem neste local</button>':'';
+ var add='<button type="button" class="btn" data-baad="'+es(p.id)+'">＋ Acrescentar barraca ou ponto</button>';
+ if(!L.length)return '<div class="card brc" style="gap:8px"><b style="font-size:15.5px">🏪 Barracas e o que tem aqui</b><span class="m">Tem barraca, vendedor, food truck ou brinquedo neste local? Acrescente para todo mundo saber.</span><div class="row" style="gap:6px;flex-wrap:wrap">'+add+ed+'</div></div>';
+ return '<div class="card brc"><details open><summary>🏪 Barracas e o que tem aqui ('+L.length+')</summary><div style="display:grid;gap:8px;margin-top:8px">'+L.map(function(x){var meu=x.u===me;return '<div style="display:grid;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:12px"><b>'+es(x.n)+'</b>'+(x.o?'<span>'+es(x.o)+'</span>':'')+(x.q?'<span class="m">🕒 '+es(x.q)+'</span>':'')+'<span class="m" style="font-size:12.5px">Por '+es(x.nick||'usuário')+' · atualizado em '+fdt(x.ed||x.at)+'</span>'+((meu||A)?'<div class="row" style="gap:6px">'+(meu?'<button type="button" class="chip" data-baee="'+es(x.id)+'" data-bau="'+es(x.u)+'">✏️ Editar</button>':'')+'<button type="button" class="chip" data-bade="'+es(x.id)+'" data-bau="'+es(x.u)+'">🗑️ Apagar</button></div>':'')+'</div>'}).join('')+'<div class="row" style="gap:6px;flex-wrap:wrap">'+add+ed+'</div></div></details></div>'}
+function folha(){var d=document.getElementById('barsh');if(d)d.remove();if(!SHOW)return;var it=null;if(EIDB)(BA[EUB]&&BA[EUB].items||[]).forEach(function(y){if(y.id===EIDB)it=y});
+ d=document.createElement('div');d.id='barsh';d.style.cssText='position:fixed;inset:0;z-index:2147480000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
+ d.innerHTML='<form id="barf" class="card f" novalidate style="width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;gap:8px;margin:0"><div class="row sp"><b style="font-size:18px">'+(it?'✏️ Editar barraca':'🏪 Acrescentar barraca ou ponto')+'</b><button type="button" class="btn gh" data-bax="1">Fechar</button></div>'
+ +'<label for="ba_n">Nome<input id="ba_n" maxlength="60" placeholder="Ex.: Pastel da Dona Maria" value="'+es(it?it.n:'')+'"></label>'
+ +'<label for="ba_o">O que vende ou oferece<textarea id="ba_o" maxlength="200" rows="3" placeholder="Ex.: pastel, caldo de cana, açaí. Pastel a partir de R$ 8">'+es(it?it.o:'')+'</textarea></label>'
+ +'<label for="ba_q">Quando funciona (opcional)<input id="ba_q" maxlength="80" placeholder="Ex.: sábado e domingo, 17h às 23h" value="'+es(it?it.q:'')+'"></label>'
+ +'<p class="m" id="ba_e" style="color:#B3261E;margin:0">'+es(MSG)+'</p><button class="btn" type="submit">'+(it?'Salvar alterações':'Acrescentar')+'</button></form>';document.body.appendChild(d)}
+async function ler(u){var D=dbw(),r=await D.collection('barr').doc(u).get(),v=r.exists?r.data()||{}:{};return {nick:v.nick||'',items:Array.isArray(v.items)?v.items:[]}}
+async function grava(u,o){await dbw().collection('barr').doc(u).set({nick:o.nick||'',items:o.items.slice(-150)})}
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-baad],[data-baed],[data-baee],[data-bade],[data-bax]');if(!b){if(ev.target&&ev.target.id==='barsh'){SHOW=0;folha()}return}ev.preventDefault();ev.stopPropagation();var D=b.dataset;
+ if(D.bax){SHOW=0;return folha()}
+ if(D.baed){try{window.RS_INDED&&RS_INDED(D.baed)}catch(_){}return}
+ if(D.baad){if(!dbw()||!uid()){try{toast('Entre na sua conta (boneco no topo) para acrescentar.')}catch(_){}return}PID=D.baad;EIDB=null;EUB=null;MSG='';SHOW=1;return folha()}
+ if(D.baee){if(D.bau!==uid())return;EIDB=D.baee;EUB=D.bau;MSG='';SHOW=1;var x=null;(BA[EUB]&&BA[EUB].items||[]).forEach(function(y){if(y.id===EIDB)x=y});PID=x?x.pid:PID;return folha()}
+ if(D.bade){if(!(D.bau===uid()||adm()))return;if(!confirm('Apagar esta barraca do local?'))return;try{var o=await ler(D.bau);o.items=o.items.filter(function(y){return y.id!==D.bade});await grava(D.bau,o);try{toast('Apagado.')}catch(_){}}catch(_){try{toast('Não consegui apagar agora.')}catch(__){}}}
+},true);
+document.addEventListener('submit',async function(ev){if(!ev.target||ev.target.id!=='barf')return;ev.preventDefault();ev.stopImmediatePropagation();
+ var v=function(i){var e=document.getElementById(i);return e?String(e.value).trim():''},er=document.getElementById('ba_e'),say=function(t){MSG=t;if(er)er.textContent=t};
+ var U=uid();if(!dbw()||!U)return say('Entre na sua conta para acrescentar.');var n=v('ba_n'),o=v('ba_o'),q=v('ba_q');if(n.length<2)return say('Escreva o nome.');
+ if(/(\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/.test(o+' '+n))return say('Não coloque telefone no texto.');
+ if(!EIDB&&doLugar(PID).some(function(x){try{return mesmoNome(x.n,n)}catch(_){return false}}))return say('Essa barraca já está neste local.');
+ try{var cur=await ler(U),nick='';try{nick=S.nick||''}catch(_){}cur.nick=nick||cur.nick;
+  if(EIDB)cur.items=cur.items.map(function(y){return y.id===EIDB?Object.assign({},y,{n:n.slice(0,60),o:o.slice(0,200),q:q.slice(0,80),ed:Date.now()}):y});
+  else{if(cur.items.filter(function(y){return Date.now()-(y.at||0)<864e5}).length>=20)return say('Você já acrescentou 20 hoje. Amanhã dá para mais.');cur.items.push({id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),pid:PID,n:n.slice(0,60),o:o.slice(0,200),q:q.slice(0,80),at:Date.now()})}
+  await grava(U,cur);SHOW=0;folha();try{toast(EIDB?'Alterado para todos.':'Pronto! Já aparece para todos.')}catch(_){}}catch(_){say('Não consegui salvar agora. Tente de novo.')}},true);
+var _d=viewDet;viewDet=function(){var h=_d.apply(this,arguments);try{var p=byId(S.id);if(p)h+=card(p)}catch(_){}return h};
 })();
 </script>
 </body>
