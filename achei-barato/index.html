@@ -5442,7 +5442,7 @@ function draw(){let o=document.getElementById('estl');if(!EL){if(o)o.remove();re
  if(EL.st==='gps')c='<span class="m">📡 Pegando a sua localização…</span>';
  else if(EL.st==='erro')c='<span class="m">'+esc(EL.msg)+'</span>';
  else{c=(EL.L.length?'<span class="m">Toque na loja em que você está:</span><div style="display:grid;gap:6px">'+EL.L.map((x,i)=>'<button class="btn ghost" type="button" data-elsel="'+i+'" style="justify-content:space-between;display:flex;text-align:left"><b>'+esc(x.s.n)+'</b><span class="m">'+mt(x.d)+'</span></button>').join('')+'</div>':'<span class="m">Não achei nenhuma loja do app bem aqui onde você está.</span>')}
- if(EL.st!=='gps')c+='<div style="display:grid;gap:6px;margin-top:4px"><b style="font-size:14.5px">'+(EL.L&&EL.L.length?'Não é nenhuma dessas?':'Qual é a loja?')+' Escreva o nome</b><input id="elnm" list="elns" maxlength="60" placeholder="Ex.: Assaí Atacadista" value="'+esc(EL.n||'')+'" autocomplete="off" style="'+inp+'"><datalist id="elns">'+[...new Set(S.filter(x=>x&&x.n).map(x=>x.n))].slice(0,400).map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><button class="btn acc" type="button" data-elok="1">📍 Estou aqui: marcar esta loja</button>'+(EL.p?'<span class="m" style="font-size:12px">A loja fica marcada exatamente onde você está'+(EL.acc?' (precisão de uns '+Math.round(EL.acc)+' m)':'')+'.</span>':'')+'</div>';
+ if(EL.st!=='gps')c+='<div style="display:grid;gap:6px;margin-top:4px"><b style="font-size:14.5px">'+(EL.L&&EL.L.length?'Não é nenhuma dessas?':'Qual é a loja?')+' Escreva o nome</b><input id="elnm" list="elns" maxlength="60" placeholder="Ex.: Assaí Atacadista" value="'+esc(EL.n||'')+'" autocomplete="off" style="'+inp+'"><datalist id="elns">'+[...new Set(S.filter(x=>x&&x.n).map(x=>x.n))].slice(0,400).map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><button class="btn acc" type="button" data-elok="1">📍 Estou aqui: marcar esta loja</button><button class="btn ghost" type="button" data-elbar="1"'+(EL.p?' data-ella="'+EL.p.lat.toFixed(6)+'" data-ellg="'+EL.p.lng.toFixed(6)+'"':'')+'>🏪 Não é loja: criar local com barracas (feira, estacionamento…)</button>'+(EL.p?'<span class="m" style="font-size:12px">A loja fica marcada exatamente onde você está'+(EL.acc?' (precisão de uns '+Math.round(EL.acc)+' m)':'')+'.</span>':'')+'</div>';
  o.innerHTML='<div class="elbg" data-elx="1"></div><div class="elin" role="dialog" aria-modal="true" aria-label="Estou numa loja"><div class="row sp"><b style="font-size:18px">📍 Estou numa loja</b><button class="chip" type="button" data-elx="1">Fechar</button></div>'+c+'</div>'}
 function abre(){EL={st:'gps',L:[]};draw();if(!navigator.geolocation){EL={st:'erro',L:[],msg:'Este aparelho não dá a localização. Escreva o nome da loja.'};return draw()}
  navigator.geolocation.getCurrentPosition(g=>{if(!EL)return;const p={lat:g.coords.latitude,lng:g.coords.longitude};EL={st:'lista',p,acc:g.coords.accuracy,L:cands(p)};draw()},()=>{if(!EL)return;EL={st:'erro',L:[],msg:'Não consegui a localização. Ligue o GPS e dê permissão ao app, ou escreva o nome da loja (aí ela não é marcada no mapa).'};draw()},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
@@ -5471,7 +5471,8 @@ function caixa(s){if(!s||!s.id||OC.includes(s.t))return '';const aq=mem.aqui&&me
 const _sv=storeV;storeV=function(s){const h=_sv.apply(this,arguments);try{const b=caixa(s);if(!b)return h;const mk='<div style="display:grid;gap:12px">',k=h.indexOf(mk);return k>=0?h.slice(0,k+mk.length)+b+h.slice(k+mk.length):b+h}catch(_){return h}};
 const bt='<button type="button" class="btn acc" data-elab="1" style="width:100%;margin:6px 0">📍 Estou numa loja: mandar preços</button>';
 const _hv=homeV;homeV=function(){const h=_hv.apply(this,arguments);try{return bt+h}catch(_){return h}};
-const _ss=storesV;storesV=function(){const h=_ss.apply(this,arguments);try{if(mem.open)return h;return bt+h}catch(_){return h}};
+const bt2='<button type="button" class="btn ghost" data-colaloc="" data-cltp="feira" style="width:100%;margin:0 0 6px">🏪 Criar local com barracas (feira, estacionamento…)</button>';
+const _ss=storesV;storesV=function(){const h=_ss.apply(this,arguments);try{if(mem.open)return h;return bt+bt2+h}catch(_){return h}};
 })();
 </script>
 <style>#estl{position:fixed;inset:0;z-index:2147481500;display:flex;align-items:flex-end;justify-content:center}#estl .elbg{position:absolute;inset:0;background:rgba(0,0,0,.45)}#estl .elin{position:relative;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px;display:grid;gap:10px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.aqg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aqg button{display:grid;gap:2px;justify-items:center;text-align:center;font:inherit;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;background:#fff;cursor:pointer;min-height:64px}.aqg button span{font-size:22px}</style>
@@ -6998,5 +6999,14 @@ var iv=setInterval(function(){if(ini)return;var d=null;try{d=DB}catch(_){}if(!d)
   try{d.collection('shopp').onSnapshot(function(sn){var X={};sn.docs.forEach(function(x){var v=x.data()||{};X[x.id]=Array.isArray(v.l)?v.l:[]});P=X;try{var c=document.querySelector('#shpo [data-shpp]');if(c&&!document.getElementById('x4o'))refProds(c.getAttribute('data-shpp'))}catch(_){}},function(){})}catch(_){}},500);
 setInterval(function(){try{document.querySelectorAll('[data-x4a]').forEach(function(e){if(!ABRE['av'+e.getAttribute('data-x4a')])refAv(e.getAttribute('data-x4a'))})}catch(_){}},60000);
 })();
+</script>
+<script>
+/* "Estou numa loja": atalho para criar um local com barracas já com o GPS e o nome digitado */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-elbar]');if(!b)return;e.preventDefault();e.stopPropagation();
+ var nm=((document.getElementById('elnm')||{}).value||'').trim(),la=b.getAttribute('data-ella'),lg=b.getAttribute('data-ellg');
+ try{var x=document.querySelector('#estl [data-elx]');if(x)x.click()}catch(_){}
+ var o=document.getElementById('estl');if(o)o.remove();
+ try{window.colaLoc(nm,'feira')}catch(_){return}
+ if(la&&lg)setTimeout(function(){var i=document.getElementById('clp');if(i){i.value=la+', '+lg;i.dispatchEvent(new Event('input',{bubbles:true}))}},60)},true);
 </script>
 </body></html>
