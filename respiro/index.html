@@ -2633,5 +2633,12 @@ document.addEventListener('submit',async function(ev){if(!ev.target||ev.target.i
 var _d=viewDet;viewDet=function(){var h=_d.apply(this,arguments);try{var p=byId(S.id);if(p)h+=card(p)}catch(_){}return h};
 })();
 </script>
+<script>
+/* Ligação com o Arena: nos parques e clubes, quadras, pistas e turmas de esporte por perto */
+(function(){if(window.__rsArena)return;window.__rsArena=1;
+var _d=viewDet;viewDet=function(){var h=_d.apply(this,arguments);try{var p=byId(S.id);if(!p||!/^(parque|clube|camping)$/.test(p.t))return h;var ll=pLL(p);if(!ll||!isFinite(ll.lat))return h;
+ var u='https://prumo91.com.br/arena/?lugares=1&lat='+ll.lat.toFixed(5)+'&lon='+ll.lon.toFixed(5)+'&n='+encodeURIComponent(String(p.n).replace(' (exemplo)','')).slice(0,180)+'&origem=respiro';
+ h+='<div class="card" style="gap:6px"><b style="font-size:15.5px">⚽ Esporte aqui perto</b><span class="m">Quadras, campos, pistas de corrida, skate e turmas que jogam perto deste lugar, no app Arena.</span><a class="btn gh" href="'+u+'" target="_blank" rel="noopener" style="justify-self:start">Ver no Arena</a></div>'}catch(_){}return h}})();
+</script>
 </body>
 </html>

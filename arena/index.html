@@ -587,6 +587,7 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
  }catch(er){toast('Não consegui agora. Confira a internet e tente de novo.')}
  finally{if(!KEEP&&document.getElementById('pelv'))setTimeout(desenha,250)}
 },true);
+window.PEL_NOVA=async function(pre){css();if(!(await precisa()))return;FORM=Object.assign({},pre||{});abre('nova')};
 function lerForm(){var f=FORM||{};var n=function(s){return +(String(s).replace(/\./g,'').replace(',','.'))||0};return {n:val('fn'),cat:val('fc')||'pelada',catx:val('fcx'),freq:val('ff')||'sem',dia:+val('fd'),data:val('fdt'),hora:val('fh'),local:val('fl'),lat:f.lat,lon:f.lon,vagas:Math.max(0,Math.min(200,+val('fv')||0)),ct:val('fct')||'nao',val:n(val('fval')),pix:val('fpix'),aberta:val('fa')==='1',obs:val('fo')}}
 /* link de convite: ?pel=CODIGO */
 function abreLink(){try{var c=new URLSearchParams(location.search).get('pel');if(!c||abreLink.ok)return;var q=todas().filter(function(x){return x.cod===String(c).toUpperCase()})[0];if(!q){if((abreLink.n=(abreLink.n||0)+1)<10)setTimeout(abreLink,1500);return}abreLink.ok=1;V.cod=q.cod;abre('p',q.pk)}catch(_){}}
@@ -596,6 +597,130 @@ function casca(){try{var app=document.getElementById('app'),t=document.getElemen
  var b=document.createElement('button');b.className='card pel-home';b.setAttribute('data-pelhome','1');b.innerHTML='<b style="font-size:17px">⚽ Organize sua pelada ou turma'+(pend||cv?' <span style="background:var(--bad,#C0392B);color:#fff;border-radius:999px;padding:1px 8px;font-size:13px">'+(pend+cv)+'</span>':'')+'</b><span class="muted sm">A turma fixa de futebol, corrida, maromba, vôlei, pedal…: lista da semana com Vou e Não vou, espera automática, valor dividido, times sorteados e conversa. Chame a galera pelo app ou pelo link.</span>';
  var ev=m.querySelector('[data-act="novo"].card'),f=m.querySelector('details.fold');if(ev)ev.after(b);else if(f&&f.nextSibling)m.insertBefore(b,f.nextSibling);else m.insertBefore(b,m.firstChild)}catch(_){}}
 new MutationObserver(function(){casca()}).observe(document.documentElement,{childList:true,subtree:true});
+liga();
+})();
+</script>
+
+<script>
+/* ===== Arena · Lugares para jogar e treinar: quadras, campos, pistas, skate, kart, piscinas, academias ao ar livre (mapa aberto OpenStreetMap)
+   + "Estou aqui: cadastrar este local" (comunidade) + ligação com o Respiro ===== */
+(function(){
+if(window.__arl)return;window.__arl=1;
+var TP=[['futebol','⚽','Campo de futebol'],['society','⚽','Society'],['futsal','🥅','Quadra de futsal'],['quadra','🏟️','Quadra poliesportiva'],['volei','🏐','Vôlei'],['areia','🏖️','Quadra de areia (vôlei, beach tennis, futevôlei)'],['basquete','🏀','Basquete'],['tenis','🎾','Tênis ou pádel'],['corrida','🏃','Pista de corrida e caminhada'],['skate','🛹','Pista de skate'],['kart','🏎️','Kart'],['natacao','🏊','Piscina e natação'],['academia','🏋️','Academia (maromba)'],['arlivre','💪','Academia ao ar livre'],['ciclismo','🚴','Ciclovia e pista de bike'],['estadio','🏟️','Estádio e ginásio'],['outro','🏅','Outro']];
+var es=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var tp=function(k){return TP.filter(function(t){return t[0]===k})[0]||TP[TP.length-1]};
+var LOC=null,LN='',OSM=[],ST='',WHY='',FIL='',RAIO=8,DB=null,UID=null,ARL={},ON=0,FORM=null,SHOWF=0;
+try{var sv=JSON.parse(localStorage.getItem('ar_loc')||'null');if(sv&&isFinite(sv.lat))LOC=sv,LN=sv.n||''}catch(_){}
+function toast(t){var e=document.getElementById('toast');if(!e)return alert(t);e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true},3500)}
+function logado(){try{return !!(window.IA_AUTH&&IA_AUTH.logado&&IA_AUTH.logado())}catch(_){return false}}
+function nome(){try{var n=IA_AUTH.nome();if(n)return String(n).trim().split(' ')[0].slice(0,20)}catch(_){}return 'Jogador'}
+function km(a,b){var r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 12742*Math.asin(Math.sqrt(h))}
+function kmT(d){return d<1?Math.round(d*1000)+' m':d.toFixed(1).replace('.',',')+' km'}
+function nz(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
+function salvaLoc(){try{localStorage.setItem('ar_loc',JSON.stringify({lat:LOC.lat,lon:LOC.lon,n:LN}))}catch(_){}}
+/* ---------- comunidade (cada um grava só o seu documento) ---------- */
+async function liga(){if(ON)return;var cl=null;try{cl=window.claude}catch(_){}if(!cl||!cl.use)return;ON=1;
+ try{var u=await cl.use('user');if(u)UID=await u.id()}catch(_){}
+ try{DB=logado()?await cl.use('db'):null}catch(_){DB=null}
+ var R=DB;if(!R){try{R=await cl.use('dbany')}catch(_){R=null}}
+ if(!R){ON=0;return}
+ try{R.collection('arl').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});ARL=o;redes()},function(){})}catch(_){}}
+setInterval(function(){if(!ON)liga();else if(!DB&&logado()){ON=0;liga()}},2500);
+function comun(){var L=[];Object.keys(ARL).forEach(function(u){(ARL[u].items||[]).forEach(function(x){if(x&&x.id&&isFinite(x.lat))L.push(Object.assign({},x,{u:u,nick:ARL[u].nick||'',com:1}))})});return L}
+/* ---------- mapa aberto: uma consulta leve, servidores um de cada vez ---------- */
+function servs(){var L=[];try{if(window.IA_URL)L.push(String(IA_URL).replace(/\/$/,'')+'/osm')}catch(_){}return L.concat(['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'])}
+function consulta(q){var S2=servs();return new Promise(function(ok,no){var n=S2.length,i=0,fim=0,done=0,ctl=[],tm=setTimeout(function(){fecha();no(new Error('o mapa demorou demais'))},45000),iv=null;
+ function fecha(){done=1;clearTimeout(tm);clearInterval(iv);ctl.forEach(function(c){try{c.abort()}catch(_){}})}
+ function lanca(){if(done||i>=n)return;var c=new AbortController();ctl.push(c);fetch(S2[i++]+'?data='+encodeURIComponent(q),{signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(done)return;if(!j||!Array.isArray(j.elements))throw 0;fecha();ok(j.elements)}).catch(function(){if(done)return;if(++fim>=n){fecha();no(new Error('o mapa não respondeu'))}else lanca()})}
+ lanca();iv=setInterval(lanca,6000)})}
+function tipo(t){var s=String(t.sport||'').toLowerCase(),l=t.leisure,a=t.amenity;
+ if(/karting/.test(s)||/karting/.test(t.highway||''))return 'kart';if(/skateboard/.test(s)||l==='skatepark')return 'skate';if(/swimming/.test(s)||l==='swimming_pool'||l==='water_park')return 'natacao';
+ if(l==='fitness_station')return 'arlivre';if(l==='fitness_centre'||/fitness/.test(s))return 'academia';if(/running|athletics/.test(s)||l==='track')return 'corrida';if(/cycling|bmx/.test(s))return 'ciclismo';
+ if(l==='stadium')return 'estadio';if(/beachvolleyball|beach_tennis|footvolley/.test(s))return 'areia';if(/futsal/.test(s))return 'futsal';if(/soccer/.test(s))return /artificial|grass_paver/.test(t.surface||'')&&!/campo/i.test(t.name||'')?'society':'futebol';
+ if(/basketball/.test(s))return 'basquete';if(/volleyball/.test(s))return 'volei';if(/tennis|padel/.test(s))return 'tenis';if(/multi/.test(s)||l==='pitch')return 'quadra';if(l==='sports_centre'||l==='sports_hall')return 'estadio';return 'outro'}
+async function busca(){if(!LOC)return;var k='ar_osm1_'+LOC.lat.toFixed(2)+','+LOC.lon.toFixed(2)+'|'+RAIO;
+ try{var m=JSON.parse(localStorage.getItem(k)||'null');if(m&&Date.now()-m.t<7*864e5){OSM=m.L;ST='ok';WHY='';return redes()}}catch(_){}
+ ST='load';WHY='';redes();var a='(around:'+(RAIO*1000)+','+LOC.lat.toFixed(4)+','+LOC.lon.toFixed(4)+')';
+ var q='[out:json][timeout:30];(nwr["leisure"="pitch"]'+a+';nwr["leisure"~"^(track|sports_centre|sports_hall|stadium|fitness_station|skatepark)$"]'+a+';nwr["sport"="karting"]'+a+';nwr["leisure"="swimming_pool"]["access"!~"private|no"]["name"]'+a+';nwr["leisure"="fitness_centre"]["name"]'+a+';);out center tags 600;';
+ try{var L=await consulta(q),vis={};OSM=L.map(function(x){var t=x.tags||{},la=x.lat!=null?x.lat:x.center&&x.center.lat,lo=x.lon!=null?x.lon:x.center&&x.center.lon;if(la==null||/private|no/.test(t.access||''))return null;var ty=tipo(t);
+  var nm=String(t.name||'').trim(),kk=(nm||ty)+'|'+(+la).toFixed(3)+'|'+(+lo).toFixed(3);if(vis[kk])return null;vis[kk]=1;
+  return {id:'o'+x.type.charAt(0)+x.id,n:nm,tp:ty,lat:+la,lon:+lo,cob:t.covered==='yes'?1:0,luz:t.lit==='yes'?1:0,sup:String(t.surface||''),hor:String(t.opening_hours||'').slice(0,60),site:String(t.website||t['contact:website']||'').slice(0,120),tel:String(t.phone||t['contact:phone']||'').slice(0,30),bairro:String(t['addr:suburb']||'').slice(0,40)}}).filter(Boolean);
+  ST='ok';try{localStorage.setItem(k,JSON.stringify({t:Date.now(),L:OSM}))}catch(_){}}catch(er){ST='err';WHY=er&&er.message||'sem resposta'}redes()}
+/* ---------- tela ---------- */
+function css(){if(document.getElementById('arl-css'))return;var s=document.createElement('style');s.id='arl-css';s.textContent=
+ '#arlv{position:fixed;inset:0;z-index:9000;background:var(--bg,#f4f6f2);overflow:auto}#arlv .pt{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:color-mix(in srgb,var(--bg,#f4f6f2) 88%,transparent);backdrop-filter:blur(8px)}#arlv .pt b{flex:1;text-align:center;font-size:18px}#arlv .pt button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line,#dfe6dc);background:var(--card,#fff);font:inherit;font-weight:700}'+
+ '#arlv main{display:grid;gap:12px;padding:8px 12px 110px;max-width:640px;margin:0 auto}#arlv .pc{background:var(--card,#fff);border:1px solid var(--line,#dfe6dc);border-radius:16px;padding:12px 14px;display:grid;gap:8px}#arlv .pb{min-height:48px;border-radius:14px;border:0;background:var(--are,#0F7B4F);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:0 14px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}#arlv .pb.gh{background:var(--card,#fff);color:var(--ink,#14211c);border:1.5px solid var(--line,#dfe6dc)}'+
+ '#arlv .m{opacity:.75;font-size:14px}#arlv .ch{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}#arlv .ch button{flex:0 0 auto;min-height:40px;border-radius:999px;border:1.5px solid var(--line,#dfe6dc);background:var(--card,#fff);padding:0 12px;font:inherit;font-weight:700}#arlv .ch button[aria-pressed=true]{background:var(--are,#0F7B4F);color:#fff;border-color:transparent}'+
+ '#arlv .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#arlv .it{display:grid;gap:3px;text-align:left;background:var(--card,#fff);border:1px solid var(--line,#dfe6dc);border-radius:14px;padding:10px;cursor:pointer;font:inherit;color:inherit}#arlv .tag{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--soft,#eef3ec);font-size:12px;font-weight:700}'+
+ '#arlv input,#arlv select,#arlv textarea{width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid var(--line,#dfe6dc);border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:#14211c}#arlv label{display:grid;gap:4px;font-weight:700;font-size:14px}.arl-home{display:grid;gap:4px;text-align:left;cursor:pointer;border:2px solid #2D6A4F!important}';document.head.appendChild(s)}
+var VW={s:'l',id:null},TT=null;
+function abre(){css();var t=document.getElementById('ttl');if(t&&!document.getElementById('arlv')){TT=t.textContent;t.textContent='Lugares para jogar'}VW={s:'l',id:null};desenha();if(!ON)liga();if(LOC&&ST!=='ok'&&ST!=='load')busca()}
+function fecha(){var e=document.getElementById('arlv');if(e)e.remove();var t=document.getElementById('ttl');if(t&&TT!=null){t.textContent=TT;TT=null}}
+function volta(){if(SHOWF){SHOWF=0;return desenha()}if(VW.s!=='l'){VW={s:'l'};return desenha()}fecha()}
+function redes(){var e=document.getElementById('arlv');if(!e){casca();return}var a=document.activeElement;if(a&&e.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;desenha()}
+function todos(){var C=comun(),L=OSM.slice();C.forEach(function(c){L=L.filter(function(o){return !(o.n&&nz(o.n)===nz(c.n)&&km(o,c)<0.3)})});return L.concat(C).map(function(x){return Object.assign({},x,{d:LOC?km(LOC,x):0})}).filter(function(x){return !LOC||x.d<=RAIO+0.5}).sort(function(a,b){return a.d-b.d})}
+function nomeDe(x){return x.n||tp(x.tp)[2]+(x.bairro?' · '+x.bairro:'')}
+function desenha(){var e=document.getElementById('arlv'),y=e?e.scrollTop:0;if(!e){e=document.createElement('div');e.id='arlv';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');document.body.appendChild(e)}
+ var x=VW.s==='d'?todos().filter(function(z){return z.id===VW.id})[0]:null;
+ e.innerHTML='<div class="pt"><button type="button" data-av="1">‹ Voltar</button><b>'+(SHOWF?(FORM&&FORM.id?'✏️ Editar local':'📍 Cadastrar este local'):x?es(nomeDe(x)):'📍 Lugares para jogar')+'</b><button type="button" data-ax="1">'+(VW.s==='l'&&!SHOWF?'Fechar':'✕')+'</button></div><main>'+(SHOWF?vForm():x?vDet(x):vLista())+'</main>';if(y)e.scrollTop=y}
+function vLista(){var h='';
+ h+='<div class="pc"><b>📍 '+(LOC?'Perto de '+es(LN||'você'):'De onde você quer ver?')+'</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pb" data-agps="1">'+(LOC?'Atualizar minha localização':'Usar minha localização')+'</button><button class="pb gh" data-aqui="1">➕ Estou aqui: cadastrar este local</button></div>'+
+  '<label>Distância<select id="araio">'+[2,5,8,15].map(function(r){return '<option value="'+r+'"'+(r===RAIO?' selected':'')+'>até '+r+' km</option>'}).join('')+'</select></label></div>';
+ if(!LOC)return h+'<div class="pc"><span class="m">Toque em "Usar minha localização" para ver as quadras, os campos, as pistas e as piscinas perto de você.</span></div>';
+ var L=todos(),tps={};L.forEach(function(x){tps[x.tp]=(tps[x.tp]||0)+1});
+ h+='<div class="ch"><button data-afil="" aria-pressed="'+(!FIL)+'">Todos ('+L.length+')</button>'+TP.filter(function(t){return tps[t[0]]}).map(function(t){return '<button data-afil="'+t[0]+'" aria-pressed="'+(FIL===t[0])+'">'+t[1]+' '+t[2].split(' (')[0]+' ('+tps[t[0]]+')</button>'}).join('')+'</div>';
+ if(ST==='load')h+='<div class="pc"><b>🗺️ Procurando quadras, campos e pistas perto daqui…</b><span class="m">Na primeira vez pode levar até 1 minuto. Depois fica guardado no celular.</span></div>';
+ if(ST==='err')h+='<div class="pc"><b>Não consegui buscar no mapa agora</b><span class="m">Pode ser a internet ou o serviço do mapa ocupado ('+es(WHY)+').</span><button class="pb gh" data-aretry="1">Tentar de novo</button></div>';
+ var F=L.filter(function(x){return !FIL||x.tp===FIL});
+ h+=(F.length?'<div class="gr">'+F.slice(0,150).map(function(x){var t=tp(x.tp);return '<button class="it" data-adet="'+es(x.id)+'">'+(x.n?'<span>'+t[1]+' <span class="m" style="font-size:12.5px">'+es(t[2].split(' (')[0])+'</span></span><b>'+es(x.n)+'</b>':'<b>'+t[1]+' '+es(t[2].split(' (')[0])+'</b><span class="m" style="font-size:12.5px">Sem nome no mapa'+(x.bairro?' · '+es(x.bairro):'')+'</span>')+'<span class="m">'+kmT(x.d)+(x.cob?' · coberta':'')+(x.luz?' · iluminada':'')+'</span>'+(x.com?'<span class="tag">Cadastrado pela comunidade</span>':'')+'</button>'}).join('')+'</div>':(ST==='ok'?'<div class="pc"><span class="m">Nada encontrado nessa distância. Aumente a distância ou cadastre o local onde você joga.</span></div>':''));
+ h+='<div class="pc"><b>🌳 Parques, trilhas e lugares de natureza</b><span class="m">Para correr, pedalar ou caminhar no meio do verde, veja no app Respiro.</span><a class="pb gh" target="_blank" rel="noopener" href="'+resp(LN||'')+'">Abrir o Respiro</a></div>';
+ h+='<span class="m" style="font-size:12px">Dados do mapa aberto © colaboradores do OpenStreetMap e da comunidade do app. Podem estar incompletos: confira antes de ir.</span>';
+ return h}
+function resp(q){return 'https://prumo91.com.br/respiro/?origem=arena'+(q?'&onde='+encodeURIComponent(q):'')}
+function vDet(x){var t=tp(x.tp),mp='https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon,rota='https://www.google.com/maps/dir/?api=1&destination='+x.lat+','+x.lon;var meu=x.com&&x.u===UID;
+ return '<div class="pc"><span>'+t[1]+' '+es(t[2])+'</span><b style="font-size:18px">'+es(nomeDe(x))+'</b><span class="m">'+kmT(x.d)+' de '+es(LN||'você')+(x.cob?' · coberta':'')+(x.luz?' · iluminada':'')+(x.sup?' · piso: '+es(x.sup):'')+'</span>'+(x.hor?'<span>🕒 '+es(x.hor)+'</span>':'')+(x.tel?'<span>📞 '+es(x.tel)+'</span>':'')+(x.obs?'<span>'+es(x.obs)+'</span>':'')+(x.com?'<span class="tag">Cadastrado por '+es(x.nick||'alguém da comunidade')+'</span>':'')+'</div>'+
+ '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="pb" target="_blank" rel="noopener" href="'+rota+'">🧭 Como chegar</a><a class="pb gh" target="_blank" rel="noopener" href="'+mp+'">🗺️ Ver no mapa</a></div>'+
+ '<button class="pb" data-aturma="'+es(x.id)+'">⚽ Organizar uma turma aqui</button>'+
+ (/corrida|ciclismo|arlivre/.test(x.tp)||/parque/i.test(x.n||'')?'<a class="pb gh" target="_blank" rel="noopener" href="'+resp(x.n||LN)+'">🌳 Ver este lugar no Respiro</a>':'')+
+ (meu?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pb gh" data-aed="'+es(x.id)+'">✏️ Editar</button><button class="pb gh" data-adel="'+es(x.id)+'">🗑️ Apagar</button></div>':'')+
+ (x.site&&/^https?:\/\//.test(x.site)?'<a class="pb gh" target="_blank" rel="noopener" href="'+es(x.site)+'">Site do local</a>':'')}
+function vForm(){var f=FORM||{};return '<div class="pc"><span class="m">'+(isFinite(f.lat)?'📍 O local fica marcado onde você está agora'+(f.acc?' (precisão de uns '+Math.round(f.acc)+' m)':'')+'.':'📍 Pegando a sua localização…')+'</span>'+
+ '<label>Nome do local<input id="an" maxlength="60" placeholder="Ex.: Quadra do Clube da Vizinhança" value="'+es(f.n||'')+'"></label>'+
+ '<label>Tipo<select id="at">'+TP.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===(f.tp||'futebol')?' selected':'')+'>'+t[1]+' '+t[2]+'</option>'}).join('')+'</select></label>'+
+ '<label>Detalhes (opcional)<textarea id="ao" maxlength="240" rows="3" placeholder="Ex.: coberta, iluminada, aluguel R$ 120 a hora, tem vestiário">'+es(f.obs||'')+'</textarea></label>'+
+ '<button class="pb" data-asalva="1">'+(f.id?'Salvar alterações':'Cadastrar o local')+'</button><span class="m">O local aparece para todos, com o aviso de que foi cadastrado pela comunidade.</span></div>'}
+function gps(fn){if(!navigator.geolocation)return toast('Este aparelho não deu a localização.');navigator.geolocation.getCurrentPosition(function(g){fn({lat:+g.coords.latitude.toFixed(6),lon:+g.coords.longitude.toFixed(6),acc:g.coords.accuracy})},function(){toast('Não consegui a localização. Confira se o GPS está ligado e se o app tem permissão.')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+function val(id){var e=document.getElementById(id);return e?String(e.value).trim():''}
+document.addEventListener('change',function(ev){if(!document.getElementById('arlv'))return;if(ev.target.id==='araio'){RAIO=+ev.target.value||8;ST='';busca();desenha()}});
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-arlhome],[data-av],[data-ax],[data-agps],[data-aqui],[data-afil],[data-adet],[data-aretry],[data-asalva],[data-aed],[data-adel],[data-aturma]');if(!b)return;ev.preventDefault();ev.stopPropagation();var D=b.dataset;
+ try{
+ if(D.arlhome)return abre();
+ if(D.av)return volta();
+ if(D.ax){if(VW.s==='l'&&!SHOWF)return fecha();return volta()}
+ if(D.agps){toast('Pegando a sua localização…');return gps(function(p){LOC={lat:p.lat,lon:p.lon};LN='você';salvaLoc();ST='';busca()})}
+ if(D.aretry){ST='';try{localStorage.removeItem('ar_osm1_'+LOC.lat.toFixed(2)+','+LOC.lon.toFixed(2)+'|'+RAIO)}catch(_){}return busca()}
+ if(D.afil!==undefined){FIL=D.afil;return desenha()}
+ if(D.adet){VW={s:'d',id:D.adet};return desenha()}
+ if(D.aqui){if(!logado()||!DB)return toast('Entre na sua conta pelo 👤 no topo para cadastrar um local.');FORM={};SHOWF=1;desenha();return gps(function(p){FORM=Object.assign(lerF(),{lat:p.lat,lon:p.lon,acc:p.acc});if(!LOC){LOC={lat:p.lat,lon:p.lon};LN='você';salvaLoc();busca()}desenha()})}
+ if(D.aed){var x=comun().filter(function(z){return z.id===D.aed&&z.u===UID})[0];if(!x)return;FORM=Object.assign({},x);SHOWF=1;return desenha()}
+ if(D.adel){if(!confirm('Apagar este local?'))return;var o=await rd();o.items=(o.items||[]).filter(function(z){return z.id!==D.adel});await wr(o);VW={s:'l'};return toast('Local apagado.')}
+ if(D.aturma){var y=todos().filter(function(z){return z.id===D.aturma})[0];fecha();if(window.PEL_NOVA)window.PEL_NOVA({local:y?nomeDe(y):'',lat:y&&y.lat,lon:y&&y.lon,cat:y&&{futebol:'pelada',society:'society',futsal:'futsal',volei:'volei',areia:'beach',basquete:'basquete',tenis:'tenis',corrida:'corrida',academia:'academia',arlivre:'academia',ciclismo:'pedal'}[y.tp]||'pelada'});return}
+ if(D.asalva){var F=lerF();if(F.n.length<3)return toast('Escreva o nome do local.');if(!isFinite(F.lat))return toast('Ainda pegando a localização. Espere um instante.');
+  var dup=todos().concat(comun()).filter(function(z){return z.id!==F.id&&z.n&&nz(z.n)===nz(F.n)&&km(z,F)<0.3})[0];if(dup){SHOWF=0;VW={s:'d',id:dup.id};desenha();return toast('“'+dup.n+'” já está no app, aqui perto. Abri ele para você.')}
+  var o2=await rd(),it=o2.items||[];if(F.id)it=it.map(function(z){return z.id===F.id?Object.assign({},z,F,{ed:Date.now()}):z});else{if(it.filter(function(z){return Date.now()-(z.at||0)<864e5}).length>=15)return toast('Você já cadastrou 15 locais hoje.');F.id='c'+Date.now().toString(36);F.at=Date.now();it.push(F)}
+  o2.items=it.slice(-300);await wr(o2);SHOWF=0;VW={s:'d',id:F.id};FORM=null;desenha();return toast('Local cadastrado. Já aparece para todos.')}
+ }catch(_){toast('Não consegui agora. Confira a internet e tente de novo.')}
+},true);
+function lerF(){var f=FORM||{};return {id:f.id,n:val('an'),tp:val('at')||'futebol',obs:val('ao'),lat:f.lat,lon:f.lon,acc:f.acc}}
+async function rd(){var d=await DB.collection('arl').doc(UID).get();return d.exists?d.data()||{}:{}}
+async function wr(o){o.nick=nome();await DB.collection('arl').doc(UID).set(o)}
+/* entrada na tela inicial */
+function casca(){try{var app=document.getElementById('app'),t=document.getElementById('ttl');if(!app||!t||t.textContent.trim()!=='Arquibancada & Arena')return;var m=app.querySelector('main');if(!m||m.querySelector('.arl-home'))return;
+ var b=document.createElement('button');b.className='card arl-home';b.setAttribute('data-arlhome','1');b.innerHTML='<b style="font-size:17px">📍 Lugares para jogar e treinar</b><span class="muted sm">Quadras, campos, pistas de corrida, skate, kart, piscinas e academias perto de você. Está num lugar que não aparece? Cadastre na hora.</span>';
+ var pel=m.querySelector('.pel-home'),ev=m.querySelector('[data-act="novo"].card');if(pel)pel.after(b);else if(ev)ev.after(b);else m.insertBefore(b,m.firstChild)}catch(_){}}
+new MutationObserver(function(){casca()}).observe(document.documentElement,{childList:true,subtree:true});
+/* link de outro app: ?lugares=1&lat=..&lon=..&n=Nome */
+(function(){try{var q=new URLSearchParams(location.search);if(!q.get('lugares'))return;var la=+q.get('lat'),lo=+q.get('lon');if(isFinite(la)&&isFinite(lo)&&la&&lo){LOC={lat:la,lon:lo};LN=String(q.get('n')||'o lugar escolhido').slice(0,60);salvaLoc()}setTimeout(abre,600)}catch(_){}})();
 liga();
 })();
 </script>
