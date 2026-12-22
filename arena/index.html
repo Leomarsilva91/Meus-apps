@@ -400,4 +400,203 @@ new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 setInterval(function(){poe();lab()},2000);tick();
 })();
 </script>
+<script>
+/* ===== Arena · Turma e pelada (online): grupo fixo ou evento, convite pelo app / compartilhar / link,
+   lista da semana com Vou / Não vou e espera automática, custo total redividido, vaquinha, falta gente, sortear times e conversa ===== */
+(function(){
+if(window.__pel)return;window.__pel=1;
+var CATS=[['pelada','⚽','Pelada de futebol'],['futsal','🥅','Futsal'],['society','⚽','Society'],['volei','🏐','Vôlei'],['beach','🎾','Beach tennis'],['futevolei','🏐','Futevôlei'],['basquete','🏀','Basquete'],['corrida','🏃','Corrida'],['pedal','🚴','Pedal'],['academia','🏋️','Treino na academia'],['tenis','🎾','Tênis'],['outro','🏅','Outro']];
+var DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+var es=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var brl=function(n){return 'R$ '+(Math.round(n*100)/100).toFixed(2).replace('.',',')};
+var DB=null,RDB=null,UID=null,ON=0,PEL={},RES={},MSG={},CON={},V={s:'home',pk:null,sub:''},LOC=null,FORM=null;
+function nome(){try{var n=window.IA_AUTH&&IA_AUTH.nome&&IA_AUTH.nome();if(n)return String(n).trim().split(' ')[0].slice(0,20)}catch(_){}return 'Jogador'}
+function logado(){try{return !!(window.IA_AUTH&&IA_AUTH.logado&&IA_AUTH.logado())}catch(_){return false}}
+function toast(t){var e=document.getElementById('toast');if(!e)return alert(t);e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true},3500)}
+function meuCod(u){u=u||UID||'';var h=0;for(var i=0;i<u.length;i++)h=(h*33+u.charCodeAt(i))>>>0;var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';for(var k=0;k<6;k++){s+=A[h%A.length];h=Math.floor(h/A.length)+(k+7)*977}return s}
+function novoCod(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
+/* ---------- conexão ---------- */
+async function liga(){if(ON)return;var cl=null;try{cl=window.claude}catch(_){}if(!cl||!cl.use)return;ON=1;
+ try{var u=await cl.use('user');if(u)UID=await u.id()}catch(_){}
+ try{DB=logado()?await cl.use('db'):null}catch(_){DB=null}
+ var R=DB;if(!R){try{RDB=await cl.use('dbany');R=RDB}catch(_){R=null}}
+ if(!R){ON=0;return}
+ var lis=function(col,fn){try{R.collection(col).onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});fn(o);redesenha()},function(){})}catch(_){}};
+ lis('pel',function(o){PEL=o});lis('pelr',function(o){RES=o});lis('pelm',function(o){MSG=o});lis('pelc',function(o){CON=o});
+ setTimeout(abreLink,1500)}
+setInterval(function(){if(!ON)liga();else if(!DB&&logado()){ON=0;liga()}},2000);
+/* ---------- dados ---------- */
+function todas(){var L=[];Object.keys(PEL).forEach(function(u){(PEL[u].items||[]).forEach(function(p){if(p&&p.id&&!p.apagada)L.push(Object.assign({},p,{pk:u+'_'+p.id,dono:u,dnick:PEL[u].nick||''}))})});return L}
+function acha(pk){return todas().filter(function(p){return p.pk===pk})[0]||null}
+function meusR(){return (RES[UID]&&RES[UID].items)||[]}
+function grupos(u){return (RES[u]&&RES[u].grupos)||[]}
+function membros(p){var M={};M[p.dono]=PEL[p.dono]&&PEL[p.dono].nick||p.dnick||'Organizador';Object.keys(RES).forEach(function(u){if(grupos(u).indexOf(p.pk)>=0&&(p.fora||[]).indexOf(u)<0)M[u]=RES[u].nick||'Jogador'});return M}
+function souMembro(p){return p&&(p.dono===UID||(grupos(UID).indexOf(p.pk)>=0&&(p.fora||[]).indexOf(UID)<0))}
+function proxData(p){if(p.freq==='uma')return p.data||'';var now=new Date(),h=String(p.hora||'20:00').split(':'),d=new Date(now);for(var i=0;i<8;i++){var t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,+h[0]||0,+h[1]||0);if(t.getDay()===+p.dia&&t.getTime()+3*3600e3>now.getTime()){d=t;break}}return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fData(s){if(!s)return '';var d=new Date(s+'T12:00');return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}
+function lista(p){var sem=proxData(p),M=membros(p),R=[];Object.keys(RES).forEach(function(u){if(!M[u])return;(RES[u].items||[]).forEach(function(r){if(r.pk===p.pk&&r.sem===sem)R.push({u:u,nick:RES[u].nick||M[u],st:r.st,gol:!!r.gol,at:r.at||0})})});
+ var vou=R.filter(function(r){return r.st==='vou'}).sort(function(a,b){return a.at-b.at}),nao=R.filter(function(r){return r.st==='nao'}),vg=+p.vagas||0;
+ var conf=vg?vou.slice(0,vg):vou,esp=vg?vou.slice(vg):[];var resp={};R.forEach(function(r){resp[r.u]=1});var semResp=Object.keys(M).filter(function(u){return !resp[u]}).map(function(u){return {u:u,nick:M[u]}});
+ return {sem:sem,conf:conf,esp:esp,nao:nao,semResp:semResp}}
+function custo(p,n){if(p.ct==='total'&&+p.val>0)return n?(+p.val)/n:+p.val;if(p.ct==='pessoa'&&+p.val>0)return +p.val;return 0}
+function mesK(sem){return String(sem||'').slice(0,7)}
+function pagou(p,u,sem){var k=p.ct==='pessoa'&&p.freq!=='uma'?mesK(sem):sem;return ((p.pagos||{})[u]||[]).indexOf(k)>=0}
+function msgs(pk){var L=[];Object.keys(MSG).forEach(function(u){(MSG[u].items||[]).forEach(function(m){if(m.pk===pk)L.push({u:u,nick:MSG[u].nick||'Jogador',t:m.t,at:m.at})})});return L.sort(function(a,b){return a.at-b.at}).slice(-120)}
+function convitesPraMim(){var c=meuCod(),L=[],rec=(RES[UID]&&RES[UID].recus)||[];Object.keys(CON).forEach(function(u){(CON[u].items||[]).forEach(function(x){if(x.to===c&&Date.now()-x.at<30*864e5&&rec.indexOf(x.pk)<0&&grupos(UID).indexOf(x.pk)<0){var p=acha(x.pk);if(p)L.push({p:p,de:CON[u].nick||'Alguém'})}})});var vis={};return L.filter(function(x){if(vis[x.p.pk])return false;vis[x.p.pk]=1;return true})}
+function km(a,b){var r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 12742*Math.asin(Math.sqrt(h))}
+function cat(k){return CATS.filter(function(c){return c[0]===k})[0]||CATS[CATS.length-1]}
+function link(p){return location.origin+location.pathname.replace(/index\.html$/,'')+'?pel='+encodeURIComponent(p.cod)}
+/* ---------- gravação (cada um grava só o próprio documento) ---------- */
+async function rd(col,u){var d=await DB.collection(col).doc(u).get();return d.exists?d.data()||{}:{}}
+async function wr(col,o){o.nick=nome();await DB.collection(col).doc(UID).set(o)}
+async function precisa(){if(!logado()||!DB||!UID){toast('Entre na sua conta pelo 👤 no topo para participar.');return false}return true}
+async function setResp(p,st,gol){if(!(await precisa()))return;var o=await rd('pelr',UID),it=(o.items||[]).filter(function(r){return !(r.pk===p.pk&&r.sem===proxData(p))});
+ var ant=meusR().filter(function(r){return r.pk===p.pk&&r.sem===proxData(p)})[0];it.push({pk:p.pk,sem:proxData(p),st:st,gol:gol?1:0,at:ant&&ant.st===st?ant.at:Date.now()});
+ o.items=it.filter(function(r){return r.sem>=new Date(Date.now()-60*864e5).toISOString().slice(0,10)}).slice(-300);o.grupos=o.grupos||[];if(o.grupos.indexOf(p.pk)<0)o.grupos.push(p.pk);o.cod=meuCod();await wr('pelr',o)}
+async function entrar(p){if(!(await precisa()))return;var o=await rd('pelr',UID);o.grupos=o.grupos||[];if(o.grupos.indexOf(p.pk)<0)o.grupos.push(p.pk);o.recus=(o.recus||[]).filter(function(x){return x!==p.pk});o.cod=meuCod();o.items=o.items||[];await wr('pelr',o);toast('Você entrou na turma '+p.n+'.')}
+async function sair(p){var o=await rd('pelr',UID);o.grupos=(o.grupos||[]).filter(function(x){return x!==p.pk});o.items=(o.items||[]).filter(function(r){return r.pk!==p.pk});await wr('pelr',o)}
+async function recusar(pk){var o=await rd('pelr',UID);o.recus=(o.recus||[]).concat([pk]).slice(-100);o.grupos=o.grupos||[];o.items=o.items||[];await wr('pelr',o)}
+async function mudaP(pk,fn){var p=acha(pk);if(!p||p.dono!==UID)return;var o=await rd('pel',UID);o.items=(o.items||[]).map(function(x){return x.id===p.id?fn(Object.assign({},x)):x});await wr('pel',o)}
+/* ---------- tela ---------- */
+function css(){if(document.getElementById('pel-css'))return;var s=document.createElement('style');s.id='pel-css';s.textContent=
+ '#pelv{position:fixed;inset:0;z-index:9000;background:var(--bg,#f4f6f2);overflow:auto;-webkit-overflow-scrolling:touch}'+
+ '#pelv .pt{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:color-mix(in srgb,var(--bg,#f4f6f2) 88%,transparent);backdrop-filter:blur(8px)}'+
+ '#pelv .pt b{flex:1;font-size:18px;text-align:center}#pelv .pt button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line,#dfe6dc);background:var(--card,#fff);font:inherit;font-weight:700}'+
+ '#pelv main{display:grid;gap:12px;padding:8px 12px 110px;max-width:640px;margin:0 auto}#pelv .pc{background:var(--card,#fff);border:1px solid var(--line,#dfe6dc);border-radius:16px;padding:12px 14px;display:grid;gap:8px}'+
+ '#pelv .pb{min-height:48px;border-radius:14px;border:0;background:var(--are,#0F7B4F);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:0 14px;cursor:pointer}#pelv .pb.gh{background:var(--card,#fff);color:var(--ink,#14211c);border:1.5px solid var(--line,#dfe6dc)}#pelv .pb.rd{background:var(--bad,#C0392B)}'+
+ '#pelv .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pelv .m{opacity:.75;font-size:14px}#pelv .li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#eee)}#pelv .li:last-child{border-bottom:0}'+
+ '#pelv input,#pelv select,#pelv textarea{width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid var(--line,#dfe6dc);border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:#14211c}#pelv label{display:grid;gap:4px;font-weight:700;font-size:14px}'+
+ '#pelv details>summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between}#pelv details>summary::after{content:"+";font-size:20px}#pelv details[open]>summary::after{content:"−"}'+
+ '#pelv .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--soft,#eef3ec);font-size:12.5px;font-weight:700}'+
+ '#pelv .big{font-size:26px;font-weight:900}#pelv .ok{color:#1E8E4E}#pelv .no{color:var(--bad,#C0392B)}#pelv .tm{display:grid;gap:4px;padding:10px;border-radius:12px;background:var(--soft,#eef3ec)}'+
+ '.pel-home{display:grid;gap:4px;text-align:left;cursor:pointer;border:2px solid var(--are,#0F7B4F)!important;background:color-mix(in srgb,var(--are,#0F7B4F) 7%,var(--card,#fff))!important}';document.head.appendChild(s)}
+var TT0=null;
+function abre(s,pk,sub){css();V={s:s||'home',pk:pk||null,sub:sub||''};var t=document.getElementById('ttl');if(t&&!document.getElementById('pelv')){TT0=t.textContent;t.textContent='Turma e pelada'}desenha();if(!ON)liga()}
+function fecha(){var e=document.getElementById('pelv');if(e)e.remove();var t=document.getElementById('ttl');if(t&&TT0!=null){t.textContent=TT0;TT0=null}}
+function volta(){if(V.sub){V.sub='';return desenha()}if(V.s!=='home'){V={s:'home'};return desenha()}fecha()}
+function redesenha(){var e=document.getElementById('pelv');if(!e){casca();return}var a=document.activeElement;if(a&&e.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;desenha()}
+var ABERTO={};document.addEventListener('toggle',function(ev){var d=ev.target;if(d&&d.tagName==='DETAILS'&&d.closest&&d.closest('#pelv')){var k=(d.querySelector('summary')||{}).textContent||'';k=k.replace(/\(.*?\)|\d+/g,'').trim();ABERTO[k]=d.open}},true);
+function desenha(){var e=document.getElementById('pelv');var y=e?e.scrollTop:0;if(!e){e=document.createElement('div');e.id='pelv';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');document.body.appendChild(e)}
+ var tit=V.s==='home'?'⚽ Turma e pelada':V.s==='nova'?(FORM&&FORM.id?'✏️ Editar':'➕ Nova turma ou evento'):V.s==='p'?(acha(V.pk)||{}).n||'Turma':'';
+ e.innerHTML='<div class="pt"><button type="button" data-pv="1">‹ Voltar</button><b>'+es(tit)+'</b><button type="button" data-px="1">'+(V.s==='home'&&!V.sub?'Fechar':'✕')+'</button></div><main>'+(V.s==='home'?vHome():V.s==='nova'?vNova():V.s==='p'?vP():'')+'</main>';
+ e.querySelectorAll('details').forEach(function(d){var k=((d.querySelector('summary')||{}).textContent||'').replace(/\(.*?\)|\d+/g,'').trim();if(k in ABERTO)d.open=ABERTO[k]});var pc=document.getElementById('pchat');if(pc)pc.scrollTop=pc.scrollHeight;
+ if(y&&!e.dataset.nova)e.scrollTop=y}
+function vHome(){var L=todas(),minhas=L.filter(souMembro),conv=convitesPraMim(),abertas=L.filter(function(p){return p.aberta&&!souMembro(p)});
+ if(LOC)abertas=abertas.filter(function(p){return !isFinite(p.lat)||km(LOC,p)<60}).sort(function(a,b){return (isFinite(a.lat)?km(LOC,a):999)-(isFinite(b.lat)?km(LOC,b):999)});
+ var falta=L.filter(function(p){return p.urg&&Date.now()-p.urg.at<6*3600e3&&!souMembro(p)&&lista(p).conf.length<(+p.vagas||0)}).filter(function(p){return !LOC||!isFinite(p.lat)||km(LOC,p)<40});
+ var h='';
+ if(!logado())h+='<div class="pc"><b>Entre na sua conta pelo 👤 no topo</b><span class="m">Para criar a sua turma, confirmar presença e conversar com o grupo. Sem conta dá para ver as turmas abertas.</span></div>';
+ h+='<button class="pb" data-pnova="1">➕ Criar turma, pelada ou evento</button>';
+ if(conv.length)h+='<div class="pc" style="border:2px solid var(--are,#0F7B4F)"><b>📩 Convites para você ('+conv.length+')</b>'+conv.map(function(x){return '<div class="li"><span style="flex:1"><b>'+es(cat(x.p.cat)[1]+' '+x.p.n)+'</b><br><span class="m">'+es(x.de)+' te chamou · '+es(quando(x.p))+'</span></span><button class="pb" style="min-height:40px" data-pent="'+es(x.p.pk)+'">Entrar</button><button class="pb gh" style="min-height:40px" data-prec="'+es(x.p.pk)+'">Não</button></div>'}).join('')+'</div>';
+ if(falta.length)h+='<div class="pc" style="border:2px solid var(--bad,#C0392B)"><b class="no">⚡ Falta gente perto de você</b>'+falta.map(function(p){var l=lista(p);return '<button class="pb gh" style="text-align:left;justify-content:flex-start" data-pabre="'+es(p.pk)+'">'+cat(p.cat)[1]+' <b>Faltam '+Math.max(0,(+p.vagas||0)-l.conf.length)+'</b> · '+es(p.n)+' · '+es(quando(p))+(LOC&&isFinite(p.lat)?' · '+km(LOC,p).toFixed(1).replace('.',',')+' km':'')+'</button>'}).join('')+'</div>';
+ h+='<div class="pc"><b>Minhas turmas ('+minhas.length+')</b>'+(minhas.length?minhas.map(cartao).join(''):'<span class="m">Você ainda não está em nenhuma turma. Crie a sua ou entre numa aberta abaixo. Se alguém te mandou um link ou um código, é só abrir.</span>')+'</div>';
+ h+='<div class="pc"><b>Entrar com código</b><span class="m">Quem organiza a turma tem um código de 6 letras.</span><div style="display:flex;gap:8px"><input id="pcod" maxlength="6" placeholder="Ex.: K7PX2M" style="text-transform:uppercase"><button class="pb" data-pcod="1">Entrar</button></div></div>';
+ h+='<div class="pc"><b>🌍 Turmas abertas'+(LOC?' perto de você':'')+' ('+abertas.length+')</b>'+(LOC?'':'<button class="pb gh" data-ploc="1">📍 Usar minha localização para ver as mais perto</button>')+(abertas.length?abertas.slice(0,30).map(cartao).join(''):'<span class="m">Nenhuma turma aberta ainda por aqui. Crie a primeira!</span>')+'</div>';
+ if(logado()&&UID)h+='<div class="pc"><b>Seu código de jogador: <span class="tag" style="font-size:16px">'+meuCod()+'</span></b><span class="m">Passe para quem organiza uma turma te convidar pelo app.</span></div>';
+ return h}
+function quando(p){return p.freq==='uma'?fData(p.data)+(p.hora?' · '+p.hora:''):'Toda '+DIAS[+p.dia]+(p.hora?' · '+p.hora:'')}
+function cartao(p){var l=lista(p),vg=+p.vagas||0,c=custo(p,l.conf.length),meu=meusR().filter(function(r){return r.pk===p.pk&&r.sem===l.sem})[0];
+ return '<button class="pc" style="text-align:left;cursor:pointer;gap:4px" data-pabre="'+es(p.pk)+'"><span style="display:flex;justify-content:space-between;gap:8px"><b>'+cat(p.cat)[1]+' '+es(p.n)+'</b><span class="tag">'+(p.aberta?'Aberta':'Fechada')+'</span></span><span class="m">'+es(quando(p))+(p.local?' · 📍 '+es(p.local):'')+'</span><span><b>'+l.conf.length+(vg?'/'+vg:'')+'</b> confirmados'+(l.esp.length?' · '+l.esp.length+' na espera':'')+(c?' · '+brl(c)+' cada':'')+(meu?' · Você: <b class="'+(meu.st==='vou'?'ok':'no')+'">'+(meu.st==='vou'?'vou':'não vou')+'</b>':souMembro(p)?' · <b class="no">responda</b>':'')+'</span></button>'}
+function vP(){var p=acha(V.pk);if(!p)return '<div class="pc">Carregando… Se demorar, a turma pode ter sido apagada.</div>';
+ var l=lista(p),vg=+p.vagas||0,M=membros(p),dono=p.dono===UID,memb=souMembro(p),meu=meusR().filter(function(r){return r.pk===p.pk&&r.sem===l.sem})[0];
+ var naEsp=l.esp.some(function(r){return r.u===UID}),pos=l.esp.findIndex(function(r){return r.u===UID});
+ var c=custo(p,l.conf.length),h='';
+ h+='<div class="pc"><span class="m">'+cat(p.cat)[2]+(p.catx?' · '+es(p.catx):'')+' · '+(p.aberta?'turma aberta':'turma fechada')+' · organiza '+es(p.dnick||'')+'</span><b style="font-size:17px">📅 '+es(p.freq==='uma'?fData(p.data):'Próximo: '+fData(l.sem))+(p.hora?' · '+es(p.hora):'')+'</b>'+(p.local?'<span>📍 '+es(p.local)+(isFinite(p.lat)?' · <a href="https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon+'" target="_blank" rel="noopener">ver no mapa</a>':'')+'</span>':'')+(p.obs?'<span class="m">'+es(p.obs)+'</span>':'')+'</div>';
+ if(!memb){h+='<div class="pc"><b>Você ainda não está nesta turma</b>'+(p.aberta||V.cod===p.cod?'<button class="pb" data-pent="'+es(p.pk)+'">Entrar na turma</button>':'<span class="m">Turma fechada: peça o link ou o código para quem organiza.</span>')+'</div>';return h+vLista(p,l,M,false)}
+ h+='<div class="pc" style="border:2px solid var(--are,#0F7B4F)"><b>Você vai '+(p.freq==='uma'?'':'nesta semana')+'?</b>'+(meu?'<span>Sua resposta: <b class="'+(meu.st==='vou'?'ok':'no')+'">'+(meu.st==='vou'?(naEsp?'vou (na espera, '+(pos+1)+'º)':'vou')+(meu.gol?' · 🧤 no gol':''):'não vou')+'</b></span>':'<span class="m">Responda para o grupo saber.</span>')+
+  '<div class="row2"><button class="pb" data-pvou="1" style="background:#1E8E4E">✅ Vou</button><button class="pb rd" data-pnao="1">❌ Não vou</button></div>'+(/pelada|futsal|society/.test(p.cat)?'<button class="pb gh" data-pgol="1">🧤 Vou no gol</button>':'')+(naEsp?'<span class="m">A lista está cheia. Se alguém desistir, você sobe sozinho.</span>':'')+'</div>';
+ if(c||p.ct==='total'){var pg=pagou(p,UID,l.sem);h+='<div class="pc"><b>💰 Custo</b>'+(p.ct==='total'?'<span>Total '+brl(+p.val)+' dividido por '+(l.conf.length||1)+' confirmado'+(l.conf.length===1?'':'s')+'</span><span class="big">'+brl(c)+' cada</span><span class="m">O valor baixa a cada pessoa que confirma.</span>':'<span class="big">'+brl(c)+' por pessoa'+(p.freq!=='uma'?' no mês':'')+'</span>')+(p.pix?'<span>Pix para pagar: <b>'+es(p.pix)+'</b></span>':'')+'<span>Você: <b class="'+(pg?'ok':'no')+'">'+(pg?'pago ✔':'ainda não marcado como pago')+'</b></span></div>'}
+ if(p.urg&&Date.now()-p.urg.at<6*3600e3)h+='<div class="pc" style="border:2px solid var(--bad,#C0392B)"><b class="no">⚡ Aviso de falta gente ligado</b><span class="m">Quem está perto vê a turma e pode entrar.</span></div>';
+ h+=vLista(p,l,M,dono);
+ h+=vTimes(p,l,M);
+ h+=vChat(p);
+ h+=vConvite(p,dono);
+ if(dono)h+='<div class="pc"><b>Organizador</b><div class="row2"><button class="pb rd" data-purg="1">⚡ Falta gente</button><button class="pb gh" data-pedit="1">✏️ Editar</button></div><button class="pb gh" data-pdel="1">🗑️ Apagar a turma</button></div>';
+ else h+='<button class="pb gh" data-psai="1">Sair da turma</button>';
+ return h}
+function vLista(p,l,M,dono){var vg=+p.vagas||0,sem=l.sem,c=custo(p,l.conf.length);
+ var linha=function(r,i){var pg=pagou(p,r.u,sem),podeVer=dono||r.u===UID;return '<div class="li"><b style="width:26px">'+(i+1)+'.</b><span style="flex:1">'+es(r.nick)+(r.gol?' 🧤':'')+(r.u===p.dono?' <span class="tag">organiza</span>':'')+'</span>'+((c&&podeVer)?(dono?'<button class="pb '+(pg?'':'gh')+'" style="min-height:36px;font-size:13px" data-ppag="'+es(r.u)+'">'+(pg?'pago ✔':'marcar pago')+'</button>':'<span class="'+(pg?'ok':'no')+'" style="font-size:13px;font-weight:700">'+(pg?'pago':'falta pagar')+'</span>'):'')+(dono&&r.u!==UID?'<button class="pb gh" style="min-height:36px;width:40px;padding:0" title="Tirar da turma" data-pfora="'+es(r.u)+'">✕</button>':'')+'</div>'};
+ return '<div class="pc"><b>📋 Lista '+(p.freq==='uma'?'':'de '+fData(sem))+' · '+l.conf.length+(vg?'/'+vg:'')+'</b>'+(l.conf.length?l.conf.map(linha).join(''):'<span class="m">Ninguém confirmou ainda.</span>')+
+  (vg&&l.conf.length<vg?'<span class="no" style="font-weight:800">Faltam '+(vg-l.conf.length)+'</span>':'')+
+  (l.esp.length?'<details open><summary>⏳ Lista de espera ('+l.esp.length+')</summary>'+l.esp.map(function(r,i){return '<div class="li"><b style="width:26px">'+(i+1)+'º</b><span>'+es(r.nick)+(r.gol?' 🧤':'')+'</span></div>'}).join('')+'</details>':'')+
+  (l.nao.length?'<details><summary>❌ Não vão ('+l.nao.length+')</summary>'+l.nao.map(function(r){return '<div class="li">'+es(r.nick)+'</div>'}).join('')+'</details>':'')+
+  (l.semResp.length?'<details><summary>❔ Ainda não responderam ('+l.semResp.length+')</summary>'+l.semResp.map(function(r){return '<div class="li">'+es(r.nick)+'</div>'}).join('')+'</details>':'')+'</div>'}
+function vTimes(p,l,M){var T=p.times&&p.times.sem===l.sem?p.times:null,nm=function(u){return (RES[u]&&RES[u].nick)||M[u]||'Jogador'};
+ return '<div class="pc"><details'+(T?' open':'')+'><summary>🔀 Times '+(T?'sorteados':'')+'</summary><div style="display:grid;gap:8px;margin-top:8px">'+(T?T.L.map(function(t,i){return '<div class="tm"><b>Time '+(i+1)+'</b>'+t.map(function(u){return '<span>'+es(nm(u))+(T.g&&T.g.indexOf(u)>=0?' 🧤':'')+'</span>'}).join('')+'</div>'}).join('')+(T.fora&&T.fora.length?'<div class="tm"><b>Próximos (de fora)</b>'+T.fora.map(function(u){return '<span>'+es(nm(u))+'</span>'}).join('')+'</div>':''):'<span class="m">Sorteie quando a lista estiver fechada. Os goleiros ficam um em cada time.</span>')+
+  (p.dono===UID?'<label>Jogadores por time (com o goleiro)<input id="ppt" type="number" min="2" max="15" value="'+(+p.pt||5)+'"></label><button class="pb" data-psort="1">🔀 Sortear times agora</button>':'')+'</div></details></div>'}
+function vChat(p){var L=msgs(p.pk);return '<div class="pc"><details open><summary>💬 Conversa da turma ('+L.length+')</summary><div style="display:grid;gap:6px;margin-top:8px;max-height:320px;overflow:auto" id="pchat">'+(L.length?L.map(function(m){var eu=m.u===UID;return '<div style="justify-self:'+(eu?'end':'start')+';max-width:85%;background:'+(eu?'color-mix(in srgb,var(--are,#0F7B4F) 14%,#fff)':'var(--soft,#eef3ec)')+';border-radius:12px;padding:6px 10px"><b style="font-size:12.5px">'+es(eu?'Você':m.nick)+'</b><div>'+es(m.t)+'</div><span class="m" style="font-size:11.5px">'+new Date(m.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span></div>'}).join(''):'<span class="m">Nenhuma mensagem ainda.</span>')+'</div><div style="display:flex;gap:8px;margin-top:8px"><input id="pmsg" maxlength="400" placeholder="Escreva para a turma…"><button class="pb" data-pmsg="1">Enviar</button></div></details></div>'}
+function vConvite(p,dono){var M=membros(p),conh={};todas().forEach(function(q){if(q.pk===p.pk||!souMembro(q))return;var mm=membros(q);Object.keys(mm).forEach(function(u){if(u!==UID&&!M[u])conh[u]=mm[u]})});var ks=Object.keys(conh);
+ var share=navigator.share?'<button class="pb" data-pshare="1">📤 Compartilhar (WhatsApp, Telegram, Instagram…)</button>':'';
+ return '<div class="pc"><details'+(V.sub==='conv'?' open':'')+'><summary>📨 Chamar gente para a turma</summary><div style="display:grid;gap:8px;margin-top:8px">'+
+  '<b>Pelo app</b>'+(ks.length?'<span class="m">Gente que já joga com você em outras turmas:</span>'+ks.slice(0,40).map(function(u){return '<div class="li"><span style="flex:1">'+es(conh[u])+'</span><button class="pb gh" style="min-height:38px" data-pconv="'+es(meuCod(u))+'">Convidar</button></div>'}).join(''):'')+
+  '<div style="display:flex;gap:8px"><input id="pcodj" maxlength="6" placeholder="Código do jogador (6 letras)" style="text-transform:uppercase"><button class="pb" data-pconvc="1">Convidar</button></div><span class="m">Cada pessoa vê o próprio código em Turma e pelada.</span>'+
+  '<b>Por fora do app</b>'+share+'<div class="row2"><a class="pb gh" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txtConv(p))+'">WhatsApp</a><a class="pb gh" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://t.me/share/url?url='+encodeURIComponent(link(p))+'&text='+encodeURIComponent(txtConv(p,1))+'">Telegram</a></div><button class="pb gh" data-pcopy="1">🔗 Copiar o link</button><span>Código da turma: <span class="tag" style="font-size:16px">'+es(p.cod)+'</span></span></div></details></div>'}
+function txtConv(p,semLink){return cat(p.cat)[1]+' '+p.n+' · '+quando(p)+(p.local?' · '+p.local:'')+'\nConfirma presença pelo app Arena: '+(semLink?'':link(p))+(semLink?'':'\nCódigo: '+p.cod)}
+function vNova(){var f=FORM||{};var sel=function(id,opts,v){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'};
+ return '<div class="pc"><label>Nome<input id="fn" maxlength="60" placeholder="Ex.: Pelada dos amigos da firma" value="'+es(f.n||'')+'"></label>'+
+ '<label>Categoria'+sel('fc',CATS.map(function(c){return [c[0],c[1]+' '+c[2]]}),f.cat||'pelada')+'</label><label id="fcxl" '+(f.cat==='outro'?'':'hidden')+'>Qual categoria?<input id="fcx" maxlength="40" placeholder="Ex.: Churrasco depois do jogo, torneio de truco" value="'+es(f.catx||'')+'"></label>'+
+ '<label>Acontece'+sel('ff',[['sem','Toda semana, no mesmo dia e hora'],['uma','Uma vez só (evento)']],f.freq||'sem')+'</label>'+
+ '<div class="row2"><label id="fdl" '+(f.freq==='uma'?'hidden':'')+'>Dia'+sel('fd',DIAS.map(function(d,i){return [i,d]}),f.dia!=null?f.dia:3)+'</label><label id="fdtl" '+(f.freq==='uma'?'':'hidden')+'>Data<input id="fdt" type="date" value="'+es(f.data||'')+'"></label><label>Hora<input id="fh" type="time" value="'+es(f.hora||'20:00')+'"></label></div>'+
+ '<label>Local<input id="fl" maxlength="80" placeholder="Ex.: Quadra do Clube X, Taguatinga" value="'+es(f.local||'')+'"></label><button class="pb gh" type="button" data-fgps="1">'+(isFinite(f.lat)?'📍 Local marcado no mapa ✔ (marcar de novo)':'📍 Estou no local: marcar no mapa')+'</button>'+
+ '<label>Vagas (0 = sem limite)<input id="fv" type="number" min="0" max="200" value="'+(f.vagas!=null?f.vagas:14)+'"></label>'+
+ '<label>Tem custo?'+sel('fct',[['nao','Não tem custo'],['total','Sim: valor total, dividido entre os confirmados'],['pessoa','Sim: valor fixo por pessoa']],f.ct||'nao')+'</label><label id="fvl" '+(f.ct&&f.ct!=='nao'?'':'hidden')+'><span id="fvlt">'+(f.ct==='pessoa'?'Valor por pessoa (R$)':'Valor total (R$), ex.: aluguel da quadra')+'</span><input id="fval" inputmode="decimal" placeholder="Ex.: 300" value="'+(f.val?String(f.val).replace('.',','):'')+'"></label><label id="fpl" '+(f.ct&&f.ct!=='nao'?'':'hidden')+'>Chave Pix para receber (opcional)<input id="fpix" maxlength="80" value="'+es(f.pix||'')+'"></label>'+
+ '<label>Quem pode entrar'+sel('fa',[['0','Turma fechada: só quem tem o convite, o link ou o código'],['1','Turma aberta: aparece para quem está perto']],f.aberta?'1':'0')+'</label>'+
+ '<label>Recado para a turma (opcional)<textarea id="fo" maxlength="300" rows="2" placeholder="Ex.: levar colete, chegar 15 min antes">'+es(f.obs||'')+'</textarea></label>'+
+ '<button class="pb" data-psalva="1">'+(f.id?'Salvar alterações':'Criar')+'</button></div>'}
+/* ---------- ações ---------- */
+function val(id){var e=document.getElementById(id);return e?String(e.value).trim():''}
+document.addEventListener('change',function(ev){if(!document.getElementById('pelv'))return;var t=ev.target;
+ if(t.id==='fc'){var x=document.getElementById('fcxl');if(x)x.hidden=t.value!=='outro'}
+ if(t.id==='ff'){document.getElementById('fdl').hidden=t.value==='uma';document.getElementById('fdtl').hidden=t.value!=='uma'}
+ if(t.id==='fct'){var on=t.value!=='nao';document.getElementById('fvl').hidden=!on;document.getElementById('fpl').hidden=!on;document.getElementById('fvlt').textContent=t.value==='pessoa'?'Valor por pessoa (R$)':'Valor total (R$), ex.: aluguel da quadra'}});
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-pv],[data-px],[data-pnova],[data-pabre],[data-pent],[data-prec],[data-pcod],[data-ploc],[data-pvou],[data-pnao],[data-pgol],[data-ppag],[data-pfora],[data-psort],[data-pmsg],[data-pshare],[data-pcopy],[data-pconv],[data-pconvc],[data-purg],[data-pedit],[data-pdel],[data-psai],[data-psalva],[data-fgps],[data-pelhome]');if(!b)return;
+ ev.preventDefault();ev.stopPropagation();var D=b.dataset,p=V.pk?acha(V.pk):null;
+ var fa=document.activeElement;if(fa&&fa.blur&&/^(INPUT|TEXTAREA|SELECT)$/.test(fa.tagName)&&!D.fgps&&!D.psalva)fa.blur();var KEEP=D.pv||D.px||D.pnova||D.pabre||D.pedit||D.fgps||D.psalva||D.pelhome||D.pshare||D.pcopy||D.ploc;
+ try{
+ if(D.pelhome)return abre('home');
+ if(D.pv)return volta();
+ if(D.px){if(V.s==='home')return fecha();return volta()}
+ if(D.pnova){if(!(await precisa()))return;FORM={};return abre('nova')}
+ if(D.pabre)return abre('p',D.pabre);
+ if(D.pent){var q=acha(D.pent);if(q){await entrar(q);abre('p',q.pk)}return}
+ if(D.prec){await recusar(D.prec);return toast('Convite recusado.')}
+ if(D.pcod){var c=val('pcod').toUpperCase(),q2=todas().filter(function(x){return x.cod===c})[0];if(!q2)return toast('Não achei turma com esse código.');V.cod=c;return abre('p',q2.pk)}
+ if(D.ploc){if(!navigator.geolocation)return toast('Este aparelho não deu a localização.');navigator.geolocation.getCurrentPosition(function(g){LOC={lat:g.coords.latitude,lon:g.coords.longitude};desenha()},function(){toast('Não consegui a localização.')},{timeout:15000,maximumAge:600000});return}
+ if(!p&&!D.psalva&&!D.fgps)return;
+ if(D.pvou||D.pgol){await setResp(p,'vou',!!D.pgol);var l=lista(acha(p.pk)||p);return toast(l.esp.some(function(r){return r.u===UID})?'Lista cheia: você ficou na espera e sobe sozinho se alguém sair.':'Presença confirmada!')}
+ if(D.pnao){await setResp(p,'nao',false);return toast('Ok, avisamos a turma.')}
+ if(D.ppag){var sem=lista(p).sem,k=p.ct==='pessoa'&&p.freq!=='uma'?mesK(sem):sem;await mudaP(p.pk,function(x){x.pagos=x.pagos||{};var a=(x.pagos[D.ppag]||[]).slice();var i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);x.pagos[D.ppag]=a.slice(-24);return x});return}
+ if(D.pfora){if(!confirm('Tirar esta pessoa da turma?'))return;await mudaP(p.pk,function(x){x.fora=(x.fora||[]).concat([D.pfora]).slice(-200);return x});return toast('Pessoa tirada da turma.')}
+ if(D.psort){var pt=Math.max(2,Math.min(15,+val('ppt')||5)),l2=lista(p),G=l2.conf.filter(function(r){return r.gol}).map(function(r){return r.u}),J=l2.conf.filter(function(r){return !r.gol}).map(function(r){return r.u});
+  var sh=function(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a};sh(G);sh(J);var n=Math.max(2,Math.floor(l2.conf.length/pt)||2),L=[];for(var i=0;i<n;i++)L.push([]);
+  G.slice(0,n).forEach(function(u,i){L[i].push(u)});var rest=G.slice(n).concat(J),fora=[];rest.forEach(function(u){var t=L.filter(function(x){return x.length<pt}).sort(function(a,b){return a.length-b.length})[0];if(t)t.push(u);else fora.push(u)});
+  await mudaP(p.pk,function(x){x.pt=pt;x.times={sem:l2.sem,L:L,g:G,fora:fora,at:Date.now()};return x});return toast('Times sorteados!')}
+ if(D.pmsg){var t=val('pmsg');if(!t)return;if(!(await precisa()))return;var o=await rd('pelm',UID);o.items=(o.items||[]).concat([{pk:p.pk,t:t.slice(0,400),at:Date.now()}]).slice(-200);await wr('pelm',o);var i2=document.getElementById('pmsg');if(i2)i2.value='';return}
+ if(D.pshare){try{await navigator.share({title:p.n,text:txtConv(p,1),url:link(p)})}catch(_){}return}
+ if(D.pcopy){try{await navigator.clipboard.writeText(txtConv(p));toast('Convite copiado. É só colar onde quiser.')}catch(_){prompt('Copie o link:',link(p))}return}
+ if(D.pconv||D.pconvc){if(!(await precisa()))return;var to=(D.pconv||val('pcodj')).toUpperCase();if(!/^[A-Z0-9]{6}$/.test(to))return toast('O código tem 6 letras ou números.');var existe=Object.keys(RES).some(function(u){return (RES[u].cod||meuCod(u))===to});if(!existe)return toast('Não achei ninguém com esse código.');var o2=await rd('pelc',UID);o2.items=(o2.items||[]).filter(function(x){return !(x.pk===p.pk&&x.to===to)}).concat([{pk:p.pk,to:to,at:Date.now()}]).slice(-300);await wr('pelc',o2);return toast('Convite enviado. A pessoa vê no app.')}
+ if(D.purg){var l3=lista(p),f=Math.max(0,(+p.vagas||0)-l3.conf.length);if(!(+p.vagas))return toast('Defina as vagas da turma para usar o aviso.');if(!f)return toast('A lista já está completa.');if(!isFinite(p.lat))toast('Dica: marque o local no mapa (Editar) para o aviso chegar a quem está perto.');await mudaP(p.pk,function(x){x.urg={at:Date.now(),n:f};return x});return toast('Aviso de falta gente enviado para quem está perto.')}
+ if(D.pedit){FORM=Object.assign({},p);return abre('nova',p.pk)}
+ if(D.pdel){if(!confirm('Apagar a turma "'+p.n+'"? A lista e a conversa deixam de aparecer para todos.'))return;await mudaP(p.pk,function(x){x.apagada=Date.now();return x});return abre('home')}
+ if(D.psai){if(!confirm('Sair da turma?'))return;await sair(p);return abre('home')}
+ if(D.fgps){if(!navigator.geolocation)return toast('Este aparelho não deu a localização.');toast('Pegando a localização…');navigator.geolocation.getCurrentPosition(function(g){FORM=Object.assign(lerForm(),{lat:+g.coords.latitude.toFixed(6),lon:+g.coords.longitude.toFixed(6)});desenha();toast('Local marcado no mapa.')},function(){toast('Não consegui a localização. Confira o GPS.')},{enableHighAccuracy:true,timeout:20000,maximumAge:0});return}
+ if(D.psalva){if(!(await precisa()))return;var F=lerForm();if(F.n.length<3)return toast('Escreva o nome.');if(F.cat==='outro'&&F.catx.length<2)return toast('Escreva qual é a categoria.');if(F.freq==='uma'&&!F.data)return toast('Escolha a data.');if(F.ct!=='nao'&&!(F.val>0))return toast('Informe o valor.');
+  var o3=await rd('pel',UID),its=o3.items||[];if(FORM&&FORM.id){its=its.map(function(x){return x.id===FORM.id?Object.assign({},x,F,{ed:Date.now()}):x})}else{if(its.filter(function(x){return !x.apagada}).length>=20)return toast('Você já organiza 20 turmas.');var nid='t'+Date.now().toString(36);F.id=nid;F.cod=novoCod();F.at=Date.now();its.push(F)}
+  o3.items=its;await wr('pel',o3);var r=await rd('pelr',UID);r.grupos=r.grupos||[];var pk0=UID+'_'+(FORM&&FORM.id||F.id);if(r.grupos.indexOf(pk0)<0)r.grupos.push(pk0);r.cod=meuCod();r.items=r.items||[];await wr('pelr',r);var wasEdit=FORM&&FORM.id;FORM=null;toast(wasEdit?'Alterado.':'Pronto! Agora chame a turma.');V={s:'p',pk:pk0,sub:wasEdit?'':'conv'};desenha();return}
+ }catch(er){toast('Não consegui agora. Confira a internet e tente de novo.')}
+ finally{if(!KEEP&&document.getElementById('pelv'))setTimeout(desenha,250)}
+},true);
+function lerForm(){var f=FORM||{};var n=function(s){return +(String(s).replace(/\./g,'').replace(',','.'))||0};return {n:val('fn'),cat:val('fc')||'pelada',catx:val('fcx'),freq:val('ff')||'sem',dia:+val('fd'),data:val('fdt'),hora:val('fh'),local:val('fl'),lat:f.lat,lon:f.lon,vagas:Math.max(0,Math.min(200,+val('fv')||0)),ct:val('fct')||'nao',val:n(val('fval')),pix:val('fpix'),aberta:val('fa')==='1',obs:val('fo')}}
+/* link de convite: ?pel=CODIGO */
+function abreLink(){try{var c=new URLSearchParams(location.search).get('pel');if(!c||abreLink.ok)return;var q=todas().filter(function(x){return x.cod===String(c).toUpperCase()})[0];if(!q){if((abreLink.n=(abreLink.n||0)+1)<10)setTimeout(abreLink,1500);return}abreLink.ok=1;V.cod=q.cod;abre('p',q.pk)}catch(_){}}
+/* entrada na tela inicial do app */
+function casca(){try{var app=document.getElementById('app'),t=document.getElementById('ttl');if(!app||!t||t.textContent.trim()!=='Arquibancada & Arena')return;var m=app.querySelector('main');if(!m||m.querySelector('.pel-home'))return;
+ var L=todas().filter(souMembro),pend=L.filter(function(p){return !meusR().some(function(r){return r.pk===p.pk&&r.sem===proxData(p)})}).length,cv=UID?convitesPraMim().length:0;
+ var b=document.createElement('button');b.className='card pel-home';b.setAttribute('data-pelhome','1');b.innerHTML='<b style="font-size:17px">⚽ Turma e pelada'+(pend||cv?' <span style="background:var(--bad,#C0392B);color:#fff;border-radius:999px;padding:1px 8px;font-size:13px">'+(pend+cv)+'</span>':'')+'</b><span class="muted sm">A lista da semana com Vou e Não vou, a espera automática, o valor dividido, os times sorteados e a conversa da turma. Chame a galera pelo app ou mande o link.</span>';
+ var f=m.querySelector('details.fold');if(f&&f.nextSibling)m.insertBefore(b,f.nextSibling);else m.insertBefore(b,m.firstChild)}catch(_){}}
+new MutationObserver(function(){casca()}).observe(document.documentElement,{childList:true,subtree:true});
+liga();
+})();
+</script>
+
 </body></html>
