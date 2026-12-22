@@ -79,7 +79,7 @@ let EX_EV=[
  {id:'r-cand27-final',real:1,t:'Final do Candangão 2027',esp:'futebol',tipo:'arq',data:'2027-03-20',hora:'',local:'Estádio Mané Garrincha',preco:'A divulgar',org:'Federação de Futebol do DF',desc:'Decisão em jogo único do Campeonato Candango 2027.'}];
 const EX_CA=[];
 const EX_ES=[];
-let D=lsg('ar_dados',{ev:[],ca:[],es:[],times:[]});D.ag=D.ag||[];D.vou=D.vou||[];const salvarD=()=>{lss('ar_dados',D);try{window.AR_SYNC&&AR_SYNC(D)}catch(_){}};window.AR_D=()=>D;
+let D=lsg('ar_dados',{ev:[],ca:[],es:[],times:[]});D.ag=D.ag||[];D.vou=D.vou||[];const salvarD=()=>{lss('ar_dados',D);try{window.AR_SYNC&&AR_SYNC(D)}catch(_){}};window.AR_D=()=>D;window.AR_SALVA=()=>salvarD();
 const S={v:'home',modo:lsg('ar_modo','tudo'),esp:'',q:'',cid:lsg('ar_cid','')};let HIST=[];
 const NETL=k=>((window.AR_NET&&AR_NET[k])||[]),HJ0=()=>new Date().toISOString().slice(0,10);
 const evs=()=>{const a=D.ev.concat(NETL('ev').filter(e=>!D.ev.some(x=>x.id===e.id)));return a.concat(EX_EV.filter(e=>(e.data||'')>=HJ0()&&!a.some(x=>x.id===e.id||String(x.t).toLowerCase()===String(e.t).toLowerCase())))},cas=()=>D.ca.concat(NETL('ca').filter(e=>!D.ca.some(x=>x.id===e.id))),ess=()=>D.es.concat(NETL('es').filter(e=>!D.es.some(x=>x.id===e.id)));
@@ -112,8 +112,13 @@ function vEsc(){titulo('Escolinhas');const L=ess().filter(c=>!S.esp||c.esp===S.e
 function vIng(){titulo('Ingressos');
  return `<main><div class="card"><b>🎟️ Saiba quando e onde comprar</b><span class="muted sm">Siga seus times e eventos. O app reúne o link oficial de venda, as datas de pré-venda e os avisos. Não vendemos nem revendemos ingressos: revender acima do valor é crime, e a transferência gratuita é feita pelo site oficial.</span></div>
  <h3 class="t">Times e eventos que você segue</h3>
- ${D.times.map((t,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(t.nome)}</b><button class="chip" data-tdel="${i}">Deixar de seguir</button></div>${t.link?`<a class="btn ghost" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer">🔗 Site oficial de ingressos</a>`:'<span class="muted sm">Sem link oficial cadastrado.</span>'}${t.obs?`<span class="muted sm">${esc(t.obs)}</span>`:''}</div>`).join('')||'<div class="card vazio">Você ainda não segue nenhum time ou evento.</div>'}
- <details class="fold"><summary>+ Seguir um time ou evento</summary><div><label class="f">Nome<input id="tn" maxlength="60" placeholder="Ex.: time da cidade, superliga de vôlei"></label><label class="f">Link oficial de venda<input id="tl" type="url" placeholder="https://"></label><label class="f">Anotação (pré-venda, sócio, meia-entrada)<input id="to" maxlength="120"></label><button class="btn" data-act="tadd">Seguir</button></div></details>
+ ${(()=>{const T=window.AR_TMS?AR_TMS():[],U=window.AR_TMUID?AR_TMUID():'',ED=window.AR_TMED||'',ach=pk=>T.filter(t=>t.pk===pk)[0];
+ const meus=D.times.map((t,i)=>{const c=t.ref?ach(t.ref):null,x=c||t,dono=c&&c.u===U;return `<div class="card"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(x.nome)}</b><button class="chip" data-tdel="${i}">Deixar de seguir</button></div>${x.cid?`<span class="muted sm">📍 ${esc(x.cid)}</span>`:''}${x.link?`<a class="btn ghost" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">🔗 Site oficial de ingressos</a>`:'<span class="muted sm">Sem link oficial cadastrado.</span>'}${x.obs?`<span class="muted sm">${esc(x.obs)}</span>`:''}${c?`<span class="muted sm">${dono?'Cadastrado por você · todos veem':'Cadastrado por '+esc(c.nick)}</span>`:''}${dono?`<div class="row"><button class="chip" data-tmed="${esc(c.pk)}">✏️ Editar</button><button class="chip" data-tmdel="${esc(c.pk)}">🗑️ Excluir do app</button></div>`:''}${!t.ref?`<button class="chip" data-tmpub="${i}" style="justify-self:start">📣 Mostrar para todos no app</button>`:''}</div>`}).join('')||'<div class="card vazio">Você ainda não segue nenhum time ou evento.</div>';
+ const outros=T.filter(t=>!D.times.some(x=>x.ref===t.pk));
+ const cat=`<details class="fold"><summary>Times e eventos cadastrados no app (${T.length})</summary><div>${T.length>4?'<input id="tmq" placeholder="🔍 Procurar time ou evento" aria-label="Procurar time ou evento">':''}${outros.map(t=>`<div class="card" data-tmi="${esc(t.nome+' '+(t.cid||''))}"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(t.nome)}</b><button class="btn" data-tmseg="${esc(t.pk)}" style="min-height:40px">Seguir</button></div>${t.cid?`<span class="muted sm">📍 ${esc(t.cid)}</span>`:''}${t.obs?`<span class="muted sm">${esc(t.obs)}</span>`:''}<span class="muted sm">${t.link?'🔗 Tem link oficial · ':''}por ${esc(t.u===U?'você':t.nick)}</span>${t.u===U?`<div class="row"><button class="chip" data-tmed="${esc(t.pk)}">✏️ Editar</button><button class="chip" data-tmdel="${esc(t.pk)}">🗑️ Excluir do app</button></div>`:''}</div>`).join('')||`<span class="muted sm">${T.length?'Você já segue todos os cadastrados.':'Ainda não há times cadastrados. Cadastre o primeiro abaixo.'}</span>`}</div></details>`;
+ const e=ED?ach(ED):null;
+ const form=`<details class="fold" id="tmform"${e?' open':''}><summary>${e?'Editar '+esc(e.nome):'Cadastrar um time ou evento'}</summary><div><span class="muted sm">Fica visível para todos no app, que podem seguir também.</span><label class="f">Nome<input id="tmn" maxlength="60" value="${esc(e?e.nome:'')}" placeholder="Ex.: Flamengo, Capital FC, Superliga de vôlei"></label><label class="f">Cidade ou estado (opcional)<input id="tmc" maxlength="40" value="${esc(e?e.cid||'':'')}" placeholder="Ex.: Rio de Janeiro - RJ"></label><label class="f">Link oficial de venda de ingressos<input id="tml" type="url" value="${esc(e?e.link||'':'')}" placeholder="https://"></label><label class="f">Anotação (pré-venda, sócio, meia-entrada)<input id="tmo" maxlength="160" value="${esc(e?e.obs||'':'')}"></label><div class="row"><button class="btn" data-tmsave="1">${e?'Salvar alteração':'Cadastrar e seguir'}</button>${e?'<button class="btn ghost" data-tmcanc="1">Cancelar</button>':''}</div></div></details>`;
+ return meus+cat+form})()}
  <details class="fold"><summary>Vale a pena ser sócio-torcedor?</summary><div><span class="muted sm">Compare a mensalidade com o que você gasta indo aos jogos.</span><div class="g2"><label class="f">Mensalidade do plano (R$)<input id="sm" inputmode="decimal" placeholder="Ex.: 50"></label><label class="f">Preço do ingresso (R$)<input id="sp" inputmode="decimal" placeholder="Ex.: 60"></label><label class="f">Desconto do plano (%)<input id="sd" inputmode="decimal" placeholder="Ex.: 50"></label><label class="f">Jogos por mês<input id="sj" inputmode="numeric" placeholder="Ex.: 2"></label></div><div id="sres" class="card" style="background:var(--soft)">Preencha para ver a conta.</div></div></details>
  </main>`}
 function itensAgenda(){const eu=meuNome(),L=[];
@@ -893,6 +898,57 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  +'<button class="ev-c" data-modo="arq" data-vjver="1"><b>🎟️ Ver os jogos e eventos para assistir</b><span>A agenda da Arquibancada perto de você, com o link do ingresso oficial.</span></button>')+'</div></div>'},true);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vjver]');if(!b)return;setTimeout(function(){var sh=document.getElementById('sh');if(sh)sh.innerHTML=''},60)});
 new MutationObserver(casca).observe(document.documentElement,{childList:true,subtree:true});casca();
+})();
+</script>
+<script>
+/* ===== Times e eventos cadastrados (todos veem; quem cadastrou edita/exclui) ===== */
+(function(){
+if(window.__artm)return;window.__artm=1;
+var DB=null,UID=null,ON=0,TM={};
+function toast(t){var e=document.getElementById('toast');if(!e)return alert(t);e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true},3500)}
+function logado(){try{return !!(window.IA_AUTH&&IA_AUTH.logado&&IA_AUTH.logado())}catch(_){return false}}
+function nome(){try{var n=IA_AUTH.nome();if(n)return String(n).trim().split(' ')[0].slice(0,20)}catch(_){}return 'Torcedor'}
+var nrm=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()};
+function lista(){var L=[];Object.keys(TM).forEach(function(u){(TM[u].items||[]).forEach(function(t){if(t&&t.id&&t.nome)L.push(Object.assign({},t,{pk:u+'_'+t.id,u:u,nick:TM[u].nick||'Torcedor'}))})});return L.sort(function(a,b){return a.nome.localeCompare(b.nome,'pt')})}
+window.AR_TMS=lista;window.AR_TMUID=function(){return UID};
+function rd(){return DB.collection('artm').doc(UID).get().then(function(d){return d.exists?d.data()||{}:{}})}
+function wr(o){o.nick=nome();return DB.collection('artm').doc(UID).set(o)}
+async function liga(){if(ON)return;var cl=null;try{cl=window.claude}catch(_){}if(!cl||!cl.use)return;ON=1;
+ try{var u=await cl.use('user');if(u)UID=await u.id()}catch(_){}
+ try{DB=logado()?await cl.use('db'):null}catch(_){DB=null}
+ var R=DB;if(!R){try{R=await cl.use('dbany')}catch(_){R=null}}
+ if(!R){ON=0;return}
+ try{R.collection('artm').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});TM=o;try{window.AR_RENDER&&AR_RENDER()}catch(_){}},function(){})}catch(_){}}
+setInterval(function(){if(!ON)liga();else if(!DB&&logado()){ON=0;liga()}},2000);liga();
+function precisa(){if(!logado()||!DB||!UID){toast('Entre na sua conta pelo 👤 no topo para cadastrar para todos verem.');return false}return true}
+function D(){return window.AR_D?AR_D():null}
+function salvaD(){try{window.AR_SALVA&&AR_SALVA()}catch(_){}}
+function segue(pk){var d=D();return !!(d&&(d.times||[]).some(function(t){return t.ref===pk}))}
+function seguir(t){var d=D();if(!d||segue(t.pk))return;d.times.push({ref:t.pk,nome:t.nome,link:t.link||'',obs:t.obs||''});salvaD()}
+function v(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
+function redes(){try{window.AR_RENDER&&AR_RENDER()}catch(_){}}
+document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-tmseg],[data-tmed],[data-tmdel],[data-tmsave],[data-tmpub],[data-tmcanc]');if(!b)return;e.preventDefault();e.stopPropagation();
+ var L=lista(),ach=function(pk){return L.filter(function(t){return t.pk===pk})[0]};
+ try{
+ if(b.dataset.tmseg){var t=ach(b.dataset.tmseg);if(t){seguir(t);toast('Seguindo '+t.nome+'.');redes()}return}
+ if(b.dataset.tmcanc){window.AR_TMED='';redes();return}
+ if(b.dataset.tmed){window.AR_TMED=b.dataset.tmed;redes();setTimeout(function(){var f=document.getElementById('tmform');if(f){f.open=true;f.scrollIntoView({block:'center'})}},80);return}
+ if(b.dataset.tmdel){var t2=ach(b.dataset.tmdel);if(!t2||t2.u!==UID||!precisa())return;if(!confirm('Excluir "'+t2.nome+'" do app? Some para todo mundo. Quem já segue continua com o link guardado.'))return;
+  var o=await rd();o.items=(o.items||[]).filter(function(x){return UID+'_'+x.id!==t2.pk});await wr(o);toast('Excluído do app.');return}
+ if(b.dataset.tmpub){var d=D(),i=+b.dataset.tmpub,x=d&&d.times[i];if(!x||!precisa())return;
+  var ja=L.filter(function(t){return nrm(t.nome)===nrm(x.nome)})[0];if(ja){x.ref=ja.pk;salvaD();toast(ja.nome+' já estava cadastrado. Agora você segue o do app.');return redes()}
+  var o2=await rd(),id=Date.now().toString(36);o2.items=(o2.items||[]).concat([{id:id,nome:x.nome,link:x.link||'',obs:x.obs||'',cid:'',at:Date.now()}]).slice(-60);await wr(o2);x.ref=UID+'_'+id;salvaD();toast('Pronto: '+x.nome+' agora aparece para todos.');return redes()}
+ if(b.dataset.tmsave){if(!precisa())return;var n=v('tmn').slice(0,60),l=v('tml'),ob=v('tmo').slice(0,160),c=v('tmc').slice(0,40);if(n.length<2)return toast('Escreva o nome do time ou evento.');
+  if(l&&!/^https?:\/\//i.test(l))l='https://'+l;
+  var ed=window.AR_TMED||'',o3=await rd();o3.items=o3.items||[];
+  if(ed){var it=o3.items.filter(function(x){return UID+'_'+x.id===ed})[0];if(!it)return toast('Só quem cadastrou pode editar.');it.nome=n;it.link=l;it.obs=ob;it.cid=c;it.ed=Date.now();await wr(o3);
+   var d3=D();(d3.times||[]).forEach(function(t){if(t.ref===ed){t.nome=n;t.link=l;t.obs=ob}});salvaD();window.AR_TMED='';toast('Alterado para todos.');return redes()}
+  var dup=L.filter(function(t){return nrm(t.nome)===nrm(n)})[0];
+  if(dup){if(confirm(dup.nome+' já está cadastrado no app. Seguir esse em vez de cadastrar de novo?')){seguir(dup);toast('Seguindo '+dup.nome+'.');return redes()}return}
+  var id2=Date.now().toString(36),t3={id:id2,nome:n,link:l,obs:ob,cid:c,at:Date.now()};o3.items=o3.items.concat([t3]).slice(-60);await wr(o3);seguir(Object.assign({pk:UID+'_'+id2},t3));toast('Cadastrado. Todos já podem ver e seguir.');return redes()}
+ }catch(err){toast('Não deu para salvar agora. Confira a internet e tente de novo.')}
+},true);
+document.addEventListener('input',function(e){if(!e.target||e.target.id!=='tmq')return;var q=nrm(e.target.value);document.querySelectorAll('[data-tmi]').forEach(function(c){c.hidden=q&&nrm(c.getAttribute('data-tmi')).indexOf(q)<0})});
 })();
 </script>
 </body></html>
