@@ -32,18 +32,19 @@
   var UID = null, DB = null;
   function cod(u) { u = u || ''; var h = 2166136261; for (var i = 0; i < u.length; i++) { h ^= u.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } var A2 = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for (var k = 0; k < 7; k++) { s += A2[h % A2.length]; h = Math.floor(h / A2.length) + (k + 3) * 7919; } return s; }
   async function liga() { var cl = null; try { cl = window.claude; } catch (_) {} if (!cl || !cl.use) return false; try { var u = await cl.use('user'); if (u) UID = await u.id(); } catch (_) {} try { DB = lg() ? await cl.use('db') : null; } catch (_) { DB = null; } return true; }
-  function link() { var u = location.origin + location.pathname, q = []; if (UID && lg()) q.push('cv=' + cod(UID)); var n = nome(); if (n) q.push('de=' + encodeURIComponent(n)); return u + (q.length ? '?' + q.join('&') : ''); }
+  function nomeConv() { var c = document.getElementById('cvnm'), i = document.getElementById('cvnn'); if (c && !c.checked) return ''; if (i) return String(i.value || '').trim().slice(0, 30); try { var sv = localStorage.getItem('cv_nome'); if (sv === '0') return ''; if (sv) return sv; } catch (_) {} return nome(); }
+  function link() { var u = location.origin + location.pathname, q = []; if (UID && lg()) q.push('cv=' + cod(UID)); var n = nomeConv(); if (n) q.push('de=' + encodeURIComponent(n)); if (!q.length) q.push('cv=0'); return u + (q.length ? '?' + q.join('&') : ''); }
 
   /* quem chegou por convite */
   var CHEGOU = null;
   try { var qs = new URLSearchParams(location.search), c0 = qs.get('cv'), d0 = qs.get('de'); if (c0 || d0) { CHEGOU = { c: String(c0 || '').slice(0, 12), d: String(d0 || '').slice(0, 30), app: APP, at: Date.now() }; if (!localStorage.getItem('cv_veio_' + APP)) localStorage.setItem('cv_veio_' + APP, JSON.stringify(CHEGOU)); qs.delete('cv'); qs.delete('de'); var r = qs.toString(); history.replaceState(history.state, '', location.pathname + (r ? '?' + r : '') + location.hash); } } catch (_) {}
   function boasVindas() { if (!CHEGOU) return; if (lg()) { aviso('👋 Que bom ver você por aqui' + (CHEGOU.d ? ' (convite de ' + CHEGOU.d + ')' : '') + '!'); return; }
-    var de = CHEGOU.d ? es(CHEGOU.d) : 'um amigo';
+    var de = CHEGOU.d ? es(CHEGOU.d) : '';
     var b = document.createElement('div'); b.id = 'cvbv'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); b.setAttribute('aria-label', 'Convite');
     b.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:15px system-ui';
     b.innerHTML = '<div style="background:#fff;color:#111827;border-radius:24px;padding:22px 18px;max-width:440px;width:100%;display:grid;gap:12px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">'
       + '<div style="font-size:52px;line-height:1">' + A.e + '</div>'
-      + '<b style="font-size:21px">' + de + ' te chamou pro ' + es(A.n) + '! 🎉</b>'
+      + '<b style="font-size:21px">' + (de ? de + ' te chamou pro ' + es(A.n) + '! 🎉' : 'A equipe do ' + es(A.n) + ' te convida! 🎉') + '</b>'
       + '<span style="color:#374151">' + es(A.d) + '</span>'
       + '<span style="color:#374151">Crie sua conta com o e-mail (leva menos de um minuto, sem complicação) e já sai usando. ' + (CHEGOU.d ? de + ' vai gostar de ver você por aqui. 😉' : '😉') + '</span>'
       + (window.IA_AUTH && IA_AUTH.entrar ? '<button type="button" data-cvbve style="border:0;background:#16a34a;color:#fff;border-radius:16px;padding:14px;font:800 17px system-ui">✨ Criar minha conta</button>' : '')
@@ -64,7 +65,7 @@
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">📨 Chamar a galera</b><button type="button" data-cvx style="border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:8px 14px;font:600 15px system-ui">Fechar</button></div>'
       + '<span style="color:#4b5563">A mensagem já vem pronta. Se quiser, mude alguma palavra e mande. Quem tocar no link cai direto no ' + es(A.n) + '. ' + em + '</span>'
       + '<textarea id="cvtx" rows="7" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:14px;padding:12px;font:15px/1.4 system-ui;resize:vertical">' + es(texto()) + '</textarea>'
-      + '<span style="color:#6b7280;font-size:13px">O link do app vai junto no final, com o seu nome.</span>'
+      + (function () { var sv = null; try { sv = localStorage.getItem('cv_nome'); } catch (_) {} var on = sv !== '0', nm = (sv && sv !== '0') ? sv : nome(); return '<div style="display:grid;gap:6px;border:1px solid #e5e7eb;border-radius:14px;padding:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="cvnm"' + (on ? ' checked' : '') + ' style="width:22px;height:22px"> Mostrar meu nome no convite</label><input id="cvnn" maxlength="30" value="' + es(nm) + '" placeholder="Como você quer aparecer (ex.: Leo)"' + (on ? '' : ' hidden') + ' style="border:1px solid #d1d5db;border-radius:12px;padding:10px;font:15px system-ui"><span id="cvnx" style="color:#6b7280;font-size:13px">' + (on ? 'Quem abrir verá: “' + es(nm || 'Você') + ' te chamou pro ' + es(A.n) + '!”' : 'Quem abrir verá: “A equipe do ' + es(A.n) + ' te convida!”') + '</span></div>'; })()
       + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
       + '<button type="button" data-cvwa style="border:0;background:#16a34a;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">🟢 WhatsApp</button>'
       + '<button type="button" data-cvsh style="border:0;background:#2563eb;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">📤 Outros</button>'
@@ -101,6 +102,9 @@
     if (d.cvbvx !== undefined) { var b = document.getElementById('cvbv'); if (b) b.remove(); return; }
     if (d.cvbve !== undefined) { var b2 = document.getElementById('cvbv'); if (b2) b2.remove(); try { IA_AUTH.entrar('Crie sua conta com o e-mail para aproveitar o ' + A.n + '. É rapidinho e de graça.'); } catch (_) {} return; }
   }, true);
+  function upNm() { var c = document.getElementById('cvnm'), i = document.getElementById('cvnn'), x = document.getElementById('cvnx'); if (!c || !i) return; i.hidden = !c.checked; var v = String(i.value || '').trim(); try { localStorage.setItem('cv_nome', c.checked ? (v || nome()) : '0'); } catch (_) {} if (x) x.textContent = c.checked ? 'Quem abrir verá: “' + (v || 'Você') + ' te chamou pro ' + A.n + '!”' : 'Quem abrir verá: “A equipe do ' + A.n + ' te convida!”'; }
+  document.addEventListener('input', function (e) { if (e.target && (e.target.id === 'cvnn' || e.target.id === 'cvnm')) upNm(); }, true);
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'cvnm') upNm(); }, true);
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.getElementById('cvov'); if (o) o.remove(); } });
 
   var q = 0; function vai() { if (q) return; q = requestAnimationFrame(function () { q = 0; try { poe(); } catch (_) {} }); }
