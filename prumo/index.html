@@ -8138,4 +8138,111 @@ function envia(){try{if(!ref||busy||!lido)return;const l=lerL(),j=junta(nuvem,l)
 setInterval(()=>{try{if(pronto())envia()}catch(_){}},2500);
 })();
 </script>
+<script>
+/* ===== Lançar tudo num lugar só (Economia doméstica) =====
+   Um botão só: gasto ou entrada → valor, o que foi, como pagou (Pix, débito, crédito, dinheiro, boleto).
+   Crédito: escolhe o cartão e se foi à vista ou em quantas vezes. Pix/débito/boleto: de qual banco (só o nome, sem saldo).
+   Lá dentro também: importar fatura, comprovante e extrato, e pagar a fatura do cartão.
+   Nada do que já foi lançado muda: os lançamentos novos só ganham "como pagou" (pg) e o banco (ct). */
+(function(){
+const PG=[['pix','Pix'],['deb','Débito'],['cred','Crédito'],['din','Dinheiro'],['bol','Boleto']];
+const n2=v=>{const x=Number(String(v==null?'':v).replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(x)?x:0};
+const id=()=>Math.random().toString(36).slice(2,9);
+const am=(iso,n)=>{const d=new Date(iso+'T12:00');d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,10)};
+const ES=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R2=v=>Math.round(v*100)/100;
+const BR=v=>{try{return brl(v)}catch(_){return 'R$ '+(+v||0).toFixed(2).replace('.',',')}};
+const TS=t=>{try{toast(t)}catch(_){alert(t)}};
+function contas(){const c=cD();c.contas=Array.isArray(c.contas)?c.contas:[];return c.contas}
+function cartoes(){const c=cD();c.cc=c.cc||{cards:[],fat:[]};c.cc.cards=c.cc.cards||[];c.cc.fat=c.cc.fat||[];return c.cc}
+let F=null; /* estado do formulário */
+function novo(t){const pg0=(UI.lcPg)||'pix';F={t:t||'gasto',v:'',desc:'',pg:pg0,ct:UI.lcCt||'',card:UI.lcCard||'',P:1,parc:false,cat:'',d:TODAYISO,novoCt:'',novoCard:'',ent:'',erro:''}}
+function catOpts(){const c=F.cat||autoCat(F.desc,'outros');return GR.map(x=>`<option value="${x[0]}"${x[0]===c?' selected':''}>${ES(x[1])}</option>`).join('')}
+function selConta(){const L=contas();return `<label>De qual banco? <span class="muted small">(opcional)</span><select id="lc-ct"><option value="">Não dizer</option>${L.map(c=>`<option value="${c.id}"${F.ct===c.id?' selected':''}>${ES(c.n)}</option>`).join('')}<option value="__novo"${F.ct==='__novo'?' selected':''}>+ Novo banco</option></select></label>${F.ct==='__novo'||(!L.length&&F.ct==='__novo')?`<label>Nome do banco<input id="lc-nct" maxlength="30" value="${ES(F.novoCt)}" placeholder="Ex.: Nubank, Banco do Brasil, Caixa"></label>`:''}`}
+function selCartao(){const C=cartoes().cards;const sem=!C.length;return `<label>Qual cartão?<select id="lc-card">${C.map(c=>`<option${F.card===c.n?' selected':''}>${ES(c.n)}</option>`).join('')}<option value="__novo"${F.card==='__novo'||sem?' selected':''}>+ Novo cartão</option></select></label>${F.card==='__novo'||sem?`<label>Nome do cartão<input id="lc-ncard" maxlength="30" value="${ES(F.novoCard)}" placeholder="Ex.: Nubank, Inter, Santander"></label>`:''}
+ <div class="seg" role="group" aria-label="À vista ou parcelado" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" data-lcpar="0" aria-pressed="${!F.parc}">À vista</button><button type="button" data-lcpar="1" aria-pressed="${F.parc}">Parcelado</button></div>
+ ${F.parc?`<label>Em quantas vezes?<input id="lc-p" type="number" min="2" max="24" inputmode="numeric" value="${F.P>1?F.P:''}" placeholder="Ex.: 3"></label>${n2(F.v)>0&&F.P>1?`<span class="muted small">${F.P}x de ${BR(R2(n2(F.v)/F.P))}. Cada parcela entra no mês dela.</span>`:''}`:''}`}
+function html(){const g=F.t==='gasto',e=F.t==='ent';
+ return `<div class="lc-box" role="document"><div class="row sp" style="align-items:center"><b style="font-size:20px">${g?'➖ Lançar gasto':'➕ Entrou dinheiro'}</b><button type="button" class="btn ghost sm" data-lcx="1">Fechar</button></div>
+ <div class="seg" role="group" aria-label="Tipo de lançamento" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" data-lct="gasto" aria-pressed="${g}">➖ Gasto</button><button type="button" data-lct="ent" aria-pressed="${e}">➕ Entrada</button></div>
+ <label>Valor (R$)<input id="lc-v" inputmode="decimal" value="${ES(F.v)}" placeholder="0,00" style="font-size:24px;font-weight:800"></label>
+ <label>${g?'O que foi?':'De onde veio?'}<input id="lc-s" maxlength="60" value="${ES(g?F.desc:F.ent)}" placeholder="${g?'Ex.: mercado, gasolina, farmácia':'Ex.: salário, bico, Pix do João'}"></label>
+ ${g?`<div style="display:grid;gap:6px"><b>Como pagou?</b><div class="lc-pg">${PG.map(([k,l])=>`<button type="button" data-lcpg="${k}" aria-pressed="${F.pg===k}">${k==='cred'?'💳 ':k==='din'?'💵 ':k==='pix'?'⚡ ':k==='deb'?'🏦 ':'🧾 '}${l}</button>`).join('')}</div></div>
+ ${F.pg==='cred'?selCartao():F.pg==='din'?'':selConta()}
+ <div class="grid2"><label>Categoria<select id="lc-c">${catOpts()}</select></label><label>Dia${F.pg==='cred'&&F.parc?' da compra':''}<input id="lc-d" type="date" value="${ES(F.d)}"></label></div>`
+ :`${selConta()}<label>Dia<input id="lc-d" type="date" value="${ES(F.d)}"></label>`}
+ <span class="lc-er" role="alert">${ES(F.erro)}</span>
+ <button type="button" class="btn" data-lcok="1" style="min-height:54px;font-size:18px">${g?'Salvar gasto':'Salvar entrada'}</button>
+ <details class="fold lc-mais"><summary>Outros jeitos de lançar</summary><div style="display:grid;gap:6px;margin-top:8px">
+  <button type="button" class="btn ghost" data-lcgo="fatura">📄 Importar a fatura do cartão inteira</button>
+  <button type="button" class="btn ghost" data-lcgo="comp">🧾 Foto do comprovante ou nota</button>
+  <button type="button" class="btn ghost" data-lcgo="extrato">🏦 Extrato do banco</button>
+  <button type="button" class="btn ghost" data-lcgo="pagar">💳 Paguei a fatura do cartão</button></div></details></div>`}
+function abre(t){novo(t);desenha();setTimeout(()=>{const v=document.getElementById('lc-v');if(v)try{v.focus()}catch(_){}},60)}
+function desenha(){let o=document.getElementById('lc-ov');if(!o){o=document.createElement('div');o.id='lc-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Lançar');document.body.appendChild(o)}o.innerHTML=html()}
+function fecha(){const o=document.getElementById('lc-ov');if(o)o.remove();F=null}
+function le(){if(!F)return;const g=x=>{const e=document.getElementById(x);return e?e.value:null};
+ let x=g('lc-v');if(x!=null)F.v=x;x=g('lc-s');if(x!=null){if(F.t==='gasto')F.desc=x;else F.ent=x}x=g('lc-c');if(x!=null)F.cat=x;x=g('lc-d');if(x)F.d=x;
+ x=g('lc-ct');if(x!=null)F.ct=x;x=g('lc-nct');if(x!=null)F.novoCt=x;x=g('lc-card');if(x!=null)F.card=x;x=g('lc-ncard');if(x!=null)F.novoCard=x;x=g('lc-p');if(x!=null)F.P=Math.max(1,Math.min(24,parseInt(x)||1))}
+function contaId(){if(F.ct!=='__novo')return F.ct||'';const n=String(F.novoCt||'').trim().slice(0,30);if(n.length<2)return null;const L=contas(),ex=L.find(c=>c.n.toLowerCase()===n.toLowerCase());if(ex)return ex.id;const c={id:'ct'+id(),n};L.push(c);return c.id}
+function salva(){le();const v=R2(n2(F.v));const er=t=>{F.erro=t;desenha()};if(!(v>0))return er('Digite o valor.');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(F.d||''))F.d=TODAYISO;
+ if(F.t==='ent'){const ct=contaId();if(ct===null)return er('Escreva o nome do banco.');const k=cKeyOf(F.d),M=cMs()[k]=Object.assign(cMs()[k]||{},{});if(!(+M.renda>0))M.renda=(S.orc&&+S.orc.renda)||0;M.ent=Array.isArray(M.ent)?M.ent:[];
+  M.ent.push({id:'e'+Date.now().toString(36),t:String(F.ent||'').trim().slice(0,60)||'Entrada',v,d:F.d,...(ct?{ct}:{})});UI.lcCt=ct||UI.lcCt;save();fecha();render(true);TS('Entrada de '+BR(v)+' salva.'+(ct?' Banco: '+nomeCt(ct)+'.':''));return}
+ const desc=String(F.desc||'').trim().slice(0,60);if(desc.length<2)return er('Escreva o que foi (ex.: mercado).');const cat=autoCat(desc,F.cat&&F.cat!=='outros'?F.cat:(F.cat||'outros'));
+ if(F.pg==='cred'){const C=cartoes();let card=F.card;if(card==='__novo'||!C.cards.length){const n=String(F.novoCard||'').trim().slice(0,30);if(n.length<2)return er('Escreva o nome do cartão.');if(!C.cards.some(c=>c.n.toLowerCase()===n.toLowerCase()))C.cards.push({n,lim:0,fecha:0});card=(C.cards.find(c=>c.n.toLowerCase()===n.toLowerCase())||{}).n||n}
+  const P=F.parc?Math.max(2,Math.min(24,F.P||2)):1;if(F.parc&&!(F.P>1))return er('Diga em quantas vezes.');const grp=P>1?id():'',pv=Math.floor(v/P*100)/100;
+  for(let i=0;i<P;i++){const val=i===P-1?R2(v-pv*(P-1)):pv;cD().gastos.push({id:id(),d:am(F.d,i),desc:desc+(P>1?' ('+(i+1)+'/'+P+')':''),v:val,cat,cc:1,card,pg:'cred',src:'manual',...(grp?{ccg:grp}:{})})}
+  UI.lcPg='cred';UI.lcCard=card;UI.ccLast=card;const dc=F.d;save();fecha();UI.cm=cKeyOf(dc);render(true);TS(P>1?'Compra de '+BR(v)+' no '+card+' em '+P+'x de '+BR(pv)+'.':'Compra de '+BR(v)+' no cartão '+card+'.');return}
+ let ct='';if(F.pg!=='din'){ct=contaId();if(ct===null)return er('Escreva o nome do banco.')}
+ const x={d:F.d,desc,v,cat,par:''};cD().gastos.push({id:id(),...x,src:'manual',card:'',ref:'',fp:cFp(x),pg:F.pg,...(ct?{ct}:{})});
+ UI.lcPg=F.pg;if(ct)UI.lcCt=ct;const d0=F.d;save();fecha();UI.cm=cKeyOf(d0);render(true);let m='';try{m=pctGasto(v,cat)}catch(_){m='Gasto salvo.'}TS(m+(ct?' Saiu do '+nomeCt(ct)+'.':''))}
+function nomeCt(i){const c=contas().find(x=>x.id===i);return c?c.n:''}
+/* resumo por banco e cartão no mês (sem saldo: só o que entrou e saiu pelo app) */
+function porConta(ym){const L=contas(),G=cD().gastos.filter(g=>cIn(g.d||'',ym)),E=(cMs()[ym]&&cMs()[ym].ent)||[],R={};
+ L.forEach(c=>R[c.id]={n:c.n,sai:0,ent:0,fat:0});
+ G.forEach(g=>{if(!g.cc&&g.ct&&R[g.ct])R[g.ct].sai+=+g.v||0});E.forEach(x=>{if(x.ct&&R[x.ct])R[x.ct].ent+=+x.v||0});
+ (cartoes().fat||[]).forEach(f=>{if(f.pago&&f.ct&&R[f.ct]&&cIn(f.pago,ym))R[f.ct].fat+=+f.v||0});
+ const cc={};G.forEach(g=>{if(g.cc){const k=g.card||'Cartão';cc[k]=(cc[k]||0)+(+g.v||0)}});
+ const sem=G.filter(g=>!g.cc&&!g.ct&&g.pg!=='din').reduce((a,g)=>a+(+g.v||0),0),din=G.filter(g=>g.pg==='din').reduce((a,g)=>a+(+g.v||0),0);
+ return{R,cc,sem:R2(sem),din:R2(din)}}
+function topo(){const ym=cMes(),P=porConta(ym),ks=Object.keys(P.R),cks=Object.keys(P.cc);const linhas=[];
+ ks.forEach(k=>{const r=P.R[k];if(r.sai||r.ent||r.fat)linhas.push(`<div class="row sp"><span>🏦 ${ES(r.n)}</span><span class="num small">${r.ent?'<b style="color:var(--mei)">+'+BR(R2(r.ent))+'</b> ':''}${r.sai||r.fat?'<b style="color:var(--debt)">−'+BR(R2(r.sai+r.fat))+'</b>':''}</span></div>`)});
+ cks.forEach(k=>linhas.push(`<div class="row sp"><span>💳 ${ES(k)}</span><b class="num small" style="color:var(--debt)">${BR(R2(P.cc[k]))}</b></div>`));
+ if(P.din)linhas.push(`<div class="row sp"><span>💵 Dinheiro</span><b class="num small" style="color:var(--debt)">${BR(P.din)}</b></div>`);
+ if(P.sem)linhas.push(`<div class="row sp"><span class="muted">Sem banco informado</span><b class="num small muted">${BR(P.sem)}</b></div>`);
+ return `<div id="lc-top" class="card" style="gap:10px"><div class="lc-2"><button type="button" class="btn" data-lcab="gasto" style="min-height:58px;font-size:18px">➖ Lançar gasto</button><button type="button" class="btn ghost" data-lcab="ent" style="min-height:58px;font-size:18px">➕ Entrou dinheiro</button></div>
+ <span class="muted small">Tudo num lugar só: Pix, débito, crédito (com parcelas), dinheiro e boleto. Dentro do botão também dá para importar fatura, comprovante e extrato.</span>
+ ${linhas.length?`<details class="fold"${UI.lcRes?' open':''} data-lcres="1"><summary>Por banco e cartão neste mês</summary><div style="display:grid;gap:6px;margin-top:8px">${linhas.join('')}<span class="muted small">É só o que você lançou aqui. Confira com o app do banco: se faltar algo, lance a diferença.</span></div></details>`:''}</div>`}
+function poe(){try{if(!UI||UI.tab!=='casa')return;const sg=document.querySelector('.seg.casa');if(!sg)return;const old=document.getElementById('lc-top');if(old)old.remove();
+ const host=sg.closest('.card')||sg;host.insertAdjacentHTML('afterend',topo());
+ /* os formulários antigos de lançar ficam escondidos: agora é tudo pelo botão */
+ ['f-cm','ccf','f-ent','f-gasto'].forEach(i=>{const f=document.getElementById(i);if(f&&!f.dataset.lcHid){f.dataset.lcHid=1;f.style.display='none';f.insertAdjacentHTML('afterend','<button type="button" class="btn ghost" data-lcab="'+(i==='f-ent'?'ent':'gasto')+'"'+(i==='ccf'?' data-lcpre="cred"':'')+' style="margin-top:6px">'+(i==='f-ent'?'➕ Lançar entrada':i==='ccf'?'💳 Lançar compra no cartão':'➖ Lançar gasto')+'</button>')}});
+ /* pagar fatura: escolher de qual banco saiu */
+ const pf=document.getElementById('ccpf');if(pf&&!pf.querySelector('#ccp_ct')){const L=contas();const lb=document.createElement('label');lb.innerHTML='De qual banco saiu? <span class="muted small">(opcional)</span><select id="ccp_ct"><option value="">Não dizer</option>'+L.map(c=>'<option value="'+c.id+'">'+ES(c.n)+'</option>').join('')+'</select>';const d=pf.querySelector('label');if(d)d.after(lb);else pf.prepend(lb)}
+ }catch(e){}}
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);poe();return r};
+window.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='ccpf')return;const s=document.getElementById('ccp_ct'),C=cD().cc,ft=C&&C.fat.find(x=>x.id===f.dataset.id);if(ft){if(s&&s.value)ft.ct=s.value;else delete ft.ct}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.lcres)UI.lcRes=d.open},true);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lcab],[data-lcx],[data-lct],[data-lcpg],[data-lcpar],[data-lcok],[data-lcgo]');if(!b){const o=document.getElementById('lc-ov');if(o&&e.target===o)fecha();return}
+ e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();const d=b.dataset;
+ if(d.lcab){abre(d.lcab);if(d.lcpre){F.pg=d.lcpre;desenha()}return}
+ if(d.lcx)return fecha();
+ le();
+ if(d.lct){F.t=d.lct;F.erro='';return desenha()}
+ if(d.lcpg){F.pg=d.lcpg;F.erro='';return desenha()}
+ if(d.lcpar!=null){F.parc=d.lcpar==='1';if(F.parc&&!(F.P>1))F.P=2;return desenha()}
+ if(d.lcok)return salva();
+ if(d.lcgo){const k=d.lcgo;fecha();if(k==='pagar'){UI.tab='casa';UI.cs='resumo';window.__ccOp=true;render(true);setTimeout(()=>{const x=document.querySelector('details[data-ccd]');if(x){x.open=true;x.scrollIntoView({behavior:'smooth',block:'start'})}TS('Toque em "Marcar como paga" na fatura e escolha de qual banco saiu.')},120);return}
+  UI.tab='casa';UI.cs='importar';UI.ctipo=k;render(true);setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),60);return}
+},true);
+/* trocar o banco/cartão/parcela redesenha na hora */
+document.addEventListener('change',e=>{if(!F)return;const t=e.target;if(!t||!/^lc-(ct|card)$/.test(t.id))return;le();desenha();const n=document.getElementById(t.id==='lc-ct'?'lc-nct':'lc-ncard');if(n)n.focus()},true);
+document.addEventListener('input',e=>{if(!F)return;const t=e.target;if(!t)return;if(t.id==='lc-p'||t.id==='lc-v'){le();if(F.parc){const pos=t.selectionStart,idd=t.id;desenha();const n=document.getElementById(idd);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}}else if(t.id==='lc-s'&&F.t==='gasto'){F.desc=t.value;const c=document.getElementById('lc-c');if(c&&!F.catMan){const k=autoCat(t.value,'outros');c.value=k}}},true);
+document.addEventListener('change',e=>{if(F&&e.target&&e.target.id==='lc-c')F.catMan=1},true);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('lc-ov'))fecha()});
+const st=document.createElement('style');st.textContent='#lc-ov{position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}#lc-ov .lc-box{background:var(--card,#fff);color:var(--ink,#111);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}#lc-ov label{display:grid;gap:4px;font-weight:600}#lc-ov .lc-pg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#lc-ov .lc-pg button,#lc-ov .seg button{min-height:46px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#111);font-weight:700}#lc-ov [aria-pressed=true]{background:var(--mei,#16a34a)!important;color:#fff!important;border-color:transparent!important}#lc-ov .lc-er{color:var(--bad,#b91c1c);font-weight:700;min-height:1em}#lc-top .lc-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}';document.head.appendChild(st);
+window.LANCAR=abre;
+})();
+</script>
 </body></html>
