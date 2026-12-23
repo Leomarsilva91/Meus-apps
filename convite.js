@@ -37,9 +37,19 @@
   /* quem chegou por convite */
   var CHEGOU = null;
   try { var qs = new URLSearchParams(location.search), c0 = qs.get('cv'), d0 = qs.get('de'); if (c0 || d0) { CHEGOU = { c: String(c0 || '').slice(0, 12), d: String(d0 || '').slice(0, 30), app: APP, at: Date.now() }; if (!localStorage.getItem('cv_veio_' + APP)) localStorage.setItem('cv_veio_' + APP, JSON.stringify(CHEGOU)); qs.delete('cv'); qs.delete('de'); var r = qs.toString(); history.replaceState(history.state, '', location.pathname + (r ? '?' + r : '') + location.hash); } } catch (_) {}
-  function boasVindas() { if (!CHEGOU || !CHEGOU.d || lg()) return; var b = document.createElement('div'); b.id = 'cvbv'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9990;background:#fff;color:#111827;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;gap:8px;max-width:520px;margin:0 auto;font:15px system-ui';
-    b.innerHTML = '<b style="font-size:16px">👋 Oi! Você veio pelo convite de ' + es(CHEGOU.d) + '</b><span>Fique à vontade para dar uma olhada no ' + es(A.n) + '. Se gostar, entre com o e-mail para salvar suas coisas.</span><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-cvbvx style="border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:8px 14px;font:600 14px system-ui">Fechar</button>' + (window.IA_AUTH && IA_AUTH.entrar ? '<button type="button" data-cvbve style="border:0;background:#16a34a;color:#fff;border-radius:12px;padding:8px 14px;font:700 14px system-ui">Entrar</button>' : '') + '</div>';
-    document.body.appendChild(b); }
+  function boasVindas() { if (!CHEGOU) return; if (lg()) { aviso('👋 Que bom ver você por aqui' + (CHEGOU.d ? ' (convite de ' + CHEGOU.d + ')' : '') + '!'); return; }
+    var de = CHEGOU.d ? es(CHEGOU.d) : 'um amigo';
+    var b = document.createElement('div'); b.id = 'cvbv'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); b.setAttribute('aria-label', 'Convite');
+    b.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:15px system-ui';
+    b.innerHTML = '<div style="background:#fff;color:#111827;border-radius:24px;padding:22px 18px;max-width:440px;width:100%;display:grid;gap:12px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">'
+      + '<div style="font-size:52px;line-height:1">' + A.e + '</div>'
+      + '<b style="font-size:21px">' + de + ' te chamou pro ' + es(A.n) + '! 🎉</b>'
+      + '<span style="color:#374151">' + es(A.d) + '</span>'
+      + '<span style="color:#374151">Crie sua conta com o e-mail (leva menos de um minuto, sem complicação) e já sai usando. ' + (CHEGOU.d ? de + ' vai gostar de ver você por aqui. 😉' : '😉') + '</span>'
+      + (window.IA_AUTH && IA_AUTH.entrar ? '<button type="button" data-cvbve style="border:0;background:#16a34a;color:#fff;border-radius:16px;padding:14px;font:800 17px system-ui">✨ Criar minha conta</button>' : '')
+      + '<button type="button" data-cvbvx style="border:1px solid #d1d5db;background:#fff;color:#111827;border-radius:16px;padding:12px;font:600 15px system-ui">Só dar uma olhada primeiro</button>'
+      + '<span style="color:#6b7280;font-size:12.5px">É de graça. Sem conta, dá para olhar à vontade; com conta, você salva suas coisas e participa.</span></div>';
+    document.body.appendChild(b); try { b.querySelector('button').focus(); } catch (_) {} }
   /* quando quem chegou por convite entra na conta, fica anotado (uma vez) */
   async function registra() { var v = null; try { v = JSON.parse(localStorage.getItem('cv_veio_' + APP) || 'null'); } catch (_) {} if (!v || !v.c || v.ok || !lg()) return; await liga(); if (!DB || !UID || cod(UID) === v.c) return;
     try { var ref = DB.collection('cvr').doc(UID), g = await ref.get(), o = (g.exists && g.data()) || {}; o.items = (o.items || []).filter(function (x) { return x.app !== APP; }); o.items.push({ por: v.c, app: APP, at: Date.now() }); o.items = o.items.slice(-30); o.nick = nome().slice(0, 30); await ref.set(o); v.ok = 1; localStorage.setItem('cv_veio_' + APP, JSON.stringify(v)); } catch (_) {} }
@@ -89,11 +99,11 @@
     if (d.cvsh !== undefined) { var m = msgFinal(); if (navigator.share) navigator.share({ title: A.n, text: m }).catch(function () {}); else { try { navigator.clipboard.writeText(m); aviso('Convite copiado. É só colar onde quiser.'); } catch (_) {} } return; }
     if (d.cvcp !== undefined) { try { navigator.clipboard.writeText(msgFinal()).then(function () { aviso('Convite copiado. É só colar onde quiser. 😉'); }); } catch (_) { aviso('Não consegui copiar; segure no texto para copiar.'); } return; }
     if (d.cvbvx !== undefined) { var b = document.getElementById('cvbv'); if (b) b.remove(); return; }
-    if (d.cvbve !== undefined) { var b2 = document.getElementById('cvbv'); if (b2) b2.remove(); try { IA_AUTH.entrar('Entre com seu e-mail para aproveitar o ' + A.n + '. É rapidinho.'); } catch (_) {} return; }
+    if (d.cvbve !== undefined) { var b2 = document.getElementById('cvbv'); if (b2) b2.remove(); try { IA_AUTH.entrar('Crie sua conta com o e-mail para aproveitar o ' + A.n + '. É rapidinho e de graça.'); } catch (_) {} return; }
   }, true);
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.getElementById('cvov'); if (o) o.remove(); } });
 
   var q = 0; function vai() { if (q) return; q = requestAnimationFrame(function () { q = 0; try { poe(); } catch (_) {} }); }
-  function inicia() { var n0 = 0; (function lt() { n0++; try { if (window.claude && window.claude.use) { liga(); return; } } catch (_) {} if (n0 < 40) setTimeout(lt, 250); })(); new MutationObserver(vai).observe(document.body, { childList: true, subtree: true }); vai(); setTimeout(boasVindas, 2500); var foi = lg(); registra(); setInterval(function () { var a = lg(); if (a && !foi) registra(); foi = a; }, 3000); }
+  function inicia() { var n0 = 0; (function lt() { n0++; try { if (window.claude && window.claude.use) { liga(); return; } } catch (_) {} if (n0 < 40) setTimeout(lt, 250); })(); new MutationObserver(vai).observe(document.body, { childList: true, subtree: true }); vai(); (function bv(k) { if (k < 12 && (!window.IA_AUTH || !document.body)) return setTimeout(function () { bv(k + 1); }, 300); setTimeout(boasVindas, 1500); })(0); var foi = lg(); registra(); setInterval(function () { var a = lg(); if (a && !foi) registra(); foi = a; }, 3000); }
   if (document.body) inicia(); else document.addEventListener('DOMContentLoaded', inicia);
 })();
