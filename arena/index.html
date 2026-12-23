@@ -159,8 +159,8 @@ function convTx(e,liv){const em=espOf(e.esp)[1]||'🏅',q=`${fData(e.data)}${e.f
  `${em} Larga esse sofá que hoje tem *${e.t}*! O sofá entende, ele espera você voltar. 😅\n📅 ${q}\n📍 ${e.local}`,
  `${em} Alerta de resenha! *${e.t}* está montando o time e seu nome tá na boca do povo. 👀\n📅 ${q}\n📍 ${e.local}`,
  `${em} Desculpa de "tô cansado" não vale: *${e.t}* precisa de você!\n📅 ${q}\n📍 ${e.local}`],
- f=liv&&liv<=10?`\n🔥 Faltam só ${liv} ${liv===1?'vaga':'vagas'}. Quem chegar primeiro, garante!`:liv?'\n🔥 Ainda tem vaga, mas não bobeia!':'\n✅ Lista cheia, mas dá pra ficar de olho.',
- c=`\n\n👉 Toca no link, entra rapidinho com seu e-mail (é de graça e leva 10 segundos) e confirma teu nome na lista. Lá no *Arena & Arquibancada* tem pelada, campeonato, caravana pro jogo e o pessoal pra resenha. Bora? ${em}`;
+ f=liv&&liv<=10?`\n📋 ${liv===1?'Resta 1 vaga':'Restam '+liv+' vagas'}.`:liv?'\n📋 Ainda tem vaga.':'\n📋 A lista já fechou, mas dá pra ficar de olho.',
+ c=`\n\n👉 No link você vê os detalhes e, se quiser ir, confirma seu nome na lista (entra com o e-mail, rapidinho). Lá no *Arena & Arquibancada* também rola pelada, campeonato e caravana pro jogo. Bora? ${em}`;
  return G[Math.floor(Math.random()*G.length)]+f+c}
 /* link que abre direto no evento */
 function evLink(id){return location.origin+location.pathname+'?ev='+encodeURIComponent(id)}
