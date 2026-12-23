@@ -8,42 +8,20 @@
   var seg = location.pathname.split('/').filter(Boolean);
   var APP = (seg.length > 1 ? seg[seg.length - 2] : seg[0] || 'app').replace(/\W/g, '').toLowerCase();
   if (/\.html?$/.test(seg[seg.length - 1] || '') && seg.length === 1) APP = 'inicio';
+  /* texto único para todos os apps: só troca o nome, a frase do que o app faz e o link */
   var M = {
-    arena: { n: 'Arena & Arquibancada', e: '🏅', t: [
-      'Bora largar o controle e pegar a bola? 😄 No *Arena & Arquibancada* tem pelada, campeonato, caravana pro jogo e gente pra resenha perto de você.',
-      'Te convoquei! ⚽ Achei um app que junta a pelada, o campeonato e a turma pra ir no jogo. Chega mais: *Arena & Arquibancada*.',
-      'Joelho ainda aguenta? 😅 Então vem pro *Arena & Arquibancada*: acha jogo, time, escolinha e caravana pro estádio, tudo perto de casa.'] },
-    agora: { n: 'Ágora', e: '🏛️', t: [
-      'Sabe aquela discussão do grupo da família que nunca termina? 😂 No *Ágora* ela tem tópico, regra e todos os lados. Vem dar sua opinião!',
-      'Opinião boa merece lugar melhor que comentário perdido. 💬 No *Ágora* os debates são organizados por assunto e com respeito. Bora?',
-      'Te chamei pra um debate de verdade (sem textão de madrugada 😅). Conhece o *Ágora*?'] },
-    acheibarato: { n: 'Achei Barato', e: '🛒', t: [
-      'Achei onde o arroz tá mais barato e não vou guardar segredo 🤫😄 No *Achei Barato* a gente vê as promoções dos mercados e lojas perto de casa.',
-      'Seu bolso pediu, eu trouxe 💸 O *Achei Barato* mostra promoção de mercado e loja perto de você e ainda monta o roteiro da economia.',
-      'Antes de sair comprando, dá uma olhada no *Achei Barato* 🛒 Quem compartilha preço ajuda a vizinhança toda a economizar.'] },
-    prumo: { n: 'Prumo', e: '🧭', t: [
-      'Lembrei de você: achei um app que coloca as contas no prumo sem planilha chata 😄 O *Prumo* ajuda a organizar o MEI, as dívidas e o mês.',
-      'Mês que sobra no fim do dinheiro? 😅 O *Prumo* ajuda a ver tudo num lugar só e a montar um plano pra sair do aperto.',
-      'Bora colocar as finanças no prumo? 🧭 O *Prumo* é simples, organiza as contas e ainda lembra o que vence.'] },
-    respiro: { n: 'Respiro', e: '🌿', t: [
-      'Precisando de um respiro? 🌿 Achei um app com parques, cachoeiras, hotéis fazenda e day use perto da gente. Bora marcar?',
-      'Fim de semana sem ideia? 😄 O *Respiro* mostra lugares de natureza e descanso por perto. Fica a dica (e o convite pra ir junto!).',
-      'Menos tela, mais verde 🌳 Conhece o *Respiro*? Tem trilha, parque e day use pertinho.'] },
-    levajunto: { n: 'Leva Junto', e: '🚚', t: [
-      'Sabia que dá pra mandar encomenda de carona com quem já vai pra lá? 🚚 O *Leva Junto* junta quem precisa enviar com quem tem espaço sobrando.',
-      'Caminhão voltando vazio é dinheiro jogado fora 😅 No *Leva Junto* quem tem espaço ganha e quem envia paga menos.',
-      'Precisa mandar algo pra outra cidade? O *Leva Junto* acha alguém que já vai fazer esse caminho. Simples assim. 📦'] },
-    tasko: { n: 'Contratante&Trabalhador', e: '🛠️', t: [
-      'Tá precisando de um serviço ou sabe fazer um? 🛠️ No *Contratante&Trabalhador* quem precisa encontra quem faz, perto de casa.',
-      'Aquela torneira pingando há meses 😅 tem solução: no *Contratante&Trabalhador* você acha profissional pertinho. E se você faz serviço, divulga lá também!',
-      'Seu talento pode virar renda 💪 No *Contratante&Trabalhador* quem oferece serviço encontra quem está procurando.'] },
-    editais: { n: 'Edital Fácil', e: '📑', t: [
-      'Edital sem dor de cabeça existe? 😄 O *Edital Fácil* junta licitação, crédito e fomento num lugar só.',
-      'Tem empresa, projeto ou pesquisa? 📑 O *Edital Fácil* mostra oportunidades de licitação e financiamento. Vale a pena dar uma olhada.'] }
+    arena: { n: 'Arena & Arquibancada', e: '🏅', d: 'Lá tem pelada, campeonato, escolinha e caravana pro jogo, tudo perto de casa.' },
+    agora: { n: 'Ágora', e: '🏛️', d: 'Lá os debates são organizados por assunto, com respeito e todos os lados.' },
+    acheibarato: { n: 'Achei Barato', e: '🛒', d: 'Lá a gente vê as promoções dos mercados e lojas perto de casa e economiza.' },
+    prumo: { n: 'Prumo', e: '🧭', d: 'Ele organiza as contas, o MEI e as dívidas num lugar só, sem planilha chata.' },
+    respiro: { n: 'Respiro', e: '🌿', d: 'Lá tem parque, cachoeira, hotel fazenda e day use pertinho pra descansar.' },
+    levajunto: { n: 'Leva Junto', e: '🚚', d: 'Ele junta quem precisa mandar encomenda com quem já vai fazer o caminho.' },
+    tasko: { n: 'Contratante&Trabalhador', e: '🛠️', d: 'Lá quem precisa de um serviço encontra quem faz, perto de casa.' },
+    editais: { n: 'Edital Fácil', e: '📑', d: 'Ele junta licitação, crédito e fomento num lugar só.' }
   };
   M.servicos = M.tasko;
-  var A = M[APP] || { n: document.title.split(/[:·|–-]/)[0].trim() || 'nosso app', e: '✨', t: ['Achei um app bem útil e lembrei de você 😄 Dá uma olhada:'] };
-  var FECHO = '\n\n👉 É de graça. Toca no link e dá uma olhada; se gostar, entra com o e-mail.';
+  var A = M[APP] || { n: document.title.split(/[:·|–-]/)[0].trim() || 'nosso app', e: '✨', d: 'É bem útil e acho que você vai gostar.' };
+  function texto() { return 'Oi! 👋 Tô usando o *' + A.n + '* ' + A.e + ' e lembrei de você.\n' + A.d + '\nÉ de graça, e prometo que não é corrente nem pirâmide 😂\nToca no link, dá uma olhada e, se gostar, entra com o e-mail.'; }
 
   function lg() { try { return !!(window.IA_AUTH && IA_AUTH.logado && IA_AUTH.logado()); } catch (_) { return false; } }
   function nome() { try { return String((window.IA_AUTH && IA_AUTH.nome && IA_AUTH.nome()) || '').trim().split(' ')[0]; } catch (_) { return ''; } }
@@ -68,17 +46,15 @@
   async function quantos() { if (!lg()) return null; await liga(); if (!DB || !UID) return null; var me = cod(UID), n = 0, nomes = []; try { var sn = await DB.collection('cvr').get(); sn.docs.forEach(function (d) { var o = d.data() || {}; (o.items || []).forEach(function (x) { if (x.por === me) { n++; if (o.nick && nomes.indexOf(o.nick) < 0) nomes.push(o.nick); } }); }); } catch (_) { return null; } return { n: n, nomes: nomes }; }
 
   /* tela do convite */
-  var IX = Math.floor(Math.random() * A.t.length);
-  function texto() { return A.t[IX] + FECHO; }
   function abrir() {
     var o = document.getElementById('cvov'); if (!o) { o = document.createElement('div'); o.id = 'cvov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Convidar amigos'); document.body.appendChild(o); }
     o.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center;font:15px system-ui';
     var em = A.e;
     o.innerHTML = '<div style="background:#fff;color:#111827;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:92vh;overflow:auto">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">📨 Chamar a galera</b><button type="button" data-cvx style="border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:8px 14px;font:600 15px system-ui">Fechar</button></div>'
-      + '<span style="color:#4b5563">Escolha a mensagem, mude o que quiser e mande. Quem tocar no link cai direto no ' + es(A.n) + '. ' + em + '</span>'
+      + '<span style="color:#4b5563">A mensagem já vem pronta. Se quiser, mude alguma palavra e mande. Quem tocar no link cai direto no ' + es(A.n) + '. ' + em + '</span>'
       + '<textarea id="cvtx" rows="7" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:14px;padding:12px;font:15px/1.4 system-ui;resize:vertical">' + es(texto()) + '</textarea>'
-      + '<button type="button" data-cvtroca style="justify-self:start;border:1px solid #d1d5db;background:#f9fafb;border-radius:12px;padding:8px 14px;font:600 14px system-ui">🔄 Outra mensagem</button>'
+      + '<span style="color:#6b7280;font-size:13px">O link do app vai junto no final, com o seu nome.</span>'
       + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
       + '<button type="button" data-cvwa style="border:0;background:#16a34a;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">🟢 WhatsApp</button>'
       + '<button type="button" data-cvsh style="border:0;background:#2563eb;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">📤 Outros</button>'
@@ -99,17 +75,16 @@
     else { var hs = document.querySelectorAll('h1,h2,h3,.shh,.ttl,.title'); for (var i = 0; i < hs.length && !box; i++) { var h = hs[i], t = (h.textContent || '').replace(/[⚙️️]/g, '').trim(); if (!/^Configura[çc][õo]es$/i.test(t) || !h.offsetParent || h.closest('header,nav,button,a')) continue; box = h.closest('[role=dialog],.sheet,.sh,.mdl,#pr-pop,.modal,.pop') || h.closest('main,#app,#v') || h.parentElement; var k = 0; while (box && box.parentElement && k++ < 4) { var cs = getComputedStyle(box); if (/flex/.test(cs.display) && !/column/.test(cs.flexDirection)) box = box.parentElement; else break; } } }
     if (!box) return;
     var c = document.createElement('div'); c.id = 'cvcard'; c.style.cssText = 'display:grid;gap:6px;border:2px dashed #93c5fd;border-radius:16px;padding:12px;margin-top:10px;background:rgba(239,246,255,.9);color:#111827';
-    c.innerHTML = '<b>📨 Convidar amigos</b><span style="font-size:14px;color:#4b5563">Mande o ' + es(A.n) + ' para a galera com uma mensagem pronta (e bem-humorada).</span><button type="button" data-cvopen="1" style="justify-self:start;border:0;background:#2563eb;color:#fff;border-radius:12px;padding:10px 16px;font:700 15px system-ui">Chamar a galera</button>';
+    c.innerHTML = '<b>📨 Convidar amigos</b><span style="font-size:14px;color:#4b5563">Mande o ' + es(A.n) + ' para a galera com uma mensagem pronta.</span><button type="button" data-cvopen="1" style="justify-self:start;border:0;background:#2563eb;color:#fff;border-radius:12px;padding:10px 16px;font:700 15px system-ui">Chamar a galera</button>';
     var wp = box.querySelector('#wpcard'); if (wp) wp.after(c); else box.appendChild(c);
   }
 
   window.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-cvopen],[data-cvx],[data-cvtroca],[data-cvwa],[data-cvsh],[data-cvcp],[data-cvbvx],[data-cvbve]'); if (!t) { var ov = document.getElementById('cvov'); if (ov && e.target === ov) ov.remove(); return; }
+    var t = e.target.closest && e.target.closest('[data-cvopen],[data-cvx],[data-cvwa],[data-cvsh],[data-cvcp],[data-cvbvx],[data-cvbve]'); if (!t) { var ov = document.getElementById('cvov'); if (ov && e.target === ov) ov.remove(); return; }
     e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     var d = t.dataset;
     if (d.cvopen) { try { var pp = document.getElementById('pr-pop'); if (pp && pp.contains(t)) pp.hidden = true; } catch (_) {} return window.CONVITE.abrir(); }
     if (d.cvx !== undefined) { var o = document.getElementById('cvov'); if (o) o.remove(); return; }
-    if (d.cvtroca !== undefined) { IX = (IX + 1) % A.t.length; var tx = document.getElementById('cvtx'); if (tx) tx.value = texto(); return; }
     if (d.cvwa !== undefined) { window.open('https://wa.me/?text=' + encodeURIComponent(msgFinal()), '_blank', 'noopener'); return; }
     if (d.cvsh !== undefined) { var m = msgFinal(); if (navigator.share) navigator.share({ title: A.n, text: m }).catch(function () {}); else { try { navigator.clipboard.writeText(m); aviso('Convite copiado. É só colar onde quiser.'); } catch (_) {} } return; }
     if (d.cvcp !== undefined) { try { navigator.clipboard.writeText(msgFinal()).then(function () { aviso('Convite copiado. É só colar onde quiser. 😉'); }); } catch (_) { aviso('Não consegui copiar; segure no texto para copiar.'); } return; }
