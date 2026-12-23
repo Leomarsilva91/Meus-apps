@@ -1245,7 +1245,7 @@ function planV(){
   return rtShow({rot:rotH,val:good?costBox(P):'',lis:lbox+items,des:originFold()+set+confirmV()})}
 /* ---- comércios ---- */
 function storesV(){   if(!storesV.ul||Date.now()-storesV.ul>60000){storesV.ul=Date.now();setTimeout(()=>osmLoad(),50)}
-  if(mem.open){const s=sid(mem.open);return storeV(s)}
+  if(mem.open){const s=sid(mem.open);if(s)return storeV(s);mem.open=null}
   const PC={},PQ=new Set(),kq=nz(mem.stq||'');try{allPromos().forEach(x=>{if(!x.s)return;const k=nz(x.s.n);PC[k]=(PC[k]||0)+1;if(kq&&qScore(x.n,kq)>0)PQ.add(k)})}catch(_){}
   const OCULTO=['servico','saude'],ver=s=>mem.stT?s.t===mem.stT:(kq||!OCULTO.includes(s.t)),bate=s=>!kq||qScore(s.n,kq)>0||PQ.has(nz(s.n));
   let SL=S.filter(s=>!!s.real===!!real&&ver(s)&&bate(s)),enc=mem.pv==='enc';const ref=mem.ondeC||hp();let longe=0;if(mem.ondeC)SL=SL.filter(s=>dist(mem.ondeC,s)<15);else if(kq&&ref){const R0=dist(ref,{lat:ref.lat+.7,lng:ref.lng});const n0=SL.length;SL=SL.filter(s=>dist(ref,s)<=R0);longe=n0-SL.length}
@@ -1257,7 +1257,7 @@ function storesV(){   if(!storesV.ul||Date.now()-storesV.ul>60000){storesV.ul=Da
   const nada=mem.stq&&!SL.length?`<div class="box"><span class="m">Nenhuma loja com “${esc(mem.stq)}” ${mem.ondeC?'em '+esc(mem.ondeQ||'nessa cidade'):'perto de você'}.${longe?' Existem em outras cidades: para ver, escreva a cidade no campo “Em outra cidade”.':''}</span><button class="btn acc" type="button" data-stqmap="1">🗺️ Procurar no mapa</button></div>`:'';
   return stqBox()+(mem.stq?compBox(mem.stq):'')+locBox()+ondeB+chipsT+tk+nada+viewTog()+pager('stores',SL,enc?6:30,enc?(s=>`<div class="card"><span class="tag" style="justify-self:start">${TN[s.t]}</span><b class="t">${esc(s.n)}</b><span class="m">${esc(s.end)}</span><span class="m">${km1(dist(hp(),s))} · ${esc(s.h)}</span>${dlTag(s)}<button class="btn ghost" data-store="${s.id}">Ver ofertas</button></div>`):(s=>`<button type="button" class="sqst" data-store="${s.id}" style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:${3+pzI()}px ${7+pzI()}px;background:var(--card);font-size:${(12.5*PZ[pzI()]).toFixed(1)}px;line-height:1.25"><span class="sqi" aria-hidden="true">${({mercado:'🛒',farmacia:'💊',comida:'🍔',roupas:'👕',loja:'🏬',construcao:'🧱',posto:'⛽',pet:'🐾',saude:'🩺',servico:'🔧',entidade:'🏛️',academia:'🏋️',feira:'🥬',bar:'🍻'})[s.t]||'🏪'}</span><b>${esc(s.n)}</b><br><span class="m" style="font-size:inherit">${TN[s.t]} · ${km1(dist(hp(),s))}${dlInfo(s)?' · entrega':''}</span></button>`),enc?(h=>`<div class="grid">${h}</div>`):CHW)}
 function stPromos(s,soUser){const nn=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim(),k=nn(s.n);return allPromos().filter(x=>(!soUser||x.user)&&x.s&&(x.s.id===s.id||(k&&nn(x.s.n)===k)))}
-function storeV(s){
+function storeV(s){if(!s){mem.open=null;return '<div class="box"><b>Essa loja não está mais na lista.</b><span class="m">Pode ter saído do mapa ou estar em outra região.</span><button class="btn" type="button" data-tab="stores">Ver as lojas</button></div>'}
   const back=`<div style="margin-bottom:12px"><button class="btn ghost" data-store="">‹ Comércios</button></div>`;
   let body='';
   if(s.t==='mercado'){
@@ -7044,5 +7044,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  var o=document.getElementById('estl');if(o)o.remove();
  try{window.colaLoc(nm,'feira')}catch(_){return}
  if(la&&lg)setTimeout(function(){var i=document.getElementById('clp');if(i){i.value=la+', '+lg;i.dispatchEvent(new Event('input',{bubbles:true}))}},60)},true);
+</script>
+<script>
+/* Rede de segurança: se alguma tela der erro, volta para o início em vez de travar em branco */
+(function(){const o=window.render;if(typeof o!=='function')return;let em=0;window.render=function(){try{return o.apply(this,arguments)}catch(e){console.warn('render',e);if(em)throw e;em=1;try{mem.open=null;mem.tab='home';const r=o.apply(this,arguments);try{aviso('Essa tela deu um problema e voltamos para o início. Se acontecer de novo, use “Fale com a equipe”.')}catch(_){}return r}finally{em=0}}}})();
 </script>
 </body></html>
