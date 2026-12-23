@@ -154,14 +154,10 @@ function itensAgenda(){const eu=meuNome(),L=[];
 /* fim do compromisso: em evento de vários dias, vale o último dia */
 const agFim=i=>(i&&(i.fim||i.data))||'';
 /* convite bem-humorado para chamar gente e trazer para o app */
-function convTx(e,liv){const em=espOf(e.esp)[1]||'🏅',q=`${fData(e.data)}${e.fim&&e.fim>e.data?' a '+fData(e.fim):''}${e.hora?' · '+e.hora:''}`,
- G=[`${em} Convocação oficial! Você foi escalado(a) para *${e.t}*.\n📅 ${q}\n📍 ${e.local}`,
- `${em} Larga esse sofá que hoje tem *${e.t}*! O sofá entende, ele espera você voltar. 😅\n📅 ${q}\n📍 ${e.local}`,
- `${em} Alerta de resenha! *${e.t}* está montando o time e seu nome tá na boca do povo. 👀\n📅 ${q}\n📍 ${e.local}`,
- `${em} Desculpa de "tô cansado" não vale: *${e.t}* precisa de você!\n📅 ${q}\n📍 ${e.local}`],
- f=liv&&liv<=10?`\n📋 ${liv===1?'Resta 1 vaga':'Restam '+liv+' vagas'}.`:liv?'\n📋 Ainda tem vaga.':'\n📋 A lista já fechou, mas dá pra ficar de olho.',
- c=`\n\n👉 No link você vê os detalhes e, se quiser ir, confirma seu nome na lista (entra com o e-mail, rapidinho). Lá no *Arena & Arquibancada* também rola pelada, campeonato e caravana pro jogo. Bora? ${em}`;
- return G[Math.floor(Math.random()*G.length)]+f+c}
+function convTx(e,liv){const em=espOf(e.esp)[1]||'🏅',q=`${fData(e.data)}${e.fim&&e.fim>e.data?' a '+fData(e.fim):''}${e.hora?' · '+e.hora:''}`;
+ let nm='';try{const c=localStorage.getItem('cv_nome');nm=c==='0'?'':(c||meuNome()||'')}catch(_){nm=meuNome()||''}if(nm==='Você')nm='';
+ const f=liv&&liv<=10?`\n📋 ${liv===1?'Resta 1 vaga':'Restam '+liv+' vagas'}.`:liv?'\n📋 Ainda tem vaga.':'\n📋 A lista já fechou, mas dá pra ficar de olho.';
+ return `${em} ${nm?nm+' está te convidando':'Você está convidado(a)'} para *${e.t}*!\n📅 ${q}\n📍 ${e.local}${f}\n\n👉 Toca no link e veja tudo do evento no *Arena & Arquibancada*. Não precisa de conta para ver nem para pôr seu nome na lista. Bora? 😄`}
 /* link que abre direto no evento */
 function evLink(id){return location.origin+location.pathname+'?ev='+encodeURIComponent(id)}
 function calLink(i){if(i.ida&&(i.ida.data||i.ida.hora))i=Object.assign({},i,{data:i.ida.data||i.data,hora:i.ida.hora||i.hora,t:i.t+(i.ida.obs?' — '+i.ida.obs:'')});const d=String(i.data||'').replace(/-/g,''),h=String(i.hora||'08:00').replace(':',''),ini=d+'T'+h+'00';let hh=parseInt(h.slice(0,2))+2;const fim=d+'T'+String(Math.min(hh,23)).padStart(2,'0')+h.slice(2)+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(i.t)+'&dates='+ini+'/'+fim+'&location='+encodeURIComponent(i.local||'')+'&ctz=America/Sao_Paulo'}
@@ -1497,9 +1493,13 @@ function perfil(uid,nm,evId){var ev=[];var L=[];try{L=AR_EVS()}catch(_){}((PA[ui
  o.innerHTML='<div style="background:var(--card,#fff);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px;display:grid;gap:10px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">👤 '+esc2(nm)+'</b><button type="button" class="btn ghost" data-pfx="1">Fechar</button></div><span class="tag" style="justify-self:start">✅ Tem conta no Arena & Arquibancada</span>'
  +'<b>Eventos em que está na lista ('+ev.length+')</b>'+(ev.map(function(x){return '<button type="button" class="btn ghost" style="justify-content:flex-start;text-align:left" data-pfev="'+esc2(x.id)+'">'+esc2(x.t)+'</button>'}).join('')||'<span class="muted sm">Nenhum outro por enquanto.</span>')
  +(lg()?'<button type="button" class="btn" data-mdm="'+esc2(uid)+'" data-pfx="1">💬 Chamar no privado</button>':'<span class="muted sm">Entre com seu e-mail para conversar no privado.</span>')+'</div>'}
-function convite(nm,evId){var L=[];try{L=AR_EVS()}catch(_){}var e=L.filter(function(x){return x.id===evId})[0];var u=location.origin+location.pathname+(e?'?ev='+encodeURIComponent(evId):'');
- var tx='Oi, '+String(nm).split(' ')[0]+'! 👋 Seu nome já está na lista'+(e?' de *'+e.t+'*':'')+'. Que tal entrar no *Arena & Arquibancada*? Lá você confirma presença, conversa com o grupo e acha pelada, campeonato e caravana pro jogo. É só tocar no link e entrar com o e-mail. 🏅';
- if(navigator.share)navigator.share({title:'Arena & Arquibancada',text:tx,url:u}).catch(function(){});else{try{navigator.clipboard.writeText(tx+' '+u);toast('Convite copiado. Agora é só colar no WhatsApp.')}catch(_){}}}
+function convite(nm,evId){var L=[];try{L=AR_EVS()}catch(_){}var e=L.filter(function(x){return x.id===evId})[0];
+ var u=location.origin+location.pathname;try{if(window.CONVITE&&CONVITE.link)u=CONVITE.link()}catch(_){}u+=(u.indexOf('?')<0?'?':'&')+(e?'ev='+encodeURIComponent(evId):'');
+ var quem='';try{var c=localStorage.getItem('cv_nome');quem=c==='0'?'':(c||nome())}catch(_){quem=nome()}if(quem==='Você')quem='';
+ var tx='Oi, '+String(nm).split(' ')[0]+'! 👋 '+(quem?quem+' está':'A equipe do *Arena & Arquibancada* está')+' convidando você para fazer seu cadastro no *Arena & Arquibancada*.'
+  +(e?' Como você já está na lista de *'+e.t+'*, com a conta você confirma presença, conversa com o grupo e recebe os avisos do evento.':'')
+  +'\nE ainda aproveita muito mais: pelada, campeonato, escolinha e caravana pro jogo, tudo perto de casa. 🏅\n\n👉 É simples e de graça: toca no link e entra só com o e-mail.';
+ if(navigator.share)navigator.share({title:'Arena & Arquibancada',text:tx,url:u}).catch(function(){});else{try{navigator.clipboard.writeText(tx+'\n'+u);toast('Convite copiado. Agora é só colar no WhatsApp.')}catch(_){}}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pperf],[data-pconv],[data-pfx],[data-pfev]');if(!b)return;
  if(b.dataset.pperf){ev.preventDefault();ev.stopPropagation();return perfil(b.dataset.pperf,b.dataset.pnm,b.dataset.pev)}
  if(b.dataset.pconv){ev.preventDefault();ev.stopPropagation();return convite(b.dataset.pconv,b.dataset.pev)}
