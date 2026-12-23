@@ -1453,7 +1453,7 @@ window.AR_PAM=function(e){var x=[];for(var u in PA){if(u===UID)continue;(PA[u].i
 async function liga(){if(ON)return;var cl=null;try{cl=window.claude}catch(_){}if(!cl||!cl.use)return;ON=1;
  try{var u=await cl.use('user');if(u)UID=await u.id()}catch(_){}
  try{DB=lg()?await cl.use('db'):null}catch(_){DB=null}
- var R=DB;if(!R){try{R=await cl.use('dbany')}catch(_){R=null}}if(!R)return;
+ var R=DB;if(!R){try{R=await cl.use('dbany')}catch(_){R=null}}if(!R)return;if(liga.ok&&!DB)return;liga.ok=1;
  try{R.collection('arpa').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});PA=o;re()},function(){})}catch(_){}
  pendente()}
 async function grava(id,on){var ref=DB.collection('arpa').doc(UID),o={};try{var g=await ref.get();o=(g.exists&&g.data())||{}}catch(_){}
@@ -1461,7 +1461,9 @@ async function grava(id,on){var ref=DB.collection('arpa').doc(UID),o={};try{var 
  var hj=new Date(Date.now()-120*864e5).getTime();it=it.filter(function(i){return (i.at||0)>hj}).slice(-200);
  o={nick:nome().slice(0,40),items:it};PA[UID]=o;re();await ref.set(o)}
 window.AR_PAJOIN=async function(id,on){
- if(!lg()||!DB||!UID){if(!on)return;try{sessionStorage.setItem('ar_pend',id)}catch(_){}
+ if(lg()&&(!DB||!UID)){ON=0;try{await liga()}catch(_){}if(!DB){try{DB=await window.claude.use('db')}catch(_){}}if(!UID){try{UID=await (await window.claude.use('user')).id()}catch(_){}}}
+ if(lg()&&(!DB||!UID)){toast('Não consegui ligar à sua conta agora. Feche e abra o app e tente de novo.');return}
+ if(!lg()){if(!on)return;try{sessionStorage.setItem('ar_pend',id)}catch(_){}
   if(window.IA_AUTH&&IA_AUTH.entrar){IA_AUTH.entrar('Entre com seu e-mail para pôr seu nome na lista deste evento. É rapidinho.')}else toast('Entre na sua conta pelo 👤 no topo para pôr seu nome na lista.');return}
  try{await grava(id,on);toast(on?'Pronto! Seu nome está na lista. Até lá!':'Você saiu da lista.');abre(id)}catch(_){toast('Não consegui salvar agora. Tente de novo.')}};
 function abre(id){setTimeout(function(){var b=document.createElement('button');b.dataset.ev=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove()},80)}
