@@ -153,6 +153,15 @@ function itensAgenda(){const eu=meuNome(),L=[];
  return L.sort((a,b)=>String(ch(a)).localeCompare(String(ch(b))))}
 /* fim do compromisso: em evento de vários dias, vale o último dia */
 const agFim=i=>(i&&(i.fim||i.data))||'';
+/* convite bem-humorado para chamar gente e trazer para o app */
+function convTx(e,liv){const em=espOf(e.esp)[1]||'🏅',q=`${fData(e.data)}${e.fim&&e.fim>e.data?' a '+fData(e.fim):''}${e.hora?' · '+e.hora:''}`,
+ G=[`${em} Convocação oficial! Você foi escalado(a) para *${e.t}*.\n📅 ${q}\n📍 ${e.local}`,
+ `${em} Larga esse sofá que hoje tem *${e.t}*! O sofá entende, ele espera você voltar. 😅\n📅 ${q}\n📍 ${e.local}`,
+ `${em} Alerta de resenha! *${e.t}* está montando o time e seu nome tá na boca do povo. 👀\n📅 ${q}\n📍 ${e.local}`,
+ `${em} Desculpa de "tô cansado" não vale: *${e.t}* precisa de você!\n📅 ${q}\n📍 ${e.local}`],
+ f=liv&&liv<=10?`\n🔥 Faltam só ${liv} ${liv===1?'vaga':'vagas'}. Quem chegar primeiro, garante!`:liv?'\n🔥 Ainda tem vaga, mas não bobeia!':'\n✅ Lista cheia, mas dá pra ficar de olho.',
+ c=`\n\n👉 Toca no link, entra rapidinho com seu e-mail (é de graça e leva 10 segundos) e confirma teu nome na lista. Lá no *Arena & Arquibancada* tem pelada, campeonato, caravana pro jogo e o pessoal pra resenha. Bora? ${em}`;
+ return G[Math.floor(Math.random()*G.length)]+f+c}
 /* link que abre direto no evento */
 function evLink(id){return location.origin+location.pathname+'?ev='+encodeURIComponent(id)}
 function calLink(i){if(i.ida&&(i.ida.data||i.ida.hora))i=Object.assign({},i,{data:i.ida.data||i.data,hora:i.ida.hora||i.hora,t:i.t+(i.ida.obs?' — '+i.ida.obs:'')});const d=String(i.data||'').replace(/-/g,''),h=String(i.hora||'08:00').replace(':',''),ini=d+'T'+h+'00';let hh=parseInt(h.slice(0,2))+2;const fim=d+'T'+String(Math.min(hh,23)).padStart(2,'0')+h.slice(2)+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(i.t)+'&dates='+ini+'/'+fim+'&location='+encodeURIComponent(i.local||'')+'&ctz=America/Sao_Paulo'}
@@ -308,14 +317,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
  if(d.edel){if(!confirm('Excluir este evento?'))return;D.ev=D.ev.filter(y=>y.id!==d.edel);salvarD();$('#sh').innerHTML='';toast('Evento excluído.');return render()}
  if(d.novo)return shNovo(d.novo);if(d.salvar)return salvarNovo(d.salvar);
  if(d.irjunto){const ev=evs().find(x=>x.id===d.irjunto),L=cas().filter(c=>ev&&norm(c.ev)===norm(ev.t));$('#sh').innerHTML='';if(L.length){S.esp='';ir('carav');return}shNovo('ca');setTimeout(()=>{const i=$('#nt');if(i&&ev)i.value=ev.t;const s=$('#ne');if(s&&ev)s.value=ev.esp},30);toast('Ainda não há caravana para este evento. Que tal organizar?');return}
- if(d.share){const ev=evs().find(x=>x.id===d.share);if(!ev)return;const tx=ev.t+' · '+fData(ev.data)+' · '+ev.local;const u=evLink(ev.id);if(navigator.share)navigator.share({title:ev.t,text:tx+' (Arena & Arquibancada)',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(tx+' '+u);toast('Copiado.')}catch(_){}}return}
+ if(d.share){const ev=evs().find(x=>x.id===d.share);if(!ev)return;const tx=convTx(ev,ev.org2?Math.max(0,(ev.vagas||0)-(ev.part||[]).length):0);const u=evLink(ev.id);if(navigator.share)navigator.share({title:ev.t,text:tx,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(tx+' '+u);toast('Copiado.')}catch(_){}}return}
  if(d.entrar||d.sair){const id=d.entrar||d.sair;let e=D.ev.find(x=>x.id===id);if(!e){const x=EX_EV.find(y=>y.id===id);if(!x){if(window.AR_PAJOIN)AR_PAJOIN(id,!!d.entrar);return}e=JSON.parse(JSON.stringify(x));e.ex=1;D.ev.push(e)}e.part=e.part||[];const eu=meuNome();if(d.entrar){if(e.part.length>=e.vagas)return toast('A lista está cheia.');if(!e.part.includes(eu))e.part.push(eu);toast('Você está na lista. Até lá!')}else{e.part=e.part.filter(n=>n!==eu);toast('Você saiu da lista.')}salvarD();render();return shEv(id)}
  if(d.vou){const i=D.vou.indexOf(d.vou);if(i>=0){D.vou.splice(i,1);toast('Tirado da sua agenda.')}else{D.vou.push(d.vou);toast('Posto na sua agenda.')}salvarD();if($('#sh').innerHTML&&evs().some(x=>x.id===d.vou))shEv(d.vou);return render()}
  if(d.agdel){if(!confirm('Excluir este compromisso?'))return;D.ag=D.ag.filter(a=>a.id!==d.agdel);salvarD();return render()}
  if(d.chat){const t=v('chtx');if(!t)return;let e=D.ev.find(x=>x.id===d.chat);if(!e){const x=EX_EV.find(y=>y.id===d.chat);if(!x)return;e=JSON.parse(JSON.stringify(x));e.ex=1;D.ev.push(e)}e.msgs=e.msgs||[];e.msgs.push({n:meuNome(),t:t.slice(0,300),at:Date.now()});salvarD();S.chatAb=e.id;shEv(e.id);const c=$('#chtx');if(c)c.focus();return}
  if(d.locpick!==undefined){const r=(S.locR||[])[+d.locpick];if(!r)return;S.nloc={lat:+r.lat,lng:+r.lon,nome:String(r.display_name).split(',').slice(0,3).join(',')};const nl=$('#nl');if(nl&&!nl.value)nl.value=S.nloc.nome.slice(0,80);$('#locres').innerHTML='';$('#locmapa').innerHTML=mapaH(S.nloc);return}
  if(d.urg){const e=D.ev.find(x=>x.id===d.urg);if(!e)return;const liv=Math.max(0,e.vagas-(e.part||[]).length),n=parseInt(prompt('Quantas pessoas estão faltando?',String(liv)))||0;if(n<1)return;e.urg={n:Math.min(n,liv),at:Date.now()};salvarD();toast('Aviso enviado para quem está perto e quer jogar.');render();return shEv(e.id)}
- if(d.convite){const e=evs().find(x=>x.id===d.convite);if(!e)return;const liv=Math.max(0,e.vagas-(e.part||[]).length),tx=`${e.t} · ${fData(e.data)} ${e.hora||''} · ${e.local}. ${liv?'Faltam '+liv+' para fechar a lista!':'Lista cheia.'} Entre pelo Arena & Arquibancada:`;const u=evLink(e.id);if(navigator.share)navigator.share({title:e.t,text:tx,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(tx+' '+u);toast('Convite copiado.')}catch(_){}}return}
+ if(d.convite){const e=evs().find(x=>x.id===d.convite);if(!e)return;const liv=Math.max(0,e.vagas-(e.part||[]).length),tx=convTx(e,liv);const u=evLink(e.id);if(navigator.share)navigator.share({title:e.t,text:tx,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(tx+' '+u);toast('Convite copiado.')}catch(_){}}return}
  if(d.tdel!==undefined){D.times.splice(+d.tdel,1);salvarD();return render()}
  if(d.tixgo){ir('tix');const go=()=>{const c=[...document.querySelectorAll('[data-tixc]')].find(x=>x.dataset.tixc===d.tixgo);if(!c)return;const tb=document.querySelector('header');scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-((tb&&tb.offsetHeight)||70)-10));c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 3px var(--are)';setTimeout(()=>{c.style.boxShadow=''},2200)};setTimeout(go,60);setTimeout(go,300);return}
  const a=d.act;
