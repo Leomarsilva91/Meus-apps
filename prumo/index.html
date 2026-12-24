@@ -8637,45 +8637,58 @@ function divView(x,lv,o){const L=(x.snap||{}).L||[],T=L.reduce((a,d)=>a+(+d.sald
   ${lv>=2?`<form class="row" data-psds="${esc(o)}:${esc(d.id)}" style="gap:6px;flex-wrap:nowrap"><input name="v" inputmode="decimal" placeholder="Corrigir saldo: ${brl0(d.saldo)}" aria-label="Novo saldo"><button class="btn ghost sm" type="submit" style="flex:none">Corrigir</button></form>`:''}</div></details>`).join('')||'<p class="muted small">Nenhuma dívida cadastrada.</p>'}`}
 function pendTx(x){const m=P.mine;if(!m)return '';const ok=new Set(x.ok||[]);const p=(m.ops||[]).filter(op=>op.c===x.code&&!ok.has(op.id));return p.length?`<p class="note info" style="margin:0">⏳ ${p.length} ${p.length===1?'lançamento seu espera':'lançamentos seus esperam'} o app de ${esc(x.nick||'quem criou')} abrir para entrar.</p>`:''}
 function psView(){const {a,o}=UI.psv||{};const x=P.own[a]&&P.own[a][o];
- if(!x)return `<div class="card"><p>${P.ok?'Esta parte não está mais compartilhada com você.':'Carregando…'}</p><button class="btn ghost" data-psback="1">← Voltar</button></div>`;
- const lv=meuNivel(x);if(lv<0||!(P.mine&&P.mine.codes.includes(x.code)))return `<div class="card"><p>Você não participa mais desta parte.</p><button class="btn ghost" data-psback="1">← Voltar</button></div>`;
+ if(!x)return `<div class="card"><p>${P.ok?'Esta parte não está mais compartilhada com você.':'Carregando…'}</p><button class="btn ghost" data-psback="1">↩ Ver a minha</button></div>`;
+ const lv=meuNivel(x);if(lv<0||!(P.mine&&P.mine.codes.includes(x.code)))return `<div class="card"><p>Você não participa mais desta parte.</p><button class="btn ghost" data-psback="1">↩ Ver a minha</button></div>`;
  const naConversa=!(x.nc||[]).includes(me());const ts=x.ts?new Date(x.ts):null;
  const M=lv>=2?P.J.filter(j=>j.uid!==o&&j.codes.includes(x.code)):[];
  const body=a==='casa'?casaView(x,lv,o):a==='neg'?negView(x,lv,o):divView(x,lv,o);
- return `<div id="psv-root" style="display:grid;gap:12px;max-width:640px"><div class="card" style="gap:8px"><div class="ps-top"><button type="button" class="btn ghost sm" data-psback="1">← Voltar</button>${naConversa?`<button type="button" class="btn meta sm" data-pschatj="${esc(x.code)}">💬 Conversa de ${AR[a].n.toLowerCase()}</button>`:''}</div>
+ return `<div id="psv-root" style="display:grid;gap:12px;max-width:640px"><div class="card" style="gap:8px"><div class="ps-top"><button type="button" class="btn ghost sm" data-psback="1">↩ Ver a minha</button>${naConversa?`<button type="button" class="btn meta sm" data-pschatj="${esc(x.code)}">💬 Conversa de ${AR[a].n.toLowerCase()}</button>`:''}</div>
  <h2 style="margin:0">${AR[a].ic} ${AR[a].n} de ${esc(x.nick||'alguém')}</h2><span class="muted small">Seu acesso: <b>${LV[lv][0]} ${LV[lv][1]}</b>${ts?' · atualizado '+ts.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span>${pendTx(x)}</div>
  ${body}
  ${lv>=2?`<details class="card fold"><summary>👥 Quem participa (${M.length})</summary>${M.map(j=>{const p=x.perm||{},l=j.uid in p?+p[j.uid]:+x.def||0,ch=!(x.nc||[]).includes(j.uid);return `<div class="ps-row"><b>${esc(j.nick)}${j.uid===me()?' (você)':''}</b>${j.uid===me()?'':`<div class="ps-seg">${LV.map(([i,t],n)=>`<button type="button" data-pspp="${a}:${esc(o)}:${esc(j.uid)}:${n}:${ch?1:0}" aria-pressed="${l===n}">${i} ${t}</button>`).join('')}</div><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pspc="${a}:${esc(o)}:${esc(j.uid)}:${l}"${ch?' checked':''}> Participa da conversa</label>`}</div>`}).join('')}<button type="button" class="btn ghost sm" data-psinvj="${a}:${esc(o)}" style="justify-self:start">📲 Convidar mais gente</button></details>`:''}
  <button type="button" class="btn ghost sm" data-psleave="${a}:${esc(o)}" style="justify-self:start">Sair desta parte</button></div>`}
 /* ---------- encaixe nas telas ---------- */
 const TAB2A={casa:'casa',negocio:'neg',dividas:'div'};
-{const oi=VIEWS.inicio;VIEWS.inicio=function(){if(UI.pshub)return hubView();return oi.apply(this,arguments)}}
+
 ['casa','negocio','dividas'].forEach(t=>{const o=VIEWS[t];if(typeof o!=='function')return;VIEWS[t]=function(){if(UI.psv&&TAB2A[t]===UI.psv.a)return psView();return o.apply(this,arguments)}});
+function painel(a){const G=cfg(),c=G[a],C=comigo().map(z=>({z,y:z.L.find(y=>y.a===a)})).filter(q=>q.y&&meuNivel(q.y.x)>=0);
+ const entrar=`<form class="ps-row" data-psj="1"><b class="small">Alguém te mandou um código de ${AR[a].n.toLowerCase()}?</b><div class="row" style="flex-wrap:nowrap"><input name="c" maxlength="8" autocomplete="off" placeholder="Ex.: K7M2QX" style="text-transform:uppercase;letter-spacing:.1em" aria-label="Código"><button class="btn ghost" type="submit" style="flex:none">Entrar</button></div></form>`;
+ const comigoH=C.length?`<div class="ps-row"><b class="small">📥 ${AR[a].n} que compartilharam com você</b>${C.map(q=>`<button type="button" class="btn ghost sm" data-psv="${a}:${esc(q.z.o)}" style="justify-self:start">${AR[a].ic} De ${esc(q.z.nick||'alguém')} · ${LV[meuNivel(q.y.x)][0]} ›</button>`).join('')}</div>`:'';
+ let h;
+ if(!c||!c.code)h=`<p class="muted small" style="margin:0">Chame quem você quiser (esposa, marido, sócio, filho) para acompanhar ${AR[a].n.toLowerCase()} com você e conversar no bate-papo daqui. Isso vale só para ${AR[a].n.toLowerCase()}.</p><button type="button" class="btn meta" data-psnew="${a}">👥 Compartilhar ${AR[a].n.toLowerCase()}</button>`;
+ else{const M=membros(a);h=`<span class="muted small">Código: <b style="letter-spacing:.1em">${c.code}</b> · vale só para ${AR[a].n.toLowerCase()}</span>
+  <div class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-psinv="wa:${a}">📲 Convidar no WhatsApp</button><button type="button" class="btn ghost sm" data-psinv="cp:${a}">📋 Copiar convite</button></div>
+  <div class="ps-row"><b class="small">Quem entrar pelo convite começa com:</b><div class="ps-seg">${LV.map(([i,t],n)=>`<button type="button" data-pscdef="${a}" data-n="${n}" aria-pressed="${(+c.def||0)===n}">${i} ${t}</button>`).join('')}</div></div>
+  <div class="ps-row"><b class="small">Pessoas (${M.length})</b></div>
+  ${M.length?M.map(j=>{const l=nivel(a,j.uid),ch=!(c.nc||[]).includes(j.uid)&&!(G._nc||[]).includes(j.uid);return `<div class="ps-row"><span class="ps-top"><b>${esc(j.nick)}</b>${l<0?'<span class="pill">sem acesso</span>':''}</span><div class="ps-seg" role="group" aria-label="O que ${esc(j.nick)} pode fazer">${LV2.map(([n,i,t])=>`<button type="button" data-psperm="${a}:${esc(j.uid)}:${n}" aria-pressed="${l===n}">${i} ${t}</button>`).join('')}</div>${l<0?'':`<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-psch="${a}:${esc(j.uid)}"${ch?' checked':''}> Participa do bate-papo</label>`}</div>`}).join(''):'<p class="muted small" style="margin:0">Ninguém entrou ainda. Mande o convite.</p>'}
+  <button type="button" class="btn ghost sm" data-psstop="${a}" style="justify-self:start;color:var(--bad)">Parar de compartilhar ${AR[a].n.toLowerCase()}</button>`}
+ return `<div class="card ps-pan" style="gap:10px"><div class="ps-top"><b>👥 Compartilhar ${AR[a].n.toLowerCase()}</b><button type="button" class="btn ghost sm" data-pspan="${a}">Fechar</button></div>${h}${comigoH}${entrar}</div>`}
 function barra(){try{const a=TAB2A[UI.tab];if(!a||UI.psv)return;const v=document.getElementById('v');if(!v||v.querySelector('.ps-bar'))return;if(!me()||!db())return;
- const c=cfg()[a],n=c&&c.code?membros(a).filter(j=>nivel(a,j.uid)>=0).length:0,C=comigo().map(z=>({z,y:z.L.find(y=>y.a===a)})).filter(q=>q.y&&meuNivel(q.y.x)>=0);
- const d=document.createElement('div');d.className='card ps-bar';d.style.cssText='display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px';
- d.innerHTML=(c&&c.code?`<button type="button" class="btn meta sm" data-pschat="${a}">💬 Conversa de ${AR[a].n.toLowerCase()}</button>`:'')+C.map(q=>`<button type="button" class="btn ghost sm" data-psv="${a}:${esc(q.z.o)}">${AR[a].ic} De ${esc(q.z.nick||'alguém')} ›</button>`).join('')+`<button type="button" class="btn ghost sm" data-pshubgo="${a}">👥 ${c&&c.code?n+(n===1?' pessoa':' pessoas'):'Compartilhar'} ›</button>`;
+ const c=cfg()[a],sh=!!(c&&c.code),n=sh?membros(a).filter(j=>nivel(a,j.uid)>=0).length:0,op=UI.psO===a;
+ const d=document.createElement('div');d.className='ps-wrap';d.style.cssText='display:grid;gap:10px';
+ d.innerHTML=`<div class="card ps-bar" style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px"><button type="button" class="btn meta sm" data-pschat="${a}">💬 Bate-papo</button><button type="button" class="btn ghost sm" data-pspan="${a}" aria-expanded="${op}">👥 Compartilhar${sh?' · '+n+(n===1?' pessoa':' pessoas'):''} ${op?'−':'+'}</button></div>${op?painel(a):''}`;
  let ref=null;const seg=v.querySelector('.seg.casa');if(seg){let n2=seg;while(n2.parentElement&&n2.parentElement!==v&&n2.parentElement.children.length<3)n2=n2.parentElement;ref=n2}
  if(!ref){const h=v.querySelector('h2');if(h){let n2=h;while(n2.parentElement&&n2.parentElement!==v&&n2.parentElement.children.length<2)n2=n2.parentElement;ref=n2}}
  if(ref&&ref.parentElement)ref.insertAdjacentElement('afterend',d);else v.prepend(d)}catch(e){}}
 
-function poe(){barra();try{if(UI.tab!=='inicio'||UI.pshub)return;const v=document.getElementById('v');if(!v||v.querySelector('.ps-hub'))return;const ps=parts(),C=comigo(),n=pessoas().length;
+function poe(){barra();try{return;const v=document.getElementById('v');if(!v||v.querySelector('.ps-hub'))return;const ps=parts(),C=comigo(),n=pessoas().length;
  const d=document.createElement('button');d.type='button';d.className='card ps-hub';d.dataset.pshub='1';d.style.cssText='display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 16px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer';
  d.innerHTML=`<span style="font-size:26px" aria-hidden="true">👥</span><span><b>Compartilhar e conversar</b><span class="muted small" style="display:block">${ps.length?n+(n===1?' pessoa':' pessoas')+' com você':'Chame a família ou o sócio'}${C.length?' · '+C.length+(C.length===1?' compartilhou':' compartilharam')+' com você':''}</span></span><span aria-hidden="true" style="margin-left:auto;font-size:22px">›</span>`;
  const ref=v.querySelector('.msg-card')||v.querySelector('.ig-hi');if(ref)ref.insertAdjacentElement('afterend',d);else v.prepend(d)}catch(e){}}
-function limpa(){if(!UI.psv&&!(UI.pshub&&UI.tab==='inicio'))return;const v=document.getElementById('v'),r=document.getElementById('psv-root');if(!v||!r)return;const fx=el=>{const p=getComputedStyle(el).position;return p==='fixed'||p==='sticky'};[...v.children].forEach(c=>{if(c===r||c.contains(r)||c.classList.contains('savebar')||fx(c)||[...c.querySelectorAll('*')].some(fx))return;c.remove()})}
+function limpa(){if(!UI.psv)return;const v=document.getElementById('v'),r=document.getElementById('psv-root');if(!v||!r)return;const fx=el=>{const p=getComputedStyle(el).position;return p==='fixed'||p==='sticky'};[...v.children].forEach(c=>{if(c===r||c.contains(r)||c.classList.contains('savebar')||fx(c)||[...c.querySelectorAll('*')].some(fx))return;c.remove()})}
 const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);poe();limpa();if(UI.psv||UI.pshub){setTimeout(limpa,60);setTimeout(limpa,500)}return r};
 const oS=window.save;window.save=function(){const r=oS.apply(this,arguments);try{if(parts().length)publica()}catch(_){}return r};
 /* ---------- ações ---------- */
 function n2(x){try{return num(x)}catch(_){return parseFloat(String(x).replace(/\./g,'').replace(',','.'))}}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pso)UI.psO=d.open?d.dataset.pso:(UI.psO===d.dataset.pso?null:UI.psO)},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pshubgo],[data-pshub],[data-pshubx],[data-psout],[data-psdef],[data-psnew],[data-pschat],[data-psinv],[data-pscdef],[data-psperm],[data-psstop],[data-psv],[data-psback],[data-pschatj],[data-pst],[data-psdel],[data-pspp],[data-psleave],[data-psinvj]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pspan],[data-pshubgo],[data-pshub],[data-pshubx],[data-psout],[data-psdef],[data-psnew],[data-pschat],[data-psinv],[data-pscdef],[data-psperm],[data-psstop],[data-psv],[data-psback],[data-pschatj],[data-pst],[data-psdel],[data-pspp],[data-psleave],[data-psinvj]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=b.dataset;
+ if(d.pspan){UI.psO=UI.psO===d.pspan?null:d.pspan;render(true);return}
  if(d.pshubgo){UI.psO=d.pshubgo;UI.pshub=1;UI.psv=null;UI.tab='inicio';render(true);try{scrollTo(0,0)}catch(_){}return}
  if(d.pshub){UI.pshub=1;UI.psv=null;render(true);try{scrollTo(0,0)}catch(_){}return}
  if(d.pshubx){UI.pshub=0;render(true);return}
  if(d.psdef!=null){UI.psDef=+d.psdef;render(true);return}
  if(d.psnew){const a=d.psnew;if(!P.ok)return tst('Carregando, tente de novo em instantes.');cfg()[a]={code:code(),perm:{},nc:[],def:1};UI.psO=a;save();pub1(a);setTimeout(()=>grupo(a).catch(()=>{}),800);render(true);tst('Pronto! Agora mande o convite.');return}
- if(d.pschat){abreChat('',true,d.pschat);return}
+ if(d.pschat){const a=d.pschat;if(!(cfg()[a]&&cfg()[a].code)){const C=comigo().filter(z=>z.L.some(y=>y.a===a&&meuNivel(y.x)>=0&&!(y.x.nc||[]).includes(me())));if(C.length===1){const y=C[0].L.find(y=>y.a===a);abreChat(y.x.code,false);return}if(C.length>1){UI.psO=a;render(true);return tst('Abra a parte de quem compartilhou com você para conversar com o grupo dela.')}UI.psO=a;render(true);return tst('Para ter o bate-papo, primeiro compartilhe '+AR[a].n.toLowerCase()+' com alguém.')}abreChat('',true,a);return}
  if(d.pschatj){abreChat(d.pschatj,false);return}
  if(d.psinv||d.psinvj){let a,cd;if(d.psinv){const [w,aa]=d.psinv.split(':');a=aa;cd=cfg()[a].code;const t=convTx(a,cd);if(w==='wa')window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');else{try{navigator.clipboard.writeText(t);tst('Convite copiado.')}catch(_){prompt('Copie o convite:',t)}}return}
   const [aa,o]=d.psinvj.split(':');a=aa;cd=P.own[a][o].code;const t=`${nick()} te chamou para acompanhar ${AR[a].n.toLowerCase()} de ${P.own[a][o].nick||''} no Prumo 💬\nEntre por aqui: ${link(cd)}\n(ou use o código ${cd})`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');return}
@@ -8683,7 +8696,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(d.psperm){const [a,u,l]=d.psperm.split(':');const c=cfg()[a];c.perm=c.perm||{};if(+l===-1&&!confirm('Tirar esta pessoa desta parte? Ela deixa de ver e de conversar no grupo.'))return;c.perm[u]=+l;save();pub1(a);render(true);tst(+l<0?'Pessoa tirada.':'Acesso mudado para: '+LV[+l][1]+'.');return}
  if(d.psstop){const a=d.psstop;const oldc=(cfg()[a]||{}).code;if(!confirm('Parar de compartilhar '+AR[a].n.toLowerCase()+'? Ninguém mais verá estes dados. Os seus dados continuam todos aqui.'))return;delete cfg()[a];save();try{db().collection(AR[a].col).doc(me()).delete()}catch(_){}try{window.DM&&DM.dropGroup&&oldc&&DM.dropGroup('ps'+oldc)}catch(_){}render(true);tst('Parou de compartilhar.');return}
  if(d.psv){const [a,o]=d.psv.split(':');UI.psv={a,o};UI.pshub=0;UI.tab=AR[a].tab;render(true);try{scrollTo(0,0)}catch(_){}return}
- if(d.psback){UI.psv=null;UI.pshub=1;UI.tab='inicio';render(true);return}
+ if(d.psback){UI.psv=null;UI.pshub=0;render(true);return}
  if(d.pst){if(['g','e'].includes(d.pst))UI.psT=d.pst;else UI.psN=d.pst;render(true);return}
  if(d.psdel){const [a,o,k,id]=d.psdel.split(':');if(!confirm('Apagar este lançamento?'))return;pede(a,o,a==='casa'?'cx':'nx',{k,id});return}
  if(d.pspp){const [a,o,u,l,ch]=d.pspp.split(':');pede(a,o,'pp',{u,l:+l,ch:+ch});return}
@@ -8699,7 +8712,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f||!f.dataset)return
  if(d.psrenda){const [o,k]=d.psrenda.split(':');if(!(v>=0))return tst('Digite o valor.');pede('casa',o,'cr',{k,v});return}
  if(d.psdp){const [o,id]=d.psdp.split(':');if(!(v>0))return tst('Digite quanto pagou.');pede('div',o,'dp',{id,v,d:TODAYISO});return}
  if(d.psds){const [o,id]=d.psds.split(':');if(!(v>=0))return tst('Digite o saldo.');if(!confirm('Corrigir o saldo desta dívida para '+brl(v)+'?'))return;pede('div',o,'ds',{id,v});return}},true);
-window.PRUMO_PS={P,cfg,aplica,publica,acha};
+window.PRUMO_PS={P,cfg,aplica,publica,acha};try{UI.pshub=0}catch(_){}
 setTimeout(liga,1200);
 })();
 </script>
