@@ -8645,7 +8645,14 @@ function psView(){const {a,o}=UI.psv||{};const x=P.own[a]&&P.own[a][o];
 const TAB2A={casa:'casa',negocio:'neg',dividas:'div'};
 {const oi=VIEWS.inicio;VIEWS.inicio=function(){if(UI.pshub)return hubView();return oi.apply(this,arguments)}}
 ['casa','negocio','dividas'].forEach(t=>{const o=VIEWS[t];if(typeof o!=='function')return;VIEWS[t]=function(){if(UI.psv&&TAB2A[t]===UI.psv.a)return psView();return o.apply(this,arguments)}});
-function poe(){try{if(UI.tab!=='inicio'||UI.pshub)return;const v=document.getElementById('v');if(!v||v.querySelector('.ps-hub'))return;const ps=parts(),C=comigo(),n=pessoas().length;
+function barra(){try{const a=TAB2A[UI.tab];if(!a||UI.psv)return;const v=document.getElementById('v');if(!v||v.querySelector('.ps-bar'))return;if(!me()||!db())return;
+ const ps=parts(),C=comigo().filter(z=>z.g&&!z.L.some(y=>(y.x.nc||[]).includes(me()))),n=pessoas().length;
+ const d=document.createElement('div');d.className='card ps-bar';d.style.cssText='display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px';
+ d.innerHTML=(ps.length?`<button type="button" class="btn meta sm" data-pschat="1">💬 Conversa do grupo</button>`:'')+C.map(z=>`<button type="button" class="btn ${ps.length?'ghost':'meta'} sm" data-pschatj="${esc(z.g)}">💬 Grupo de ${esc(z.nick||'alguém')}</button>`).join('')+`<button type="button" class="btn ghost sm" data-pshubgo="1">👥 ${ps.length?n+(n===1?' pessoa':' pessoas'):'Compartilhar e conversar'} ›</button>`;
+ let ref=null;const seg=v.querySelector('.seg.casa');if(seg){let n2=seg;while(n2.parentElement&&n2.parentElement!==v&&n2.parentElement.children.length<3)n2=n2.parentElement;ref=n2}
+ if(!ref){const h=v.querySelector('h2');if(h){let n2=h;while(n2.parentElement&&n2.parentElement!==v&&n2.parentElement.children.length<2)n2=n2.parentElement;ref=n2}}
+ if(ref&&ref.parentElement)ref.insertAdjacentElement('afterend',d);else v.prepend(d)}catch(e){}}
+function poe(){barra();try{if(UI.tab!=='inicio'||UI.pshub)return;const v=document.getElementById('v');if(!v||v.querySelector('.ps-hub'))return;const ps=parts(),C=comigo(),n=pessoas().length;
  const d=document.createElement('button');d.type='button';d.className='card ps-hub';d.dataset.pshub='1';d.style.cssText='display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 16px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer';
  d.innerHTML=`<span style="font-size:26px" aria-hidden="true">👥</span><span><b>Compartilhar e conversar</b><span class="muted small" style="display:block">${ps.length?n+(n===1?' pessoa':' pessoas')+' com você':'Chame a família ou o sócio'}${C.length?' · '+C.length+(C.length===1?' compartilhou':' compartilharam')+' com você':''}</span></span><span aria-hidden="true" style="margin-left:auto;font-size:22px">›</span>`;
  const ref=v.querySelector('.msg-card')||v.querySelector('.ig-hi');if(ref)ref.insertAdjacentElement('afterend',d);else v.prepend(d)}catch(e){}}
@@ -8655,7 +8662,8 @@ const oS=window.save;window.save=function(){const r=oS.apply(this,arguments);try
 /* ---------- ações ---------- */
 function n2(x){try{return num(x)}catch(_){return parseFloat(String(x).replace(/\./g,'').replace(',','.'))}}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pso)UI.psO=d.open?d.dataset.pso:(UI.psO===d.dataset.pso?null:UI.psO)},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pshub],[data-pshubx],[data-psout],[data-psdef],[data-psnew],[data-pschat],[data-psinv],[data-pscdef],[data-psperm],[data-psstop],[data-psv],[data-psback],[data-pschatj],[data-pst],[data-psdel],[data-pspp],[data-psleave],[data-psinvj]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pshubgo],[data-pshub],[data-pshubx],[data-psout],[data-psdef],[data-psnew],[data-pschat],[data-psinv],[data-pscdef],[data-psperm],[data-psstop],[data-psv],[data-psback],[data-pschatj],[data-pst],[data-psdel],[data-pspp],[data-psleave],[data-psinvj]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=b.dataset;
+ if(d.pshubgo){UI.pshub=1;UI.psv=null;UI.tab='inicio';render(true);try{scrollTo(0,0)}catch(_){}return}
  if(d.pshub){UI.pshub=1;UI.psv=null;render(true);try{scrollTo(0,0)}catch(_){}return}
  if(d.pshubx){UI.pshub=0;render(true);return}
  if(d.psout){const u=d.psout;if(!confirm('Tirar esta pessoa de tudo que você compartilhou? Ela deixa de ver e de conversar no grupo.'))return;parts().forEach(a=>{const c=cfg()[a];c.perm=c.perm||{};c.perm[u]=-1});save();publica();render(true);tst('Pessoa tirada.');return}
