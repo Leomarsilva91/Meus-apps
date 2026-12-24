@@ -2225,8 +2225,8 @@ ptInit().then(intInit).then(fzInit).then(()=>{try{cmInit()}catch(_){}try{ctInit(
 /* ---- Comunidade: trocar experiências (publica na hora; denúncia e moderação depois) ---- */
 (function(){
 const CM={uid:()=>PT.uid,db:()=>PT.db,adm:()=>PT.adm,toast:t=>toast(t),rr:()=>render(true),rrAll:()=>{if(['inicio','mais','comunidade'].includes(UI.tab))render(true)},active:()=>UI.tab==='comunidade',nickKey:'prumo_nick',
- kinds:{geral:'Geral',dica:'Dica para sair das dívidas',mei:'Dica para o meu negócio',meta:'Dica para juntar dinheiro',conq:'Minha conquista'},
- filters:[['geral','Geral'],['dica','Dívidas'],['mei','Negócio'],['meta','Metas'],['conq','Conquistas']],
+ kinds:{geral:'Geral',casa:'Economia doméstica',dica:'Dica para sair das dívidas',mei:'Dica para o meu negócio',meta:'Dica para juntar dinheiro',conq:'Minha conquista'},
+ filters:[['geral','Geral'],['casa','Economia'],['dica','Dívidas'],['mei','Negócio'],['meta','Metas'],['conq','Conquistas']],
  bad:/\b(idiota|ladr[aã]o|golpista|estelionat\w*|safado|ot[aá]rio|bandido|fdp|porra|merda|caralho|puta)\b/i,bad2:/\b(pix|whats\w*|zap|telegram|insta\w*|empr[eé]stimo\w*|financiamento|investimento\w*|cripto\w*|bitcoin|cpf|cnpj|consignado|limpa[\s-]?nome|aplicativo de empr\w*)\b/i,
  bad2msg:'Aqui não pode falar de empréstimo, investimento, Pix, contatos ou ofertas. Conte só a sua experiência.',
  back:'<button class="btn ghost sm" data-go="mais" style="justify-self:start">← Voltar</button>',
@@ -2259,16 +2259,17 @@ const eqT=p=>AD.includes(p.uid)?'<span class="cm-tag" style="background:var(--cm
 const fdt=t=>{try{return new Date(t).toLocaleDateString('pt-BR')}catch(_){return''}};
 const nickGet=()=>{try{return localStorage.getItem(CM.nickKey)||''}catch(_){return''}};
 function acts(p,ok,uid,adm,mr,reply){const lm=LK[p.id]&&LK[p.id].has(uid);return `<div class="cm-row">${ok?`<button class="cm-chip" type="button" data-cmlike="${e(p.id)}" aria-pressed="${!!lm}" aria-label="Curtir">${lm?'♥':'♡'} ${p.lk||''}</button>`:p.lk?`<span class="cm-m">♥ ${p.lk}</span>`:''}${reply&&ok?`<button class="cm-chip" type="button" data-cmreply="${e(p.id)}">Responder</button>`:''}${ok&&p.uid!==uid&&window.DM?DM.btn(p.uid):''}${ok&&p.uid!==uid&&!mr.has(p.id)?`<button class="cm-chip" type="button" data-cmrep="${e(p.id)}">Denunciar</button>`:ok&&mr.has(p.id)?'<span class="cm-m">Você denunciou</span>':''}${p.uid===uid?`<button class="cm-chip" type="button" data-cmdel="${e(p.id)}">Apagar a minha</button>`:''}${adm?`<button class="cm-chip" type="button" data-cmhide="${e(p.id)}">${X[p.id]?'Mostrar':'Ocultar'}</button>${p.uid!==uid?`<button class="cm-chip" type="button" data-cmdel="${e(p.id)}" data-cmuid="${e(p.uid)}">Apagar</button>`:''}`:''}</div>`}
+window.cmSetF=(k,from)=>{F=k||'';N=10;window.__cmFrom=from||null};
 window.cmView=function(){
   const db=CM.db(),uid=CM.uid(),adm=CM.adm(),blk=CM.block?CM.block():'';
-  if(!ON&&!adm)return (CM.back||'')+'<div class="cm-box"><b>Comunidade em breve</b><span class="cm-m">Esta área ainda não está aberta.</span></div>';
+  if(!ON&&!adm)return (CM.back||'')+(window.__cmFrom?`<button class="cm-chip" type="button" data-cmvolta="${e(window.__cmFrom)}" style="justify-self:start">↩ Voltar</button>`:'')+'<div class="cm-box"><b>Comunidade em breve</b><span class="cm-m">Esta área ainda não está aberta.</span></div>';
   const admBox=adm?'<div class="cm-box" style="border-style:dashed"><b>Administrador</b><span class="cm-m">'+(ON?'A Comunidade está LIGADA: todos veem.':'A Comunidade está DESLIGADA: só você, administrador, vê esta aba.')+'</span><button class="cm-btn" type="button" data-cmon="1">'+(ON?'Desligar':'Ligar')+' a Comunidade</button></div>':'';
   const ok=!!db&&!!uid&&!blk,nick=nickGet();
   const P=posts(),mr=new Set(myRep()),top=P.filter(p=>!p.re),RP={};SEENOK=true;SEEN=new Set(top.filter(p=>p.uid!==uid&&!p.hid).map(p=>p.id));hidePend();
   P.filter(p=>p.re).sort((a,b)=>String(a.ts||a.t).localeCompare(String(b.ts||b.t))).forEach(p=>{(RP[p.re]=RP[p.re]||[]).push(p)});
   const L=top.filter(p=>(adm||!p.hid)&&(!F||p.k===F));
   const form=ok?`<form id="cmf" novalidate><label for="cm_n">Seu apelido (não use seu nome completo)<input class="cm-in" id="cm_n" maxlength="20" autocomplete="off" value="${e(nick)}"></label>
-   <label for="cm_k">Assunto (opcional)<select class="cm-in" id="cm_k">${Object.keys(CM.kinds).map(k=>`<option value="${k}">${e(CM.kinds[k])}</option>`).join('')}</select></label>
+   <label for="cm_k">Assunto (opcional)<select class="cm-in" id="cm_k">${Object.keys(CM.kinds).map(k=>`<option value="${k}"${F===k?' selected':''}>${e(CM.kinds[k])}</option>`).join('')}</select></label>
    <label for="cm_x">Sua mensagem (até 200 letras)<textarea class="cm-in" id="cm_x" rows="3" maxlength="200" style="min-height:84px"></textarea></label>
    <span class="cm-m">${CM.rules}</span>
    <div class="cm-m" id="cm_e" role="alert" style="color:var(--bad)"></div><button class="cm-btn" type="submit">Publicar</button></form>`:`<span class="cm-m">${e(blk||'A comunidade precisa da sua conta para publicar. Ela não está ativa agora.')}</span>`;
@@ -2278,7 +2279,8 @@ window.cmView=function(){
    <span style="overflow-wrap:anywhere">${e(p.txt)}</span><span class="cm-m">${e(p.nick)} · ${fdt(p.ts||p.t)} · ${e(CM.foot)}${adm&&p.rs?` · ${p.rs} denúncia${p.rs>1?'s':''}`:''}</span>
    ${acts(p,ok,uid,adm,mr,true)}
    ${rl.length||rform?`<details class="cm-rd" data-cmrd="${e(p.id)}" ${op?'open':''}><summary>Respostas (${rl.length})</summary><div style="display:grid;gap:8px;margin-top:6px">${rl.map(r=>`<div class="cm-rp" style="${r.hid?'opacity:.6':''}">${r.hid?'<span class="cm-tag" style="justify-self:start">Oculto</span>':''}${AD.includes(r.uid)?'<span style="justify-self:start">'+eqT(r)+'</span>':''}<span style="overflow-wrap:anywhere">${e(r.txt)}</span><span class="cm-m">${e(r.nick)} · ${fdt(r.ts||r.t)}${adm&&r.rs?` · ${r.rs} denúncia${r.rs>1?'s':''}`:''}</span>${acts(r,ok,uid,adm,mr,false)}</div>`).join('')}${rform}</div></details>`:''}</div>`}).join('');
-  return `${CM.back||''}${admBox}<div class="cm-box"><div class="cm-row" style="gap:10px;flex-wrap:nowrap">${cmIcon(34)}<b style="font-size:20px">Comunidade</b></div><span class="cm-m" style="font-size:14px">${CM.intro}</span>
+  const FN={metas:'Metas',casa:'Economia',negocio:'Negócio',dividas:'Dívidas'};const vb=window.__cmFrom?`<button class="cm-chip" type="button" data-cmvolta="${e(window.__cmFrom)}" style="justify-self:start">↩ Ir para ${e(FN[window.__cmFrom]||'a tela anterior')}</button>`:'';
+  return `${CM.back||''}${admBox}${vb}<div class="cm-box"><div class="cm-row" style="gap:10px;flex-wrap:nowrap">${cmIcon(34)}<b style="font-size:20px">Comunidade${F&&CM.kinds[F]?' · '+e(CM.kinds[F]):''}</b></div><span class="cm-m" style="font-size:14px">${CM.intro}</span>
    <div class="cm-row">${[['','Tudo'],...CM.filters].map(c=>`<button class="cm-chip" type="button" data-cmfil="${c[0]}" aria-pressed="${F===c[0]}">${e(c[1])}</button>`).join('')}</div>${window.DM&&DM.head()?'<div class="cm-row">'+DM.head()+'</div>':''}</div>
    <div class="cm-box"><details id="cm_d" ${OPEN?'open':''}><summary>O que está acontecendo? Escrever na comunidade</summary>${form}</details></div>
    ${rows||'<div class="cm-box"><b>Ainda não há mensagens</b><span class="cm-m">Seja o primeiro a compartilhar.</span></div>'}
@@ -2290,6 +2292,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
   if(D.cmlike){if(!db||!uid)return;const s=new Set(myLk());s.has(D.cmlike)?s.delete(D.cmlike):s.add(D.cmlike);db.collection('comr').doc(uid).set({ids:myRep(),lk:[...s].slice(-300)}).catch(()=>CM.toast('Não foi possível curtir agora.'));return}
   if(D.cmon){if(!adm||!db)return;db.doc('config/com').set({on:!ON,ad:AD.includes(uid)?AD:[...AD,uid]}).then(()=>CM.toast(ON?'Comunidade desligada para os usuários.':'Comunidade ligada para todos.')).catch(()=>CM.toast('Não foi possível agora.'));return}
   if(D.cmreply){REP=REP===D.cmreply?null:D.cmreply;if(REP)RO[REP]=true;return CM.rr(true)}
+  if(D.cmvolta){const t=D.cmvolta;window.__cmFrom=null;F='';UI.tab=t;return render(true)}
   if(D.cmfil!==undefined){F=D.cmfil;N=10;return CM.rr(true)}
   if(D.cmmore){N+=10;return CM.rr(true)}
   if(D.cmrep){if(!db||!uid)return;const ids=[...new Set([...myRep(),D.cmrep])].slice(-100);db.collection('comr').doc(uid).set({ids,lk:myLk()}).then(()=>CM.toast('Denúncia enviada. Obrigado por avisar.')).catch(()=>CM.toast('Não foi possível denunciar agora.'));return}
@@ -8500,12 +8503,13 @@ const oR=window.render;window.render=function(){const r=oR.apply(this,arguments)
    que o app do DONO aplica nos dados dele (só soma, nunca troca a lista inteira), sem perder nada.
    Acesso por pessoa e por parte: 0 só vê · 1 vê e lança · 2 tudo como o dono. Conversa do grupo: liga/desliga por pessoa. */
 (()=>{
-const AR={casa:{col:'psc',n:'Economia doméstica',ic:'🏠',tab:'casa'},neg:{col:'psn',n:'Meu negócio',ic:'💼',tab:'negocio'},div:{col:'psd',n:'Dívidas',ic:'📉',tab:'dividas'}};
+const AR={casa:{col:'psc',n:'Economia doméstica',ic:'🏠',tab:'casa'},neg:{col:'psn',n:'Meu negócio',ic:'💼',tab:'negocio'},div:{col:'psd',n:'Dívidas',ic:'📉',tab:'dividas'},met:{col:'psm',n:'Metas',ic:'🎯',tab:'metas'}};
+const COMK={casa:'casa',neg:'mei',div:'dica',met:'meta'};
 const LV=[['👀','Só ver'],['✍️','Ver e lançar'],['👑','Tudo, como o dono']];
 const R2=n=>Math.round((+n||0)*100)/100,SL=(x,n)=>String(x==null?'':x).slice(0,n),ISO=/^\d{4}-\d{2}-\d{2}$/;
 const db=()=>PT.db,me=()=>PT.uid;
 const nick=()=>{let n='';try{n=(window.IA_AUTH&&IA_AUTH.nome&&IA_AUTH.nome())||''}catch(_){}if(!n)try{n=localStorage.getItem('prumo_nick')||''}catch(_){}return SL(String(n).trim().split(/\s+/)[0]||'Usuário',20)};
-const P={own:{casa:{},neg:{},div:{}},J:[],ok:false,mine:null,pend:new Set()};
+const P={own:{casa:{},neg:{},div:{},met:{}},J:[],ok:false,mine:null,pend:new Set()};
 const cfg=()=>{S.psh=S.psh&&typeof S.psh==='object'?S.psh:{};return S.psh};
 const parts=()=>Object.keys(AR).filter(a=>cfg()[a]&&cfg()[a].code&&!cfg()[a].off);
 const okSet=()=>{S.psAp=Array.isArray(S.psAp)?S.psAp:[];return S.psAp};
@@ -8525,7 +8529,8 @@ function negSnap(){const m=S.mei||{},lim=(()=>{const d=new Date(TODAYISO+'T12:00
  return {nome:SL(m.nome||'',60),rev:(m.rev||[]).filter(x=>String(x.d||'').slice(0,7)>=lim).slice(-800).map(x=>({id:SL(x.id,30),d:SL(x.d,10),n:SL(x.desc||'Venda',50),cli:SL(x.cli||'',40),v:R2(x.v),...(x.por?{por:SL(x.por,20)}:{})})),
   exp:(m.exp||[]).filter(x=>String(x.d||'').slice(0,7)>=lim).slice(-800).map(x=>({id:SL(x.id,30),d:SL(x.d,10),n:SL(x.desc||'Despesa',50),v:R2(x.v),c:SL(x.cat||'',20),...(x.por?{por:SL(x.por,20)}:{})}))}}
 function divSnap(){return {L:(S.debts||[]).slice(0,60).map(d=>({id:SL(d.id,30),cred:SL(d.cred||'Dívida',40),tipo:SL(d.tipo||'',20),saldo:R2(d.saldo),juros:+d.juros||0,min:R2(d.min),atraso:+d.atraso||0,acordo:!!d.acordo,hp:(d.hp||[]).slice(-12)}))}}
-const SNAP={casa:casaSnap,neg:negSnap,div:divSnap};
+function metSnap(){return {L:(S.goals||[]).filter(g=>g&&!g._sh).slice(0,40).map(g=>({id:SL(g.id,30),n:SL(g.nome||'Meta',50),t:SL(g.tipo||'',20),al:R2(g.alvo),gu:R2(g.guardado),pz:SL(g.prazo||'',10),ap:(g.aportes||[]).slice(0,15).map(a=>({d:SL(a.d,10),v:R2(a.v),n:SL(a.qn||'',20)}))}))}}
+const SNAP={casa:casaSnap,neg:negSnap,div:divSnap,met:metSnap};
 let pubT=null;function publica(a){clearTimeout(pubT);pubT=setTimeout(()=>{Object.keys(AR).forEach(k=>{if(!a||a===k)pub1(k)})},a?50:2500)}
 function pub1(a){const c=cfg()[a];if(!c||!c.code||c.off||!db()||!me())return;let snap={};try{snap=SNAP[a]()}catch(e){return}
  let doc={nick:nick(),code:c.code,g:cfg()._g||'',perm:c.perm||{},nc:[...new Set([...(cfg()._nc||[]),...(c.nc||[])])],def:+c.def||0,ts:new Date().toISOString(),snap,ok:okSet().slice(-300)};
@@ -8545,7 +8550,7 @@ function nivel(a,uid){const c=cfg()[a]||{};const p=c.perm||{};return uid in p?+p
 let apl=false;function aplica(){if(apl||!me())return;const C=cfg();if(!parts().length)return;apl=true;let mud={};
  try{const done=new Set(okSet());
   P.J.forEach(j=>{if(j.uid===me())return;(j.ops||[]).forEach(op=>{if(!op||typeof op.id!=='string'||done.has(op.id))return;const a=parts().find(k=>C[k].code===op.c);if(!a)return;
-   const lv=nivel(a,j.uid);if(lv<0)return;const need=['g','e','nr','ne','dp'].includes(op.t)?1:2;if(lv<need)return;
+   const lv=nivel(a,j.uid);if(lv<0)return;const need=['g','e','nr','ne','dp','ma'].includes(op.t)?1:2;if(lv<need)return;
    let ok=false;try{ok=faz(a,op,j)}catch(e){ok=false}
    okSet().push(op.id);done.add(op.id);if(ok)mud[a]=1})});
   if(okSet().length>3000)S.psAp=okSet().slice(-2000);
@@ -8563,6 +8568,7 @@ function faz(a,op,j){const p=op.p||{},v=R2(p.v),nm=SL(j.nick,20),d=ISO.test(p.d|
  if(a==='div'){const dv=(S.debts||[]).find(x=>x.id===p.id);if(!dv)return false;
   if(op.t==='dp'){if(!vok)return false;dv.saldo=R2(Math.max(0,(+dv.saldo||0)-v));dv.hp=Array.isArray(dv.hp)?dv.hp:[];dv.hp.push({d,v,por:nm});dv.hp=dv.hp.slice(-40);return true}
   if(op.t==='ds'){if(!(v>=0&&v<1e8))return false;dv.saldo=v;return true}}
+ if(a==='met'&&op.t==='ma'){const g=(S.goals||[]).find(x=>x.id===p.id);if(!g||!vok)return false;g.guardado=R2((+g.guardado||0)+v);g.aportes=Array.isArray(g.aportes)?g.aportes:[];g.aportes.unshift({d,v,qn:nm});return true}
  if(op.t==='pp'){const c=cfg()[a];if(!c||typeof p.u!=='string'||p.u===me())return false;c.perm=c.perm||{};const l=+p.l;if([-1,0,1,2].includes(l))c.perm[p.u]=l;if(p.ch!=null){const G=cfg();if((G._nc||[]).includes(p.u)){G._nc=G._nc.filter(x=>x!==p.u);parts().forEach(k=>{const ck=cfg()[k];if(k!==a){ck.nc=(ck.nc||[]).filter(x=>x!==p.u);ck.nc.push(p.u);pub1(k)}})}c.nc=(c.nc||[]).filter(x=>x!==p.u);if(!p.ch)c.nc.push(p.u)}return true}
  return false}
 /* ---------- grupo de conversa ---------- */
@@ -8637,22 +8643,26 @@ function divView(x,lv,o){const L=(x.snap||{}).L||[],T=L.reduce((a,d)=>a+(+d.sald
   ${(d.hp||[]).length?`<details class="fold"><summary>Pagamentos registrados (${d.hp.length})</summary>${d.hp.slice().reverse().map(h=>`<div class="ps-it"><span>${fdd(h.d)}${h.por?' · por '+esc(h.por):''}</span><b class="num">${brl(h.v)}</b></div>`).join('')}</details>`:''}
   ${lv>=1?`<form class="row" data-psdp="${esc(o)}:${esc(d.id)}" style="gap:6px;flex-wrap:nowrap"><input name="v" inputmode="decimal" placeholder="Paguei R$" aria-label="Valor pago"><button class="btn ghost sm" type="submit" style="flex:none">Registrar pagamento</button></form>`:''}
   ${lv>=2?`<form class="row" data-psds="${esc(o)}:${esc(d.id)}" style="gap:6px;flex-wrap:nowrap"><input name="v" inputmode="decimal" placeholder="Corrigir saldo: ${brl0(d.saldo)}" aria-label="Novo saldo"><button class="btn ghost sm" type="submit" style="flex:none">Corrigir</button></form>`:''}</div></details>`).join('')||'<p class="muted small">Nenhuma dívida cadastrada.</p>'}`}
+function metView(x,lv,o){const L=(x.snap||{}).L||[];
+ return `${L.map(g=>{const pc=g.al>0?Math.min(100,Math.round(g.gu/g.al*100)):0;return `<details class="card fold"><summary>${esc(g.n)} · <b class="num">${pc}%</b></summary><div style="display:grid;gap:6px;margin-top:6px"><span class="small"><b class="num">${brl(g.gu)}</b> de ${brl(g.al)}${g.pz?' · até '+fdd(g.pz):''}</span><span style="height:8px;border-radius:6px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:var(--meta,#d81b60)"></i></span>
+  ${(g.ap||[]).length?`<details class="fold"><summary>Valores lançados (${g.ap.length})</summary>${g.ap.map(a=>`<div class="ps-it"><span>${fdd(a.d)}${a.n?' · '+esc(a.n):''}</span><b class="num">${brl(a.v)}</b></div>`).join('')}</details>`:''}
+  ${lv>=1?`<form class="row" data-psma="${esc(o)}:${esc(g.id)}" style="gap:6px;flex-wrap:nowrap"><input name="v" inputmode="decimal" placeholder="Guardei R$" aria-label="Valor guardado"><button class="btn ghost sm" type="submit" style="flex:none">Lançar</button></form>`:''}</div></details>`}).join('')||'<p class="muted small">Nenhuma meta ainda.</p>'}`}
 function pendTx(x){const m=P.mine;if(!m)return '';const ok=new Set(x.ok||[]);const p=(m.ops||[]).filter(op=>op.c===x.code&&!ok.has(op.id));return p.length?`<p class="note info" style="margin:0">⏳ ${p.length} ${p.length===1?'lançamento seu espera':'lançamentos seus esperam'} o app de ${esc(x.nick||'quem criou')} abrir para entrar.</p>`:''}
 function psView(){const {a,o}=UI.psv||{};const x=P.own[a]&&P.own[a][o];
  if(!x)return `<div class="card"><p>${P.ok?'Esta parte não está mais compartilhada com você.':'Carregando…'}</p><button class="btn ghost" data-psback="1">↩ Ver a minha</button></div>`;
  const lv=meuNivel(x);if(lv<0||!(P.mine&&P.mine.codes.includes(x.code)))return `<div class="card"><p>Você não participa mais desta parte.</p><button class="btn ghost" data-psback="1">↩ Ver a minha</button></div>`;
  const naConversa=!(x.nc||[]).includes(me());const ts=x.ts?new Date(x.ts):null;
  const M=lv>=2?P.J.filter(j=>j.uid!==o&&j.codes.includes(x.code)):[];
- const body=a==='casa'?casaView(x,lv,o):a==='neg'?negView(x,lv,o):divView(x,lv,o);
+ const body=a==='casa'?casaView(x,lv,o):a==='neg'?negView(x,lv,o):a==='met'?metView(x,lv,o):divView(x,lv,o);
  return `<div id="psv-root" style="display:grid;gap:12px;max-width:640px"><div class="card" style="gap:8px"><div class="ps-top"><button type="button" class="btn ghost sm" data-psback="1">↩ Ver a minha</button>${naConversa?`<button type="button" class="btn meta sm" data-pschatj="${esc(x.code)}">💬 Conversa de ${AR[a].n.toLowerCase()}</button>`:''}</div>
  <h2 style="margin:0">${AR[a].ic} ${AR[a].n} de ${esc(x.nick||'alguém')}</h2><span class="muted small">Seu acesso: <b>${LV[lv][0]} ${LV[lv][1]}</b>${ts?' · atualizado '+ts.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span>${pendTx(x)}</div>
  ${body}
  ${lv>=2?`<details class="card fold"><summary>👥 Quem participa (${M.length})</summary>${M.map(j=>{const p=x.perm||{},l=j.uid in p?+p[j.uid]:+x.def||0,ch=!(x.nc||[]).includes(j.uid);return `<div class="ps-row"><b>${esc(j.nick)}${j.uid===me()?' (você)':''}</b>${j.uid===me()?'':`<div class="ps-seg">${LV.map(([i,t],n)=>`<button type="button" data-pspp="${a}:${esc(o)}:${esc(j.uid)}:${n}:${ch?1:0}" aria-pressed="${l===n}">${i} ${t}</button>`).join('')}</div><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pspc="${a}:${esc(o)}:${esc(j.uid)}:${l}"${ch?' checked':''}> Participa da conversa</label>`}</div>`}).join('')}<button type="button" class="btn ghost sm" data-psinvj="${a}:${esc(o)}" style="justify-self:start">📲 Convidar mais gente</button></details>`:''}
  <button type="button" class="btn ghost sm" data-psleave="${a}:${esc(o)}" style="justify-self:start">Sair desta parte</button></div>`}
 /* ---------- encaixe nas telas ---------- */
-const TAB2A={casa:'casa',negocio:'neg',dividas:'div'};
+const TAB2A={casa:'casa',negocio:'neg',dividas:'div',metas:'met'};
 
-['casa','negocio','dividas'].forEach(t=>{const o=VIEWS[t];if(typeof o!=='function')return;VIEWS[t]=function(){if(UI.psv&&TAB2A[t]===UI.psv.a)return psView();return o.apply(this,arguments)}});
+['casa','negocio','dividas','metas'].forEach(t=>{const o=VIEWS[t];if(typeof o!=='function')return;VIEWS[t]=function(){if(UI.psv&&TAB2A[t]===UI.psv.a)return psView();return o.apply(this,arguments)}});
 function painel(a){const G=cfg(),c=G[a],C=comigo().map(z=>({z,y:z.L.find(y=>y.a===a)})).filter(q=>q.y&&meuNivel(q.y.x)>=0);
  const entrar=`<form class="ps-row" data-psj="1"><b class="small">Alguém te mandou um código de ${AR[a].n.toLowerCase()}?</b><div class="row" style="flex-wrap:nowrap"><input name="c" maxlength="8" autocomplete="off" placeholder="Ex.: K7M2QX" style="text-transform:uppercase;letter-spacing:.1em" aria-label="Código"><button class="btn ghost" type="submit" style="flex:none">Entrar</button></div></form>`;
  const comigoH=C.length?`<div class="ps-row"><b class="small">📥 ${AR[a].n} que compartilharam com você</b>${C.map(q=>`<button type="button" class="btn ghost sm" data-psv="${a}:${esc(q.z.o)}" style="justify-self:start">${AR[a].ic} De ${esc(q.z.nick||'alguém')} · ${LV[meuNivel(q.y.x)][0]} ›</button>`).join('')}</div>`:'';
@@ -8665,10 +8675,10 @@ function painel(a){const G=cfg(),c=G[a],C=comigo().map(z=>({z,y:z.L.find(y=>y.a=
   ${M.length?M.map(j=>{const l=nivel(a,j.uid),ch=!(c.nc||[]).includes(j.uid)&&!(G._nc||[]).includes(j.uid);return `<div class="ps-row"><span class="ps-top"><b>${esc(j.nick)}</b>${l<0?'<span class="pill">sem acesso</span>':''}</span><div class="ps-seg" role="group" aria-label="O que ${esc(j.nick)} pode fazer">${LV2.map(([n,i,t])=>`<button type="button" data-psperm="${a}:${esc(j.uid)}:${n}" aria-pressed="${l===n}">${i} ${t}</button>`).join('')}</div>${l<0?'':`<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-psch="${a}:${esc(j.uid)}"${ch?' checked':''}> Participa do bate-papo</label>`}</div>`}).join(''):'<p class="muted small" style="margin:0">Ninguém entrou ainda. Mande o convite.</p>'}
   <button type="button" class="btn ghost sm" data-psstop="${a}" style="justify-self:start;color:var(--bad)">Parar de compartilhar ${AR[a].n.toLowerCase()}</button>`}
  return `<div class="card ps-pan" style="gap:10px"><div class="ps-top"><b>👥 Compartilhar ${AR[a].n.toLowerCase()}</b><button type="button" class="btn ghost sm" data-pspan="${a}">Fechar</button></div>${h}${comigoH}${entrar}</div>`}
-function barra(){try{const a=TAB2A[UI.tab];if(!a||UI.psv)return;const v=document.getElementById('v');if(!v||v.querySelector('.ps-bar'))return;if(!me()||!db())return;
+function barra(){try{const a=TAB2A[UI.tab];if(!a||UI.psv||(a==='met'&&UI.plan))return;const v=document.getElementById('v');if(!v||v.querySelector('.ps-bar'))return;if(!me()||!db())return;
  const c=cfg()[a],sh=parts().includes(a),n=sh?membros(a).filter(j=>nivel(a,j.uid)>=0).length:0,op=UI.psO===a;
  const d=document.createElement('div');d.className='ps-wrap';d.style.cssText='display:grid;gap:10px';
- d.innerHTML=`<div class="card ps-bar" style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px"><button type="button" class="btn meta sm" data-pschat="${a}">💬 Bate-papo</button><button type="button" class="btn ghost sm" data-pspan="${a}" aria-expanded="${op}">👥 Compartilhar${sh?' · '+n+(n===1?' pessoa':' pessoas'):''} ${op?'−':'+'}</button></div>${op?painel(a):''}`;
+ d.innerHTML=`<div class="card ps-bar" style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px"><button type="button" class="btn meta sm" data-pschat="${a}">💬 Bate-papo${a==='met'?' das minhas metas':''}</button><button type="button" class="btn ghost sm" data-pspan="${a}" aria-expanded="${op}">👥 Compartilhar${sh?' · '+n+(n===1?' pessoa':' pessoas'):''} ${op?'−':'+'}</button><button type="button" class="btn ghost sm" data-pscomu="${a}">🌎 Comunidade</button></div>${op?painel(a):''}`;
  let ref=null;const seg=v.querySelector('.seg.casa');if(seg){let n2=seg;while(n2.parentElement&&n2.parentElement!==v&&n2.parentElement.children.length<3)n2=n2.parentElement;ref=n2}
  if(!ref){const h=v.querySelector('h2');if(h){let n2=h;while(n2.parentElement&&n2.parentElement!==v&&n2.parentElement.children.length<2)n2=n2.parentElement;ref=n2}}
  if(ref&&ref.parentElement)ref.insertAdjacentElement('afterend',d);else v.prepend(d)}catch(e){}}
@@ -8683,7 +8693,8 @@ const oS=window.save;window.save=function(){const r=oS.apply(this,arguments);try
 /* ---------- ações ---------- */
 function n2(x){try{return num(x)}catch(_){return parseFloat(String(x).replace(/\./g,'').replace(',','.'))}}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pso)UI.psO=d.open?d.dataset.pso:(UI.psO===d.dataset.pso?null:UI.psO)},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pspan],[data-pshubgo],[data-pshub],[data-pshubx],[data-psout],[data-psdef],[data-psnew],[data-pschat],[data-psinv],[data-pscdef],[data-psperm],[data-psstop],[data-psv],[data-psback],[data-pschatj],[data-pst],[data-psdel],[data-pspp],[data-psleave],[data-psinvj]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pscomu],[data-pspan],[data-pshubgo],[data-pshub],[data-pshubx],[data-psout],[data-psdef],[data-psnew],[data-pschat],[data-psinv],[data-pscdef],[data-psperm],[data-psstop],[data-psv],[data-psback],[data-pschatj],[data-pst],[data-psdel],[data-pspp],[data-psleave],[data-psinvj]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=b.dataset;
+ if(d.pscomu){const a=d.pscomu;try{window.cmSetF&&cmSetF(COMK[a]||'',AR[a].tab)}catch(_){}UI.tab='comunidade';render(true);try{scrollTo(0,0)}catch(_){}return}
  if(d.pspan){UI.psO=UI.psO===d.pspan?null:d.pspan;render(true);return}
  if(d.pshubgo){UI.psO=d.pshubgo;UI.pshub=1;UI.psv=null;UI.tab='inicio';render(true);try{scrollTo(0,0)}catch(_){}return}
  if(d.pshub){UI.pshub=1;UI.psv=null;render(true);try{scrollTo(0,0)}catch(_){}return}
@@ -8706,9 +8717,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
  if(t.dataset.psch){e.stopImmediatePropagation();const [a,u]=t.dataset.psch.split(':'),G=cfg();if((G._nc||[]).includes(u)){G._nc=G._nc.filter(x=>x!==u);parts().forEach(k=>{if(k!==a){const ck=cfg()[k];ck.nc=(ck.nc||[]).filter(x=>x!==u);ck.nc.push(u)}})}const c=cfg()[a];c.nc=(c.nc||[]).filter(x=>x!==u);if(!t.checked)c.nc.push(u);save();publica();tst(t.checked?'Participa da conversa.':'Não participa mais da conversa.');return}
  if(t.dataset.pspc){e.stopImmediatePropagation();const [a,o,u,l]=t.dataset.pspc.split(':');pede(a,o,'pp',{u,l:+l,ch:t.checked?1:0});return}},true);
-document.addEventListener('submit',e=>{const f=e.target;if(!f||!f.dataset)return;const d=f.dataset;if(!(d.psj||d.psform||d.psrenda||d.psdp||d.psds))return;e.preventDefault();e.stopImmediatePropagation();const g=n=>((f.elements[n]||{}).value||'').trim();
+document.addEventListener('submit',e=>{const f=e.target;if(!f||!f.dataset)return;const d=f.dataset;if(!(d.psj||d.psform||d.psrenda||d.psdp||d.psds||d.psma))return;e.preventDefault();e.stopImmediatePropagation();const g=n=>((f.elements[n]||{}).value||'').trim();
  if(d.psj){if(!me())return tst('Entre na sua conta primeiro (botão do boneco lá em cima).');entra(g('c'));return}
  const v=R2(n2(g('v')));
+ if(d.psma){const [o,id]=d.psma.split(':');if(!(v>0))return tst('Digite quanto guardou.');pede('met',o,'ma',{id,v,d:TODAYISO});return}
  if(d.psform){const [a,o]=d.psform.split(':');if(!(v>0))return tst('Digite o valor.');const n=g('n');if(n.length<2)return tst('Escreva o que foi.');const dt=ISO.test(g('d'))?g('d'):TODAYISO;
   if(a==='casa'){const t=UI.psT||'g';pede(a,o,t,t==='e'?{v,n,d:dt}:{v,n,d:dt,c:g('c'),pg:g('pg')})}else{const t=UI.psN||'nr';pede(a,o,t,t==='nr'?{v,n,d:dt,cli:g('cli')}:{v,n,d:dt})}return}
  if(d.psrenda){const [o,k]=d.psrenda.split(':');if(!(v>=0))return tst('Digite o valor.');pede('casa',o,'cr',{k,v});return}
@@ -8732,13 +8744,13 @@ function abre(g){if(!window.DM||!DM.openKey||!DM.ensureGroup)return tst('A conve
  DM.ensureGroup('mg'+g.id,nm).then(()=>DM.openKey('g:mg'+g.id)).catch(()=>tst('Carregando as conversas, tente de novo em instantes.'))}
 function poe(){try{const v=document.getElementById('v');if(!v)return;
  if(UI.tab==='metas'&&UI.plan){const g=(S.goals||[]).find(x=>x.id===UI.plan);const gr=v.querySelector('.m2-grid');if(g&&gr&&!gr.querySelector('[data-gchat]')){const b=document.createElement('button');b.type='button';b.className='m2-b';b.setAttribute('data-gchat',g.id);b.innerHTML='<span class="i">💬</span><b>Bate-papo</b><small>Conversa desta meta com quem participa</small>';gr.appendChild(b)}}
- if(UI.tab==='metas'&&!UI.plan){const t=v.querySelector('.t3-grid');if(t&&!t.querySelector('[data-gcomu]')){const b=document.createElement('button');b.type='button';b.className='t2-b';b.setAttribute('data-gcomu','1');b.innerHTML='<span>🌎</span>Conversa geral';t.appendChild(b)}}
+ if(false){const t=v.querySelector('.t3-grid');if(t&&!t.querySelector('[data-gcomu]')){const b=document.createElement('button');b.type='button';b.className='t2-b';b.setAttribute('data-gcomu','1');b.innerHTML='<span>🌎</span>Comunidade de metas';t.appendChild(b)}}
 }catch(_){}}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gchat],[data-gcomu],[data-ms="chat"]');if(!b)return;
  if(b.dataset.gchat){e.preventDefault();e.stopImmediatePropagation();const g=(S.goals||[]).find(x=>x.id===b.dataset.gchat);if(g)abre(g);return}
- if(b.dataset.gcomu){e.preventDefault();e.stopImmediatePropagation();const n=document.querySelector('[data-go="comunidade"],[data-tab="comunidade"]');UI.tab='comunidade';try{render(true);scrollTo(0,0)}catch(_){}return}
+ if(b.dataset.gcomu){e.preventDefault();e.stopImmediatePropagation();try{cmSetF('meta','metas')}catch(_){}UI.tab='comunidade';try{render(true);scrollTo(0,0)}catch(_){}return}
  if(b.dataset.ms==='chat'&&b.dataset.c&&window.PRMS&&window.DM&&DM.has){const x=PRMS.byCode(b.dataset.c);if(x&&x.gid&&DM.has('mg'+x.gid)){e.preventDefault();e.stopImmediatePropagation();DM.openKey('g:mg'+x.gid)}}},true);
-const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);poe();return r};setTimeout(poe,600);
+const oR=window.render;window.render=function(){try{if(UI.tab!=='comunidade'&&window.__cmFrom&&window.cmSetF)cmSetF('',null)}catch(_){}const r=oR.apply(this,arguments);poe();return r};setTimeout(poe,600);
 })();
 </script>
 </body></html>
