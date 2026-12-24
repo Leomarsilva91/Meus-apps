@@ -3382,6 +3382,7 @@ function ntf(){const u=me();if(!u)return;let N={};try{N=JSON.parse(localStorage.
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dml],[data-dmo],[data-ms="chat"]');if(!b)return;try{if(window.Notification&&Notification.permission==='default'&&!localStorage.getItem(P()+'_npq')){localStorage.setItem(P()+'_npq','1');Notification.requestPermission().then(r=>{if(r==='granted')toast('Pronto! Você vai ser avisado quando chegar mensagem.')})}}catch(_){}},true);
 const iv=setInterval(()=>{start();if(SUB)clearInterval(iv)},1200);
 
+window.addEventListener('popstate',ev=>{try{const p=document.getElementById('dmx');if(p&&!p.hidden&&getComputedStyle(p).display!=='none'){const b=p.querySelector('[data-dmx="back"]');if(b){ev.stopImmediatePropagation();b.click();try{history.pushState(null,'',location.href)}catch(_){}}}}catch(_){}});
 window.DM={
   btn:(uid)=>{if(!uid||uid===me()||!db()||!me()||!on()||blkMsg())return '';return `<button class="${chip()}" type="button" data-dmo="${e(uid)}">💬 Conversar</button>`},
   head:()=>{if(!db()||!me()||!on()||blkMsg())return '';const n=unread();return `<button class="${chip()}" type="button" data-dml="1" style="font-weight:700">💬 Conversas e grupos <span class="dmx-n" data-dmbadge ${n?'':'hidden'}>${n||''}</span></button>`},
