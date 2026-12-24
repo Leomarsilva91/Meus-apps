@@ -3309,7 +3309,7 @@ function draw(full){const x=el();if(!V){x.hidden=true;document.body.style.overfl
   badge()}
 function go(v,k){V=v;if(k!==undefined)CUR=k;PP=false;ADDP=false;Q='';ERR='';if(v==='group'){GSEL=new Set();GN=''}draw(true);
   if(v==='chat'){const t=document.getElementById('dmx_t');if(t&&matchMedia('(min-width:700px)').matches)t.focus()}}
-function close(){V=null;CUR=null;FORCE=false;draw(true)}
+function close(){V=null;CUR=null;FORCE=false;window.__dmCtx=false;draw(true)}
 function ready(){if(!db()||!me()){toast('O bate-papo precisa da sua conta. Ele não está ativo agora.');return false}if(!on()&&!FORCE){toast('A Comunidade está fechada no momento.');return false}const b=blkMsg();if(b){toast(b);return false}return true}
 function put(patch){if(!LOADED)return Promise.reject(new Error('loading'));const u=me(),d=doc(u),v={nick:d.nick||nickGet()||'',m:d.m||[],g:d.g||[],left:d.left||[],...patch};
   const i=ALL.findIndex(x=>x.uid===u);if(i>=0)ALL[i]={uid:u,...v};else ALL.push({uid:u,...v});
@@ -3344,14 +3344,14 @@ function gEdit(fn,msg){const id=CUR.slice(2),L=myGroups(),i=L.findIndex(x=>x.id=
 document.addEventListener('click',ev=>{
   if(ev.target.id==='dmx'){close();return}
   const t=ev.target.closest('button');if(!t)return;const D=t.dataset;
-  if(D.dml!==undefined){if(!ready())return;go('list');return}
+  if(D.dml!==undefined){window.__dmCtx=false;if(!ready())return;go('list');return}
   if(D.dmo){if(!ready())return;if(D.dmo===me())return;go('chat','u:'+D.dmo);return}
   if(D.dmk){go('chat',D.dmk);return}
   if(D.dmrm){gEdit((g,L,i)=>{L[i]={...g,mem:(g.mem||[]).filter(x=>x!==D.dmrm)};return L},'Pessoa retirada do grupo.');return}
   if(D.dmadd){gEdit((g,L,i)=>{const m=[...new Set([...(g.mem||[]),D.dmadd])];if(m.length>29){toast('O grupo pode ter até 30 pessoas.');return L}L[i]={...g,mem:m};return L},'Pessoa adicionada.');return}
   const a=D.dmx;if(!a)return;
   if(a==='close')return close();
-  if(a==='back'){if(V==='list')return close();return go('list')}
+  if(a==='back'){if(V==='list'||(V==='chat'&&window.__dmCtx))return close();return go('list')}
   if(a==='new')return go('new');
   if(a==='group')return go('group');
   if(a==='gcreate')return gCreate();
@@ -3385,8 +3385,8 @@ const iv=setInterval(()=>{start();if(SUB)clearInterval(iv)},1200);
 window.DM={
   btn:(uid)=>{if(!uid||uid===me()||!db()||!me()||!on()||blkMsg())return '';return `<button class="${chip()}" type="button" data-dmo="${e(uid)}">💬 Conversar</button>`},
   head:()=>{if(!db()||!me()||!on()||blkMsg())return '';const n=unread();return `<button class="${chip()}" type="button" data-dml="1" style="font-weight:700">💬 Conversas e grupos <span class="dmx-n" data-dmbadge ${n?'':'hidden'}>${n||''}</span></button>`},
-  unread,open:()=>{if(ready())go('list')},
-  openKey:k=>{FORCE=true;if(!ready()){FORCE=false;return}if(k.startsWith('g:')&&!grp(k.slice(2))){FORCE=false;toast(LOADED?'A conversa do grupo ainda não está pronta. Tente de novo em instantes.':'Carregando as conversas, tente de novo em instantes.');return}go('chat',k)},
+  unread,open:()=>{window.__dmCtx=false;if(ready())go('list')},
+  openKey:k=>{FORCE=true;window.__dmCtx=true;if(!ready()){FORCE=false;return}if(k.startsWith('g:')&&!grp(k.slice(2))){FORCE=false;toast(LOADED?'A conversa do grupo ainda não está pronta. Tente de novo em instantes.':'Carregando as conversas, tente de novo em instantes.');return}go('chat',k)},
   ensureGroup:(id,name)=>{if(!db()||!me())return Promise.reject(new Error('off'));const tryIt=n=>LOADED?Promise.resolve():n>0?new Promise(r=>setTimeout(r,800)).then(()=>tryIt(n-1)):Promise.reject(new Error('loading'));
     return tryIt(15).then(()=>{const L=myGroups(),i=L.findIndex(x=>x.id===id),nm=String(name||'Grupo').slice(0,30);if(i>=0&&L[i].name===nm)return;if(i>=0)L[i]={...L[i],name:nm};else L.push({id,name:nm,mem:[],ts:new Date().toISOString()});return put({nick:doc(me()).nick||nickGet()||'',g:L})})},
   has:id=>!!grp(id),
