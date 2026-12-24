@@ -3757,7 +3757,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const code=b.dataset.msref,x=byCode(code);b.disabled=true;b.textContent='Atualizando…';
   const fim=t=>{toast(t);render(true)};
   try{if(!x||!x.own||!db())return fim('Atualizado.');db().collection('msh').doc(x.own).get({source:'server'}).then(d=>{if(d.exists)MS.own[x.own]=d.data();else delete MS.own[x.own];MS.ok1=1;fim('Atualizado com as últimas mudanças.')}).catch(()=>fim('Sem internet agora. Tente de novo.'))}catch(_){fim('Não foi possível atualizar agora.')}},true);
-window.PRMS={shareOf,byCode};})();
+window.PRMS={shareOf,byCode,joined:()=>{try{return (myJ().codes||[]).map(byCode).filter(x=>x&&x.own!==me())}catch(_){return []}}};})();
 
 </script>
 <script>
@@ -8412,6 +8412,30 @@ document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset||!e
  else if(k==='prazo'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return toast('Escolha a data do prazo.');g.prazo=v}
  else if(v)g[k]=v;else delete g[k];
  save();render(true);toast('Salvo.')},true);
+})();
+</script>
+<script>
+/* ---- Prumo: cartão vermelho das Metas passa pelas metas (próprias e compartilhadas) ---- */
+(()=>{
+const st=document.createElement('style');st.textContent=`.hr-rot{position:relative;cursor:pointer;touch-action:pan-y}.hr-rot .hr-s{display:grid;gap:4px;animation:hrIn .45s ease}.hr-rot .hr-bar{height:8px;border-radius:6px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:4px}.hr-rot .hr-bar i{display:block;height:100%;background:#fff;border-radius:6px}.hr-dots{display:flex;gap:6px;justify-content:center;margin-top:6px}.hr-dots b{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}.hr-dots b.on{background:#fff;width:18px;border-radius:4px}@keyframes hrIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.hr-rot .hr-s{animation:none}}`;document.head.appendChild(st);
+let I=0,T=null,P=0,SW=0;
+function slides(){const L=[];let tot=0;const G=(S.goals||[]).filter(g=>g&&!g._sh);
+ G.forEach(g=>{tot+=+g.guardado||0});
+ const J=(window.PRMS&&PRMS.joined)?PRMS.joined():[];
+ L.push({k:'t',tag:'Metas em primeiro lugar',a:'Você já juntou',v:tot,b:(G.length?G.length+(G.length>1?' metas':' meta'):'Vamos começar a primeira meta?')+(J.length?' · '+J.length+(J.length>1?' compartilhadas comigo':' compartilhada comigo'):'')});
+ G.forEach(g=>{let c={};try{c=gcalc(g)}catch(_){c={pct:g.alvo?Math.min(100,g.guardado/g.alvo*100):0}}const al=+g.alvo||0;L.push({k:'g',id:g.id,tag:'🎯 '+((GT[g.tipo]||GT.outro).n||'Meta'),a:g.nome,v:+g.guardado||0,b:al>0?'de '+brl0(al)+' · '+Math.round(c.pct||0)+'%':'valor a calcular',p:c.pct||0})});
+ J.forEach(x=>{const pct=x.total>0?Math.min(100,x.gu/x.total*100):0;L.push({k:'s',c:x.code,tag:'👥 Compartilhada por '+(x.ownNick||'alguém'),a:x.nome,v:+x.gu||0,b:x.total>0?'de '+brl0(x.total)+' · '+Math.round(pct)+'%':'valor a calcular',p:pct})});
+ return L}
+function html(L){const x=L[I%L.length];return `<span class="blob b1"></span><div class="hr-s"><span class="sticker" style="justify-self:start">${esc(x.tag)}</span>${x.k==='t'?`<span>${esc(x.a)}</span>`:`<b style="font-size:18px;line-height:1.2">${esc(x.a)}</b>`}<div class="big num">${brl0(x.v)}</div><span>${esc(x.b)}</span>${x.k!=='t'?`<span class="hr-bar"><i style="width:${Math.max(2,Math.min(100,x.p))}%"></i></span>`:''}</div>${L.length>1?`<div class="hr-dots" aria-hidden="true">${L.map((_,i)=>`<b class="${i===I%L.length?'on':''}"></b>`).join('')}</div>`:''}`}
+function hero(){const v=document.getElementById('v');if(!v||UI.tab!=='metas'||UI.plan||UI.msv)return null;return [...v.querySelectorAll('.hero')].find(h=>h.classList.contains('hr-rot')||/Metas em primeiro lugar/.test(h.textContent))||null}
+function pinta(){const h=hero();if(!h)return;const L=slides();if(I>=L.length)I=0;h.classList.add('hr-rot');h.setAttribute('role','button');const x=L[I];h.setAttribute('aria-label',x.k==='t'?'Resumo das metas':'Abrir a meta '+x.a);h.innerHTML=html(L)}
+function passo(d){const L=slides();if(L.length<2)return;I=(I+d+L.length)%L.length;pinta()}
+function liga(){clearInterval(T);T=setInterval(()=>{if(Date.now()<P||document.hidden)return;if(hero())passo(1)},4500)}
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.hr-rot');if(!h)return;if(Date.now()-SW<600){e.preventDefault();e.stopImmediatePropagation();return}const x=slides()[I];if(!x||x.k==='t')return;e.preventDefault();e.stopImmediatePropagation();
+ const b=document.createElement('button');if(x.k==='g')b.dataset.plan=x.id;else{b.dataset.ms='view';b.dataset.c=x.c}b.style.display='none';document.body.appendChild(b);b.click();b.remove()},true);
+let sx=null;document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('.hr-rot')){sx=e.touches[0].clientX;P=Date.now()+8000}},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){SW=Date.now();passo(dx<0?1:-1)}},{passive:true});
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);try{pinta()}catch(_){}return r};setTimeout(pinta,400);liga();
 })();
 </script>
 </body></html>
