@@ -21,7 +21,14 @@
   };
   M.servicos = M.tasko;
   var A = M[APP] || { n: document.title.split(/[:·|–-]/)[0].trim() || 'nosso app', e: '✨', d: 'É bem útil e acho que você vai gostar.' };
-  function texto() { return 'Oi! 👋 Tô usando o *' + A.n + '* ' + A.e + ' e lembrei de você.\n' + A.d + '\nÉ de graça, e prometo que não é corrente nem pirâmide 😂\nToca no link, dá uma olhada e, se gostar, entra com o e-mail.'; }
+  var TV = [
+    function () { return 'Oi! 👋 Tô usando o *' + A.n + '* ' + A.e + ' e lembrei de você.\n' + A.d + '\nÉ de graça, e prometo que não é corrente nem pirâmide 😂\nToca no link, dá uma olhada e, se gostar, entra com o e-mail.'; },
+    function () { return A.e + ' Notícia boa, sem boleto junto: existe o *' + A.n + '*!\n' + A.d + '\nÉ grátis, não pede cartão e não manda mensagem de madrugada 😴\nDá uma espiada no link 👇'; },
+    function () { return 'Psiu! 👀 Achei um app que é a sua cara: o *' + A.n + '* ' + A.e + '\n' + A.d + '\nCusta zero real e zero paciência. Se não gostar, finge que eu nunca mandei 🤫\nOlha aí:'; },
+    function () { return '🎉 Convite VIP (mas de graça mesmo) para o *' + A.n + '* ' + A.e + '\n' + A.d + '\nNão precisa de roupa social nem de senha do Wi-Fi 😄\nÉ só tocar no link:'; }
+  ];
+  var TI = 0;
+  function texto() { return TV[TI % TV.length](); }
 
   function lg() { try { return !!(window.IA_AUTH && IA_AUTH.logado && IA_AUTH.logado()); } catch (_) { return false; } }
   function nome() { try { return String((window.IA_AUTH && IA_AUTH.nome && IA_AUTH.nome()) || '').trim().split(' ')[0]; } catch (_) { return ''; } }
@@ -32,7 +39,7 @@
   var UID = null, DB = null;
   function cod(u) { u = u || ''; var h = 2166136261; for (var i = 0; i < u.length; i++) { h ^= u.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } var A2 = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for (var k = 0; k < 7; k++) { s += A2[h % A2.length]; h = Math.floor(h / A2.length) + (k + 3) * 7919; } return s; }
   async function liga() { var cl = null; try { cl = window.claude; } catch (_) {} if (!cl || !cl.use) return false; try { var u = await cl.use('user'); if (u) UID = await u.id(); } catch (_) {} try { DB = lg() ? await cl.use('db') : null; } catch (_) { DB = null; } return true; }
-  function nomeConv() { var c = document.getElementById('cvnm'), i = document.getElementById('cvnn'); if (c && !c.checked) return ''; if (i) return String(i.value || '').trim().slice(0, 30); try { var sv = localStorage.getItem('cv_nome'); if (sv === '0') return ''; if (sv) return sv; } catch (_) {} return nome(); }
+  function nomeConv() { var c = document.getElementById('cvnm'), i = document.getElementById('cvnn'); if (c && !c.checked) return ''; if (i) return String(i.value || '').trim().slice(0, 30); try { var sv = localStorage.getItem('cv_nome'); if (sv === '0') return ''; if (sv) return sv; } catch (_) {} return ''; }
   function link() { var u = location.origin + location.pathname, q = []; if (UID && lg()) q.push('cv=' + cod(UID)); var n = nomeConv(); if (n) q.push('de=' + encodeURIComponent(n)); if (!q.length) q.push('cv=0'); return u + (q.length ? '?' + q.join('&') : ''); }
 
   /* quem chegou por convite */
@@ -65,11 +72,15 @@
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">📨 Chamar a galera</b><button type="button" data-cvx style="border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:8px 14px;font:600 15px system-ui">Fechar</button></div>'
       + '<span style="color:#4b5563">A mensagem já vem pronta. Se quiser, mude alguma palavra e mande. Quem tocar no link cai direto no ' + es(A.n) + '. ' + em + '</span>'
       + '<textarea id="cvtx" rows="7" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:14px;padding:12px;font:15px/1.4 system-ui;resize:vertical">' + es(texto()) + '</textarea>'
-      + (function () { var sv = null; try { sv = localStorage.getItem('cv_nome'); } catch (_) {} var on = sv !== '0', nm = (sv && sv !== '0') ? sv : nome(); return '<div style="display:grid;gap:6px;border:1px solid #e5e7eb;border-radius:14px;padding:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="cvnm"' + (on ? ' checked' : '') + ' style="width:22px;height:22px"> Mostrar meu nome no convite</label><input id="cvnn" maxlength="30" value="' + es(nm) + '" placeholder="Como você quer aparecer (ex.: Leo)"' + (on ? '' : ' hidden') + ' style="border:1px solid #d1d5db;border-radius:12px;padding:10px;font:15px system-ui"><span id="cvnx" style="color:#6b7280;font-size:13px">' + (on ? 'Quem abrir verá: “' + es(nm || 'Você') + ' te chamou pro ' + es(A.n) + '!”' : 'Quem abrir verá: “A equipe do ' + es(A.n) + ' te convida!”') + '</span></div>'; })()
+      + (function () { var sv = null; try { sv = localStorage.getItem('cv_nome'); } catch (_) {} var on = !!(sv && sv !== '0'), nm = (sv && sv !== '0') ? sv : nome(); return '<div style="display:grid;gap:6px;border:1px solid #e5e7eb;border-radius:14px;padding:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="cvnm"' + (on ? ' checked' : '') + ' style="width:22px;height:22px"> Mostrar meu nome no convite</label><input id="cvnn" maxlength="30" value="' + es(nm) + '" placeholder="Como você quer aparecer (ex.: Leo)"' + (on ? '' : ' hidden') + ' style="border:1px solid #d1d5db;border-radius:12px;padding:10px;font:15px system-ui"><span id="cvnx" style="color:#6b7280;font-size:13px">' + (on ? 'Quem abrir verá: “' + es(nm || 'Você') + ' te chamou pro ' + es(A.n) + '!”' : 'Quem abrir verá: “A equipe do ' + es(A.n) + ' te convida!”') + '</span></div>'; })()
+      + '<button type="button" data-cvtroca style="justify-self:start;border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:8px 12px;font:600 14px system-ui">🔀 Outra mensagem</button>'
       + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
       + '<button type="button" data-cvwa style="border:0;background:#16a34a;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">🟢 WhatsApp</button>'
+      + '<button type="button" data-cvig style="border:0;background:linear-gradient(45deg,#f59e0b,#e11d48,#7c3aed);color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">📸 Instagram</button>'
+      + '<button type="button" data-cvfb style="border:0;background:#1877f2;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">📘 Facebook</button>'
       + '<button type="button" data-cvsh style="border:0;background:#2563eb;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">📤 Outros</button>'
       + '<button type="button" data-cvcp style="border:1px solid #d1d5db;background:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">📋 Copiar</button></div>'
+      + '<span style="color:#6b7280;font-size:13px">Vai do seu celular para os seus contatos, como uma conversa normal. Nada é mandado sozinho.</span>'
       + '<div id="cvst" style="color:#4b5563;font-size:14px">' + (lg() ? 'Contando quem já entrou pelo seu convite…' : 'Entre na sua conta para ver quantos amigos entraram pelo seu convite.') + '</div></div>';
     if (lg()) quantos().then(function (r) { var s = document.getElementById('cvst'); if (!s) return; if (!r) { s.textContent = ''; return; } s.innerHTML = r.n ? '🎉 <b>' + r.n + ' ' + (r.n === 1 ? 'amigo já entrou' : 'amigos já entraram') + '</b> pelo seu convite' + (r.nomes.length ? ': ' + es(r.nomes.slice(0, 8).join(', ')) : '') + '. Valeu por espalhar!' : 'Ninguém entrou pelo seu convite ainda. O primeiro a gente nunca esquece. 😄'; });
   }
@@ -77,7 +88,17 @@
   window.CONVITE = { abrir: function () { liga().then(abrir); }, link: link, app: A.n };
 
   /* onde o botão aparece: menu da conta (👤) e Configurações */
+  function poeHome() {
+    var mp = document.querySelector('header.top .mk-plus'); if (mp && mp.offsetParent) { if (!document.getElementById('cvhome')) { var bb = document.createElement('button'); bb.type = 'button'; bb.id = 'cvhome'; bb.className = 'mk-plus'; bb.setAttribute('data-cvopen', '1'); bb.textContent = '🎉 Convidar amigos'; bb.style.marginLeft = '6px'; mp.insertAdjacentElement('afterend', bb); } return; }
+    var an = document.querySelector('#mk-brand,#ag-brand,#app > .hero'); if (!an || !an.offsetParent) return;
+    var nx = an.nextElementSibling; if (nx && nx.id === 'cvhome') return; var old = document.getElementById('cvhome'); if (old) old.remove();
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'cvhome'; b.setAttribute('data-cvopen', '1');
+    b.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 12px;border:1.5px dashed rgba(124,58,237,.45);background:rgba(255,255,255,.85);color:#4c1d95;border-radius:16px;padding:10px 14px;font:700 15px system-ui;cursor:pointer';
+    b.innerHTML = '🎉 Convidar amigos para o ' + es(A.n);
+    an.insertAdjacentElement('afterend', b);
+  }
   function poe() {
+    try { poeHome(); } catch (_) {}
     var pb = document.querySelector('#pr-pop:not([hidden]) .pr-box');
     if (pb && !pb.querySelector('[data-cvopen]')) { var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'pr-b'; bt.setAttribute('data-cvopen', '1'); bt.textContent = '📨 Convidar amigos'; var ul = pb.querySelector('[data-pp="fechar"]'); pb.insertBefore(bt, ul || null); }
     if (document.getElementById('cvcard')) return;
@@ -91,11 +112,14 @@
   }
 
   window.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-cvopen],[data-cvx],[data-cvwa],[data-cvsh],[data-cvcp],[data-cvbvx],[data-cvbve]'); if (!t) { var ov = document.getElementById('cvov'); if (ov && e.target === ov) ov.remove(); return; }
+    var t = e.target.closest && e.target.closest('[data-cvopen],[data-cvx],[data-cvwa],[data-cvsh],[data-cvcp],[data-cvig],[data-cvfb],[data-cvtroca],[data-cvbvx],[data-cvbve]'); if (!t) { var ov = document.getElementById('cvov'); if (ov && e.target === ov) ov.remove(); return; }
     e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     var d = t.dataset;
     if (d.cvopen) { try { var pp = document.getElementById('pr-pop'); if (pp && pp.contains(t)) pp.hidden = true; } catch (_) {} return window.CONVITE.abrir(); }
     if (d.cvx !== undefined) { var o = document.getElementById('cvov'); if (o) o.remove(); return; }
+    if (d.cvtroca !== undefined) { TI++; var tx = document.getElementById('cvtx'); if (tx) tx.value = texto(); return; }
+    if (d.cvfb !== undefined) { var mf = msgFinal(); try { navigator.clipboard.writeText(mf); } catch (_) {} aviso('Texto copiado: no Facebook, é só colar na publicação. 😉'); window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link()), '_blank', 'noopener'); return; }
+    if (d.cvig !== undefined) { var mi = msgFinal(); try { navigator.clipboard.writeText(mi); } catch (_) {} if (navigator.share) { navigator.share({ title: A.n, text: mi }).catch(function () {}); aviso('Escolha o Instagram na lista. O texto também ficou copiado.'); } else { aviso('Texto copiado: cole no story, no direct ou na bio. 😉'); window.open('https://www.instagram.com/', '_blank', 'noopener'); } return; }
     if (d.cvwa !== undefined) { window.open('https://wa.me/?text=' + encodeURIComponent(msgFinal()), '_blank', 'noopener'); return; }
     if (d.cvsh !== undefined) { var m = msgFinal(); if (navigator.share) navigator.share({ title: A.n, text: m }).catch(function () {}); else { try { navigator.clipboard.writeText(m); aviso('Convite copiado. É só colar onde quiser.'); } catch (_) {} } return; }
     if (d.cvcp !== undefined) { try { navigator.clipboard.writeText(msgFinal()).then(function () { aviso('Convite copiado. É só colar onde quiser. 😉'); }); } catch (_) { aviso('Não consegui copiar; segure no texto para copiar.'); } return; }
