@@ -3389,6 +3389,7 @@ window.DM={
   openKey:k=>{FORCE=true;if(!ready()){FORCE=false;return}if(k.startsWith('g:')&&!grp(k.slice(2))){FORCE=false;toast(LOADED?'A conversa do grupo ainda não está pronta. Tente de novo em instantes.':'Carregando as conversas, tente de novo em instantes.');return}go('chat',k)},
   ensureGroup:(id,name)=>{if(!db()||!me())return Promise.reject(new Error('off'));const tryIt=n=>LOADED?Promise.resolve():n>0?new Promise(r=>setTimeout(r,800)).then(()=>tryIt(n-1)):Promise.reject(new Error('loading'));
     return tryIt(15).then(()=>{const L=myGroups(),i=L.findIndex(x=>x.id===id),nm=String(name||'Grupo').slice(0,30);if(i>=0&&L[i].name===nm)return;if(i>=0)L[i]={...L[i],name:nm};else L.push({id,name:nm,mem:[],ts:new Date().toISOString()});return put({nick:doc(me()).nick||nickGet()||'',g:L})})},
+  has:id=>!!grp(id),
   dropGroup:id=>{if(!db()||!me()||!LOADED)return Promise.reject(new Error('off'));return put({g:myGroups().filter(x=>x.id!==id),m:(doc(me()).m||[]).filter(x=>x.to!=='g:'+id)})}
 };
 })();
@@ -3757,7 +3758,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const code=b.dataset.msref,x=byCode(code);b.disabled=true;b.textContent='Atualizando…';
   const fim=t=>{toast(t);render(true)};
   try{if(!x||!x.own||!db())return fim('Atualizado.');db().collection('msh').doc(x.own).get({source:'server'}).then(d=>{if(d.exists)MS.own[x.own]=d.data();else delete MS.own[x.own];MS.ok1=1;fim('Atualizado com as últimas mudanças.')}).catch(()=>fim('Sem internet agora. Tente de novo.'))}catch(_){fim('Não foi possível atualizar agora.')}},true);
-window.PRMS={shareOf,byCode,joined:()=>{try{return (myJ().codes||[]).map(byCode).filter(x=>x&&x.own!==me())}catch(_){return []}}};})();
+window.PRMS={gidCode:(o,gid)=>{try{const L=(MS.own[o]&&MS.own[o].L)||[];const x=L.find(y=>y&&y.gid===gid);return x?x.code:''}catch(_){return ''}},shareOf,byCode,joined:()=>{try{return (myJ().codes||[]).map(byCode).filter(x=>x&&x.own!==me())}catch(_){return []}}};})();
 
 </script>
 <script>
@@ -8717,4 +8718,26 @@ setTimeout(liga,1200);
 })();
 </script>
 
+<script>
+/* ---- Prumo: bate-papo dentro de cada meta (abre direto; quem for chamado depois vê a conversa) + conversa geral ---- */
+(()=>{
+const tst=t=>{try{toast(t)}catch(_){}};
+(function hook(){if(!window.DMCFG){setTimeout(hook,800);return}if(DMCFG.__mg)return;DMCFG.__mg=1;const oe=DMCFG.extraMem;
+ DMCFG.extraMem=(o,id)=>{if(String(id).startsWith('mg')){const c=window.PRMS&&PRMS.gidCode?PRMS.gidCode(o,String(id).slice(2)):'';return c&&oe?oe(o,'ms'+c):[]}return oe?oe(o,id):[]}})();
+function abre(g){if(!window.DM||!DM.openKey||!DM.ensureGroup)return tst('A conversa não está disponível agora.');let x=null;try{x=PRMS.shareOf(g)}catch(_){}
+ const nm=String(g.nome||'Meta').slice(0,30);
+ if(DM.has&&DM.has('mg'+g.id)){DM.openKey('g:mg'+g.id);return}
+ if(x&&x.code){DM.ensureGroup('ms'+x.code,nm).then(()=>DM.openKey('g:ms'+x.code)).catch(()=>tst('Carregando as conversas, tente de novo em instantes.'));return}
+ DM.ensureGroup('mg'+g.id,nm).then(()=>DM.openKey('g:mg'+g.id)).catch(()=>tst('Carregando as conversas, tente de novo em instantes.'))}
+function poe(){try{const v=document.getElementById('v');if(!v)return;
+ if(UI.tab==='metas'&&UI.plan){const g=(S.goals||[]).find(x=>x.id===UI.plan);const gr=v.querySelector('.m2-grid');if(g&&gr&&!gr.querySelector('[data-gchat]')){const b=document.createElement('button');b.type='button';b.className='m2-b';b.setAttribute('data-gchat',g.id);b.innerHTML='<span class="i">💬</span><b>Bate-papo</b><small>Conversa desta meta com quem participa</small>';gr.appendChild(b)}}
+ if(UI.tab==='metas'&&!UI.plan){const t=v.querySelector('.t3-grid');if(t&&!t.querySelector('[data-gcomu]')){const b=document.createElement('button');b.type='button';b.className='t2-b';b.setAttribute('data-gcomu','1');b.innerHTML='<span>🌎</span>Conversa geral';t.appendChild(b)}}
+}catch(_){}}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gchat],[data-gcomu],[data-ms="chat"]');if(!b)return;
+ if(b.dataset.gchat){e.preventDefault();e.stopImmediatePropagation();const g=(S.goals||[]).find(x=>x.id===b.dataset.gchat);if(g)abre(g);return}
+ if(b.dataset.gcomu){e.preventDefault();e.stopImmediatePropagation();const n=document.querySelector('[data-go="comunidade"],[data-tab="comunidade"]');UI.tab='comunidade';try{render(true);scrollTo(0,0)}catch(_){}return}
+ if(b.dataset.ms==='chat'&&b.dataset.c&&window.PRMS&&window.DM&&DM.has){const x=PRMS.byCode(b.dataset.c);if(x&&x.gid&&DM.has('mg'+x.gid)){e.preventDefault();e.stopImmediatePropagation();DM.openKey('g:mg'+x.gid)}}},true);
+const oR=window.render;window.render=function(){const r=oR.apply(this,arguments);poe();return r};setTimeout(poe,600);
+})();
+</script>
 </body></html>
