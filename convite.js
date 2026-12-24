@@ -27,8 +27,14 @@
     function () { return 'Psiu! 👀 Achei um app que é a sua cara: o *' + A.n + '* ' + A.e + '\n' + A.d + '\nCusta zero real e zero paciência. Se não gostar, finge que eu nunca mandei 🤫\nOlha aí:'; },
     function () { return '🎉 Convite VIP (mas de graça mesmo) para o *' + A.n + '* ' + A.e + '\n' + A.d + '\nNão precisa de roupa social nem de senha do Wi-Fi 😄\nÉ só tocar no link:'; }
   ];
-  var TI = 0;
-  function texto() { return TV[TI % TV.length](); }
+  var TF = [
+    function () { return 'Olá! Recomendo conhecer o *' + A.n + '* ' + A.e + '\n' + A.d + '\nO cadastro é gratuito e leva poucos minutos.\nSe usar, a sua opinião ajuda a melhorar o app: dá para enviar sugestões por ele mesmo.\nAcesse pelo link:'; },
+    function () { return 'Convite: ' + A.n + ' ' + A.e + '\n' + A.d + '\nUso gratuito, sem cartão. Você pode conhecer primeiro e se cadastrar depois, se gostar.\nCríticas e sugestões são bem-vindas dentro do próprio app.\nLink de acesso:'; },
+    function () { return 'Bom dia! Talvez seja útil para você: o *' + A.n + '* ' + A.e + '\n' + A.d + '\nÉ gratuito. Vale a pena conhecer e, se fizer sentido, criar a sua conta.\nQualquer opinião sobre o app pode ser enviada por ele mesmo.\nAcesse:'; }
+  ];
+  var TI = 0, TOM = 'f';
+  try { TOM = localStorage.getItem('cv_tom') || 'f'; } catch (_) {}
+  function texto() { var L = TOM === 'd' ? TV : TF; return L[TI % L.length](); }
 
   function lg() { try { return !!(window.IA_AUTH && IA_AUTH.logado && IA_AUTH.logado()); } catch (_) { return false; } }
   function nome() { try { return String((window.IA_AUTH && IA_AUTH.nome && IA_AUTH.nome()) || '').trim().split(' ')[0]; } catch (_) { return ''; } }
@@ -51,9 +57,10 @@
     b.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:15px system-ui';
     b.innerHTML = '<div style="background:#fff;color:#111827;border-radius:24px;padding:22px 18px;max-width:440px;width:100%;display:grid;gap:12px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">'
       + '<div style="font-size:52px;line-height:1">' + A.e + '</div>'
-      + '<b style="font-size:21px">' + (de ? de + ' te chamou pro ' + es(A.n) + '! 🎉' : 'A equipe do ' + es(A.n) + ' te convida! 🎉') + '</b>'
+      + '<b style="font-size:21px">' + (de ? de + ' te chamou pro ' + es(A.n) + '! 🎉' : 'Você foi convidado(a) a conhecer o ' + es(A.n)) + '</b>'
       + '<span style="color:#374151">' + es(A.d) + '</span>'
-      + '<span style="color:#374151">Crie sua conta com o e-mail (leva menos de um minuto, sem complicação) e já sai usando. ' + (CHEGOU.d ? de + ' vai gostar de ver você por aqui. 😉' : '😉') + '</span>'
+      + '<span style="color:#374151">Crie sua conta com o e-mail (leva menos de um minuto, sem complicação) e já sai usando. ' + (CHEGOU.d ? de + ' vai gostar de ver você por aqui. 😉' : '') + '</span>'
+      + (CHEGOU.d ? '' : '<span style="color:#374151">Depois de usar, conte o que achou: críticas e sugestões ajudam a melhorar o app.</span>')
       + (window.IA_AUTH && IA_AUTH.entrar ? '<button type="button" data-cvbve style="border:0;background:#16a34a;color:#fff;border-radius:16px;padding:14px;font:800 17px system-ui">✨ Criar minha conta</button>' : '')
       + '<button type="button" data-cvbvx style="border:1px solid #d1d5db;background:#fff;color:#111827;border-radius:16px;padding:12px;font:600 15px system-ui">Só dar uma olhada primeiro</button>'
       + '<span style="color:#6b7280;font-size:12.5px">É de graça. Sem conta, dá para olhar à vontade; com conta, você salva suas coisas e participa.</span></div>';
@@ -72,8 +79,8 @@
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">📨 Chamar a galera</b><button type="button" data-cvx style="border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:8px 14px;font:600 15px system-ui">Fechar</button></div>'
       + '<span style="color:#4b5563">A mensagem já vem pronta. Se quiser, mude alguma palavra e mande. Quem tocar no link cai direto no ' + es(A.n) + '. ' + em + '</span>'
       + '<textarea id="cvtx" rows="7" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:14px;padding:12px;font:15px/1.4 system-ui;resize:vertical">' + es(texto()) + '</textarea>'
-      + (function () { var sv = null; try { sv = localStorage.getItem('cv_nome'); } catch (_) {} var on = !!(sv && sv !== '0'), nm = (sv && sv !== '0') ? sv : nome(); return '<div style="display:grid;gap:6px;border:1px solid #e5e7eb;border-radius:14px;padding:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="cvnm"' + (on ? ' checked' : '') + ' style="width:22px;height:22px"> Mostrar meu nome no convite</label><input id="cvnn" maxlength="30" value="' + es(nm) + '" placeholder="Como você quer aparecer (ex.: Leo)"' + (on ? '' : ' hidden') + ' style="border:1px solid #d1d5db;border-radius:12px;padding:10px;font:15px system-ui"><span id="cvnx" style="color:#6b7280;font-size:13px">' + (on ? 'Quem abrir verá: “' + es(nm || 'Você') + ' te chamou pro ' + es(A.n) + '!”' : 'Quem abrir verá: “A equipe do ' + es(A.n) + ' te convida!”') + '</span></div>'; })()
-      + '<button type="button" data-cvtroca style="justify-self:start;border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:8px 12px;font:600 14px system-ui">🔀 Outra mensagem</button>'
+      + (function () { var sv = null; try { sv = localStorage.getItem('cv_nome'); } catch (_) {} var on = !!(sv && sv !== '0'), nm = (sv && sv !== '0') ? sv : nome(); return '<div style="display:grid;gap:6px;border:1px solid #e5e7eb;border-radius:14px;padding:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="cvnm"' + (on ? ' checked' : '') + ' style="width:22px;height:22px"> Mostrar meu nome no convite</label><input id="cvnn" maxlength="30" value="' + es(nm) + '" placeholder="Como você quer aparecer (ex.: Leo)"' + (on ? '' : ' hidden') + ' style="border:1px solid #d1d5db;border-radius:12px;padding:10px;font:15px system-ui"><span id="cvnx" style="color:#6b7280;font-size:13px">' + (on ? 'Quem abrir verá: “' + es(nm || 'Você') + ' te chamou pro ' + es(A.n) + '!”' : 'Quem abrir verá: “Você foi convidado(a) a conhecer o ' + es(A.n) + '”') + '</span></div>'; })()
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-weight:700;font-size:14px">Jeito da mensagem:</span><button type="button" data-cvtom="f" style="border:1px solid #d1d5db;border-radius:999px;padding:7px 12px;font:700 14px system-ui;' + (TOM !== 'd' ? 'background:#111827;color:#fff' : 'background:#fff;color:#111827') + '">👔 Formal</button><button type="button" data-cvtom="d" style="border:1px solid #d1d5db;border-radius:999px;padding:7px 12px;font:700 14px system-ui;' + (TOM === 'd' ? 'background:#111827;color:#fff' : 'background:#fff;color:#111827') + '">😄 Divertida</button><button type="button" data-cvtroca style="border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:7px 12px;font:600 14px system-ui">🔀 Outra mensagem</button></div>'
       + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
       + '<button type="button" data-cvwa style="border:0;background:#16a34a;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">🟢 WhatsApp</button>'
       + '<button type="button" data-cvig style="border:0;background:linear-gradient(45deg,#f59e0b,#e11d48,#7c3aed);color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">📸 Instagram</button>'
@@ -112,11 +119,12 @@
   }
 
   window.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-cvopen],[data-cvx],[data-cvwa],[data-cvsh],[data-cvcp],[data-cvig],[data-cvfb],[data-cvtroca],[data-cvbvx],[data-cvbve]'); if (!t) { var ov = document.getElementById('cvov'); if (ov && e.target === ov) ov.remove(); return; }
+    var t = e.target.closest && e.target.closest('[data-cvopen],[data-cvx],[data-cvwa],[data-cvsh],[data-cvcp],[data-cvig],[data-cvfb],[data-cvtroca],[data-cvtom],[data-cvbvx],[data-cvbve]'); if (!t) { var ov = document.getElementById('cvov'); if (ov && e.target === ov) ov.remove(); return; }
     e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     var d = t.dataset;
     if (d.cvopen) { try { var pp = document.getElementById('pr-pop'); if (pp && pp.contains(t)) pp.hidden = true; } catch (_) {} return window.CONVITE.abrir(); }
     if (d.cvx !== undefined) { var o = document.getElementById('cvov'); if (o) o.remove(); return; }
+    if (d.cvtom) { TOM = d.cvtom; TI = 0; try { localStorage.setItem('cv_tom', TOM); } catch (_) {} abrir(); return; }
     if (d.cvtroca !== undefined) { TI++; var tx = document.getElementById('cvtx'); if (tx) tx.value = texto(); return; }
     if (d.cvfb !== undefined) { var mf = msgFinal(); try { navigator.clipboard.writeText(mf); } catch (_) {} aviso('Texto copiado: no Facebook, é só colar na publicação. 😉'); window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link()), '_blank', 'noopener'); return; }
     if (d.cvig !== undefined) { var mi = msgFinal(); try { navigator.clipboard.writeText(mi); } catch (_) {} if (navigator.share) { navigator.share({ title: A.n, text: mi }).catch(function () {}); aviso('Escolha o Instagram na lista. O texto também ficou copiado.'); } else { aviso('Texto copiado: cole no story, no direct ou na bio. 😉'); window.open('https://www.instagram.com/', '_blank', 'noopener'); } return; }
@@ -126,7 +134,7 @@
     if (d.cvbvx !== undefined) { var b = document.getElementById('cvbv'); if (b) b.remove(); return; }
     if (d.cvbve !== undefined) { var b2 = document.getElementById('cvbv'); if (b2) b2.remove(); try { IA_AUTH.entrar('Crie sua conta com o e-mail para aproveitar o ' + A.n + '. É rapidinho e de graça.'); } catch (_) {} return; }
   }, true);
-  function upNm() { var c = document.getElementById('cvnm'), i = document.getElementById('cvnn'), x = document.getElementById('cvnx'); if (!c || !i) return; i.hidden = !c.checked; var v = String(i.value || '').trim(); try { localStorage.setItem('cv_nome', c.checked ? (v || nome()) : '0'); } catch (_) {} if (x) x.textContent = c.checked ? 'Quem abrir verá: “' + (v || 'Você') + ' te chamou pro ' + A.n + '!”' : 'Quem abrir verá: “A equipe do ' + A.n + ' te convida!”'; }
+  function upNm() { var c = document.getElementById('cvnm'), i = document.getElementById('cvnn'), x = document.getElementById('cvnx'); if (!c || !i) return; i.hidden = !c.checked; var v = String(i.value || '').trim(); try { localStorage.setItem('cv_nome', c.checked ? (v || nome()) : '0'); } catch (_) {} if (x) x.textContent = c.checked ? 'Quem abrir verá: “' + (v || 'Você') + ' te chamou pro ' + A.n + '!”' : 'Quem abrir verá: “Você foi convidado(a) a conhecer o ' + A.n + '”'; }
   document.addEventListener('input', function (e) { if (e.target && (e.target.id === 'cvnn' || e.target.id === 'cvnm')) upNm(); }, true);
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'cvnm') upNm(); }, true);
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.getElementById('cvov'); if (o) o.remove(); } });
