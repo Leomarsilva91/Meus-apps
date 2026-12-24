@@ -4248,9 +4248,9 @@ function lugar(){const nav=document.getElementById('navbar'),hd=document.querySe
 window.PRLUGAR=lugar;setInterval(lugar,300);lugar();
 function nomeEmail(){let n='',e='';try{n=IA_AUTH.nome()||'';e=IA_AUTH.email()||''}catch(_){}return [String(n),String(e)]}
 function abreMenu(){const [n,e]=nomeEmail();const esc2=x=>x.replace(/[<>"&]/g,'');
- menu.innerHTML=`<div style="display:grid;gap:2px"><b style="font-size:16px">${esc2(n)||'Minha conta'}</b>${e?`<span class="muted small" style="word-break:break-all">${esc2(e)}</span>`:''}<span class="muted small">✓ Seus dados ficam salvos na conta</span></div><button type="button" class="btn ghost sm" data-cfg="abrir" data-pm="1">⚙️ Configurações</button><button type="button" class="btn ghost sm" data-pm="sair">Sair da conta</button><button type="button" class="btn ghost sm" data-pm="fechar">Fechar</button>`;menu.hidden=false}
+ menu.innerHTML=`<div style="display:grid;gap:2px"><b style="font-size:16px">${esc2(n)||'Minha conta'}</b>${e?`<span class="muted small" style="word-break:break-all">${esc2(e)}</span>`:''}<span class="muted small">✓ Seus dados ficam salvos na conta</span></div><button type="button" class="btn ghost sm" data-fajopen="1">🖼️ Ajustar minha foto</button><button type="button" class="btn ghost sm" data-cfg="abrir" data-pm="1">⚙️ Configurações</button><button type="button" class="btn ghost sm" data-pm="sair">Sair da conta</button><button type="button" class="btn ghost sm" data-pm="fechar">Fechar</button>`;menu.hidden=false}
 document.addEventListener('click',e=>{const t=e.target;
- if(t.closest&&t.closest('#pr-acc')){e.preventDefault();e.stopImmediatePropagation();if(!lg()){try{IA_AUTH.entrar('Entre para salvar seus dados e participar da comunidade.')}catch(_){}return}menu.hidden=true;if(IA_AUTH.perfil)IA_AUTH.perfil({botoes:[{t:'⚙️ Configurações',a:'data-cfg="abrir"'}]});else abreMenu();return}
+ if(t.closest&&t.closest('#pr-acc')){e.preventDefault();e.stopImmediatePropagation();if(!lg()){try{IA_AUTH.entrar('Entre para salvar seus dados e participar da comunidade.')}catch(_){}return}menu.hidden=true;if(IA_AUTH.perfil)IA_AUTH.perfil({botoes:[{t:'🖼️ Ajustar minha foto',a:'data-fajopen="1"'},{t:'⚙️ Configurações',a:'data-cfg="abrir"'}]});else abreMenu();return}
  const m=t.closest&&t.closest('[data-pm]');if(m){const k=m.dataset.pm;if(k==='sair'){menu.hidden=true;e.preventDefault();e.stopImmediatePropagation();try{IA_AUTH.sair()}catch(_){}return}if(k==='fechar'){menu.hidden=true;e.preventDefault();e.stopImmediatePropagation();return}menu.hidden=true;return}
  if(!menu.hidden&&!(t.closest&&t.closest('#pr-menu')))menu.hidden=true},true);
 })();
@@ -4633,6 +4633,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script>
 <script src="../voz.js?v=10"></script><script src="../wp.js?v=7"></script>
 <script src="../convite.js?v=4" defer></script>
+<script src="../fotoaj.js?v=1" defer></script>
 <script>
 /* Prumo: entender gastos falados ("gastei 60 no mercado tal", "60 no mercado e 20 na padaria ontem") */
 window.prGastos=function(texto){
