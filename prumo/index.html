@@ -8598,6 +8598,7 @@ const st=document.createElement('style');st.textContent=`.ps-card summary{font-w
 const lvSeg=(sel,attr)=>`<div class="ps-seg" role="group">${LV.map(([i,l],n)=>`<button type="button" ${attr}="${n}" aria-pressed="${sel===n}">${i} ${l}</button>`).join('')}</div>`;
 function link(cd){return location.origin+location.pathname+'?pc='+cd}
 let SHL=[];
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-psdir]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.psdir;if(!P.ok||!db()||!me())return tst(me()?'Carregando, tente de novo em instantes.':'Entre na sua conta (botão do boneco lá em cima) para compartilhar.');let c=cfg()[a];if(!c||!c.code){c=cfg()[a]={code:code(),perm:{},nc:[],def:1}}else if(c.off)delete c.off;try{save()}catch(_){}try{pub1(a)}catch(_){}setTimeout(()=>grupo(a).catch(()=>{}),800);folha(a)},true);
 function folha(a){const c=cfg()[a];if(!c)return;const t=convTx(a,c.code);let o=document.getElementById('ps-sh');if(!o){o=document.createElement('div');o.id='ps-sh';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Compartilhar');document.body.appendChild(o)}
  o.dataset.a=a;o.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center';
  const pk=('contacts' in navigator)&&('ContactsManager' in window);
