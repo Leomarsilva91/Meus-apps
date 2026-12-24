@@ -2301,7 +2301,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
     db.collection('com').doc(u).set({nick:d.nick||'',items:(d.items||[]).filter(p=>p.id!==D.cmdel&&p.re!==D.cmdel)}).then(()=>CM.toast('Mensagem apagada.')).catch(()=>CM.toast(own?'Não foi possível apagar agora.':'Só o dono da mensagem pode apagá-la. Use Ocultar.'));return}
 },true);
 function check(nick,txt,er){
-  if(nick.length<3||nick.length>20)return er('Escolha um apelido de 3 a 20 letras.'),1;
+  if(nick.length<1||nick.length>20)return er('Escolha um apelido de até 20 letras.'),1;
   if(txt.length<10)return er('Escreva pelo menos 10 letras.'),1;
   const all=nick+' '+txt;
   if(/\d{8,}|@|https?:|www\./i.test(all.replace(/[\s.\-()]/g,'')))return er('Não coloque telefone, e-mail, links ou documentos.'),1;
@@ -3293,7 +3293,7 @@ function addList(g){const q=Q.trim().toLowerCase(),L=people().filter(p=>!g.mem.i
   return L.length?'<div class="dmx-pl">'+L.map(p=>`<div class="dmx-pick" style="cursor:default"><span class="dmx-av" style="width:32px;height:32px">${ini(p.nick)}</span><span style="flex:1">${e(p.nick)}</span><button type="button" class="dmx-chip" data-dmadd="${e(p.uid)}">Adicionar</button></div>`).join('')+'</div>':'<span class="dmx-m">Ninguém para adicionar.</span>'}
 function chatV(){const k=CUR,g=k.startsWith('g:'),nick=nickGet(),b=blkMsg();
   const extra=g?partsV(k):`<div class="dmx-sec"><button type="button" class="h" data-dmx="parts" aria-expanded="${PP}">Opções da conversa</button>${PP?`<button type="button" class="dmx-chip" data-dmx="block" style="justify-self:start">Bloquear ${e(title(k))}</button><span class="dmx-m">Bloquear esconde as mensagens dessa pessoa neste aparelho.</span>`:''}</div>`;
-  const comp=b?`<div class="dmx-comp"><span class="dmx-m">${e(b)}</span></div>`:`<div class="dmx-comp">${nick?'':`<input class="dmx-in" id="dmx_n" maxlength="20" placeholder="Seu apelido (3 a 20 letras)" autocomplete="off">`}
+  const comp=b?`<div class="dmx-comp"><span class="dmx-m">${e(b)}</span></div>`:`<div class="dmx-comp">${nick?'':`<input class="dmx-in" id="dmx_n" maxlength="20" placeholder="Seu apelido (até 20 letras)" autocomplete="off">`}
    <div class="dmx-err" id="dmx_e" role="alert"></div>
    <div class="r"><textarea class="dmx-in" id="dmx_t" rows="1" maxlength="300" placeholder="Escreva uma mensagem"></textarea><button type="button" class="dmx-btn" data-dmx="send" aria-label="Enviar">Enviar</button></div>
    <span class="dmx-m">Particular${g?' do grupo':''}: não vai para a timeline. Sem telefone, links ou ofensas.</span></div>`;
@@ -3324,7 +3324,7 @@ function check(t){const bad=K().bad,bad2=K().bad2;
   if(bad2&&bad2.test(t))return K().bad2msg||'Essa mensagem não pode ser enviada.';return ''}
 function send(){const er=s=>{const x=document.getElementById('dmx_e');if(x)x.textContent=s};const ta=document.getElementById('dmx_t');if(!ta)return;
   const txt=ta.value.trim().replace(/[ \t]+/g,' ');if(!txt)return;if(!ready())return;
-  let nick=nickGet();const ni=document.getElementById('dmx_n');if(!nick&&ni){nick=ni.value.trim().replace(/\s+/g,' ');if(nick.length<3||nick.length>20)return er('Escolha um apelido de 3 a 20 letras.');const c=check(nick);if(c)return er(c);nickSet(nick)}
+  let nick=nickGet();const ni=document.getElementById('dmx_n');if(!nick&&ni){nick=ni.value.trim().replace(/\s+/g,' ');if(nick.length<1||nick.length>20)return er('Escolha um apelido de até 20 letras.');const c=check(nick);if(c)return er(c);nickSet(nick)}
   const c=check(txt);if(c)return er(c);
   if(Date.now()-T<1500)return er('Calma, aguarde um instante.');
   if(CUR.startsWith('u:')&&blk().includes(CUR.slice(2)))return er('Você bloqueou essa pessoa.');
@@ -3339,7 +3339,7 @@ function gCreate(){const n=(document.getElementById('dmx_gn')||{}).value||GN;GN=
   if(!ready())return;if(name.length<3)return ERR='Dê um nome de 3 a 30 letras ao grupo.',draw(true);
   const c=check(name);if(c)return ERR=c,draw(true);if(!GSEL.size)return ERR='Escolha pelo menos uma pessoa.',draw(true);if(GSEL.size>29)return ERR='O grupo pode ter até 30 pessoas.',draw(true);
   if(myGroups().length>=20)return ERR='Você já tem 20 grupos. Apague um para criar outro.',draw(true);
-  if(!nickGet()){const nk=prompt('Seu apelido no bate-papo (3 a 20 letras):','')||'';const v=nk.trim();if(v.length<3||v.length>20||check(v))return ERR='Escolha um apelido de 3 a 20 letras.',draw(true);nickSet(v)}
+  if(!nickGet()){const nk=prompt('Seu apelido no bate-papo (até 20 letras):','')||'';const v=nk.trim();if(v.length<1||v.length>20||check(v))return ERR='Escolha um apelido de até 20 letras.',draw(true);nickSet(v)}
   const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:name.slice(0,30),mem:[...GSEL],ts:new Date().toISOString()};
   put({nick:nickGet()||doc(me()).nick||'',g:[...myGroups(),g]}).then(()=>{toast('Grupo criado.')}).catch(()=>toast('Não foi possível criar o grupo agora.'));go('chat','g:'+g.id)}
 function gEdit(fn,msg){const id=CUR.slice(2),L=myGroups(),i=L.findIndex(x=>x.id===id);if(i<0)return;const r=fn(L[i],L,i);put({g:r}).then(()=>msg&&toast(msg)).catch(()=>toast('Não foi possível agora.'));draw(true)}
@@ -3507,7 +3507,7 @@ function start(){if(MS.sub||!ready())return;MS.sub=true;
 const iv=setInterval(()=>{start();if(MS.sub)clearInterval(iv)},1200);
 
 /* ---------- telas ---------- */
-const nickField=id=>nickG()?'':`<label>Seu apelido para o grupo (3 a 20 letras)<input id="${id}" maxlength="20" autocomplete="off" placeholder="Ex.: Leo"></label>`;
+const nickField=id=>nickG()?'':`<label>Seu apelido para o grupo (até 20 letras)<input id="${id}" maxlength="20" autocomplete="off" placeholder="Ex.: Leo"></label>`;
 const ST={ok:['Confirmado','ok'],no:['Não confirmado','bad']};
 function ownerCard(g){if(MST())return `<div class="note warn" style="display:grid;gap:6px"><b>🧪 Você está no modo teste como convidado</b><span class="small">Para compartilhar ou conferir pagamentos desta meta, volte a ser o dono em Metas compartilhadas comigo.</span><button class="btn ghost sm" type="button" data-ms="mstest" style="justify-self:start">Voltar a ser o dono</button></div>`;
   if(kid())return '';
@@ -3639,7 +3639,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='ms-inv')UI.invO=e.target.open},true);
 /* ---------- ações ---------- */
 function ensureNick(id,er){let n=nickG();if(n)return n;const el=document.getElementById(id);n=el?el.value.trim().replace(/\s+/g,' '):'';
-  if(n.length<3||n.length>20){er('Escolha um apelido de 3 a 20 letras.');return null}if(BAD.test(n.replace(/[\s.\-]/g,''))){er('O apelido não pode ter telefone, e-mail ou link.');return null}nickS(n);return n}
+  if(n.length<1||n.length>20){er('Escolha um apelido de até 20 letras.');return null}if(BAD.test(n.replace(/[\s.\-]/g,''))){er('O apelido não pode ter telefone, e-mail ou link.');return null}nickS(n);return n}
 function putJ(patch){const j=myJ(),v={nick:MST()?'Convidado (teste)':(j.nick||nickG()||''),codes:j.codes||[],pay:j.pay||[],who:j.who||{},ed:j.ed||[],tk:j.tk||{},cf:j.cf||[],...patch};
   const i=MS.joins.findIndex(x=>x.uid===me());if(i>=0)MS.joins[i]={uid:me(),...v};else MS.joins.push({uid:me(),...v});
   return db().collection('mshj').doc(me()).set(v)}
@@ -3745,7 +3745,7 @@ let mcAviso=0,mcN=0;function mcVai(){let mc=null;try{mc=sessionStorage.getItem('
  if(!MS.ok1||!MS.ok2){if(++mcN>40){try{sessionStorage.removeItem('prumo_mc')}catch(_){}}return}
  try{sessionStorage.removeItem('prumo_mc')}catch(_){}const x=byCode(mc);if(!x){toast('Não achei a meta '+mc+'. Confira o código com quem mandou.');return}
  if(x.own===me()||(myJ().codes||[]).includes(mc)){UI.tab='metas';UI.plan=x.own===me()?x.gid:null;UI.msv=x.own===me()?null:mc;render(true);return}
- let nk=nickG();if(!nk){try{nk=String((IA_AUTH.nome&&IA_AUTH.nome())||'').trim().split(' ')[0].slice(0,20)}catch(_){}}if(!nk||nk.length<3)nk='Convidado';
+ let nk=nickG();if(!nk){try{nk=String((IA_AUTH.nome&&IA_AUTH.nome())||'').trim().split(' ')[0].slice(0,20)}catch(_){}}if(!nk)nk='Convidado';
  let ma='';try{ma=sessionStorage.getItem('prumo_ma')||'';sessionStorage.removeItem('prumo_ma')}catch(_){}putJ({nick:nk,codes:[...(myJ().codes||[]),mc],...(ma?{tk:{...(myJ().tk||{}),[mc]:ma}}:{})}).then(()=>toast('Pronto! Você entrou na meta "'+x.nome+'".')).catch(()=>toast('Não foi possível entrar agora.'));UI.tab='metas';UI.plan=null;UI.msv=mc;render(true)}
 setInterval(mcVai,1000);
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.msperm)return;const c=t.dataset.c,u=t.dataset.msperm,v=+t.value||0,L=myOwn(),i=L.findIndex(x=>x.code===c);if(i<0)return;const g=S.goals.find(y=>y.id===L[i].gid);const perm={...(L[i].perm||{})};if(v)perm[u]=v;else delete perm[u];const nk=((MS.joins.find(j=>j.uid===u)||{}).nick)||'Convidado';const gn=(g&&g.nome)||L[i].nome||'';const log=[...(L[i].log||[]),{ts:Date.now(),nk:nickG()||'O dono',own:1,t:(v?'deu permissão para '+nk:'retirou uma permissão de '+nk)+(gn?' na meta “'+gn+'”':' nesta meta')}].slice(-60);L[i]=g?snap(g,{...L[i],perm,log}):{...L[i],perm,log};MS.own[me()]={...(MS.own[me()]||{}),L};pushOwn(L).then(()=>toast(v?nk+' agora pode alterar: '+NIV[v]+'.':nk+' volta a só acompanhar.')).catch(()=>toast('Não foi possível salvar agora.'));render(true)},true);

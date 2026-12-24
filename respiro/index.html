@@ -338,7 +338,7 @@ const needLogin=window.IA_URL?'<p class="m"><b>A Comunidade ainda não está lig
 let AR=false;
 const lockCard=(t,tx)=>`<div class="card pop"><h2>${t}</h2><p>${tx}</p>${needLogin}</div>`;
 const nickField=()=>S.nick?'':`<label for="n_k">Seu apelido (aparece para todos)<input id="n_k" maxlength="20" data-dr="nick" value="${esc(dv('nick',''))}" placeholder="Ex.: Maria do Cerrado"></label><span class="m">Use um apelido, não o seu nome completo.</span>`;
-function takeNick(er){if(S.nick)return true;const v=String(dv('nick','')).trim();if(v.length<2||v.length>20||BAD.test(v)){er.textContent='Escolha um apelido de 2 a 20 letras, sem telefone nem link.';return false}S.nick=v;return true}
+function takeNick(er){if(S.nick)return true;const v=String(dv('nick','')).trim();if(v.length<1||v.length>20||BAD.test(v)){er.textContent='Escolha um apelido de até 20 letras, sem telefone nem link.';return false}S.nick=v;return true}
 function revCard(p){const st=stat(p.id),L=revsOf(p.id).slice(0,12),mine=revs().find(r=>cp(r.pid)===p.id&&r.uid===UID);const mes=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);return[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})]});
  const sc=dv('v_s',0);
  const form=DB&&UID?`<form class="f" id="vf" data-pid="${p.id}" novalidate>

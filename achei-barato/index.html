@@ -975,7 +975,7 @@ function comClick(D){
 document.addEventListener('submit',e=>{if(e.target.id!=='comf')return;e.preventDefault();
   const er=t=>{const x=$('#cm_e');if(x)x.textContent=t},nick=$('#cm_n').value.trim().replace(/\s+/g,' '),about=$('#cm_a').value.trim().replace(/\s+/g,' '),txt=$('#cm_x').value.trim().replace(/\s+/g,' '),k=$('#cm_k').value;
   if(!DB||!UID)return er('A comunidade não está ativa agora.');
-  if(nick.length<3||nick.length>20)return er('Escolha um apelido de 3 a 20 letras.');
+  if(nick.length<1||nick.length>20)return er('Escolha um apelido de até 20 letras.');
   if(txt.length<10)return er('Escreva pelo menos 10 letras.');
   const all=nick+' '+about+' '+txt;
   if(/\d{8,}|@|https?:|www\./i.test(all.replace(/[\s.\-]/g,m=>m===' '?' ':'')))return er('Não coloque telefone, e-mail, links ou documentos.');
@@ -988,7 +988,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='comrf')return;e.prevent
   const er=t=>{const x=$('#cmr_e');if(x)x.textContent=t},nick=$('#cmr_n').value.trim().replace(/\s+/g,' '),txt=$('#cmr_x').value.trim().replace(/\s+/g,' '),par=comPosts().find(p=>p.id===mem.crp&&!p.re);
   if(!DB||!UID)return er('A comunidade não está ativa agora.');
   if(!par)return er('Não encontrei a mensagem para responder.');
-  if(nick.length<3||nick.length>20)return er('Escolha um apelido de 3 a 20 letras.');
+  if(nick.length<1||nick.length>20)return er('Escolha um apelido de até 20 letras.');
   if(txt.length<10)return er('Escreva pelo menos 10 letras.');
   if(/\d{8,}|@|https?:|www\./i.test((nick+' '+txt).replace(/[\s.\-]/g,'')))return er('Não coloque telefone, e-mail, links ou documentos.');
   if(COMBAD.test(nick+' '+txt))return er('Retire ofensas ou acusações. Conte só o que você viu.');
@@ -2886,7 +2886,7 @@ function addList(g){const q=Q.trim().toLowerCase(),L=people().filter(p=>!g.mem.i
   return L.length?'<div class="dmx-pl">'+L.map(p=>`<div class="dmx-pick" style="cursor:default"><span class="dmx-av" style="width:32px;height:32px">${ini(p.nick)}</span><span style="flex:1">${e(p.nick)}</span><button type="button" class="dmx-chip" data-dmadd="${e(p.uid)}">Adicionar</button></div>`).join('')+'</div>':'<span class="dmx-m">Ninguém para adicionar.</span>'}
 function chatV(){const k=CUR,g=k.startsWith('g:'),nick=nickGet(),b=blkMsg();
   const extra=g?partsV(k):`<div class="dmx-sec"><button type="button" class="h" data-dmx="parts" aria-expanded="${PP}">Opções da conversa</button>${PP?`<button type="button" class="dmx-chip" data-dmx="block" style="justify-self:start">Bloquear ${e(title(k))}</button><span class="dmx-m">Bloquear esconde as mensagens dessa pessoa neste aparelho.</span>`:''}</div>`;
-  const comp=b?`<div class="dmx-comp"><span class="dmx-m">${e(b)}</span></div>`:`<div class="dmx-comp">${nick?'':`<input class="dmx-in" id="dmx_n" maxlength="20" placeholder="Seu apelido (3 a 20 letras)" autocomplete="off">`}
+  const comp=b?`<div class="dmx-comp"><span class="dmx-m">${e(b)}</span></div>`:`<div class="dmx-comp">${nick?'':`<input class="dmx-in" id="dmx_n" maxlength="20" placeholder="Seu apelido (até 20 letras)" autocomplete="off">`}
    <div class="dmx-err" id="dmx_e" role="alert"></div>
    <div class="r"><textarea class="dmx-in" id="dmx_t" rows="1" maxlength="300" placeholder="Escreva uma mensagem"></textarea><button type="button" class="dmx-btn" data-dmx="send" aria-label="Enviar">Enviar</button></div>
    <span class="dmx-m">Particular${g?' do grupo':''}: não vai para a timeline. Sem telefone, links ou ofensas.</span></div>`;
@@ -2917,7 +2917,7 @@ function check(t){const bad=K().bad,bad2=K().bad2;
   if(bad2&&bad2.test(t))return K().bad2msg||'Essa mensagem não pode ser enviada.';return ''}
 function send(){const er=s=>{const x=document.getElementById('dmx_e');if(x)x.textContent=s};const ta=document.getElementById('dmx_t');if(!ta)return;
   const txt=ta.value.trim().replace(/[ \t]+/g,' ');if(!txt)return;if(!ready())return;
-  let nick=nickGet();const ni=document.getElementById('dmx_n');if(!nick&&ni){nick=ni.value.trim().replace(/\s+/g,' ');if(nick.length<3||nick.length>20)return er('Escolha um apelido de 3 a 20 letras.');const c=check(nick);if(c)return er(c);nickSet(nick)}
+  let nick=nickGet();const ni=document.getElementById('dmx_n');if(!nick&&ni){nick=ni.value.trim().replace(/\s+/g,' ');if(nick.length<1||nick.length>20)return er('Escolha um apelido de até 20 letras.');const c=check(nick);if(c)return er(c);nickSet(nick)}
   const c=check(txt);if(c)return er(c);
   if(Date.now()-T<1500)return er('Calma, aguarde um instante.');
   if(CUR.startsWith('u:')&&blk().includes(CUR.slice(2)))return er('Você bloqueou essa pessoa.');
@@ -2932,7 +2932,7 @@ function gCreate(){const n=(document.getElementById('dmx_gn')||{}).value||GN;GN=
   if(!ready())return;if(name.length<3)return ERR='Dê um nome de 3 a 30 letras ao grupo.',draw(true);
   const c=check(name);if(c)return ERR=c,draw(true);if(!GSEL.size)return ERR='Escolha pelo menos uma pessoa.',draw(true);if(GSEL.size>29)return ERR='O grupo pode ter até 30 pessoas.',draw(true);
   if(myGroups().length>=20)return ERR='Você já tem 20 grupos. Apague um para criar outro.',draw(true);
-  if(!nickGet()){const nk=prompt('Seu apelido no bate-papo (3 a 20 letras):','')||'';const v=nk.trim();if(v.length<3||v.length>20||check(v))return ERR='Escolha um apelido de 3 a 20 letras.',draw(true);nickSet(v)}
+  if(!nickGet()){const nk=prompt('Seu apelido no bate-papo (até 20 letras):','')||'';const v=nk.trim();if(v.length<1||v.length>20||check(v))return ERR='Escolha um apelido de até 20 letras.',draw(true);nickSet(v)}
   const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:name.slice(0,30),mem:[...GSEL],ts:new Date().toISOString()};
   put({nick:nickGet()||doc(me()).nick||'',g:[...myGroups(),g]}).then(()=>{toast('Grupo criado.')}).catch(()=>toast('Não foi possível criar o grupo agora.'));go('chat','g:'+g.id)}
 function gEdit(fn,msg){const id=CUR.slice(2),L=myGroups(),i=L.findIndex(x=>x.id===id);if(i<0)return;const r=fn(L[i],L,i);put({g:r}).then(()=>msg&&toast(msg)).catch(()=>toast('Não foi possível agora.'));draw(true)}
@@ -3470,7 +3470,7 @@ const findO=(id,ow)=>orders().find(o=>o.id===id&&(!ow||o.ow===ow));
 async function pay(){const c=calc(),er=t=>{CC.er=t;draw()},f=CC.f,pt=String(f.pt||'').trim(),br=String(f.br||'').trim(),pz=String(f.pz||'').trim();
  if(!CC.cart.length)return er('Monte a lista primeiro.');if(c.est>MAXV)return er('No começo, o limite é de '+R(MAXV)+' de compra por pedido.');
  const en=String(f.en||'').trim();if(en.length<6)return er('Informe o endereço de entrega.');if(br.length<2)return er('Informe o bairro.');if(bad(en+' '+br+' '+pz))return er('Não coloque telefone, CEP, e-mail nem link.');
- if(!nick()){const v=String(f.nk||'').trim();if(v.length<2||v.length>20||bad(v))return er('Escolha um apelido de 2 a 20 letras.');try{LS.s('ab_nick',v)}catch(_){}}
+ if(!nick()){const v=String(f.nk||'').trim();if(v.length<1||v.length>20||bad(v))return er('Escolha um apelido de até 20 letras.');try{LS.s('ab_nick',v)}catch(_){}}
  if(!CC.ok)return er('Marque que você entendeu as regras.');if(tem18(CC.cart)&&!f.ok18)return er('Seu pedido tem bebida alcoólica ou cigarro. Marque a declaração de que tem 18 anos ou mais.');
  if(orders().filter(o=>o.ow===me()&&['ab','ac','co'].includes(stOf(o).k)).length>=3)return er('Você já tem 3 pedidos em andamento. Espere terminar um.');
  if(CC.para){const rm=room(CC.para);if(!rm||!rm.vag)return er('O vizinho escolhido não tem mais vaga. Escolha outro ou deixe para qualquer vizinho.');if(r2(c.est+c.fol)>rm.rest+.001)return er('Sua lista passa do dinheiro que esse vizinho pode adiantar. Escolha outro ou diminua a lista.')}
@@ -3493,7 +3493,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(k==='im'){f.im=D.v;draw();return}
  if(k==='in'){f.in=+D.v;draw();return}
  if(k==='para'){CC.para=CC.para===D.v?'':D.v;CC.er='';draw();return}
- if(k==='nick'){const v=String(f.nk||'').trim();if(v.length<2||v.length>20||bad(v))return tst('Escolha um apelido de 2 a 20 letras, sem telefone nem link.');try{LS.s('ab_nick',v)}catch(_){}tst('Apelido salvo.');draw();return}
+ if(k==='nick'){const v=String(f.nk||'').trim();if(v.length<1||v.length>20||bad(v))return tst('Escolha um apelido de até 20 letras, sem telefone nem link.');try{LS.s('ab_nick',v)}catch(_){}tst('Apelido salvo.');draw();return}
  if(k==='pay'){b.disabled=true;await pay();return}
  if(k==='falt'){const L=CC.nf[D.o]=CC.nf[D.o]||[],i=+D.i,p=L.indexOf(i);if(p>=0)L.splice(p,1);else L.push(i);{const oo=orders().find(x=>x.id===D.o);if(oo&&accOf(oo)&&accOf(oo).by===me())pgSave(oo)}draw();return}
  if(k==='got'){const oo=orders().find(x=>x.id===D.o&&(!D.w||x.ow===D.w));if(!oo)return;const a=accOf(oo);if(!a||a.by!==me())return;const G=pgOf(oo,a),i=+D.i;G[i]={...(G[i]||{}),ok:!(G[i]&&G[i].ok)};pgSave(oo);draw();return}
@@ -3628,7 +3628,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(k==='rmp'){U.P.splice(+v,1);U.msg='';draw();return}
  if(k==='save'){const n=String(f.n||'').trim(),d=String(f.d||'').trim(),er=t=>{U.er=t;draw()};
   if(n.length<3)return er('Dê um nome ao grupo.');if(phone(n+' '+d))return er('No nome e na descrição, não coloque telefone nem e-mail.');if(!U.P.length&&!U.L.length)return er('Coloque pelo menos um link do grupo ou um produto.');
-  if(!nick()){const v2=String(f.nk||'').trim();if(v2.length<2||v2.length>20||phone(v2))return er('Escolha um apelido de 2 a 20 letras.');try{LS.s('ab_nick',v2)}catch(_){}}
+  if(!nick()){const v2=String(f.nk||'').trim();if(v2.length<1||v2.length>20||phone(v2))return er('Escolha um apelido de até 20 letras.');try{LS.s('ab_nick',v2)}catch(_){}}
   try{const tgt=U.tu||me(),old=U.tu?UG.find(d=>d.uid===U.tu):null;await db().doc('ugrp/'+tgt).set({nick:old?old.nick||'Usuário':nick()||'Usuário',n:n.slice(0,50),d:d.slice(0,120),L:U.L.slice(0,MAXL),P:U.P.slice(0,MAXP),ts:Date.now()});U.open=false;U.tu=null;draw();tst('Publicação salva. Já aparece na aba Promoções online.');rsMain()}catch(_){er('Não consegui salvar agora. Tente de novo.')}return}
  if(k==='del'){if(!U.delc){U.delc=1;b.textContent='Toque de novo para apagar';setTimeout(()=>{U.delc=0},4000);return}U.delc=0;try{const tgt=U.tu||me();const cur=UG.find(d=>d.uid===tgt);if(cur&&window.LIX)await LIX.put(db(),tgt,{app:'acheibarato',tipo:'grupo_compras',itens:[cur],por:U.tu?'admin':'dono'}).catch(()=>{});await db().doc('ugrp/'+tgt).delete();U.tu=null;U.open=false;draw();tst('Publicação apagada.');rsMain()}catch(_){tst('Não consegui apagar agora.')}return}
  if(k==='rep'){try{const ref=db().doc('ugr/'+me()),s=await ref.get(),cur=s.exists?s.data()||{}:{};const ids=[...new Set([...(cur.ids||[]),v])].slice(-100);await ref.set({ids});tst('Denúncia enviada. A equipe vai conferir.')}catch(_){tst('Não consegui enviar agora.')}return}
