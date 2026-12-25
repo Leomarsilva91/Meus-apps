@@ -2642,5 +2642,21 @@ var _d=viewDet;viewDet=function(){var h=_d.apply(this,arguments);try{var p=byId(
  var u='https://prumo91.com.br/arena/?lugares=1&lat='+ll.lat.toFixed(5)+'&lon='+ll.lon.toFixed(5)+'&n='+encodeURIComponent(String(p.n).replace(' (exemplo)','')).slice(0,180)+'&origem=respiro';
  h+='<div class="card" style="gap:6px"><b style="font-size:15.5px">⚽ Esporte aqui perto</b><span class="m">Quadras, campos, pistas de corrida, skate e turmas que jogam perto deste lugar, no app Arena.</span><a class="btn gh" href="'+u+'" target="_blank" rel="noopener" style="justify-self:start">Ver no Arena</a></div>'}catch(_){}return h}})();
 </script>
+<script>
+/* ===== Respiro ↔ Arena: percursos de corrida/pedal do Arena aparecem nas trilhas; link direto ?trl=ID abre a trilha ===== */
+(function(){var PC={},ON=0;
+function hav(a,b){var r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)*Math.sin(dn/2);return 12742*Math.asin(Math.sqrt(h))}
+function es(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+async function liga(){if(ON)return;var cl=window.claude;if(!cl||!cl.use)return;ON=1;var R=null;try{R=await cl.use('dbany')}catch(_){}if(!R){ON=0;return}try{R.collection('arpc').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});PC=o;poe(1)},function(){})}catch(_){}}
+setTimeout(liga,2500);setInterval(function(){if(!ON)liga()},5000);
+var EM={corrida:'🏃',caminhada:'🚶',ciclismo:'🚴',trilha:'🥾',natacao:'🏊'};
+function lista(){var c=null;try{c=cLL()}catch(_){}var L=[];Object.keys(PC).forEach(function(u){(PC[u].items||[]).forEach(function(p){if(p&&p.id&&!p.del&&p.rs&&p.rs.length>1)L.push({pk:u+'_'+p.id,n:p.n,esp:p.esp,km:p.km,nick:PC[u].nick||'',dd:c&&isFinite(c.lat)?hav([c.lat,c.lon],p.rs[0]):Infinity})})});return L.filter(function(p){return p.dd<40}).sort(function(a,b){return a.dd-b.dd}).slice(0,12)}
+function poe(force){try{if(typeof S==='undefined'||S.v!=='mtr')return;var m=document.querySelector('main')||document.getElementById('app');if(!m)return;var b=m.querySelector('.ar-pcs');if(b&&!force)return;var L=lista();if(!L.length){if(b)b.remove();return}
+ var h='<details class="ar-pcs card" style="gap:6px"><summary>🏃 Percursos de corrida e pedal do Arena perto ('+L.length+')</summary><div style="display:grid;gap:6px;margin-top:6px">'+L.map(function(p){return '<a class="chip" style="justify-content:space-between;display:flex;gap:6px;text-decoration:none" href="../arena/?pc='+encodeURIComponent(p.pk)+'"><span>'+(EM[p.esp]||'🏅')+' '+es(p.n)+' · '+String(p.km).replace('.',',')+' km</span><span class="m">'+(isFinite(p.dd)?p.dd.toFixed(1).replace('.',',')+' km':'')+' ›</span></a>'}).join('')+'<span class="m">Caminhos publicados pela galera no app Arena & Arquibancada, com avaliação de segurança, iluminação, água e sombra.</span></div></details>';
+ if(b)b.outerHTML=h;else{var f=m.querySelector('.card');if(f)f.insertAdjacentHTML('afterend',h);else m.insertAdjacentHTML('afterbegin',h)}}catch(_){}}
+new MutationObserver(function(){poe(0)}).observe(document.documentElement,{childList:true,subtree:true});
+try{var q=new URLSearchParams(location.search).get('trl');if(q){var n=0,iv=setInterval(function(){try{if(typeof trlAll!=='undefined'&&flat(trlAll).some(function(r){return r&&r.id===q})){clearInterval(iv);go('trs',{id:q})}else if(++n>30)clearInterval(iv)}catch(_){if(++n>30)clearInterval(iv)}},700)}}catch(_){}
+})();
+</script>
 </body>
 </html>
