@@ -1353,7 +1353,7 @@ function css(){if(document.getElementById('cp-css'))return;var s=document.create
  +'#cpv{position:fixed;inset:0;z-index:58;background:var(--bg,#F4F7F5);overflow:auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 90px)}#cpv .hd{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg,#F4F7F5);padding:6px 0}#cpv .hd b{font-size:16px;line-height:1.2;text-align:center}#cpv .sr{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#cpv .cl{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}';
  document.head.appendChild(s)}
 new MutationObserver(function(){if(document.querySelector('.cp-gr,#cpform'))css()}).observe(document.documentElement,{childList:true,subtree:true});
-window.AR_CPHTML=function(){var G=grupos(),ks=Object.keys(G);if(!ks.length)return '';var h='<h3 class="t">🏆 Campeonatos, ligas e copas</h3>';
+window.AR_CPHTML=function(){var G=grupos(),ks=Object.keys(G);if(!ks.length&&!adm())return '';var h='<h3 class="t">🏆 Campeonatos, ligas e copas</h3>'+(adm()?'<button class="chip" data-cpiaopen="1" style="justify-self:start;margin-bottom:8px">🔎 Buscar campeonatos com IA (dono do app)</button>':'');
  TIPOS.forEach(function(tp){var g=ks.filter(function(k){return (G[k].tipo||'outro')===tp[0]}).map(function(k){return G[k]}).sort(function(a,b){return a.nome.localeCompare(b.nome,'pt')});if(!g.length)return;
   h+='<div class="cp-tp">'+tp[1]+' '+tp[2]+'</div><div class="cp-gr">'+g.map(function(x){var c0=x.L[0],n=x.L.reduce(function(s,c){var m=membros(c);return s+m.M.length+m.soNome.length},0),ser=x.L.length>1?x.L.map(function(c){return c.serie||c.nome}).join(' · '):(c0.reg||'');
    var em='🏆';try{em=AR_ESPOF(c0.esp)[1]}catch(_){}
@@ -1374,7 +1374,7 @@ function painel(){var v=document.getElementById('cpv');if(!v)return;var c=ach(SE
  +'<h3 class="t">Times ('+(m.M.length+m.soNome.length)+')</h3>'
  +(m.M.map(function(t){var s=seguindo(t.pk),te='';try{te=AR_ESPOF(t.esp)[1]+' '}catch(_){}return '<div class="card cl"><span><b>'+te+es(t.nome)+'</b>'+(t.cid?'<br><span class="muted sm">📍 '+es(t.cid)+(t.est?' · 🏟️ '+es(t.est):'')+'</span>':'')+'</span>'+(s?'<span class="chip" style="cursor:default">✓ Seguindo</span>':'<button class="btn" data-tmseg="'+es(t.pk)+'" style="min-height:40px">Seguir</button>')+'</div>'}).join('')
   +m.soNome.map(function(n){return '<div class="card cl"><span><b>'+es(n)+'</b><br><span class="muted sm">Ainda sem cadastro de clube</span></span><span></span></div>'}).join('')
-  ||'<div class="card vazio">Ainda sem times. '+(pode?'Toque em ✏️ Editar e escreva os times, ou cadastre':'Cadastre')+' um clube com esta liga pelo ➕ Cadastrar.</div>');
+  ||'<div class="card vazio">Ainda sem times. '+(pode?'Toque em ✏️ Editar e escreva os times, ou cadastre':'Cadastre')+' um clube com esta liga pelo ➕ Cadastrar.'+(adm()?'<br><button class="btn" data-cpiatm="'+es(c.pk)+'" style="margin-top:8px">🤖 Buscar os times com IA</button>':'')+'</div>');
  v.innerHTML=h}
 function abre(pk){VER=pk;SER=null;css();var v=document.getElementById('cpv');if(!v){v=document.createElement('div');v.id='cpv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');document.body.appendChild(v);}painel();v.scrollTop=0}
 function fecha(){VER=null;SER=null;var v=document.getElementById('cpv');if(v)v.remove()}
@@ -1397,6 +1397,47 @@ window.AR_CPED=function(){return ED};window.AR_CPFORMHTML=function(){var e=ED?ac
 function g(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
 async function rd(){var sn=await DB.collection('arcp').doc(UID).get();return sn.exists?sn.data()||{}:{}}
 async function wr(o){o.nick=nome();await DB.collection('arcp').doc(UID).set(o)}
+/* ---------- adm: buscar campeonatos, torneios e ligas com IA e guardar no app ---------- */
+var IAQ='',IAR=[],IAB=0;
+var EKS='futebol,futsal,corrida,volei,basquete,beach,tenis,natacao,lutas,ciclismo,skate,handebol,motor,equestre,esports,outro';
+function iaJson(t){var m=String(t||'').match(/\[[\s\S]*\]/);if(!m)return [];try{var a=JSON.parse(m[0]);return Array.isArray(a)?a:[]}catch(_){return []}}
+function limpa(x){var tp=TIPOS.some(function(t){return t[0]===x.tipo})?x.tipo:'outro',ek=String(x.esp||'futebol');if(EKS.split(',').indexOf(ek)<0)ek='outro';
+ return {nome:String(x.nome||'').trim().slice(0,80),tipo:tp,reg:String(x.reg||'').slice(0,60),temp:String(x.temp||'').slice(0,20),esp:ek,times:(Array.isArray(x.times)?x.times:[]).map(function(n){return String(n||'').trim().slice(0,60)}).filter(Boolean).slice(0,64),obs:String(x.obs||'').slice(0,160)}}
+async function pergunta(q){var sm=null;try{sm=await window.claude.use('sample')}catch(_){}if(!sm)throw new Error('sem ia');
+ var pr='Você ajuda o administrador do app brasileiro de esportes "Arena & Arquibancada". Liste campeonatos, ligas, copas e torneios que combinem com o pedido abaixo. Responda SÓ com um JSON (lista), sem texto fora dele, no formato: [{"nome":"","tipo":"nacional|estadual|continental|liga_int|selecoes|outro","reg":"país, estado ou região","temp":"temporada ou ano","esp":"'+EKS.replace(/,/g,'|')+'","times":["participantes da edição mais recente que você conhece"],"obs":"formato em poucas palavras"}]. No máximo 15 itens. Use nomes em português como são conhecidos no Brasil. Se não souber os times, deixe a lista vazia. Pedido: '+q;
+ var r=await sm(pr,{cache:false});return iaJson(r&&r.text).map(limpa).filter(function(x){return x.nome})}
+function existe(n){var k=nrm(n);return lista().filter(function(c){return nrm(c.nome)===k})[0]}
+function iaPainel(){var o=document.getElementById('cpia');if(!o){o=document.createElement('div');o.id='cpia';document.body.appendChild(o)}
+ o.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg,#F4F7F5);overflow:auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 90px)';
+ o.innerHTML='<div class="hd" style="display:flex;gap:8px;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg,#F4F7F5);padding:6px 0;z-index:2"><b style="font-size:16px">🔎 Buscar campeonatos (dono do app)</b><button class="btn ghost" data-cpiax="1">Fechar</button></div>'
+ +'<div class="card" style="gap:8px"><span class="muted sm">Escreva o que quer trazer para o app. A IA sugere a lista, você marca o que entra. Confira os times antes, porque a IA pode não saber a temporada mais nova.</span>'
+ +'<div class="row" style="gap:6px;flex-wrap:nowrap"><input id="cpiaq" type="search" enterkeyhint="search" value="'+es(IAQ)+'" placeholder="Ex.: estaduais de futebol 2027, Champions League, NBA" style="flex:1;min-width:0"><button class="btn" data-cpiago="1" style="flex:none">'+(IAB?'Buscando…':'Buscar')+'</button></div>'
+ +'<div class="row" style="gap:6px">'+['Campeonatos brasileiros de futebol','Estaduais de futebol','Copas continentais de futebol','Ligas europeias de futebol','Vôlei e basquete no Brasil','Corridas de rua em Brasília'].map(function(t){return '<button class="chip" data-cpiaex="'+es(t)+'">'+es(t)+'</button>'}).join('')+'</div></div>'
+ +(IAR.length?'<div class="card" style="gap:8px"><b>'+IAR.length+' encontrados</b>'+IAR.map(function(x,i){var ex=existe(x.nome),tp=tipoOf(x.tipo);return '<label style="display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line,#e3e3e3);padding-top:8px"><input type="checkbox" data-cpiai="'+i+'" '+(ex&&(ex.times||[]).length?'':'checked')+' style="width:22px;height:22px;flex:none;margin-top:2px"><span style="display:grid;gap:2px"><b>'+es(x.nome)+'</b><span class="muted sm">'+tp[1]+' '+es(tp[2])+(x.reg?' · '+es(x.reg):'')+(x.temp?' · '+es(x.temp):'')+' · '+(x.times.length?x.times.length+' times':'sem times')+'</span>'+(ex?'<span class="sm" style="color:#B45309">Já está no app'+((ex.times||[]).length?'':' (sem times: vai completar)')+'</span>':'')+(x.times.length?'<details class="fold"><summary class="sm">Ver times</summary><span class="sm">'+x.times.map(es).join(', ')+'</span></details>':'')+'</span></label>'}).join('')
+ +'<button class="btn" data-cpiasave="1">Adicionar os marcados ao app</button></div>':'')}
+async function iaSalva(){var L=[].slice.call(document.querySelectorAll('[data-cpiai]:checked')).map(function(c){return IAR[+c.dataset.cpiai]}).filter(Boolean);if(!L.length){alert('Marque pelo menos um.');return}
+ if(!DB||!UID){alert('Entre na sua conta primeiro.');return}
+ var o=await rd();o.items=Array.isArray(o.items)?o.items:[];var n=0,c=0;
+ L.forEach(function(x){var mine=o.items.filter(function(y){return nrm(y.nome)===nrm(x.nome)})[0];
+  if(mine){if(!(mine.times||[]).length&&x.times.length){mine.times=x.times;c++}if(!mine.temp&&x.temp)mine.temp=x.temp;return}
+  var ex=existe(x.nome);if(ex&&(ex.times||[]).length)return;
+  var it=Object.assign({id:'ia'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)},x,{obs:x.obs||'Lista sugerida pela IA. Conferir.'});
+  if(ex){it.tipo=ex.tipo||it.tipo;it.reg=ex.reg||it.reg;it.grupo=ex.grupo||'';it.serie=ex.serie||''}o.items.push(it);n++});
+ await wr(o);IAR=[];iaPainel();alert((n?n+' adicionado(s)':'')+(n&&c?' e ':'')+(c?c+' completado(s) com times':'')+(n||c?'.':'Nada novo para adicionar.'))}
+async function iaBusca(q){q=String(q||'').trim();if(q.length<3){alert('Escreva o que procurar.');return}IAQ=q;IAB=1;iaPainel();
+ try{IAR=await pergunta(q);if(!IAR.length)alert('A IA não trouxe resultado. Tente escrever de outro jeito.')}catch(e){alert('A IA não está disponível agora. Tente mais tarde.')}IAB=0;iaPainel()}
+async function iaTimes(pk){var c=ach(pk);if(!c)return;var b=document.querySelector('[data-cpiatm]');if(b){b.disabled=true;b.textContent='Buscando os times…'}
+ try{var L=await pergunta('somente o campeonato "'+c.nome+'"'+(c.reg?' ('+c.reg+')':'')+', com os times participantes');var x=L.filter(function(y){return nrm(y.nome)===nrm(c.nome)})[0]||L[0];
+  if(!x||!x.times.length){alert('A IA não soube os times desse campeonato. Use ✏️ Editar para escrever.');if(b){b.disabled=false;b.textContent='🤖 Buscar os times com IA'}return}
+  if(!confirm('A IA sugeriu '+x.times.length+' times:\n\n'+x.times.join(', ')+'\n\nColocar no app? Você pode corrigir depois em ✏️ Editar.')){if(b){b.disabled=false;b.textContent='🤖 Buscar os times com IA'}return}
+  IAR=[Object.assign({},x,{nome:c.nome,tipo:c.tipo||x.tipo,reg:c.reg||x.reg})];var o=await rd();o.items=Array.isArray(o.items)?o.items:[];var mine=o.items.filter(function(y){return y.id===c.id&&c.u===UID})[0];
+  if(mine){mine.times=x.times;if(!mine.temp&&x.temp)mine.temp=x.temp}else o.items.push({id:'ia'+Date.now().toString(36),nome:c.nome,tipo:c.tipo||x.tipo,reg:c.reg||x.reg,temp:c.temp||x.temp,esp:c.esp||x.esp,grupo:c.grupo||'',serie:c.serie||'',times:x.times,obs:c.obs||x.obs});
+  await wr(o);IAR=[]}catch(e){alert('A IA não está disponível agora.');if(b){b.disabled=false;b.textContent='🤖 Buscar os times com IA'}}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cpiaopen],[data-cpiax],[data-cpiago],[data-cpiaex],[data-cpiasave],[data-cpiatm]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();var d=b.dataset;
+ if(d.cpiaopen){iaPainel();return}if(d.cpiax){var o=document.getElementById('cpia');if(o)o.remove();try{window.AR_RENDER&&AR_RENDER()}catch(_){}return}
+ if(d.cpiago){iaBusca((document.getElementById('cpiaq')||{}).value);return}if(d.cpiaex){iaBusca(d.cpiaex);return}if(d.cpiasave){iaSalva();return}if(d.cpiatm){iaTimes(d.cpiatm);return}},true);
+document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='cpiaq'&&e.key==='Enter'){e.preventDefault();iaBusca(e.target.value)}},true);
+
 document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-cpv],[data-cpx],[data-cpser],[data-cptb],[data-cped],[data-cpdel],[data-cpnew],[data-cpsave],[data-cpcanc]');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.dataset;
  if(d.cpv)return abre(d.cpv);
  if(d.cpx){fecha();return}
