@@ -202,6 +202,7 @@ function vNoticias(){titulo('Notícias');
  ${S.nq?lin('🔎 '+esc(S.nq),S.nq):''}
  <h3 class="t">⭐ Dos clubes que você segue</h3>${meus||'<div class="card vazio">Siga seus clubes em <b>🏆 Campeonatos e clubes</b>, na tela inicial, e as notícias deles aparecem aqui.</div>'}
  <h3 class="t">🔥 Mais procurados</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${(esp?[[esp[1]+' '+esp[2],esp[2]]]:[]).concat(cid?[['📍 Esporte em '+cid,'esporte '+cid]]:[]).concat([['⚽ Brasileirão','Brasileirão'],['🌎 Libertadores','Libertadores'],['🇧🇷 Seleção Brasileira','Seleção Brasileira'],['🏐 Vôlei','vôlei Superliga'],['🏀 Basquete','NBB basquete'],['🏎️ Fórmula 1','Fórmula 1'],['🥊 Lutas e UFC','UFC'],['🎾 Tênis','tênis brasileiro']]).map(([r,q])=>`<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="${gn(q)}" style="justify-content:flex-start">${esc(r)}</a>`).join('')}</div></main>`}
+window.AR_EVS=()=>evs();window.AR_FPER=fPer;
 const V={agenda:vAgenda,home:vHome,carav:vCarav,esc:vEsc,ing:vIng,tix:vTix,busca:vBusca,noticias:vNoticias};
 {const nqv=()=>{const i=document.getElementById('nq');if(!i)return;S.nq=i.value.trim();render()};
  document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='nq'&&e.key==='Enter'){e.preventDefault();nqv()}});
@@ -1736,4 +1737,31 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 })();
 </script>
 
+<script>
+/* Arena: agenda girando pelos eventos, em ordem de data, mostrando quando acontece */
+(function(){var I=0,TM=null,PAUSA=0,X0=null;
+function hoje(){var d=new Date();d.setHours(0,0,0,0);return d}
+function dt(s){var p=String(s||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null}
+function lista(){var L=[];try{L=window.AR_EVS?AR_EVS():[]}catch(_){}var h=hoje();return L.filter(function(e){var f=dt(e.fim&&e.fim>e.data?e.fim:e.data);return f&&f>=h}).sort(function(a,b){return String(a.data).localeCompare(String(b.data))||String(a.hora||'').localeCompare(String(b.hora||''))}).slice(0,15)}
+function quando(e){var h=hoje(),d=dt(e.data),f=dt(e.fim&&e.fim>e.data?e.fim:'');if(!d)return '';var n=Math.round((d-h)/864e5);if(n<=0&&f&&f>=h)return '🔴 Acontecendo agora';if(n===0)return '⏰ Hoje';if(n===1)return '⏰ Amanhã';if(n<7)return 'Daqui a '+n+' dias';if(n<14)return 'Semana que vem';return 'Daqui a '+n+' dias'}
+var MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+function es(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function css(){if(document.getElementById('agrot-css'))return;var s=document.createElement('style');s.id='agrot-css';s.textContent=
+ '.agrot{position:relative;display:grid;gap:6px;margin:4px 0 10px}.agrot .it{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:14px;background:linear-gradient(135deg,#0F7B4F,#145a8a);color:#fff;cursor:pointer;min-height:118px;width:100%;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:opacity .35s}'
+ +'.agrot .dt{display:grid;place-items:center;background:rgba(255,255,255,.95);color:#123;border-radius:14px;padding:6px 0;line-height:1.05}.agrot .dt b{font-size:30px}.agrot .dt small{font-size:13px;font-weight:800;color:#C0392B}.agrot .dt i{font-style:normal;font-size:11px;color:#555}'
+ +'.agrot .tx{display:grid;gap:3px;min-width:0}.agrot .tx b{font-size:17px;line-height:1.2;overflow-wrap:anywhere}.agrot .tx span{font-size:13px;opacity:.92;overflow-wrap:anywhere}.agrot .q{justify-self:start;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}'
+ +'.agrot .ds{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.agrot .ds button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#bbb;cursor:pointer}.agrot .ds button[aria-current=true]{background:var(--are,#0F7B4F);width:20px}';document.head.appendChild(s)}
+function card(e){var d=dt(e.data),em='📅';try{em=(window.AR_ESPOF?AR_ESPOF(e.esp):[])[1]||em}catch(_){}var dia=d?['DOM','SEG','TER','QUA','QUI','SEX','SÁB'][d.getDay()]:'';
+ var per='';try{per=window.AR_FPER?AR_FPER(e):''}catch(_){}
+ return '<button class="it" data-ev="'+es(e.id)+'" aria-label="'+es(e.t)+'"><span class="dt">'+(d?'<i>'+dia+'</i><b>'+d.getDate()+'</b><small>'+MES[d.getMonth()]+'</small>':'<b>?</b>')+'</span><span class="tx"><span class="q">'+es(quando(e))+'</span><b>'+em+' '+es(e.t)+'</b><span>🗓️ '+es(per)+(e.hora?' · '+es(String(e.hora).slice(0,40)):'')+'</span><span>📍 '+es(e.local||'')+'</span></span></button>'}
+function pinta(){var r=document.querySelector('.agrot');if(!r)return;var L=lista();if(!L.length){r.remove();return}I=((I%L.length)+L.length)%L.length;
+ r.innerHTML=card(L[I])+(L.length>1?'<div class="ds" role="tablist" aria-label="Próximos eventos">'+L.map(function(_,k){return '<button data-agri="'+k+'" aria-label="Evento '+(k+1)+'" aria-current="'+(k===I)+'"></button>'}).join('')+'</div>':'')}
+function poe(){try{var t=document.getElementById('ttl');if(!t||t.textContent.trim()!=='Arena & Arquibancada')return;var h=document.getElementById('agev');if(!h)return;if(h.nextElementSibling&&h.nextElementSibling.classList.contains('agrot'))return;
+ if(!lista().length)return;css();var r=document.createElement('div');r.className='agrot';h.after(r);pinta();
+ r.addEventListener('touchstart',function(e){PAUSA=Date.now();X0=e.touches[0].clientX},{passive:true});
+ r.addEventListener('touchend',function(e){if(X0==null)return;var dx=e.changedTouches[0].clientX-X0;X0=null;if(Math.abs(dx)>40){I+=dx<0?1:-1;pinta();PAUSA=Date.now()}},{passive:true})}catch(_){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-agri]');if(!b)return;e.preventDefault();e.stopPropagation();I=+b.dataset.agri;PAUSA=Date.now();pinta()},true);
+setInterval(function(){if(document.hidden||Date.now()-PAUSA<8000)return;var r=document.querySelector('.agrot');if(!r)return;var it=r.querySelector('.it');I++;if(it){it.style.opacity='0';setTimeout(pinta,300)}else pinta()},4500);
+new MutationObserver(poe).observe(document.documentElement,{childList:true,subtree:true});poe();})();
+</script>
 </body></html>
