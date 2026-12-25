@@ -1426,6 +1426,7 @@ function desenha(){var v=document.getElementById('mev');if(!v)return;var L=todas
  +'<details class="fold"><summary>🗓️ Minhas atividades ('+L.length+')</summary><div>'+(L.slice(0,60).map(function(x){return '<div class="card at"><i>'+(EM[x.esp]||'🏅')+'</i><span><b>'+es(x.src==='eu'?nomeE(x.esp):x.t||nomeE(x.esp))+'</b><br><span class="muted sm">'+fd(x.data)+(x.min?' · '+x.min+' min':'')+(x.km?' · '+x.km+' km':'')+(x.no?' · '+es(x.no):'')+' · '+(x.src==='turma'?'⚽ da turma':x.src==='evento'?'🏟️ evento':'✍️ você')+'</span></span>'+(x.src==='eu'?'<button class="chip" data-medel="'+es(x.id)+'" aria-label="Apagar">🗑</button>':'<span></span>')+'</div>'}).join('')||'<span class="muted sm">Quando você confirmar "Vou" numa turma, o jogo entra aqui sozinho depois do dia.</span>')+'</div></details>'
  +'<span class="muted sm" style="display:block;margin-top:10px">Só você vê o seu esporte. As peladas em que você marcou "Vou" e os eventos em que foi contam sozinhos.</span>';
  v.innerHTML=h}
+window.AR_ME={todas:function(){return todas()},man:function(){return MAN},grava:function(){grL();sobe()},nomeE:nomeE,EM:EM,seq:function(L){return sequencia(L)},conq:function(L,sq){return conquistas(L,sq)},redesenha:function(){if(AB)desenha()}};
 function abre(){AB=1;FORM=0;css();var v=document.getElementById('mev');if(!v){v=document.createElement('div');v.id='mev';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');document.body.appendChild(v);}desenha();v.scrollTop=0}
 function fecha(){AB=0;var v=document.getElementById('mev');if(v)v.remove();atual()}
 
@@ -2083,5 +2084,129 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 /* se a pessoa salvou e foi para outra tela, esquece */
 new MutationObserver(function(){if(DE&&ehCad())DE=DE}).observe(document.body,{childList:true});
 })();
+</script>
+<script>
+/* ===== Arena · Meu esporte: fotos e vídeos das atividades + retrospectiva animada para publicar ===== */
+(function(){
+if(window.__mretro)return;window.__mretro=1;
+var es=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function toast(t){var e=document.getElementById('toast');if(!e)return alert(t);e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true},3500)}
+function ME(){return window.AR_ME}
+/* ---------- guarda das fotos e vídeos no próprio celular (IndexedDB) ---------- */
+var DBP=null;
+function idb(){if(DBP)return DBP;DBP=new Promise(function(ok,no){try{var r=indexedDB.open('arena-midia',1);r.onupgradeneeded=function(){r.result.createObjectStore('m')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}});return DBP}
+async function poe(k,v){var d=await idb();return new Promise(function(ok,no){var t=d.transaction('m','readwrite');t.objectStore('m').put(v,k);t.oncomplete=function(){ok()};t.onerror=function(){no(t.error)}})}
+async function pega(k){var d=await idb();return new Promise(function(ok){var t=d.transaction('m','readonly'),q=t.objectStore('m').get(k);q.onsuccess=function(){ok(q.result||null)};q.onerror=function(){ok(null)}})}
+async function tira(k){var d=await idb();return new Promise(function(ok){var t=d.transaction('m','readwrite');t.objectStore('m').delete(k);t.oncomplete=function(){ok()};t.onerror=function(){ok()}})}
+function reduz(f,max,q){return new Promise(function(ok,no){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cv.toBlob(function(b){URL.revokeObjectURL(im.src);b?ok({b:b,u:cv.toDataURL('image/jpeg',.6)}):no()},'image/jpeg',q||.82)};im.onerror=no;im.src=URL.createObjectURL(f)})}
+function miniDe(blob){return new Promise(function(ok){var im=new Image();im.onload=function(){var k=Math.min(1,120/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL('image/jpeg',.6))};im.onerror=function(){ok('')};im.src=URL.createObjectURL(blob)})}
+async function guarda(files,item){var ids=item.mid||[],n=0,grande=0;
+ for(var f of [].slice.call(files||[]).slice(0,10)){var id='md'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{if(/^image\//.test(f.type)){var r=await reduz(f,1600,.82);await poe(id,{t:'img',b:r.b});if(!item.fo)item.fo=await miniDe(r.b)}
+   else if(/^video\//.test(f.type)){if(f.size>80*1024*1024){grande++;continue}await poe(id,{t:'vid',b:f,ty:f.type})}else continue;ids.push(id);n++}catch(_){}}
+ item.mid=ids;item.at=Date.now();return {n:n,grande:grande}}
+/* ---------- formulário e lista do Meu esporte ---------- */
+var PEND=null,URLS={};
+function urlDe(id){if(URLS[id])return Promise.resolve(URLS[id]);return pega(id).then(function(v){if(!v)return null;URLS[id]={u:URL.createObjectURL(v.b),t:v.t};return URLS[id]})}
+function enfeita(){var v=document.getElementById('mev');if(!v||!ME())return;
+ /* campo de fotos no formulário */
+ var sv=v.querySelector('[data-mesv]');if(sv&&!v.querySelector('#memid')){var l=document.createElement('label');l.className='f';l.innerHTML='📷 Fotos ou vídeos (opcional)<input id="memid" type="file" accept="image/*,video/*" multiple style="min-height:44px">';var row=sv.parentElement;row.parentElement.insertBefore(l,row)}
+ /* retrospectiva */
+ if(!v.querySelector('.rt-box')){var hd=v.querySelector('.cx');if(hd){var d=new Date(),fim=d.getMonth()===11||d.getMonth()===0&&d.getDate()<=15;var bx=document.createElement('div');bx.className='card rt-box';bx.style.cssText='gap:8px;background:linear-gradient(135deg,#1d2b64,#7b2ff7);color:#fff;border:0';
+  bx.innerHTML='<b style="font-size:17px">🎬 '+(fim?'Sua retrospectiva '+(d.getMonth()===0?d.getFullYear()-1:d.getFullYear())+' está pronta!':'Retrospectiva para publicar')+'</b><span style="font-size:13.5px;opacity:.9">Um vídeo animado com o seu ano ou um período que você escolher: atividades, horas, km, esporte favorito, sequências, conquistas e as suas fotos e vídeos. Para postar no Instagram, WhatsApp e onde quiser.</span><button class="btn" data-rtopen="1" style="background:#fff;color:#3b1d8f;font-weight:800">✨ Fazer a minha retrospectiva</button>';hd.after(bx)}}
+ /* miniaturas e botão de foto nas atividades */
+ var M=ME().man();v.querySelectorAll('[data-medel]').forEach(function(b){var id=b.getAttribute('data-medel'),it=M.filter(function(x){return x.id===id})[0],card=b.closest('.card');if(!it||!card||card.querySelector('.rt-th'))return;var box=document.createElement('div');box.className='rt-th';box.style.cssText='grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+  box.innerHTML=(it.mid||[]).map(function(m){return '<span data-rtver="'+m+'" style="width:56px;height:56px;border-radius:10px;background:#ddd center/cover;display:grid;place-items:center;font-size:20px;cursor:pointer" data-mm="'+m+'"></span>'}).join('')+'<label class="chip" style="cursor:pointer">📷 '+((it.mid||[]).length?'Mais':'Foto ou vídeo')+'<input type="file" accept="image/*,video/*" multiple data-rtadd="'+id+'" style="display:none"></label>';card.appendChild(box);
+  (it.mid||[]).forEach(function(m){urlDe(m).then(function(x){var el=box.querySelector('[data-mm="'+m+'"]');if(!el)return;if(!x){if(it.fo){el.style.backgroundImage='url('+it.fo+')'}else el.textContent='📷';el.title='Está em outro celular';return}if(x.t==='img')el.style.backgroundImage='url('+x.u+')';else{el.textContent='▶️';el.style.background='#222'}})})})}
+new MutationObserver(function(){if(document.getElementById('mev'))enfeita()}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mesv]');if(!b)return;var i=document.getElementById('memid');PEND=i&&i.files&&i.files.length?[].slice.call(i.files):null;if(!PEND)return;var antes=ME().man().length;
+ setTimeout(async function(){var M=ME().man();if(M.length<=antes){PEND=null;return}var it=M.slice().sort(function(a,b){return (b.at||0)-(a.at||0)})[0];var r=await guarda(PEND,it);PEND=null;ME().grava();ME().redesenha();if(r.grande)toast('Vídeo grande demais (mais de 80 MB) ficou de fora.');else if(r.n)toast('📷 '+r.n+' foto(s)/vídeo(s) guardados na atividade.')},60)},true);
+document.addEventListener('change',async function(e){var t=e.target;if(!t||!t.getAttribute||!t.getAttribute('data-rtadd'))return;var id=t.getAttribute('data-rtadd'),it=ME().man().filter(function(x){return x.id===id})[0];if(!it)return;var r=await guarda(t.files,it);ME().grava();var c=t.closest('.card');if(c){var th=c.querySelector('.rt-th');if(th)th.remove()}ME().redesenha();toast(r.n?'📷 Guardado na atividade.':'Não deu para guardar esse arquivo.')},true);
+document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-rtver]');if(!b)return;e.preventDefault();e.stopPropagation();var x=await urlDe(b.getAttribute('data-rtver'));if(!x)return toast('Esta foto está no celular onde foi colocada.');var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:grid;place-items:center';o.innerHTML=(x.t==='img'?'<img src="'+x.u+'" style="max-width:100%;max-height:90vh">':'<video src="'+x.u+'" controls autoplay playsinline style="max-width:100%;max-height:90vh"></video>')+'<button style="position:absolute;top:14px;right:14px;min-height:44px;padding:0 16px;border-radius:999px;border:0;font-weight:800">Fechar</button>';o.addEventListener('click',function(ev){if(ev.target.tagName!=='VIDEO')o.remove()});document.body.appendChild(o)},true);
+/* ---------- retrospectiva ---------- */
+var W=720,H=1280,RT=null;
+function periodo(k,de,ate){var d=new Date(),y=d.getFullYear(),p=function(x){return x.toISOString().slice(0,10)};
+ if(k==='ano'){var ano=d.getMonth()===0&&d.getDate()<=15?y-1:y;return {de:ano+'-01-01',ate:ano+'-12-31',nome:'Meu '+ano+' no esporte'}}
+ if(k==='mes'){var m=String(d.getMonth()+1).padStart(2,'0');return {de:y+'-'+m+'-01',ate:y+'-'+m+'-31',nome:'Meu '+d.toLocaleDateString('pt-BR',{month:'long'})+' no esporte'}}
+ if(k==='30'){var a=new Date(d);a.setDate(a.getDate()-29);return {de:p(a),ate:p(d),nome:'Meus últimos 30 dias'}}
+ return {de:de||p(d),ate:ate||p(d),nome:'Meu esporte de '+(de||'').split('-').reverse().join('/')+' a '+(ate||'').split('-').reverse().join('/')}}
+function dados(P){var L=ME().todas().filter(function(x){return x.data>=P.de&&x.data<=P.ate}),por={},min=0,km=0,meses={},dias={};
+ L.forEach(function(x){var k=x.esp||'outro';por[k]=(por[k]||0)+1;min+=+x.min||0;km+=+x.km||0;var mm=String(x.data).slice(0,7);meses[mm]=(meses[mm]||0)+1;dias[x.data]=1});
+ var top=Object.keys(por).sort(function(a,b){return por[b]-por[a]}),mm=Object.keys(meses).sort(function(a,b){return meses[b]-meses[a]})[0],sq=ME().seq(L),C=ME().conq(ME().todas(),ME().seq(ME().todas())).filter(function(c){return c[3]});
+ var mid=[];L.forEach(function(x){(x.mid||[]).forEach(function(m){mid.push({id:m,x:x})})});
+ return {L:L,n:L.length,por:por,top:top,min:min,km:km,dias:Object.keys(dias).length,mes:mm,mesN:mm?meses[mm]:0,sq:sq.melhor||0,C:C,mid:mid}}
+function nomeMes(mm){if(!mm)return '';var d=new Date(mm+'-15T12:00');return d.toLocaleDateString('pt-BR',{month:'long'})}
+function nomeP(){try{var n=IA_AUTH.nome();if(n)return String(n).split(' ')[0]}catch(_){}return ''}
+async function carrega(D){var I=[];for(var m of D.mid.slice(0,8)){var v=await pega(m.id);if(!v)continue;try{if(v.t==='img'){var bm=await createImageBitmap(v.b);I.push({t:'img',el:bm,x:m.x})}else{var vd=document.createElement('video');vd.muted=true;vd.playsInline=true;vd.src=URL.createObjectURL(v.b);await new Promise(function(ok){vd.onloadeddata=ok;vd.onerror=ok;setTimeout(ok,4000)});if(vd.videoWidth)I.push({t:'vid',el:vd,x:m.x})}}catch(_){}}return I}
+function slides(P,D,I){var S=[],E=ME().EM,nm=nomeP(),h=Math.round(D.min/60);
+ S.push({d:3200,bg:['#1d2b64','#7b2ff7'],ic:'🏅',t1:P.nome,t2:nm?'de '+nm:'',t3:'Arena & Arquibancada'});
+ S.push({d:3000,bg:['#E8590C','#C2185B'],ic:'🔥',num:D.n,t1:D.n===1?'atividade':'atividades',t2:D.dias+' dia'+(D.dias===1?'':'s')+' em movimento'});
+ if(D.min)S.push({d:3000,bg:['#0F7B4F','#00897B'],ic:'⏱️',num:h>=2?h:D.min,t1:h>=2?'horas de esporte':'minutos de esporte',t2:h>=2?'É muita dedicação!':'Cada minuto conta!'});
+ if(D.km)S.push({d:3000,bg:['#1565C0','#00ACC1'],ic:'🏃',num:Math.round(D.km),t1:'quilômetros',t2:D.km>=42?'Mais que uma maratona!':'Passo a passo'});
+ if(D.top.length)S.push({d:3200,bg:['#6A1B9A','#AD1457'],ic:E[D.top[0]]||'🏅',t1:'Esporte favorito',t2:ME().nomeE(D.top[0]),t3:D.por[D.top[0]]+' vez'+(D.por[D.top[0]]>1?'es':'')+(D.top[1]?' · depois: '+ME().nomeE(D.top[1]):'')});
+ if(D.sq>=2)S.push({d:3000,bg:['#F57C00','#D84315'],ic:'📆',num:D.sq,t1:'semanas seguidas',t2:'a sua melhor sequência'});
+ if(D.mes&&D.n>3)S.push({d:2800,bg:['#00695C','#2E7D32'],ic:'🗓️',t1:'Mês mais ativo',t2:nomeMes(D.mes),t3:D.mesN+' atividades'});
+ I.forEach(function(m){S.push({d:m.t==='vid'?Math.min(5000,Math.max(2500,(m.el.duration||3)*1000)):2600,foto:m})});
+ if(D.C.length)S.push({d:3200,bg:['#FFB300','#F57F17'],ic:'🏆',num:D.C.length,t1:'conquistas',t2:D.C.slice(0,3).map(function(c){return c[0]}).join('  ')});
+ S.push({d:3600,bg:['#0b1a3a','#0F7B4F'],ic:'⚽',t1:'Bora jogar junto?',t2:'Pelada, campeonato, corrida e caravana',t3:'prumo91.com.br/arena',fim:1});
+ return S}
+function grad(x,c){var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function texto(x,t,y,sz,peso,cor,al){if(!t)return;x.fillStyle=cor||'#fff';x.font=(peso||700)+' '+sz+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';x.textAlign='center';x.globalAlpha*=al==null?1:al;
+ var ws=String(t).split(' '),ln='',L=[];ws.forEach(function(w){var tt=ln?ln+' '+w:w;if(x.measureText(tt).width>W-100&&ln){L.push(ln);ln=w}else ln=tt});if(ln)L.push(ln);L.forEach(function(l,i){x.fillText(l,W/2,y+i*sz*1.15)});x.globalAlpha=1;return L.length}
+function ease(t){return 1-Math.pow(1-Math.min(1,Math.max(0,t)),3)}
+function quadro(x,s,t){var p=t/s.d,e=ease(p*2.2);x.globalAlpha=1;
+ if(s.foto){var m=s.foto,el=m.el,iw=m.t==='vid'?el.videoWidth:el.width,ih=m.t==='vid'?el.videoHeight:el.height;x.fillStyle='#000';x.fillRect(0,0,W,H);if(iw){var sc=Math.max(W/iw,H/ih)*(1.04+p*.08),dw=iw*sc,dh=ih*sc;x.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh)}
+  var g=x.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g;x.fillRect(0,H*.6,W,H*.4);
+  texto(x,(ME().EM[m.x.esp]||'🏅')+' '+(m.x.no||ME().nomeE(m.x.esp)),H-170,38,800,'#fff',e);texto(x,new Date(m.x.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'long'}),H-110,28,600,'rgba(255,255,255,.85)',e);return}
+ grad(x,s.bg);
+ x.globalAlpha=.12;for(var i=0;i<6;i++){x.beginPath();x.arc((i*173+t*.05)%(W+200)-100,(i*311)%H,90+i*25,0,7);x.fillStyle='#fff';x.fill()}x.globalAlpha=1;
+ x.save();x.translate(W/2,H*.3);var k=.6+.4*ease(p*3)+.03*Math.sin(t/300);x.scale(k,k);x.font='180px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.globalAlpha=ease(p*3);x.fillText(s.ic,0,0);x.restore();x.globalAlpha=1;x.textBaseline='alphabetic';
+ var y=H*.5;if(s.num!=null){var v=Math.round(s.num*ease(p*1.6));texto(x,String(v),y+60,170,900,'#fff',e);y+=150}
+ var n1=texto(x,s.t1,y+40,s.num!=null?54:60,800,'#fff',e)||1;texto(x,s.t2,y+60+n1*62,40,600,'rgba(255,255,255,.92)',ease(p*2-.3));texto(x,s.t3,y+140+n1*62,32,600,'rgba(255,255,255,.8)',ease(p*2-.6));
+ x.globalAlpha=.85;texto(x,'Arena & Arquibancada',H-60,26,700,'rgba(255,255,255,.85)');x.globalAlpha=1}
+function toca(cv,S,fim,gravando){var x=cv.getContext('2d'),i=0,t0=performance.now(),sv=0,par=false;
+ function liga(k){var s=S[k];if(s&&s.foto&&s.foto.t==='vid'){try{s.foto.el.currentTime=0;s.foto.el.play()}catch(_){}}}
+ liga(0);
+ function f(now){if(par)return;var t=now-t0;while(S[i]&&t>S[i].d){t-=S[i].d;t0+=S[i].d;var ant=S[i];if(ant.foto&&ant.foto.t==='vid')try{ant.foto.el.pause()}catch(_){}i++;liga(i)}
+  if(!S[i]){fim&&fim();return}
+  quadro(x,S[i],t);if(t<300&&i>0){x.globalAlpha=1-t/300;quadro(x,S[i-1],S[i-1].d);x.globalAlpha=1}
+  var tot=S.reduce(function(a,b){return a+b.d},0),feito=S.slice(0,i).reduce(function(a,b){return a+b.d},0)+t;x.fillStyle='rgba(255,255,255,.35)';x.fillRect(40,30,W-80,6);x.fillStyle='#fff';x.fillRect(40,30,(W-80)*feito/tot,6);
+  requestAnimationFrame(f)}
+ requestAnimationFrame(f);return {para:function(){par=true;S.forEach(function(s){if(s.foto&&s.foto.t==='vid')try{s.foto.el.pause()}catch(_){}})}}}
+function abreRT(){var v=document.createElement('div');v.id='rtv';v.style.cssText='position:fixed;inset:0;z-index:9500;background:#0b0f1a;color:#fff;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 30px);display:grid;gap:12px;align-content:start;grid-template-columns:minmax(0,1fr)';
+ var d=new Date(),hj=d.toISOString().slice(0,10);
+ v.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button data-rtx="1" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #fff5;background:transparent;color:#fff;font-weight:800">← Voltar</button><b style="font-size:17px">🎬 Retrospectiva</b><button data-rtx="1" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #fff5;background:transparent;color:#fff;font-weight:800">Fechar</button></div>'
+  +'<div style="display:grid;gap:8px"><b>Qual período?</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+[['ano','O ano'],['mes','Este mês'],['30','30 dias'],['outro','Escolher']].map(function(p,i){return '<button data-rtp="'+p[0]+'" aria-pressed="'+(i===0)+'" style="min-height:42px;border-radius:12px;border:1.5px solid #fff5;background:'+(i===0?'#7b2ff7':'transparent')+';color:#fff;font-weight:700;font-size:13px">'+p[1]+'</button>'}).join('')+'</div>'
+  +'<div id="rtper" style="display:none;grid-template-columns:1fr 1fr;gap:8px"><label style="display:grid;gap:4px;font-size:13px">De<input id="rtde" type="date" value="'+d.getFullYear()+'-01-01" style="min-height:42px"></label><label style="display:grid;gap:4px;font-size:13px">Até<input id="rtate" type="date" value="'+hj+'" style="min-height:42px"></label></div></div>'
+  +'<canvas id="rtcv" width="'+W+'" height="'+H+'" style="width:min(100%,300px);height:auto;aspect-ratio:9/16;justify-self:center;border-radius:18px;background:#000;display:block"></canvas>'
+  +'<div id="rtinfo" style="font-size:13.5px;opacity:.85;text-align:center"></div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button data-rtplay="1" style="min-height:48px;border-radius:14px;border:0;background:#fff;color:#3b1d8f;font-weight:800">▶️ Assistir</button><button data-rtrec="1" style="min-height:48px;border-radius:14px;border:0;background:#E8590C;color:#fff;font-weight:800">📲 Gerar vídeo para postar</button></div>'
+  +'<button data-rtimg="1" style="min-height:44px;border-radius:14px;border:1.5px solid #fff5;background:transparent;color:#fff;font-weight:700">🖼️ Só a imagem do resumo</button>'
+  +'<span style="font-size:12.5px;opacity:.7">O vídeo é feito no seu celular. As fotos e vídeos que você colocou nas atividades entram na retrospectiva. Nada é postado sem você escolher onde.</span>';
+ document.body.appendChild(v);RT={k:'ano',st:null};prepara()}
+function per(){return RT.k==='outro'?periodo('outro',(document.getElementById('rtde')||{}).value,(document.getElementById('rtate')||{}).value):periodo(RT.k)}
+async function prepara(){if(RT.st){RT.st.para();RT.st=null}var P=per(),D=dados(P),info=document.getElementById('rtinfo');RT.P=P;RT.D=D;
+ if(info)info.textContent=D.n?D.n+' atividade'+(D.n>1?'s':'')+(D.mid.length?' · '+D.mid.length+' foto(s)/vídeo(s)':' · sem fotos ainda (coloque nas atividades)'):'Nenhuma atividade neste período. Registre em ➕ “O que joguei ou treinei”.';
+ RT.I=await carrega(D);RT.S=slides(P,D,RT.I);var cv=document.getElementById('rtcv');if(cv)quadro(cv.getContext('2d'),RT.S[0],RT.S[0].d*.6)}
+function tipoVid(){var L=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];for(var t of L)try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t}catch(_){}return ''}
+async function compartilha(blob,nome){var f=new File([blob],nome,{type:blob.type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Minha retrospectiva no Arena & Arquibancada 🏅 prumo91.com.br/arena'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1500);toast('Arquivo salvo no celular. Agora é só postar.')}
+document.addEventListener('change',function(e){if(e.target&&(e.target.id==='rtde'||e.target.id==='rtate')&&RT)prepara()},true);
+document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-rtopen],[data-rtx],[data-rtp],[data-rtplay],[data-rtrec],[data-rtimg]');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.dataset;
+ if(d.rtopen!==undefined)return abreRT();
+ if(d.rtx!==undefined){if(RT&&RT.st)RT.st.para();var v=document.getElementById('rtv');if(v)v.remove();RT=null;return}
+ if(!RT)return;
+ if(d.rtp){RT.k=d.rtp;document.querySelectorAll('#rtv [data-rtp]').forEach(function(x){var on=x.dataset.rtp===d.rtp;x.setAttribute('aria-pressed',on);x.style.background=on?'#7b2ff7':'transparent'});var pp=document.getElementById('rtper');if(pp)pp.style.display=d.rtp==='outro'?'grid':'none';return prepara()}
+ if(!RT.S)return toast('Preparando…');
+ if(d.rtplay){if(RT.st)RT.st.para();RT.st=toca(document.getElementById('rtcv'),RT.S,function(){RT.st=null});return}
+ if(d.rtimg){var cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'),s=RT.S[1]||RT.S[0];grad(x,['#1d2b64','#7b2ff7']);var D=RT.D;
+  texto(x,'🏅',220,150,700,'#fff');texto(x,RT.P.nome,380,54,800,'#fff');var y=520;[[D.n,'atividades'],[Math.round(D.min/60),'horas'],[Math.round(D.km),'km'],[D.sq,'semanas seguidas']].forEach(function(r){if(!r[0])return;texto(x,String(r[0]),y,90,900,'#fff');texto(x,r[1],y+50,34,600,'rgba(255,255,255,.85)');y+=170});if(D.top[0])texto(x,'Favorito: '+(ME().EM[D.top[0]]||'')+' '+ME().nomeE(D.top[0]),y+20,36,700,'#fff');texto(x,'Arena & Arquibancada · prumo91.com.br/arena',H-60,26,700,'rgba(255,255,255,.85)');
+  cv.toBlob(function(bl){compartilha(bl,'retrospectiva-arena.png')},'image/png');return}
+ if(d.rtrec){var tp=tipoVid(),cv2=document.getElementById('rtcv');if(!tp||!cv2.captureStream){toast('Este celular não grava vídeo aqui. Use “Só a imagem do resumo” ou grave a tela enquanto assiste.');return}
+  if(RT.st)RT.st.para();b.disabled=true;var old=b.textContent;b.textContent='Gravando… espere o fim';var st=cv2.captureStream(30),ch=[],rec=new MediaRecorder(st,{mimeType:tp,videoBitsPerSecond:4000000});rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)ch.push(ev.data)};
+  rec.onstop=function(){b.disabled=false;b.textContent=old;var bl=new Blob(ch,{type:tp.split(';')[0]});compartilha(bl,'retrospectiva-arena.'+(/mp4/.test(tp)?'mp4':'webm'))};
+  rec.start(200);RT.st=toca(cv2,RT.S,function(){RT.st=null;setTimeout(function(){try{rec.stop()}catch(_){}},300)},true)}},true);
+})();
+
 </script>
 </body></html>
