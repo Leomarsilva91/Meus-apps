@@ -579,7 +579,7 @@ function css(){if(document.getElementById('pel-css'))return;var s=document.creat
 var TT0=null;
 function abre(s,pk,sub,de){css();V={s:s||'home',pk:pk||null,sub:sub||'',de:de||null};var t=document.getElementById('ttl');if(t&&!document.getElementById('pelv')){TT0=t.textContent;t.textContent='Turma e pelada'}desenha();if(!ON)liga()}
 function fecha(){var e=document.getElementById('pelv');if(e)e.remove();var t=document.getElementById('ttl');if(t&&TT0!=null){t.textContent=TT0;TT0=null}}
-function volta(){if(V.sub){V.sub='';return desenha()}if(V.de&&(V.s==='p'||V.s==='home')){var f=V.de;fecha();try{f()}catch(_){}return}if(V.s!=='home'){V={s:'home'};return desenha()}fecha()}
+function volta(){if(V.sub){V.sub='';return desenha()}if(V.de&&(V.s==='p'||V.s==='home'||V.s==='nova')){var f=V.de;fecha();try{f()}catch(_){}return}if(V.s!=='home'){V={s:'home'};return desenha()}fecha()}
 function redesenha(){var e=document.getElementById('pelv');if(!e){casca();return}var a=document.activeElement;if(a&&e.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;desenha()}
 var ABERTO={};document.addEventListener('toggle',function(ev){var d=ev.target;if(d&&d.tagName==='DETAILS'&&d.closest&&d.closest('#pelv')){var k=(d.querySelector('summary')||{}).textContent||'';k=k.replace(/\(.*?\)|\d+/g,'').trim();ABERTO[k]=d.open}},true);
 function desenha(){var e=document.getElementById('pelv');var y=e?e.scrollTop:0;if(!e){e=document.createElement('div');e.id='pelv';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');document.body.appendChild(e)}
@@ -661,7 +661,7 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
  var fa=document.activeElement;if(fa&&fa.blur&&/^(INPUT|TEXTAREA|SELECT)$/.test(fa.tagName)&&!D.fgps&&!D.psalva)fa.blur();var KEEP=D.pv||D.px||D.pnova||D.pabre||D.pedit||D.fgps||D.psalva||D.pelhome||D.pshare||D.pcopy||D.ploc;
  try{
  if(D.pelhome)return abre('home');
- if(D.pelnova){var sh=document.getElementById('sh');if(sh)sh.innerHTML='';if(!(await precisa()))return;FORM=D.pelnova==='telao'?{cat:'telao',freq:'uma',ct:'nao'}:{};return abre('nova')}
+ if(D.pelnova){var sh=document.getElementById('sh');if(sh)sh.innerHTML='';if(!(await precisa()))return;FORM=D.pelnova==='telao'?{cat:'telao',freq:'uma',ct:'nao'}:{};return abre('nova',null,'',function(){})}
  if(D.pv)return volta();
  if(D.px){if(V.s==='home')return fecha();return volta()}
  if(D.pnova){if(!(await precisa()))return;FORM={};return abre('nova')}
