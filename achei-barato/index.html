@@ -7084,4 +7084,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 /* Rede de segurança: se alguma tela der erro, volta para o início em vez de travar em branco */
 (function(){const o=window.render;if(typeof o!=='function')return;let em=0;window.render=function(){try{return o.apply(this,arguments)}catch(e){console.warn('render',e);if(em)throw e;em=1;try{mem.open=null;mem.tab='home';const r=o.apply(this,arguments);try{aviso('Essa tela deu um problema e voltamos para o início. Se acontecer de novo, use “Fale com a equipe”.')}catch(_){}return r}finally{em=0}}}})();
 </script>
+<script>
+/* Achei Barato: "Procurar no mapa" abre o mapa já com a busca perto de você */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-stqmap]');if(!b)return;e.preventDefault();e.stopPropagation();var q='';try{q=String(mem.stq||mem.lfq||'').trim()}catch(_){}if(!q){try{q=document.querySelector('input[type=search]').value}catch(_){}}var u='';try{u=mapsQ(q||'lojas')}catch(_){u='https://www.google.com/maps/search/'+encodeURIComponent(q||'lojas')}var w=window.open(u,'_blank','noopener');if(!w)location.href=u},true);
+</script>
 </body></html>
