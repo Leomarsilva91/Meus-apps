@@ -953,8 +953,8 @@ function lisP(){var q=nz(V.pq||''),L=pessoas().filter(function(p){return !q||nz(
 function vNova(){var tem=pessoas().length;
  return '<div class="pc" style="gap:8px"><b>✉️ Nova conversa no privado</b>'
   +'<label>1. Para quem?'+(tem>6?'<input id="mpq" placeholder="Procurar pelo nome da pessoa…" value="'+es(V.pq||'')+'" autocomplete="off">':'')+'</label><div id="mpl" style="display:grid;gap:6px;max-height:40vh;overflow:auto">'+lisP()+'</div>'
-  +'<label>2. Sua mensagem<textarea id="mpmsg" rows="4" maxlength="500" placeholder="Escreva aqui…" style="min-height:96px;resize:vertical">'+es(V.pmsg||'')+'</textarea></label>'
-  +'<div style="display:grid;grid-template-columns:'+(tem?'1fr 1fr':'1fr')+';gap:8px">'+(tem?'<button class="pb" data-mpenv="1">🔒 Enviar no privado</button>':'')+'<button class="pb gh" data-mpmur="1">📣 Enviar no mural (todos)</button></div>'
+  +(tem?'<label>2. Sua mensagem<textarea id="mpmsg" rows="4" maxlength="500" placeholder="Escreva aqui…" style="min-height:96px;resize:vertical">'+es(V.pmsg||'')+'</textarea></label><button class="pb" data-mpenv="1">🔒 Enviar só para esta pessoa</button>'
+   :'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pb" data-cvopen="1">🎉 Convidar um amigo</button><button class="pb gh" data-mt="mural">📣 Falar no Mural</button></div><span class="m">O privado é só entre você e a pessoa. Para falar com todo mundo, use o 📣 Mural.</span>')
   +'<button class="pb gh" data-mnovax="1" style="min-height:38px;font-size:14px">Cancelar</button></div>'}
 function vPriv(){if(!logado())return '<div class="pc"><b>Entre na sua conta pelo 👤 no topo</b><span class="m">Para conversar no privado com outras pessoas e com as suas turmas.</span></div>';
  var C=conversas(),G=[];try{G=window.PEL_CHATS?PEL_CHATS():[]}catch(_){}
