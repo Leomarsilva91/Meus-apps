@@ -948,8 +948,14 @@ function pessoas(){var P={},put=function(u,n){if(!u||u===UID)return;if(!P[u])P[u
  conversas().forEach(function(c){put(c.u,c.nick);P[c.u].w+=10});
  [MU,MR,MJ,DM].forEach(function(M){Object.keys(M).forEach(function(u){put(u,M[u].nick)})});
  return Object.keys(P).map(function(k){var p=P[k];if(!p.nick)p.nick=(window.AR_PANICK&&AR_PANICK(k))||'Jogador';return p}).sort(function(a,b){return b.w-a.w||a.nick.localeCompare(b.nick,'pt')})}
-function vNova(){var q=nz(V.pq||''),L=pessoas().filter(function(p){return !q||nz(p.nick).indexOf(q)>=0}).slice(0,40);
- return '<div class="pc" style="gap:8px"><b>✉️ Nova conversa no privado</b><input id="mpq" placeholder="Procurar pelo nome…" value="'+es(V.pq||'')+'" autocomplete="off"><span class="m">Pessoas das suas turmas, das suas conversas e do mural.</span><div id="mpl" style="display:grid;gap:6px">'+(L.length?L.map(function(p){return '<button class="pb gh" style="text-align:left;justify-content:flex-start;min-height:48px" data-mdm="'+es(p.u)+'">🔒 '+es(p.nick)+'</button>'}).join(''):'<span class="m">Ninguém com esse nome ainda. Entre numa turma ou responda um post do mural para conhecer a galera.</span>')+'</div></div>'}
+function lisP(){var q=nz(V.pq||''),L=pessoas().filter(function(p){return !q||nz(p.nick).indexOf(q)>=0}).slice(0,40);
+ return L.length?L.map(function(p){var on=V.psel===p.u;return '<button class="pb gh" style="text-align:left;justify-content:flex-start;min-height:44px;'+(on?'background:var(--are,#0F7B4F);color:#fff':'')+'" data-mpsel="'+es(p.u)+'">'+(on?'✓ ':'🔒 ')+es(p.nick)+'</button>'}).join(''):'<span class="m">'+(pessoas().length?'Ninguém com esse nome.':'Você ainda não tem contatos no app. Eles aparecem quando você entra numa turma, conversa ou responde alguém no mural.')+'</span>'}
+function vNova(){var tem=pessoas().length;
+ return '<div class="pc" style="gap:8px"><b>✉️ Nova conversa no privado</b>'
+  +'<label>1. Para quem?'+(tem>6?'<input id="mpq" placeholder="Procurar pelo nome da pessoa…" value="'+es(V.pq||'')+'" autocomplete="off">':'')+'</label><div id="mpl" style="display:grid;gap:6px;max-height:40vh;overflow:auto">'+lisP()+'</div>'
+  +'<label>2. Sua mensagem<textarea id="mpmsg" rows="4" maxlength="500" placeholder="Escreva aqui…" style="min-height:96px;resize:vertical">'+es(V.pmsg||'')+'</textarea></label>'
+  +'<div style="display:grid;grid-template-columns:'+(tem?'1fr 1fr':'1fr')+';gap:8px">'+(tem?'<button class="pb" data-mpenv="1">🔒 Enviar no privado</button>':'')+'<button class="pb gh" data-mpmur="1">📣 Enviar no mural (todos)</button></div>'
+  +'<button class="pb gh" data-mnovax="1" style="min-height:38px;font-size:14px">Cancelar</button></div>'}
 function vPriv(){if(!logado())return '<div class="pc"><b>Entre na sua conta pelo 👤 no topo</b><span class="m">Para conversar no privado com outras pessoas e com as suas turmas.</span></div>';
  var C=conversas(),G=[];try{G=window.PEL_CHATS?PEL_CHATS():[]}catch(_){}
  var h=(V.nova?vNova():'<button class="pb" data-mnova="1">✉️ Nova conversa no privado</button>')+'<div class="pc"><b>⚽ Conversas das suas turmas</b>'+(G.length?G.sort(function(a,b){return b.at-a.at}).map(function(g){var nv=g.at&&g.de!==UID&&g.at>(VISTO['g_'+g.pk]||0);return '<button class="pb gh" style="text-align:left;justify-content:flex-start;display:grid;gap:2px;padding:8px 12px;min-height:56px" data-mgrp="'+es(g.pk)+'"><b>'+g.em+' '+es(g.n)+(nv?' <span class="bdg">nova</span>':'')+'</b><span class="m" style="font-weight:500">'+es(g.last||'Sem mensagens ainda')+'</span></button>'}).join(''):'<span class="m">Você ainda não está em nenhuma turma.</span>')+'</div>';
@@ -966,17 +972,22 @@ function vForm(){var c=cid(),d=new Date(Date.now()+3*3600e3);d.setMinutes(0);var
  '<label>Mensagem (opcional)<textarea id="mtx" maxlength="300" rows="3" placeholder="Ex.: nível tranquilo, levar colete escuro"></textarea></label>'+
  '<span class="m">Aparece no mural de '+(c?es(c):'quem estiver perto')+'. Não coloque telefone: as pessoas te chamam pelo 🔒 Privado.</span><button class="pb" data-mpost="1">Postar</button></div>'}
 function val(id){var e=document.getElementById(id);return e?String(e.value).trim():''}
-document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='mpq'){V.pq=ev.target.value;var q=nz(V.pq),l=document.getElementById('mpl');if(l){var L=pessoas().filter(function(p){return !q||nz(p.nick).indexOf(q)>=0}).slice(0,40);l.innerHTML=L.length?L.map(function(p){return '<button class="pb gh" style="text-align:left;justify-content:flex-start;min-height:48px" data-mdm="'+es(p.u)+'">🔒 '+es(p.nick)+'</button>'}).join(''):'<span class="m">Ninguém com esse nome.</span>'}}},true);
+document.addEventListener('input',function(ev){if(!ev.target)return;if(ev.target.id==='mpq'){V.pq=ev.target.value;var l=document.getElementById('mpl');if(l)l.innerHTML=lisP()}else if(ev.target.id==='mpmsg'){V.pmsg=ev.target.value}},true);
 document.addEventListener('keydown',function(ev){if(ev.key!=='Enter'||!ev.target)return;var id=ev.target.id;if(id==='mdmt'){ev.preventDefault();var b=document.querySelector('#muv [data-mdms]');if(b)b.click()}else if(id==='mrsp'){ev.preventDefault();var b2=document.querySelector('#muv [data-mrsp]');if(b2)b2.click()}},true);
 document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='mtp'){var b=document.getElementById('mconv');if(b)b.style.display=ev.target.value==='conv'?'grid':'none'}});
-document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-muhome],[data-mv],[data-mx],[data-mt],[data-mnovo],[data-mtudo],[data-mdentro],[data-msai],[data-mver],[data-mdm],[data-mrsp],[data-mdel],[data-mgrp],[data-mdms],[data-mpost],[data-mquick],[data-mnova]');if(!b)return;ev.preventDefault();ev.stopPropagation();var D=b.dataset;
- var fa=document.activeElement;if(fa&&fa.blur&&/^(INPUT|TEXTAREA)$/.test(fa.tagName)&&!D.mpost&&!D.mdms&&!D.mrsp&&!D.mquick)fa.blur();
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-muhome],[data-mv],[data-mx],[data-mt],[data-mnovo],[data-mtudo],[data-mdentro],[data-msai],[data-mver],[data-mdm],[data-mrsp],[data-mdel],[data-mgrp],[data-mdms],[data-mpost],[data-mquick],[data-mnova],[data-mpsel],[data-mnovax],[data-mpenv],[data-mpmur]');if(!b)return;ev.preventDefault();ev.stopPropagation();var D=b.dataset;
+ var fa=document.activeElement;if(fa&&fa.blur&&/^(INPUT|TEXTAREA)$/.test(fa.tagName)&&!D.mpost&&!D.mdms&&!D.mrsp&&!D.mquick&&!D.mpsel&&!D.mpenv&&!D.mpmur)fa.blur();
  try{
  if(D.muhome)return abre(D.muhome==='priv'?'priv':'mural');
  if(D.mv)return volta();
  if(D.mx){if(!V.form&&!V.dm&&!V.pid)return fecha();return volta()}
  if(D.mt){V.s=D.mt;V.nova=0;FOCO=D.mt==='mural'?1:0;if(D.mt==='priv'&&logado()&&!conversas().length){V.nova=1;FOCO=0}return desenha()}
- if(D.mnova){if(!precisa())return;V.nova=1;desenha();var pq=document.getElementById('mpq');if(pq)setTimeout(function(){pq.focus()},60);return}
+ if(D.mpsel){V.psel=D.mpsel;var l=document.getElementById('mpl');if(l)l.innerHTML=lisP();var mm=document.getElementById('mpmsg');if(mm)mm.focus();return}
+ if(D.mnovax){V.nova=0;V.psel=null;return desenha()}
+ if(D.mpenv||D.mpmur){if(!precisa())return;var tx=(val('mpmsg')||'').trim();if(tx.length<1)return toast('Escreva a mensagem.');
+  if(D.mpenv){if(!V.psel)return toast('Escolha para quem vai a mensagem (toque no nome).');var od=await rd('ardm');od.items=(od.items||[]).concat([{to:V.psel,t:tx.slice(0,500),at:Date.now()}]).slice(-500);await wr('ardm',od);V.dm=V.psel;V.nova=0;V.psel=null;V.pmsg='';FOCO=1;toast('Mensagem enviada.');return setTimeout(desenha,200)}
+  if(temFone(tx))return toast('Não coloque telefone no mural: use o 🔒 Privado.');var om=await rd('armu');var hm=(om.items||[]).filter(function(p){return Date.now()-p.at<864e5}).length;if(hm>=10)return toast('Você já postou 10 vezes hoje.');var im={id:'m'+Date.now().toString(36),tp:'papo',esp:'',titulo:'',t:tx.slice(0,300),onde:'',cid:cid().slice(0,60),at:Date.now()};if(LOC){im.lat=+LOC.lat.toFixed(4);im.lon=+LOC.lon.toFixed(4)}om.items=(om.items||[]).concat([im]).slice(-60);await wr('armu',om);V.nova=0;V.pmsg='';V.s='mural';toast('Enviado no mural!');return setTimeout(desenha,200)}
+ if(D.mnova){if(!precisa())return;V.nova=1;desenha();var pq=document.getElementById(pessoas().length?(document.getElementById('mpq')?'mpq':''):'mpmsg');if(pq)setTimeout(function(){pq.focus()},60);return}
  if(D.mtudo!==undefined){V.tudo=!V.tudo;return desenha()}
  if(D.mnovo){if(!precisa())return;V.form=1;FOCO=1;return desenha()}
  if(D.mver){V.pid=D.mver;return desenha()}
