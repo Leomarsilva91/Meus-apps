@@ -111,12 +111,12 @@ function cidCard(){return '<button class="chip" data-act="cidade" style="justify
 function titulo(t){$('#ttl').textContent=t}
 /* ---------- telas ---------- */
 function vHome(){titulo('Arena & Arquibancada');
- const q=norm(S.q),L=evs().filter(e=>(S.modo==='tudo'||e.tipo===S.modo||e.tipo==='ambos')&&(!S.esp||e.esp===S.esp)&&(!q||norm(e.t+' '+e.local+' '+e.org).includes(q))).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+ const q=norm(S.q),L=evs().filter(e=>(S.modo==='tudo'||e.tipo===S.modo||e.tipo==='ambos')&&(!S.esp||e.esp===S.esp)&&(!q||norm(e.t+' '+e.local+' '+e.org+' '+(espOf(e.esp)||[])[2]+' '+e.esp+' '+(e.cat||'')).includes(q))).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
  return `<main>
  <details class="fold"><summary>O que é o Arena & Arquibancada</summary><div><span class="muted">O esporte que acontece perto de você, de todos os esportes. <b>Arena</b>: para participar, com a sua pelada ou turma, a convocação de quem falta, torneios, corridas e os lugares para jogar. <b>Arquibancada</b>: eventos para assistir. Ache caravanas para ir junto, escolinhas para as crianças e avisos de quando abre a venda de ingressos. O app não vende ingresso: leva você ao canal oficial.</span></div></details>
  <div class="row">${cidCard()}<button class="chip" data-act="agenda" style="justify-self:start">📅 Minha agenda (${itensAgenda().filter(i=>!i.data||agFim(i)>=new Date().toISOString().slice(0,10)).length})</button></div>
  <div class="seg" role="group" aria-label="Para assistir ou participar"><button class="are" data-modo="are" aria-pressed="${S.modo==='are'}">🏅 Arena<small>(jogar)</small></button><button class="tudo" data-modo="tudo" aria-pressed="${S.modo==='tudo'}">Tudo</button><button class="arq" data-modo="arq" aria-pressed="${S.modo==='arq'}">🎟️ Arquibancada<small>(assistir)</small></button></div>
- <div class="filt"><label class="espw"><span class="sr" style="position:absolute;left:-9999px">Esporte</span><select id="espSel" aria-label="Esporte">${'<option value="">🏅 Esportes</option>'+ESP.map(e=>'<option value="'+e[0]+'"'+(S.esp===e[0]?' selected':'')+'>'+e[1]+' '+e[2]+'</option>').join('')}</select></label><label class="sr" for="bq" style="position:absolute;left:-9999px">Buscar</label><input id="bq" placeholder="🔍 Buscar evento, local ou organizador" value="${esc(S.q)}" autocomplete="off"></div>
+ <div class="filt"><label class="espw"><span class="sr" style="position:absolute;left:-9999px">Esporte</span><select id="espSel" aria-label="Esporte">${'<option value="">🏅 Esportes</option>'+ESP.map(e=>'<option value="'+e[0]+'"'+(S.esp===e[0]?' selected':'')+'>'+e[1]+' '+e[2]+'</option>').join('')}</select></label><label class="sr" for="bq" style="position:absolute;left:-9999px">Buscar</label><span style="display:flex;gap:6px;min-width:0"><input id="bq" type="search" enterkeyhint="search" placeholder="Buscar evento, esporte ou local" value="${esc(S.q)}" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn" data-act="bqgo" aria-label="Buscar" style="flex:none;padding:0 14px;font-size:20px">🔍</button></span></div>${S.q?`<div class="row" style="gap:8px;align-items:center"><span class="muted sm">🔎 ${L.length} ${L.length===1?'resultado':'resultados'} para “${esc(S.q)}”</span><button class="chip" data-act="bqver">Ver ↓</button><button class="chip" data-act="bqx">Limpar busca</button></div>`:''}
  ${(()=>{const U=evs().filter(e=>urgN(e)>0);return U.length?`<div class="card" style="border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))"><b style="color:var(--bad)">⚡ Falta gente agora perto de você</b>${U.map(e=>`<button class="btn ghost" data-ev="${esc(e.id)}" style="justify-content:flex-start;border-color:var(--bad);color:var(--ink);text-align:left">${espOf(e.esp)[1]} <span><b>Faltam ${urgN(e)}</b> · ${esc(e.t)} · ${esc(e.hora||'')} · ${esc(e.local)} <span class="muted sm">(${minAtras(e.urg.at)})</span></span></button>`).join('')}</div>`:''})()}
  ${true?'<button class="card" data-act="novo" style="text-align:left;cursor:pointer;border:2px dashed var(--are)"><b>🏆 Organize um evento esportivo</b><span class="muted sm">Eventos maiores e abertos: torneio, campeonato, corrida, passeio de bike, encontro para assistir o jogo.</span></button>':''}
  <h3 class="t" id="agev">🗓️ Agenda de jogos e eventos${S.esp?' · '+espOf(S.esp)[1]+' '+espOf(S.esp)[2]:''}${L.length?' <small class="muted" style="font-weight:600">('+L.length+')</small>':''}</h3>
@@ -180,6 +180,16 @@ function vTix(){titulo('Ingressos');const T=window.AR_TMS?AR_TMS():[],ach=pk=>T.
  </main>`}
 const V={agenda:vAgenda,home:vHome,carav:vCarav,esc:vEsc,ing:vIng,tix:vTix};
 window.AR_RENDER=function(){try{const a=document.activeElement,ap=document.getElementById('app');if(a&&a.id!=='bq'&&ap&&ap.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const y=scrollY;render();if(y)scrollTo(0,y)}catch(_){}};
+/* ---- Arena: busca sem piscar — procura ao tocar na lupa, no Enter do teclado ou ao sair do campo ---- */
+(()=>{
+const vai=(ver)=>{const i=document.getElementById('bq');if(i){S.q=i.value;S.__qr=i.value;try{i.blur()}catch(_){}}S.pg=0;render();if(ver!==false)setTimeout(()=>{const h=document.getElementById('agev');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},80)};
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="bqgo"],[data-act="bqver"],[data-act="bqx"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.act;
+ if(a==='bqgo')return vai();if(a==='bqver'){const h=document.getElementById('agev');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return}if(a==='bqx'){S.q='';S.pg=0;render()}},true);
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='bq'&&e.key==='Enter'){e.preventDefault();vai()}},true);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='bq'&&norm(e.target.value)!==norm(S.q||'')){}},true);
+document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='bq'){const v=e.target.value;setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('[data-act="bqgo"]'))return;if(v!==S.__qr){S.__qr=v;S.q=v;S.pg=0;render()}},150)}},true);
+})();
+
 function soLista(){try{const ap=$('#app'),bq=$('#bq');if(!ap||!bq){render();return}const top=n=>{while(n&&n.parentElement!==ap)n=n.parentElement;return n};const keep=top(bq);const tmp=document.createElement('div');tmp.innerHTML=(V[S.v]||vHome)();const nb=tmp.querySelector('#bq');if(!keep||!nb){render();return}let nk=nb;while(nk&&nk.parentElement!==tmp)nk=nk.parentElement;const kids=[...tmp.children];const idx=kids.indexOf(nk);
  [...ap.children].forEach(c=>{if(c!==keep)c.remove()});kids.forEach((c,i)=>{if(i<idx)keep.before(c);else if(i>idx)ap.appendChild(c)});conta()}catch(_){render()}}
 function render(){const f=document.activeElement&&document.activeElement.id==='bq';$('#app').innerHTML=(V[S.v]||vHome)();document.querySelectorAll('nav.nav [data-n]').forEach(b=>b.setAttribute('aria-current',b.dataset.n===S.v?'page':'false'));conta();if(f){const e=$('#bq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
@@ -303,7 +313,7 @@ function socio(){const n=x=>parseFloat(String(x).replace(/\./g,'').replace(',','
  const sem=p*j,com=m+p*(1-d/100)*j,dif=sem-com,f=x=>x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});e.innerHTML=`Sem plano: <b>${f(sem)}</b> por mês · com plano: <b>${f(com)}</b>.<br>${dif>0?'✅ O plano compensa: economia de <b>'+f(dif)+'</b> por mês.':'❌ Não compensa: você gastaria <b>'+f(-dif)+'</b> a mais por mês.'}`}
 /* ---------- eventos ---------- */
 document.addEventListener('change',e=>{if(e.target.id==='avurg'){lss('ar_avurg',e.target.checked?1:0);toast(e.target.checked?'Você vai receber os avisos.':'Avisos desligados.')}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='bq'){S.pg=0;S.q=t.value;clearTimeout(render.t);render.t=setTimeout(soLista,350)}if(['sm','sp','sd','sj'].includes(t.id))socio()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='bq'){S.q=t.value}if(['sm','sp','sd','sj'].includes(t.id))socio()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-tixgo],[data-esp],[data-modo],[data-ev],[data-ca],[data-es],[data-novo],[data-salvar],[data-irjunto],[data-share],[data-tdel],[data-entrar],[data-sair],[data-convite],[data-urg],[data-chat],[data-locpick],[data-vou],[data-agdel],[data-eed],[data-edel],[data-aeed],[data-aedel]');if(!b)return;const d=b.dataset;
  if(d.act==='fundo'&&e.target!==b)return;
  if(d.esp!==undefined){S.pg=0;S.esp=d.esp;return render()}
@@ -1520,4 +1530,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  var k=b.dataset.pdel.split(':'),ev2=D.ev.filter(function(x){return x.id===k[0]})[0];if(!ev2)return;var nm=(ev2.part||[])[+k[1]];if(!nm||!confirm('Tirar '+nm+' da lista?'))return;ev2.part.splice(+k[1],1);AR_SALVA();abre(ev2.id)},true);
 })();
 </script>
+
 </body></html>
