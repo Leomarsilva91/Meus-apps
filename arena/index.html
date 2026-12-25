@@ -62,7 +62,7 @@ h3.t{margin:4px 0 0;font-size:17px}
 .filt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px}.filt select,.filt input{min-height:48px;border-radius:14px;font-size:15px;font-weight:600;min-width:0}.filt select{border:2px solid var(--are);background:var(--card);padding:0 10px;color:inherit}
 @media(max-width:380px){.filt{grid-template-columns:1fr}}
 .atalhos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atalhos>.card{margin:0!important;min-height:96px;padding:12px!important;display:flex!important;flex-direction:column;justify-content:center;gap:4px;text-align:left}.atalhos>.card>b{font-size:15px!important;line-height:1.25}.atalhos>.card>span.muted,.atalhos>.card>span.sm{display:none!important}.atalhos>.card:last-child:nth-child(odd){grid-column:1/-1}
-.atalhos>.cp-home{order:0;background:color-mix(in srgb,#B45309 7%,var(--card))!important}.atalhos>[data-act=novo]{order:1;background:color-mix(in srgb,#E8590C 8%,var(--card))!important}.atalhos>.pel-home{order:2}.atalhos>.mu-home{order:3}.atalhos>.me-home{order:4}.atalhos>.vj-home{order:5}.atalhos>.arl-home{order:6;background:color-mix(in srgb,#0F7B4F 8%,var(--card))!important}
+.atalhos>.pel-home{order:1!important}.atalhos>.arl-home{order:2!important}.atalhos>.mu-home{order:3!important}.atalhos>.me-home{order:4!important}.atalhos>.vj-home{order:5!important}.atalhos>[data-act=novo]{order:6!important}.atalhos>.cp-home{order:7!important;background:color-mix(in srgb,#B45309 7%,var(--card))!important}.atalhos>.md-home{order:8!important;background:color-mix(in srgb,#145a8a 8%,var(--card))!important}.atalhos>[data-act=novo]{background:color-mix(in srgb,#E8590C 8%,var(--card))!important}.atalhos>.pel-home{order:2}.atalhos>.mu-home{order:3}.atalhos>.me-home{order:4}.atalhos>.vj-home{order:5}.atalhos>.arl-home{order:6;background:color-mix(in srgb,#0F7B4F 8%,var(--card))!important}
 
 .pager{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}.pager>.btn{min-width:48px;min-height:46px;font-size:22px;padding:0}.pager .pgd{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pager .pgd button{min-width:38px;min-height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-weight:700;color:inherit}.pager .pgd button[aria-current=true]{background:var(--are);border-color:var(--are);color:#fff}
 </style></head><body>
@@ -118,7 +118,8 @@ function vHome(){titulo('Arena & Arquibancada');
  <div class="seg" role="group" aria-label="Para assistir ou participar"><button class="are" data-modo="are" aria-pressed="${S.modo==='are'}">🏅 Arena<small>(jogar)</small></button><button class="tudo" data-modo="tudo" aria-pressed="${S.modo==='tudo'}">Tudo</button><button class="arq" data-modo="arq" aria-pressed="${S.modo==='arq'}">🎟️ Arquibancada<small>(assistir)</small></button></div>
  <div class="filt"><label class="espw"><span class="sr" style="position:absolute;left:-9999px">Esporte</span><select id="espSel" aria-label="Esporte">${'<option value="">🏅 Esportes</option>'+ESP.map(e=>'<option value="'+e[0]+'"'+(S.esp===e[0]?' selected':'')+'>'+e[1]+' '+e[2]+'</option>').join('')}</select></label><label class="sr" for="bq" style="position:absolute;left:-9999px">Buscar</label><span style="display:flex;gap:6px;min-width:0"><input id="bq" type="search" enterkeyhint="search" placeholder="Buscar evento, time, esporte ou local" value="${esc(S.q)}" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn" data-act="bqgo" aria-label="Buscar" style="flex:none;padding:0 14px;font-size:20px">🔍</button></span></div>${S.q?`<div class="row" style="gap:8px;align-items:center"><span class="muted sm">🔎 ${L.length} ${L.length===1?'resultado':'resultados'} para “${esc(S.q)}”</span><button class="chip" data-act="bqver">Ver ↓</button><button class="chip" data-act="bqtudo">🏆 Procurar também em campeonatos, clubes e escolinhas</button><button class="chip" data-act="bqx">Limpar busca</button></div>`:''}
  ${(()=>{const U=evs().filter(e=>urgN(e)>0);return U.length?`<div class="card" style="border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))"><b style="color:var(--bad)">⚡ Falta gente agora perto de você</b>${U.map(e=>`<button class="btn ghost" data-ev="${esc(e.id)}" style="justify-content:flex-start;border-color:var(--bad);color:var(--ink);text-align:left">${espOf(e.esp)[1]} <span><b>Faltam ${urgN(e)}</b> · ${esc(e.t)} · ${esc(e.hora||'')} · ${esc(e.local)} <span class="muted sm">(${minAtras(e.urg.at)})</span></span></button>`).join('')}</div>`:''})()}
- <button class="card cp-home" data-act="ing" style="text-align:left;cursor:pointer;display:grid;gap:4px;border:2px solid #B45309"><b style="font-size:17px">🏆 Campeonatos e clubes</b><span class="muted sm">Brasileirão, estaduais, copas e outros esportes: times, tabela e jogos. Siga o seu clube.</span></button>
+ <button class="card md-home" data-cpmundo="todos" style="text-align:left;cursor:pointer;display:grid;gap:4px;border:2px solid #145a8a"><b style="font-size:17px">🌍 Esportes do Brasil e do mundo</b><span class="muted sm">Estaduais, nacionais, Libertadores, Europa, NBA, F1, UFC, vôlei, tênis e mais.</span></button>
+ <button class="card cp-home" data-act="ing" style="text-align:left;cursor:pointer;display:grid;gap:4px;border:2px solid #B45309"><b style="font-size:17px">🏆 Campeonatos e clubes no app</b><span class="muted sm">Brasileirão, estaduais, copas e outros esportes: times, tabela e jogos. Siga o seu clube.</span></button>
  ${true?'<button class="card" data-act="novo" style="text-align:left;cursor:pointer;border:2px dashed var(--are)"><b>🏆 Organize um evento esportivo</b><span class="muted sm">Eventos maiores e abertos: torneio, campeonato, corrida, passeio de bike, encontro para assistir o jogo.</span></button>':''}
  <h3 class="t" id="agev">🗓️ Agenda de jogos e eventos${S.esp?' · '+espOf(S.esp)[1]+' '+espOf(S.esp)[2]:''}${L.length?' <small class="muted" style="font-weight:600">('+L.length+')</small>':''}</h3>
  ${(()=>{const PP=6,np=Math.max(1,Math.ceil(L.length/PP));S.pg=Math.min(Math.max(0,S.pg||0),np-1);window.__arNP=np;return ''})()}<div class="grid" data-swipe="1">${L.slice((S.pg||0)*6,(S.pg||0)*6+6).map(e=>{const s=espOf(e.esp);return `<button class="ev" data-ev="${esc(e.id)}"><span class="em" aria-hidden="true">${s[1]}</span><b>${esc(e.t)}</b><span class="m">${esc(fPer(e))} · ${esc(e.hora||'')}</span><span class="m">📍 ${esc(e.local)}</span>${e.tor?'<span class="m">🏆 Torneio'+(e.cat?' · '+esc(e.cat):'')+'</span>':''}<span>${tags(e)}${urgN(e)?' <span class="tag" style="background:var(--bad);color:#fff">⚡ Faltam '+urgN(e)+'</span>':''}${e.org2?' <span class="tag">🤝 Organizado</span>':''}${e.ex?' <span class="tag ex">Exemplo</span>':''}${e.real?' <span class="tag" style="background:#DDF3E5;color:#12803F">✔ Conferido</span>':''}${e.nick&&!e.meu?' <span class="tag">por '+esc(e.nick)+'</span>':''}</span>${e.org2?`<span class="m">✋ ${(e.part||[]).length} de ${e.vagas} confirmados</span>`:''}</button>`}).join('')||'<div class="card vazio">Nenhum evento com esse filtro. Que tal cadastrar o primeiro?</div>'}</div>
@@ -1497,45 +1498,86 @@ async function pergunta(q){var sm=null;try{sm=await window.claude.use('sample')}
  var r;try{r=await sm(pr,{cache:false})}catch(e){IAERR='a IA deu erro ('+String(e&&e.message||e).slice(0,60)+')';throw e}var tx=String((r&&r.text)||'');var J=iaJson(tx);if(J.length)return J.map(limpa).filter(function(x){return x.nome});
  return tx.split(/\n+/).map(function(l){return l.replace(/^[-*\d.\s]+/,'').trim()}).filter(function(l){return l.split('|').length>=2}).map(function(l){var p=l.split('|').map(function(x){return x.trim()});return limpa({nome:p[0],tipo:p[1],reg:p[2],temp:p[3],esp:p[4],times:String(p[5]||'').split(/;|,/)})}).filter(function(x){return x.nome&&!/^nome$/i.test(x.nome)})}
 function existe(n){var k=nrm(n);return lista().filter(function(c){return nrm(c.nome)===k})[0]}
-var MQ='',MSP='',MBR=0,MPG=0,MBUSY={};
-var FIXOS=[['Brasileirão Série A',4351,'futebol'],['Brasileirão Série B',4404,'futebol'],['Champions League',4480,'futebol'],['Europa League',4481,'futebol'],['Libertadores',4501,'futebol'],['Premier League',4328,'futebol'],['La Liga',4335,'futebol'],['Serie A Itália',4332,'futebol'],['Bundesliga',4331,'futebol'],['Ligue 1',4334,'futebol'],['MLS',4346,'futebol'],['NBA',4387,'basquete'],['NFL',4391,'outro'],['NHL',4380,'outro'],['MLB',4424,'outro']];
-var MSPS=[['','Todos'],['Soccer','⚽ Futebol'],['Basketball','🏀 Basquete'],['Volleyball','🏐 Vôlei'],['Futsal','🥅 Futsal'],['Handball','🤾 Handebol'],['Motorsport','🏎️ Motor'],['Fighting','🥊 Lutas'],['Tennis','🎾 Tênis'],['American Football','🏈 Fut. americano'],['Ice Hockey','🏒 Hóquei'],['Baseball','⚾ Beisebol'],['Rugby','🏉 Rúgbi'],['Cycling','🚴 Ciclismo'],['ESports','🎮 eSports']];
-function nomePt(l){var a=String(l.strLeagueAlternate||'').split(',').map(function(x){return x.trim()}).filter(Boolean);var pt=a.filter(function(x){return /[ãõçáéíóúê]|brasileir|copa|campeonato|liga/i.test(x)})[0];return pt||a[0]||l.strLeague}
-async function mundoLista(){var L=await ligas();if(L.length)return L.map(function(l){return {id:+l.idLeague,nome:nomePt(l),en:l.strLeague,sp:l.strSport||''}});
- return FIXOS.map(function(f){return {id:f[1],nome:f[0],en:f[0],sp:f[2]==='futebol'?'Soccer':f[2]==='basquete'?'Basketball':'',fixo:1}})}
-async function mundo(){var o=document.getElementById('cpmd');if(!o){o=document.createElement('div');o.id='cpmd';document.body.appendChild(o)}
- o.style.cssText='position:fixed;inset:0;z-index:61;background:var(--bg,#F4F7F5);overflow:auto;overflow-x:hidden;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 90px);display:grid;gap:10px;align-content:start;grid-template-columns:minmax(0,1fr)';
- if(!o.dataset.ok){o.innerHTML='<div class="card vazio">Carregando a lista de campeonatos…</div>'}
- var L=await mundoLista(),q=nrm(MQ),k=nrm;
- var F=L.filter(function(x){if(MSP&&x.sp!==MSP)return false;if(MBR&&!/brazil|brasil/i.test(x.en+' '+x.nome))return false;return !q||k(x.nome+' '+x.en+' '+x.sp).indexOf(q)>=0}).sort(function(a,b){var A=/brazil|brasil/i.test(a.en)?0:1,B=/brazil|brasil/i.test(b.en)?0:1;return A-B||a.nome.localeCompare(b.nome,'pt')});
- var PP=25,np=Math.max(1,Math.ceil(F.length/PP));MPG=Math.min(MPG,np-1);
- var ul=F.slice(MPG*PP,MPG*PP+PP).map(function(x){var ex=existe(x.nome)||existe(x.en);var em='🏆';try{em=AR_ESPOF(SPT[x.sp]||'outro')[1]}catch(_){}
-  return '<div class="card" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"><span style="min-width:0;overflow-wrap:anywhere"><b>'+em+' '+es(x.nome)+'</b>'+(x.en!==x.nome?'<br><span class="muted sm">'+es(x.en)+'</span>':'')+(ex?'<br><span class="sm" style="color:#0F7B4F">✓ Já está no app'+((ex.times||[]).length?' · '+ex.times.length+' times':' · sem times')+'</span>':'')+'</span>'
-   +(ex?'<button class="btn ghost" data-cpmdv="'+es(ex.pk)+'" style="flex:none">✏️ Abrir</button>':'<button class="btn" data-cpmdadd="'+x.id+'" '+(MBUSY[x.id]?'disabled':'')+' style="flex:none">'+(MBUSY[x.id]?'Trazendo…':'➕ Trazer')+'</button>')+'</div>'}).join('');
- o.dataset.ok='1';
- o.innerHTML='<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg,#F4F7F5);padding:6px 0;z-index:2"><b style="font-size:16px;min-width:0">🌍 Campeonatos do mundo</b><button class="btn ghost" data-cpmdx="1" style="flex:none">Fechar</button></div>'
-  +'<div class="card" style="gap:8px"><span class="muted sm">Toque em <b>➕ Trazer</b> e o app busca os times na internet e coloca o campeonato no app para todos verem. Os que já estão no app abrem para editar, com a tabela e os jogos.'+(L[0]&&L[0].fixo?' <b>Não consegui abrir a lista completa agora; mostrando os principais.</b>':' '+L.length+' campeonatos na lista.')+'</span>'
-  +'<span style="display:flex;gap:6px;min-width:0"><input id="cpmdq" type="search" enterkeyhint="search" placeholder="Procurar: Brazil, NBA, Superliga, Copa…" value="'+es(MQ)+'" style="flex:1;min-width:0"><button class="btn" data-cpmdgo="1" style="flex:none">🔍</button></span>'
-  +'<div class="row" style="gap:6px;flex-wrap:wrap"><button class="chip" data-cpmdbr="1" aria-pressed="'+(!!MBR)+'">🇧🇷 Só do Brasil</button>'+MSPS.map(function(p){return '<button class="chip" data-cpmdsp="'+es(p[0])+'" aria-pressed="'+(MSP===p[0])+'">'+p[1]+'</button>'}).join('')+'</div></div>'
-  +'<b class="sm">'+F.length+' encontrados</b>'+(ul||'<div class="card vazio">Nada com esse filtro. Tente outro nome ou use 🔎 Buscar campeonatos na internet.</div>')
+var MQ='',MSP='',MRG='',MPG=0,MBUSY={};
+var CAT=(function(){var R=[],add=function(rg,tp,esp,L){L.forEach(function(x){var n=Array.isArray(x)?x[0]:x,id=Array.isArray(x)?x[1]:0;R.push({nome:n,rg:rg,tipo:tp,esp:esp,id:id,en:n})})};
+ add('br','nacional','futebol',[['Brasileirão Série A',4351],['Brasileirão Série B',4404],'Brasileirão Série C','Brasileirão Série D','Copa do Brasil','Supercopa do Brasil','Brasileirão Feminino','Copa do Nordeste','Copa Verde','Brasileirão Sub-20','Copa São Paulo de Futebol Júnior']);
+ add('br','estadual','futebol',['Candangão','Campeonato Paulista','Campeonato Carioca','Campeonato Mineiro','Campeonato Gaúcho','Campeonato Paranaense','Campeonato Catarinense','Campeonato Baiano','Campeonato Pernambucano','Campeonato Cearense','Campeonato Goiano','Campeonato Paraense','Campeonato Amazonense','Campeonato Maranhense','Campeonato Paraibano','Campeonato Potiguar','Campeonato Alagoano','Campeonato Sergipano','Campeonato Piauiense','Campeonato Capixaba','Campeonato Mato-Grossense','Campeonato Sul-Mato-Grossense','Campeonato Tocantinense','Campeonato Rondoniense','Campeonato Acreano','Campeonato Amapaense','Campeonato Roraimense']);
+ add('br','nacional','basquete',['NBB (Novo Basquete Brasil)','LBF (Liga de Basquete Feminino)']);
+ add('br','nacional','volei',['Superliga Masculina de Vôlei','Superliga Feminina de Vôlei','Copa Brasil de Vôlei','Circuito Brasileiro de Vôlei de Praia']);
+ add('br','nacional','futsal',['Liga Nacional de Futsal (LNF)','Copa do Brasil de Futsal','Liga Paulista de Futsal']);
+ add('br','nacional','handebol',['Liga Nacional de Handebol']);
+ add('br','nacional','motor',['Stock Car Pro Series','Copa Truck','Fórmula 4 Brasil']);
+ add('br','nacional','esports',['CBLOL (League of Legends)','Free Fire Brasil (LBFF)']);
+ add('br','nacional','corrida',['Corrida de São Silvestre','Maratona do Rio','Maratona de São Paulo','Meia Maratona de Brasília']);
+ add('br','nacional','tenis',['Rio Open','Brasil Open']);
+ add('sa','continental','futebol',[['Libertadores',4501],'Copa Sul-Americana','Recopa Sul-Americana','Libertadores Feminina']);
+ add('sa','liga_int','futebol',['Campeonato Argentino','Campeonato Uruguaio','Campeonato Chileno','Campeonato Colombiano']);
+ add('eu','continental','futebol',[['Champions League',4480],['Europa League',4481],'Conference League','Supercopa da UEFA']);
+ add('eu','liga_int','futebol',[['Premier League',4328],['La Liga',4335],['Serie A Itália',4332],['Bundesliga',4331],['Ligue 1',4334],['Campeonato Português',4344],['Eredivisie (Holanda)',4337],'Copa da Inglaterra (FA Cup)','Copa do Rei (Espanha)','Campeonato Turco','Campeonato Saudita']);
+ add('eu','continental','basquete',['EuroLeague de Basquete']);
+ add('eu','continental','volei',['Champions League de Vôlei']);
+ add('eu','continental','handebol',['EHF Champions League de Handebol']);
+ add('mu','selecoes','futebol',['Copa do Mundo','Eliminatórias Sul-Americanas','Copa América','Eurocopa','Copa do Mundo Feminina','Mundial de Clubes da FIFA','Olimpíadas (futebol)']);
+ add('mu','selecoes','volei',['Liga das Nações de Vôlei (VNL)','Mundial de Vôlei']);
+ add('mu','selecoes','basquete',['Copa do Mundo de Basquete']);
+ add('mu','selecoes','futsal',['Copa do Mundo de Futsal']);
+ add('mu','outro','motor',[['Fórmula 1',4370],['MotoGP',4407],'Fórmula E','Fórmula Indy','Rali Dakar']);
+ add('mu','outro','lutas',[['UFC',4443],'PFL','Boxe (cinturões mundiais)','Mundial de Jiu-Jitsu']);
+ add('mu','outro','tenis',['Australian Open','Roland Garros','Wimbledon','US Open de Tênis','ATP Finals']);
+ add('mu','outro','ciclismo',['Tour de France','Giro d\'Italia','Vuelta a España']);
+ add('mu','outro','esports',['Mundial de League of Legends','Major de Counter-Strike','Valorant Champions']);
+ add('mu','outro','corrida',['Maratona de Nova York','Maratona de Berlim','Maratona de Boston']);
+ add('us','liga_int','basquete',[['NBA',4387],'WNBA']);
+ add('us','liga_int','outro',[['NFL (futebol americano)',4391],['NHL (hóquei)',4380],['MLB (beisebol)',4424]]);
+ add('us','liga_int','futebol',[['MLS',4346],'Liga MX (México)']);
+ add('us','liga_int','motor',[['NASCAR',4393]]);
+ return R})();
+var MRGS=[['','🌐 Todos'],['br','🇧🇷 Brasil'],['sa','🌎 América do Sul'],['eu','🌍 Europa'],['us','🇺🇸 América do Norte'],['mu','🏅 Mundo e seleções']];
+function emo(k){try{return AR_ESPOF(k)[1]}catch(_){return '🏆'}}
+function nomeE(k){try{return AR_ESPOF(k)[2]}catch(_){return k}}
+function mundoLista(){return CAT}
+function mundoFiltra(){var q=nrm(MQ);return CAT.filter(function(x){if(MSP&&x.esp!==MSP)return false;if(MRG&&x.rg!==MRG)return false;return !q||nrm(x.nome+' '+nomeE(x.esp)).indexOf(q)>=0})}
+function mundoItens(){var F=mundoFiltra(),PP=20,np=Math.max(1,Math.ceil(F.length/PP)),A=adm();MPG=Math.min(MPG,np-1);
+ var g=function(q){return 'https://www.google.com/search?q='+encodeURIComponent(q)};
+ var ul=F.slice(MPG*PP,MPG*PP+PP).map(function(x){var ex=existe(x.nome),i=CAT.indexOf(x);
+  return '<div class="card" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"><span style="min-width:0;overflow-wrap:anywhere"><b>'+emo(x.esp)+' '+es(x.nome)+'</b><br><span class="muted sm">'+es(nomeE(x.esp))+' · '+es((MRGS.filter(function(r){return r[0]===x.rg})[0]||['',''])[1])+'</span>'+(ex?'<br><span class="sm" style="color:#0F7B4F">✓ No app'+((ex.times||[]).length?' · '+ex.times.length+' times':'')+'</span>':'')+'</span>'
+   +(ex?'<button class="btn ghost" data-cpmdv="'+es(ex.pk)+'" style="flex:none">'+(A?'✏️ Abrir':'Abrir')+'</button>'
+   :A?'<button class="btn" data-cpmdadd="'+i+'" '+(MBUSY[i]?'disabled':'')+' style="flex:none">'+(MBUSY[i]?'Trazendo…':'➕ Trazer')+'</button>'
+   :'<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+es(g(x.nome+' tabela jogos'))+'" style="flex:none">🌐 Ver</a>')+'</div>'}).join('');
+ return '<b class="sm">'+F.length+' campeonato'+(F.length===1?'':'s')+(MSP||MRG||MQ?' com esse filtro':'')+'</b>'+(ul||'<div class="card vazio">Nada com esse filtro. Tente outro nome'+(A?' ou use 🔎 Buscar campeonatos na internet':'')+'.</div>')
   +(np>1?'<div class="row" style="gap:8px;align-items:center;justify-content:center"><button class="btn ghost" data-cpmdpg="-1" '+(MPG?'':'disabled')+'>‹</button><span class="sm">Página '+(MPG+1)+' de '+np+'</span><button class="btn ghost" data-cpmdpg="1" '+(MPG<np-1?'':'disabled')+'>›</button></div>':'')}
-async function mundoAdd(id){var L=await mundoLista(),x=L.filter(function(y){return y.id===id})[0];if(!x)return;if(!DB||!UID){alert('Entre na sua conta primeiro.');return}
- MBUSY[id]=1;mundo();var r=null,wk=null;try{r=await timesId(id,x.en)}catch(_){}var T=(r&&r.times)||[];
- if(!T.length){try{wk=await timesWiki(x.nome);if(wk)T=wk.times}catch(_){}}
+function mundoRefaz(){var l=document.getElementById('cpmdl');if(l)l.innerHTML=mundoItens();var o=document.getElementById('cpmd');if(o){o.querySelectorAll('[data-cpmdsp]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.cpmdsp===MSP))});o.querySelectorAll('[data-cpmdrg]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.cpmdrg===MRG))})}}
+function mundo(){var o=document.getElementById('cpmd');if(!o){o=document.createElement('div');o.id='cpmd';document.body.appendChild(o)}
+ o.style.cssText='position:fixed;inset:0;z-index:61;background:var(--bg,#F4F7F5);overflow:auto;overflow-x:hidden;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 90px);display:grid;gap:10px;align-content:start;grid-template-columns:minmax(0,1fr)';
+ var ks=[];CAT.forEach(function(x){if(ks.indexOf(x.esp)<0)ks.push(x.esp)});
+ o.innerHTML='<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg,#F4F7F5);padding:6px 0;z-index:2"><b style="font-size:16px;min-width:0">🌍 Esportes do Brasil e do mundo</b><button class="btn ghost" data-cpmdx="1" style="flex:none">Fechar</button></div>'
+  +'<div class="card" style="gap:8px"><span class="muted sm">Escolha onde e qual esporte. '+(adm()?'Toque em <b>➕ Trazer</b> para colocar no app com os times; os que já estão no app abrem para editar.':'Os que já estão no app abrem com times, tabela e jogos; os outros levam aos sites com os dados.')+'</span>'
+  +'<span style="display:flex;gap:6px;min-width:0"><input id="cpmdq" type="search" enterkeyhint="search" placeholder="Procurar: Superliga, NBA, Paulista…" value="'+es(MQ)+'" style="flex:1;min-width:0" autocomplete="off"><button class="btn" data-cpmdgo="1" style="flex:none">🔍</button></span>'
+  +'<b class="sm">Onde</b><div class="row" style="gap:6px;flex-wrap:wrap">'+MRGS.map(function(r){return '<button class="chip" data-cpmdrg="'+r[0]+'" aria-pressed="'+(MRG===r[0])+'">'+r[1]+'</button>'}).join('')+'</div>'
+  +'<b class="sm">Esporte</b><div class="row" style="gap:6px;flex-wrap:wrap"><button class="chip" data-cpmdsp="" aria-pressed="'+(!MSP)+'">Todos</button>'+ks.map(function(k){return '<button class="chip" data-cpmdsp="'+k+'" aria-pressed="'+(MSP===k)+'">'+emo(k)+' '+es(nomeE(k))+'</button>'}).join('')+'</div></div>'
+  +'<div id="cpmdl" style="display:grid;gap:10px">'+mundoItens()+'</div>';
+ return Promise.resolve()}
+async function mundoAdd(i){var x=CAT[i];if(!x)return;if(!DB||!UID){alert('Entre na sua conta primeiro.');return}
+ MBUSY[i]=1;mundoRefaz();var r=null,wk=null,T=[],fonte='';
+ if(x.id){try{r=await timesId(x.id,'')}catch(_){}T=(r&&r.times)||[];if(T.length)fonte='TheSportsDB'}
+ if(!T.length){try{wk=await timesWiki(x.nome);if(wk){T=wk.times;fonte='Wikipédia'}}catch(_){}}
+ if(!T.length&&x.tipo!=='outro'){try{T=await iaSoTimes(x.nome);if(T.length)fonte='IA'}catch(_){}}
  var lg=(r&&r.liga)||{},o=await rd();o.items=Array.isArray(o.items)?o.items:[];
- o.items.push({id:'md'+Date.now().toString(36),nome:x.nome,tipo:tipoSdb(x.en),reg:/brazil/i.test(x.en)?'Brasil':String(lg.strCountry||''),temp:String(lg.strCurrentSeason||''),esp:SPT[x.sp]||'outro',grupo:'',serie:'',times:T,obs:T.length?'Times da internet ('+(wk?'Wikipédia':'TheSportsDB')+'). Conferir.':'Sem times ainda: abra e use 📷 print ou 📋 colar a lista.'});
- await wr(o);delete MBUSY[id];mundo();try{window.AR_RENDER&&AR_RENDER()}catch(_){}
- alert(x.nome+' entrou no app'+(T.length?' com '+T.length+' times.':', mas sem times. Abra e use 📷 Ler times de um print ou 📋 Colar a lista.'))}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cpmundo],[data-cpmdx],[data-cpmdgo],[data-cpmdbr],[data-cpmdsp],[data-cpmdpg],[data-cpmdadd],[data-cpmdv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();var d=b.dataset;
- if(d.cpmundo){var sh=document.getElementById('sh');if(sh)sh.innerHTML='';MPG=0;mundo();return}
+ o.items.push({id:'md'+Date.now().toString(36),nome:x.nome,tipo:x.tipo,reg:{br:'Brasil',sa:'América do Sul',eu:'Europa',us:'América do Norte',mu:'Mundo'}[x.rg]||'',temp:String(lg.strCurrentSeason||''),esp:x.esp,grupo:'',serie:'',times:T,obs:T.length?'Times da internet ('+fonte+'). Conferir.':'Sem times ainda: abra e use 📷 print ou 📋 colar a lista.'});
+ await wr(o);delete MBUSY[i];mundoRefaz();try{window.AR_RENDER&&AR_RENDER()}catch(_){}
+ alert(x.nome+' entrou no app'+(T.length?' com '+T.length+' times ('+fonte+').':', ainda sem times. Abra e use 📷 Ler times de um print ou 📋 Colar a lista.'))}
+var MTQ=null;
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='cpmdq'){clearTimeout(MTQ);MTQ=setTimeout(function(){MQ=e.target.value;MPG=0;mundoRefaz()},300)}},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cpmundo],[data-cpmdx],[data-cpmdgo],[data-cpmdrg],[data-cpmdsp],[data-cpmdpg],[data-cpmdadd],[data-cpmdv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();var d=b.dataset;
+ if(d.cpmundo){var sh=document.getElementById('sh');if(sh)sh.innerHTML='';MPG=0;if(d.cpmundo!=='1'){MRG=d.cpmundo==='todos'?'':d.cpmundo}mundo();return}
  if(d.cpmdx){var o=document.getElementById('cpmd');if(o)o.remove();try{window.AR_RENDER&&AR_RENDER()}catch(_){}return}
- if(d.cpmdgo){MQ=(document.getElementById('cpmdq')||{}).value||'';MPG=0;mundo();return}
- if(d.cpmdbr){MBR=MBR?0:1;MPG=0;mundo();return}
- if(d.cpmdsp!==undefined){MSP=d.cpmdsp;MPG=0;mundo();return}
- if(d.cpmdpg){MPG=Math.max(0,MPG+(+d.cpmdpg));mundo().then(function(){var o=document.getElementById('cpmd');if(o)o.scrollTop=0});return}
+ if(d.cpmdgo){MQ=(document.getElementById('cpmdq')||{}).value||'';MPG=0;mundoRefaz();try{document.getElementById('cpmdq').blur()}catch(_){}return}
+ if(d.cpmdrg!==undefined){MRG=d.cpmdrg;MPG=0;mundoRefaz();return}
+ if(d.cpmdsp!==undefined){MSP=d.cpmdsp;MPG=0;mundoRefaz();return}
+ if(d.cpmdpg){MPG=Math.max(0,MPG+(+d.cpmdpg));mundoRefaz();var l=document.getElementById('cpmdl');if(l)l.scrollIntoView({block:'start'});return}
  if(d.cpmdadd){mundoAdd(+d.cpmdadd);return}
  if(d.cpmdv){abre(d.cpmdv);var v=document.getElementById('cpv');if(v)v.style.zIndex='62';return}},true);
-document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='cpmdq'&&e.key==='Enter'){e.preventDefault();MQ=e.target.value;MPG=0;mundo()}},true);
+document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='cpmdq'&&e.key==='Enter'){e.preventDefault();clearTimeout(MTQ);MQ=e.target.value;MPG=0;mundoRefaz();try{e.target.blur()}catch(_){}}},true);
 function iaPainel(){var o=document.getElementById('cpia');if(!o){o=document.createElement('div');o.id='cpia';document.body.appendChild(o)}
  o.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg,#F4F7F5);overflow:auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 90px)';
  o.innerHTML='<div class="hd" style="display:flex;gap:8px;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg,#F4F7F5);padding:6px 0;z-index:2"><b style="font-size:16px">🔎 Buscar campeonatos (dono do app)</b><button class="btn ghost" data-cpiax="1">Fechar</button></div>'
@@ -1636,8 +1678,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 </script>
 <script>
 /* Arena: atalhos da tela inicial em caixinhas lado a lado, logo acima do seletor Arena · Tudo · Arquibancada */
-(function(){var SEL='.cp-home,[data-act=novo].card,.pel-home,.mu-home,.me-home,.vj-home,.arl-home';
-function junta(){try{var t=document.getElementById('ttl');if(!t||t.textContent.trim()!=='Arena & Arquibancada')return;var m=document.querySelector('#app main');if(!m)return;var ag=m.querySelector('#agev');if(!ag)return;var g=m.querySelector('.atalhos');if(!g){g=document.createElement('div');g.className='atalhos';ag.before(g)}
+(function(){var SEL='.cp-home,.md-home,[data-act=novo].card,.pel-home,.mu-home,.me-home,.vj-home,.arl-home';
+function junta(){try{var t=document.getElementById('ttl');if(!t||t.textContent.trim()!=='Arena & Arquibancada')return;var m=document.querySelector('#app main');if(!m)return;var ag=m.querySelector('#agev');if(!ag)return;var g=m.querySelector('.atalhos');if(!g){g=document.createElement('div');g.className='atalhos';ag.before(g);var hh=document.createElement('h3');hh.className='t atl-h';hh.textContent='🧭 Do bairro ao mundo';g.before(hh)}
  m.querySelectorAll(SEL).forEach(function(c){if(c.parentNode!==g)g.appendChild(c)})}catch(_){}}
 new MutationObserver(junta).observe(document.documentElement,{childList:true,subtree:true});junta();})();
 </script>
