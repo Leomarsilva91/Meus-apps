@@ -97,13 +97,16 @@
   /* onde o botão aparece: menu da conta (👤) e Configurações */
   function poeHome() {
     var mp = document.querySelector('header.top .mk-plus'); if (mp && mp.offsetParent) { if (!document.getElementById('cvhome')) { var bb = document.createElement('button'); bb.type = 'button'; bb.id = 'cvhome'; bb.className = 'mk-plus'; bb.setAttribute('data-cvopen', '1'); bb.textContent = '🎉 Convidar amigos'; bb.style.marginLeft = '6px'; mp.insertAdjacentElement('afterend', bb); } return; }
-    var an = document.querySelector('#mk-brand,#ag-brand,#app > .hero'); if (!an || !an.offsetParent) return;
+    var an = document.querySelector('#mk-brand,#ag-brand,#app > .hero');
+    if ((!an || !an.offsetParent) && A.n.indexOf('Contratante') === 0 && (window.__cvHome || (function () { try { return typeof S !== 'undefined' && S && (S.v === 'home' || S.v === 'welcome'); } catch (_) { return false; } })())) { var ap = document.getElementById('app'); if (ap && ap.firstElementChild) { if (document.getElementById('cvhome')) return; var b0 = document.createElement('div'); b0.style.cssText = 'padding:12px 16px 0'; b0.id = 'cvhomew'; ap.insertBefore(b0, ap.firstElementChild); an = b0; } }
+    if (!an || !an.offsetParent) return;
     var nx = an.nextElementSibling; if (nx && nx.id === 'cvhome') return; var old = document.getElementById('cvhome'); if (old) old.remove();
     var b = document.createElement('button'); b.type = 'button'; b.id = 'cvhome'; b.setAttribute('data-cvopen', '1');
     b.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 12px;border:1.5px dashed rgba(124,58,237,.45);background:rgba(255,255,255,.85);color:#4c1d95;border-radius:16px;padding:10px 14px;font:700 15px system-ui;cursor:pointer';
     b.innerHTML = '🎉 Convidar amigos para o ' + es(A.n);
     an.insertAdjacentElement('afterend', b);
   }
+  (function hk() { if (typeof window.xappsShow !== 'function') { if ((hk.n = (hk.n || 0) + 1) < 40) setTimeout(hk, 500); return; } if (window.xappsShow.__cv) return; var o = window.xappsShow; window.xappsShow = function (on) { window.__cvHome = !!on; try { o.apply(this, arguments); } catch (_) {} setTimeout(function () { try { poeHome(); } catch (_) {} }, 50); }; window.xappsShow.__cv = 1; })();
   function poe() {
     try { poeHome(); } catch (_) {}
     var pb = document.querySelector('#pr-pop:not([hidden]) .pr-box');

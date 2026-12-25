@@ -180,6 +180,8 @@ function vTix(){titulo('Ingressos');const T=window.AR_TMS?AR_TMS():[],ach=pk=>T.
  </main>`}
 const V={agenda:vAgenda,home:vHome,carav:vCarav,esc:vEsc,ing:vIng,tix:vTix};
 window.AR_RENDER=function(){try{const a=document.activeElement,ap=document.getElementById('app');if(a&&a.id!=='bq'&&ap&&ap.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const y=scrollY;render();if(y)scrollTo(0,y)}catch(_){}};
+function soLista(){try{const ap=$('#app'),bq=$('#bq');if(!ap||!bq){render();return}const top=n=>{while(n&&n.parentElement!==ap)n=n.parentElement;return n};const keep=top(bq);const tmp=document.createElement('div');tmp.innerHTML=(V[S.v]||vHome)();const nb=tmp.querySelector('#bq');if(!keep||!nb){render();return}let nk=nb;while(nk&&nk.parentElement!==tmp)nk=nk.parentElement;const kids=[...tmp.children];const idx=kids.indexOf(nk);
+ [...ap.children].forEach(c=>{if(c!==keep)c.remove()});kids.forEach((c,i)=>{if(i<idx)keep.before(c);else if(i>idx)ap.appendChild(c)});conta()}catch(_){render()}}
 function render(){const f=document.activeElement&&document.activeElement.id==='bq';$('#app').innerHTML=(V[S.v]||vHome)();document.querySelectorAll('nav.nav [data-n]').forEach(b=>b.setAttribute('aria-current',b.dataset.n===S.v?'page':'false'));conta();if(f){const e=$('#bq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
 function ir(v){if(S.v!==v)HIST.push(S.v);S.v=v;render();scrollTo(0,0)}
 function conta(){const b=$('#cta');if(!b)return;const on=window.IA_AUTH&&IA_AUTH.logado();if(on&&IA_AUTH.bola){const k='1'+(IA_AUTH.foto&&IA_AUTH.foto());if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=IA_AUTH.bola(30)}}else if(b.dataset.k!=='0'){b.dataset.k='0';b.textContent='👤'}}
@@ -301,7 +303,7 @@ function socio(){const n=x=>parseFloat(String(x).replace(/\./g,'').replace(',','
  const sem=p*j,com=m+p*(1-d/100)*j,dif=sem-com,f=x=>x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});e.innerHTML=`Sem plano: <b>${f(sem)}</b> por mês · com plano: <b>${f(com)}</b>.<br>${dif>0?'✅ O plano compensa: economia de <b>'+f(dif)+'</b> por mês.':'❌ Não compensa: você gastaria <b>'+f(-dif)+'</b> a mais por mês.'}`}
 /* ---------- eventos ---------- */
 document.addEventListener('change',e=>{if(e.target.id==='avurg'){lss('ar_avurg',e.target.checked?1:0);toast(e.target.checked?'Você vai receber os avisos.':'Avisos desligados.')}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='bq'){S.pg=0;S.q=t.value;clearTimeout(render.t);render.t=setTimeout(render,200)}if(['sm','sp','sd','sj'].includes(t.id))socio()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='bq'){S.pg=0;S.q=t.value;clearTimeout(render.t);render.t=setTimeout(soLista,350)}if(['sm','sp','sd','sj'].includes(t.id))socio()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-tixgo],[data-esp],[data-modo],[data-ev],[data-ca],[data-es],[data-novo],[data-salvar],[data-irjunto],[data-share],[data-tdel],[data-entrar],[data-sair],[data-convite],[data-urg],[data-chat],[data-locpick],[data-vou],[data-agdel],[data-eed],[data-edel],[data-aeed],[data-aedel]');if(!b)return;const d=b.dataset;
  if(d.act==='fundo'&&e.target!==b)return;
  if(d.esp!==undefined){S.pg=0;S.esp=d.esp;return render()}
@@ -359,7 +361,7 @@ EST.init({app:'ar',nome:'Arena & Arquibancada',cor:'#1b6e3a',url:'prumo91.com.br
 <script>window.__AY={};document.addEventListener('click',()=>{try{window.__AY[S.v]=window.scrollY||0}catch(_){}},true);</script>
 <script>window.VOZ_DICAS=["procurar futebol", "escolinha de natação", "abrir eventos"];</script>
 <script src="../voz.js?v=10"></script><script src="../wp.js?v=7"></script>
-<script src="../convite.js?v=6" defer></script>
+<script src="../convite.js?v=7" defer></script>
 <script src="../fotoaj.js?v=1" defer></script>
 <script>
 /* __arFb: o botao Enviar de "Teve dificuldade ou sentiu falta de algo?" agora salva de verdade */
