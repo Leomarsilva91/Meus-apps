@@ -252,6 +252,7 @@ function shCidade(){sheet(`<div class="shh"><h2>📍 Sua cidade</h2>${fechar}</d
 function shCfg(){const uid=(window.AR_TMUID&&AR_TMUID())||'';sheet(`<div class="shh"><h2>⚙ Configurações</h2>${fechar}</div>${uid?`<details class="fold"><summary>🔑 Código da sua conta</summary><div><span class="muted sm">Serve para o dono do app liberar funções de administrador. Não é senha.</span><code style="word-break:break-all;font-size:14px;background:var(--soft);padding:8px;border-radius:8px">${esc(uid)}</code><button class="btn ghost" data-cpuid="${esc(uid)}">📋 Copiar o código</button>${souAdm()?'<span class="sm" style="color:var(--are)"><b>✅ Você é administrador do app.</b></span>':''}</div></details>`:''}<button class="btn ghost" data-act="cidade">📍 Mudar a cidade</button><label class="card" style="display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font-size:15px;cursor:pointer"><input type="checkbox" id="avurg" ${lsg('ar_avurg',1)?'checked':''} style="width:24px;height:24px;min-height:0;margin:0"><span>Quero receber os avisos de "falta gente" perto de mim</span></label><details class="fold"><summary>Regras do app</summary><div><span class="sm">O app não vende nem revende ingressos: leva ao canal oficial. Caravanas só com transporte regular. Escolinhas: nada de fotos ou dados de crianças. Conteúdo falso ou ofensivo pode ser denunciado e retirado.</span></div></details><details class="fold"><summary>Teve dificuldade ou sentiu falta de algo?</summary><div><span class="muted sm">Conte para a equipe do app.</span><textarea id="fb" maxlength="500"></textarea><button class="btn" data-act="fbok">Enviar</button></div></details><button class="btn ghost" data-act="limpar">Apagar o que cadastrei neste aparelho</button>`)}
 
 const money=s=>{s=String(s||'').trim();if(!s)return '';return /R\$|gr[aá]tis/i.test(s)?s:'R$ '+s};
+window.AR_ESCOLHA=function(){escolha()};
 function escolha(){
  sheet('<div class="shh"><h2>O que você quer cadastrar?</h2>'+fechar+'</div>'
  +'<button class="ev-c" data-novo="ev"><b>🏟️ Evento ou torneio</b><span>Campeonato, copa, jogo, corrida, show esportivo. Com entrada, inscrição, premiação e mapa.</span></button>'
@@ -2066,5 +2067,21 @@ function z(e){var v=parseInt(getComputedStyle(e).zIndex,10);return isNaN(v)?0:v}
 function frente(el){var m=0;IDS.forEach(function(id){var o=document.getElementById(id);if(o&&o!==el)m=Math.max(m,z(o))});if(m>=z(el))el.style.zIndex=String(m+1)}
 new MutationObserver(function(L){L.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1&&n.id&&IDS.indexOf(n.id)>=0&&n.id!=='pelv')setTimeout(function(){if(document.body.contains(n))frente(n)},0)})})}).observe(document.body,{childList:true});
 window.AR_FRENTE=frente;})();
+</script>
+<script>
+/* ===== Arena: voltar/fechar de algo aberto pelo ➕ Cadastrar volta para a lista do Cadastrar ===== */
+(function(){var DE=0,T=0;
+function aberto(){var sh=document.getElementById('sh');if(sh&&sh.innerHTML.trim())return true;return ['pelv','cpv','cpmd','cpia','muv','tbv','mcv','cpcl','cptm','cpcola','tbcola'].some(function(id){return !!document.getElementById(id)})||!!(document.getElementById('mdl')&&document.getElementById('mdl').innerHTML.trim())}
+function ehCad(){var sh=document.getElementById('sh');return !!(sh&&/O que você quer cadastrar\?/.test(sh.textContent||''))}
+function marca(e){var b=e.target.closest&&e.target.closest('button,a,[role=button]');if(!b)return;if(ehCad()&&b.closest('#sh')){DE=/^Fechar$/.test((b.textContent||'').trim())?0:Date.now()}}
+window.addEventListener('pointerdown',marca,true);window.addEventListener('keydown',function(e){if(e.key==='Enter')marca(e)},true);
+window.addEventListener('click',function(e){if(ehCad())marca(e)},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a,[role=button]');if(!b)return;var tx=(b.textContent||'').trim();
+ if(b.closest('#sh')&&ehCad())return;
+ if(!DE)return;if(Date.now()-DE>10*60e3){DE=0;return}if(/Salvar|Publicar|Criar|Cadastrar|Enviar|Postar|Trazer|Usar estes/i.test(tx)){DE=0;return}
+ if(/^(‹|←|<)?\s*(Voltar|Fechar|Cancelar|✕|✖|×)\b/.test(tx)||/^(✕|✖|×)$/.test(tx)){clearTimeout(T);T=setTimeout(function(){if(!DE)return;if(!aberto()&&window.AR_ESCOLHA){DE=0;AR_ESCOLHA()}},350)}},true);
+/* se a pessoa salvou e foi para outra tela, esquece */
+new MutationObserver(function(){if(DE&&ehCad())DE=DE}).observe(document.body,{childList:true});
+})();
 </script>
 </body></html>
