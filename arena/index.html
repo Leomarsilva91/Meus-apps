@@ -2008,4 +2008,12 @@ document.head.appendChild(st);
 function arruma(){try{var t=document.getElementById('ttl');if(!t||t.textContent.trim()!=='Arena & Arquibancada')return;var r=document.querySelector('#app main .toprow');if(!r)return;var cv=document.querySelector('#app main [data-cvopen]');if(cv&&cv.parentElement!==r){r.appendChild(cv);cv.textContent='🎉 Convidar'}var ag=r.querySelector('[data-act=agenda]');if(ag&&/Minha agenda/.test(ag.textContent))ag.textContent=ag.textContent.replace('Minha agenda','Agenda')}catch(_){}}
 new MutationObserver(arruma).observe(document.documentElement,{childList:true,subtree:true});arruma()})();
 </script>
+<script>
+/* ===== Arena: a janela aberta por último sempre fica na frente ===== */
+(function(){var IDS=['cpv','cpcl','cptm','cpcola','cpmd','cpia','tbv','tbcola','mcv','pelv'];
+function z(e){var v=parseInt(getComputedStyle(e).zIndex,10);return isNaN(v)?0:v}
+function frente(el){var m=0;IDS.forEach(function(id){var o=document.getElementById(id);if(o&&o!==el)m=Math.max(m,z(o))});if(m>=z(el))el.style.zIndex=String(m+1)}
+new MutationObserver(function(L){L.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1&&n.id&&IDS.indexOf(n.id)>=0&&n.id!=='pelv')setTimeout(function(){if(document.body.contains(n))frente(n)},0)})})}).observe(document.body,{childList:true});
+window.AR_FRENTE=frente;})();
+</script>
 </body></html>
