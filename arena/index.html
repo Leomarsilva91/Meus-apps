@@ -107,7 +107,7 @@ const fPer=e=>e&&e.fim&&e.fim>e.data?fData(e.data)+' a '+fData(e.fim):fData(e&&e
 const TIPO={arq:['Arquibancada','arq','para assistir'],are:['Arena','are','para participar'],ambos:['Assistir ou participar','arq','']};
 function tags(e){return e.tipo==='ambos'?'<span class="tag arq">🎟️ Assistir</span> <span class="tag are">🏅 Participar</span>':e.tipo==='are'?'<span class="tag are">🏅 Participar</span>':'<span class="tag arq">🎟️ Assistir</span>'}
 function espChips(){return '<div class="chips" role="group" aria-label="Esporte"><button class="chip" data-esp="" aria-pressed="'+(!S.esp)+'">Todos</button>'+ESP.map(e=>'<button class="chip" data-esp="'+e[0]+'" aria-pressed="'+(S.esp===e[0])+'">'+e[1]+' '+e[2]+'</button>').join('')+'</div>'}
-function cidCard(){return '<button class="chip" data-act="cidade" style="justify-self:start">📍 '+esc(S.cid||'Escolher cidade')+'</button>'}
+function cidCard(){return '<button class="chip" data-act="cidade" style="justify-self:start">📍 '+esc(S.cid||'Cidade')+'</button>'}
 function titulo(t){$('#ttl').textContent=t}
 /* ---------- telas ---------- */
 function vHome(){titulo('Arena & Arquibancada');
