@@ -32,9 +32,25 @@
     function () { return 'Convite: ' + A.n + ' ' + A.e + '\n' + A.d + '\nUso gratuito, sem cartão. Você pode conhecer primeiro e se cadastrar depois, se gostar.\nCríticas e sugestões são bem-vindas dentro do próprio app.\nLink de acesso:'; },
     function () { return 'Bom dia! Talvez seja útil para você: o *' + A.n + '* ' + A.e + '\n' + A.d + '\nÉ gratuito. Vale a pena conhecer e, se fizer sentido, criar a sua conta.\nQualquer opinião sobre o app pode ser enviada por ele mesmo.\nAcesse:'; }
   ];
+  /* convite para testadores: tarefas concretas de cada app */
+  var TK = {
+    agora: ['Entre numa sala e responda a um debate', 'Em 🏛️ Gabinetes, faça uma pergunta a alguém (ou a um grupo)', 'Abra um pedido com protocolo e acompanhe a resposta', 'Entre numa 🪧 Manifestação e escreva na conversa'],
+    arena: ['Crie ou entre numa pelada e marque Vou', 'Grave um percurso de caminhada ou corrida', 'Procure um campeonato ou time', 'Combine uma carona ou companhia para um jogo'],
+    acheibarato: ['Procure um produto e veja onde está mais barato', 'Veja quais mercados estão abertos agora', 'Monte uma lista de compras', 'Cadastre uma promoção que você viu'],
+    prumo: ['Lance as contas do mês', 'Cadastre uma dívida e veja o plano para pagar', 'Confira o resumo e as metas', 'Teste o controle do MEI, se você tiver'],
+    respiro: ['Ache um parque ou cachoeira perto de você', 'Peça um plano de passeio para a IA', 'Grave uma trilha ou caminhada', 'Avalie um lugar ou mande fotos'],
+    levajunto: ['Cadastre uma encomenda para enviar', 'Ofereça uma viagem com espaço sobrando', 'Converse com quem vai levar ou enviar'],
+    tasko: ['Procure um profissional perto de você', 'Peça um orçamento', 'Se você presta serviço, monte seu perfil'],
+    editais: ['Procure licitações da sua área', 'Veja os créditos e fomentos abertos', 'Salve um edital para acompanhar']
+  };
+  TK.servicos = TK.tasko;
+  var TT = [
+    function () { var L = TK[APP] || ['Use o app como usaria no dia a dia']; return 'Oi! O *' + A.n + '* ' + A.e + ' está em fase de testes e procura pessoas para experimentar antes do lançamento.\n' + A.d + '\n\nSe topar, faça isto (leva uns 10 minutos):\n' + L.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n') + '\n\nDepois conte o que achou pelo próprio app, ou responda esta mensagem. Pode criticar sem dó: onde travou, o que não entendeu, o que faltou. É grátis.\nLink:'; },
+    function () { var L = TK[APP] || ['Use o app como usaria no dia a dia']; return '🧪 Teste o ' + A.n + ' ' + A.e + ' e ajude a melhorar o app\n' + A.d + '\nTarefas:\n' + L.map(function (x) { return '• ' + x; }).join('\n') + '\nO mais importante é saber onde você travou ou desistiu. Responda esta mensagem ou conte pelo próprio app.\nAcesse:'; }
+  ];
   var TI = 0, TOM = 'f';
   try { TOM = localStorage.getItem('cv_tom') || 'f'; } catch (_) {}
-  function texto() { var L = TOM === 'd' ? TV : TF; return L[TI % L.length](); }
+  function texto() { var L = TOM === 'd' ? TV : TOM === 't' ? TT : TF; return L[TI % L.length](); }
 
   function lg() { try { return !!(window.IA_AUTH && IA_AUTH.logado && IA_AUTH.logado()); } catch (_) { return false; } }
   function nome() { try { return String((window.IA_AUTH && IA_AUTH.nome && IA_AUTH.nome()) || '').trim().split(' ')[0]; } catch (_) { return ''; } }
@@ -80,7 +96,7 @@
       + '<span style="color:#4b5563">A mensagem já vem pronta. Se quiser, mude alguma palavra e mande. Quem tocar no link cai direto no ' + es(A.n) + '. ' + em + '</span>'
       + '<textarea id="cvtx" rows="7" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:14px;padding:12px;font:15px/1.4 system-ui;resize:vertical">' + es(texto()) + '</textarea>'
       + (function () { var sv = null; try { sv = localStorage.getItem('cv_nome'); } catch (_) {} var on = !!(sv && sv !== '0'), nm = (sv && sv !== '0') ? sv : nome(); return '<div style="display:grid;gap:6px;border:1px solid #e5e7eb;border-radius:14px;padding:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="cvnm"' + (on ? ' checked' : '') + ' style="width:22px;height:22px"> Mostrar meu nome no convite</label><input id="cvnn" maxlength="30" value="' + es(nm) + '" placeholder="Como você quer aparecer (ex.: Leo)"' + (on ? '' : ' hidden') + ' style="border:1px solid #d1d5db;border-radius:12px;padding:10px;font:15px system-ui"><span id="cvnx" style="color:#6b7280;font-size:13px">' + (on ? 'Quem abrir verá: “' + es(nm || 'Você') + ' te chamou pro ' + es(A.n) + '!”' : 'Quem abrir verá: “Você foi convidado(a) a conhecer o ' + es(A.n) + '”') + '</span></div>'; })()
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-weight:700;font-size:14px">Jeito da mensagem:</span><button type="button" data-cvtom="f" style="border:1px solid #d1d5db;border-radius:999px;padding:7px 12px;font:700 14px system-ui;' + (TOM !== 'd' ? 'background:#111827;color:#fff' : 'background:#fff;color:#111827') + '">👔 Formal</button><button type="button" data-cvtom="d" style="border:1px solid #d1d5db;border-radius:999px;padding:7px 12px;font:700 14px system-ui;' + (TOM === 'd' ? 'background:#111827;color:#fff' : 'background:#fff;color:#111827') + '">😄 Divertida</button><button type="button" data-cvtroca style="border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:7px 12px;font:600 14px system-ui">🔀 Outra mensagem</button></div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-weight:700;font-size:14px">Jeito da mensagem:</span><button type="button" data-cvtom="f" style="border:1px solid #d1d5db;border-radius:999px;padding:7px 12px;font:700 14px system-ui;' + (TOM !== 'd' && TOM !== 't' ? 'background:#111827;color:#fff' : 'background:#fff;color:#111827') + '">👔 Formal</button><button type="button" data-cvtom="d" style="border:1px solid #d1d5db;border-radius:999px;padding:7px 12px;font:700 14px system-ui;' + (TOM === 'd' ? 'background:#111827;color:#fff' : 'background:#fff;color:#111827') + '">😄 Divertida</button><button type="button" data-cvtom="t" style="border:1px solid #d1d5db;border-radius:999px;padding:7px 12px;font:700 14px system-ui;' + (TOM === 't' ? 'background:#111827;color:#fff' : 'background:#fff;color:#111827') + '">🧪 Testador</button><button type="button" data-cvtroca style="border:1px solid #d1d5db;background:#fff;border-radius:12px;padding:7px 12px;font:600 14px system-ui">🔀 Outra mensagem</button></div>'
       + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
       + '<button type="button" data-cvwa style="border:0;background:#16a34a;color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">🟢 WhatsApp</button>'
       + '<button type="button" data-cvig style="border:0;background:linear-gradient(45deg,#f59e0b,#e11d48,#7c3aed);color:#fff;border-radius:14px;padding:12px 6px;font:700 15px system-ui">📸 Instagram</button>'
