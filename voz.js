@@ -46,10 +46,22 @@
     rec.onend = function () { if (this !== rec) return; ouvindo = false; b.classList.remove('on'); var cb = meuCb; if (fim) { if (cb) { var r = cb(fim); mostra(fim, r === undefined ? true : r); } else executa(fim); } };
     try { rec.start(); ouvindo = true; b.classList.add('on'); } catch (_) { escrever(''); }
   }
-  window.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#vozb')) return; e.stopPropagation(); e.preventDefault(); if (ouvindo) { try { rec.stop(); } catch (_) {} return; } destino = null; ultTit = null; ouvir(); }, true);
+  window.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#vozb')) return; e.stopPropagation(); e.preventDefault(); if (b.__arr) { b.__arr = 0; return; } if (ouvindo) { try { rec.stop(); } catch (_) {} return; } destino = null; ultTit = null; ouvir(); }, true);
   window.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-vz]'); if (!x) return; e.stopPropagation(); var a = x.dataset.vz; if (a === 'fechar') fecha(); else if (a === 'falar') ouvir(ultTit, destino); else if (a === 'esc') { try { rec && rec.abort(); } catch (_) {} escrever(''); } else if (a === 'ok') { var i = document.getElementById('vozi'); executa(i && i.value); } }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'vozi') { e.preventDefault(); executa(e.target.value); } if (e.key === 'Escape' && p) fecha(); });
-  function poe() { if (document.body && !document.getElementById('vozb')) document.body.appendChild(b); }
+  function poe() { if (document.body && !document.getElementById('vozb')) { document.body.appendChild(b); posMic(); } }
+  /* microfone arrastável: segura e arrasta para onde quiser; ele gruda no lado mais perto e fica guardado */
+  function posMic() { try { var p = JSON.parse(localStorage.getItem('voz_pos') || 'null'); if (!p) return; var h = window.innerHeight, sz = 58, y = Math.max(70, Math.min(h - sz - 70, p.y * h)); b.style.bottom = 'auto'; b.style.top = y + 'px'; if (p.l) { b.style.left = '10px'; b.style.right = 'auto'; } else { b.style.right = '10px'; b.style.left = 'auto'; } } catch (_) {} }
+  (function () { var st = null, mv = false;
+    b.style.touchAction = 'none';
+    b.addEventListener('pointerdown', function (e) { var r = b.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, id: e.pointerId }; mv = false; });
+    window.addEventListener('pointermove', function (e) { if (!st || e.pointerId !== st.id) return; var dx = e.clientX - st.x, dy = e.clientY - st.y; if (!mv && Math.hypot(dx, dy) < 10) return; if (!mv) { mv = true; try { b.setPointerCapture(st.id); } catch (_) {} b.style.transition = 'none'; b.style.opacity = '.85'; } e.preventDefault(); var w = window.innerWidth, h = window.innerHeight, sz = b.offsetWidth || 58; b.style.left = Math.max(4, Math.min(w - sz - 4, e.clientX - st.ox)) + 'px'; b.style.top = Math.max(60, Math.min(h - sz - 10, e.clientY - st.oy)) + 'px'; b.style.right = 'auto'; b.style.bottom = 'auto'; }, { passive: false });
+    function fim(e) { if (!st) return; var foi = mv; st = null; mv = false; if (!foi) return; b.__arr = 1; setTimeout(function () { b.__arr = 0; }, 400); b.style.opacity = ''; b.style.transition = 'left .2s, right .2s'; var r = b.getBoundingClientRect(), w = window.innerWidth, l = r.left + r.width / 2 < w / 2; try { localStorage.setItem('voz_pos', JSON.stringify({ l: l ? 1 : 0, y: r.top / window.innerHeight })); } catch (_) {} posMic(); try { if (!localStorage.getItem('voz_dica')) localStorage.setItem('voz_dica', '1'); } catch (_) {} }
+    window.addEventListener('pointerup', fim); window.addEventListener('pointercancel', fim);
+    window.addEventListener('resize', posMic);
+    /* dica uma vez só */
+    setTimeout(function () { try { if (localStorage.getItem('voz_dica') || !document.getElementById('vozb')) return; localStorage.setItem('voz_dica', '1'); var t = document.createElement('div'); t.textContent = 'Dica: segure e arraste o 🎤 para onde ficar melhor.'; t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + env(safe-area-inset-bottom));z-index:61;background:rgba(20,30,25,.92);color:#fff;padding:10px 14px;border-radius:12px;font:600 14px system-ui,sans-serif;max-width:86vw;text-align:center'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 5000); } catch (_) {} }, 4000);
+  })();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); else poe();
 
 
