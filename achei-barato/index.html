@@ -7116,4 +7116,16 @@ document.addEventListener('click',async e=>{const v=e.target.closest&&e.target.c
   o.addEventListener('click',ev=>{const p=ev.target.closest('[data-fp]');if(p){i=(i+(+p.dataset.fp)+L.length)%L.length;pinta();return}o.remove()});pinta();document.body.appendChild(o);return}
  const [k,ow]=v.dataset.fachdel.split('|');if(!confirm('Apagar esta foto da fachada?'))return;try{await DB.collection('fachf_'+k).doc(ow).delete();delete FACH[k];FACHP[k]=0;toast('Foto apagada.');render()}catch(_){toast('Não consegui apagar.')}},true);
 </script>
+<script>
+/* ⚡ Promoções relâmpago e dicas de promoção dos usuários também rodam junto com as promoções */
+(function(){
+function flashes(){try{const me=hp();return tipsAll().filter(t=>t.at&&((t.tp==='flash'&&Date.now()-t.at<24*36e5)||(t.tp==='promo'&&Date.now()-t.at<3*864e5))).map(t=>{const s=S.find(x=>x.real&&nk(x.n)===nk(t.loja))||S.find(x=>nk(x.n)===nk(t.loja));return {t,s,d:s&&me?dist(me,s):null}}).filter(x=>x.d==null||x.d<30).sort((a,b)=>(b.t.at||0)-(a.t.at||0)).slice(0,8)}catch(_){return []}}
+function card(x){const f=(typeof pzI==='function'?pzI():0),fs=(12.5*((typeof PZ!=='undefined'&&PZ[f])||1)).toFixed(1);return `<button type="button" class="fxp" ${x.s?`data-store="${esc(x.s.id)}"`:`data-tagloja="${esc(x.t.loja)}"`} style="display:inline-block;text-align:left;cursor:pointer;color:inherit;font-family:inherit;min-height:40px;border:2px solid #F97316;border-radius:10px;padding:${3+f}px ${7+f}px;background:#FFF7ED;font-size:${fs}px;line-height:1.25"><b style="color:#C2410C">${x.t.tp==='flash'?'⚡ Relâmpago':'🏷️ Promoção'}</b> <b>${esc(x.t.loja)}</b><br><span>${esc(String(x.t.txt||'').slice(0,70))}</span><br><span class="m" style="font-size:${(fs*0.86).toFixed(1)}px">${quando(x.t.at)}${x.d!=null?' · '+km1(x.d):''} · relato de usuário</span></button>`}
+function poe(){try{const v=document.getElementById('v');if(!v)return;const L=flashes();window.__fxE='';if(!L.length)return;
+ const row=[...v.querySelectorAll('.hrow,.hls')].find(r=>r.querySelector('[data-pdk]'));if(row&&!row.querySelector('.fxp')){row.insertAdjacentHTML('afterbegin',L.map(card).join(''))}
+ if(!row&&typeof mem!=='undefined'&&mem.tab==='promo'&&!mem.open&&!v.querySelector('#fxbox')){const pdk=v.querySelector('[data-pdk]');{const host=pdk?(pdk.closest('.pgw,.grid,.hls,.wrapq')||pdk.parentElement):null;const d=document.createElement('div');d.id='fxbox';d.className='box';d.style.cssText='border:2px solid #F97316;gap:6px;margin-bottom:10px';d.innerHTML='<b>⚡ Relâmpago e dicas de promoção agora</b><div style="display:flex;flex-wrap:wrap;gap:6px">'+L.map(card).join('')+'</div><span class="m">Enviadas por usuários: confira no local.</span>';if(host&&host.parentElement)host.parentElement.insertBefore(d,host);else{const ch=[...v.children],ref=ch.find(x=>/Você está em|Saindo de/.test(x.textContent||''))||ch[0];v.insertBefore(d,ref?ref.nextSibling:null)}}}}catch(e){window.__fxE=String(e)}}
+window.__fxN=()=>flashes().length;window.__fxPoe=poe;
+const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{poe()}catch(_){}return r};setTimeout(poe,1500);
+})();
+</script>
 </body></html>
