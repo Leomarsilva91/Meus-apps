@@ -287,7 +287,7 @@ function topLi(p,mostraSala){const n=respostas(p.id).length,s=salaDe(p.sala),u=r
 function ordena(L){const o=S.ord==='util'?'novo':S.ord;if(o==='sem')L=L.filter(p=>!respostas(p.id).length);if(o==='dia'){const h=new Date();h.setHours(0,0,0,0);L=L.filter(p=>ultimo(p)>=h.getTime())}if(o==='pol'){const sc=p=>{const R=respostas(p.id),f=R.filter(r=>r.pos==='f').length,c=R.filter(r=>r.pos==='c').length;return Math.min(f,c)*3+R.length};return L.slice().sort((a,b)=>sc(b)-sc(a)||ultimo(b)-ultimo(a))}return L.slice().sort((a,b)=>o==='util'?((rx(b.id,'u')-rx(b.id,'n'))-(rx(a.id,'u')-rx(a.id,'n')))||(b.at-a.at):o==='resp'?(respostas(b.id).length-respostas(a.id).length)||(b.at-a.at):ultimo(b)-ultimo(a))}
 function ordBar(){const o=S.ord==='util'?'novo':S.ord;const B=(k,t)=>`<button class="chip" data-ord="${k}" aria-pressed="${o===k}" style="justify-content:center;font-size:13.5px;min-height:44px;white-space:normal;line-height:1.1">${t}</button>`;return `<div class="abas" role="group" aria-label="Explorar os tópicos" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${B('novo','🆕 Recentes')}${B('resp','💬 Mais comentados')}${B('pol','🔥 Mais polêmicos')}${B('sem','🙈 Sem resposta')}${B('dia','📅 De hoje')}<button class="chip" data-tsurp="1" style="justify-content:center;font-size:13.5px;min-height:44px;white-space:normal;line-height:1.1">🎲 Me surpreenda</button></div>`}
 function vHome(){titulo('Ágora Debates');
- const q=norm(S.q),achados=q?topicos().filter(p=>norm(p.t+' '+p.x).includes(q)):[];
+ const q=norm(S.q),achados=q?topicos().filter(p=>norm(p.t+' '+p.x+' '+(p.ap||'')).includes(q)):[];
  const cont=s=>topicos(s.id).length;
  const PD=(()=>{const TL=topicos().slice().sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)));if(!TL.length)return [];
   /* rodízio justo: cada sala tem a sua vez (ordem alfabética); dentro da sala, um tópico de cada vez, do mais antigo ao mais novo.
@@ -878,6 +878,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.mnchatd)S.mnchat=d.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pnsv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(!ISADM||!DB)return;const v=String((document.getElementById('pnate')||{}).value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('Escolha a data.');return}DB.collection('config').doc('pion').set({ate:v,at:Date.now()}).then(()=>{AG_PION_D=v;AG_PION_ATE=Date.parse(v+'T23:59:59-03:00');toast('Prazo salvo: '+AGPIONTXT()+'.');render()},()=>toast('Não consegui gravar agora. Tente de novo.'))},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='sq'){S.sq=e.target.value;const g=document.getElementById('sgrid');if(g)g.innerHTML=salasGrid()}},true);
+window.__agPG=()=>pgPerfis();window.__agX={salas:()=>todasSalas(),tops:()=>topicos().filter(p=>!removido(p)),resp:id=>respostas(id),sala:id=>salaDe(id),all:()=>ALL};window.__agMN=()=>MNP().filter(mnVis);
 /* Meus › 🔔 Seguindo */
 const _vm=V.minhas;
 V.minhas=function(){const L=lsg('ag_seg',[]);if(S.mt==='sg'){titulo('Meus');const T=L.map(id=>ALL.agpo.find(x=>x.id===id)).filter(p=>p&&!removido(p)),vis=lsg('ag_segv',{});
@@ -1373,6 +1374,26 @@ setTimeout(dica,600);
 </script>
 <script>
 /* __agBusca: digitar na busca nao fecha mais o teclado; a busca roda ao tocar em "Ir"/lupa do teclado ou ao sair do campo */
+/* busca ao vivo: a cada letra aparecem tópicos, salas, pessoas, gabinetes e manifestações */
+(()=>{if(window.__agSug)return;window.__agSug=1;
+const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const ec=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lista(q){const Q=nz(q).trim();if(Q.length<2)return [];const W=Q.split(/\s+/).filter(Boolean),ok=t=>{const x=nz(t);return W.every(w=>x.includes(w))};const R=[];
+ const X=window.__agX;if(!X)return [];
+ try{X.salas().filter(s=>ok(s.n+' '+(s.d||''))).slice(0,3).forEach(s=>R.push({k:'sala',ic:s.e,t:s.n,d:'Sala',a:'data-sala="'+ec(s.id)+'"'}))}catch(_){}
+ try{X.tops().filter(p=>ok(p.t+' '+p.x)).sort((a,b)=>X.resp(b.id).length-X.resp(a.id).length).slice(0,5).forEach(p=>{const ss=X.sala(p.sala),nr=X.resp(p.id).length;R.push({k:'top',ic:'💬',t:p.t,d:ss.e+' '+ss.n+' · '+nr+' resposta'+(nr===1?'':'s'),a:'data-top="'+ec(p.id)+'"'})})}catch(_){}
+ try{const P={};Object.values(X.all()).forEach(L=>(L||[]).forEach(x=>{if(x&&x.ap&&x.ow&&ok(x.ap)){const o=P[x.ow]||(P[x.ow]={n:x.ap,c:0});o.c++}}));Object.entries(P).sort((a,b)=>b[1].c-a[1].c).slice(0,4).forEach(([ow,o])=>R.push({k:'pes',ic:'👤',t:o.n,d:'Pessoa · ver o que publicou',a:'data-sugp="'+ec(o.n)+'"'}))}catch(_){}
+ try{(window.__agPG?__agPG():[]).filter(p=>ok(p.n+' '+p.pa)).slice(0,3).forEach(p=>R.push({k:'gab',ic:'🏛️',t:p.n,d:p.pa,a:'data-pgv="'+ec(p.id)+'"'}))}catch(_){}
+ try{(window.__agMN?__agMN():[]).filter(m=>ok(m.t+' '+(m.x||'')+' '+(m.an||''))).slice(0,3).forEach(m=>R.push({k:'mn',ic:'🪧',t:m.t,d:'Manifestação',a:'data-mnv="'+ec(m.id)+'"'}))}catch(_){}
+ return R}
+function caixa(t){let b=document.getElementById('agsug');if(!b){b=document.createElement('div');b.id='agsug';b.setAttribute('role','listbox');b.style.cssText='display:grid;gap:2px;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:16px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:55vh;overflow:auto';t.insertAdjacentElement('afterend',b)}return b}
+function mostra(t){const q=t.value,L=lista(q);let b=document.getElementById('agsug');if(!L.length){if(b)b.remove();if(nz(q).trim().length>=2){b=caixa(t);b.innerHTML='<span class="muted small" style="padding:10px">Nada com “'+ec(q)+'”. Toque em Ir para buscar no texto dos tópicos, ou abra um tópico novo.</span>'}return}
+ b=caixa(t);b.innerHTML=L.map(r=>`<button type="button" ${r.a} style="display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;text-align:left;border:0;background:transparent;border-radius:12px;padding:8px;cursor:pointer;color:inherit"><span style="font-size:22px;text-align:center">${r.ic}</span><span style="display:grid;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ec(r.t)}</b><span class="muted small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ec(r.d)}</span></span></button>`).join('')+'<span class="muted small" style="padding:6px 10px">Toque em Ir para ver todos os tópicos com essa palavra.</span>'}
+window.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='bq')mostra(t)},true);
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.id==='bq'&&t.value)mostra(t)},true);
+document.addEventListener('click',e=>{const b=document.getElementById('agsug');if(!b)return;const p=e.target.closest&&e.target.closest('[data-sugp]');if(p){e.preventDefault();e.stopImmediatePropagation();const t=document.getElementById('bq');if(t){t.value=p.dataset.sugp;b.remove();t.dispatchEvent(new Event('focusout',{bubbles:true}));t.blur()}return}
+ if(e.target.closest('#agsug')){setTimeout(()=>{const x=document.getElementById('agsug');if(x)x.remove()},50);return}if(!e.target.closest('#bq'))b.remove()},true);
+})();
 (()=>{
 if(window.__agBusca)return;window.__agBusca=1;
 let passa=false,ult=null;
