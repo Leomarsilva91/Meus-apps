@@ -1912,4 +1912,25 @@ document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-seg<700&&e.targ
 let q=0;try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;arruma()},120)}).observe(document.body,{childList:true,subtree:true})}catch(_){}arruma();
 })();
 </script>
+<style id="agtp-css">
+.tpa{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.tpa button{border:0;background:transparent;color:var(--muted);font:700 13.5px var(--fb,system-ui);padding:8px 0;min-height:40px;cursor:pointer}
+.tpa button[aria-pressed=true]{color:var(--pri)}
+.tpa-x{display:none!important}
+</style>
+<script>
+/* tópico: Útil, Seguir, Ouvir, Compartilhar e ⋯ numa linha só, em texto */
+(()=>{if(window.__agtp)return;window.__agtp=1;
+function faz(){try{const rt=document.querySelector('main [data-rtop]');if(!rt)return;const card=rt.closest('.card')||rt.parentElement;if(!card)return;
+ const u=card.querySelector('button[data-rx^="u|"]'),mx=card.querySelector('button[data-mx]'),sg=card.querySelector('button[data-seg]'),ou=card.querySelector('button[data-ouvir^="top|"]'),sh=card.querySelector('button[data-agsh]');if(!u&&!sg)return;
+ const sig=[u,sg,ou,sh,mx].map(b=>b?(b.textContent+(b.getAttribute('aria-pressed')||'')):'-').join('|'),old=card.querySelector('.tpa');if(old&&old.dataset.sig===sig&&old.__u===u)return;if(old)old.remove();const L=[];const add=(b,t,k)=>{if(!b)return;L.push([b,t,k])};
+ add(u,(u&&u.textContent||'👍 Útil').trim(),'u');add(sg,sg&&sg.getAttribute('aria-pressed')==='true'?'🔔 Seguindo':'🔕 Seguir','s');add(ou,'🔊 Ouvir','o');add(sh,'📤 Compartilhar','c');add(mx,'⋯','m');
+ const bar=document.createElement('div');bar.className='tpa';bar.dataset.sig=sig;bar.__u=u;
+ L.forEach(([b,t,k],i)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.dataset.tpi=i;if(k==='u'||k==='s')x.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true');if(k==='m')x.setAttribute('aria-label','Reagir e mais opções');x.__real=b;bar.appendChild(x);
+  const row=b.closest('.row');(row&&row!==card&&!row.contains(rt)?row:b).classList.add('tpa-x')});
+ rt.parentNode.insertBefore(bar,rt)}catch(_){}}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.tpa button');if(!x||!x.__real)return;e.preventDefault();e.stopPropagation();x.__real.click()},true);
+let q=0;try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;faz()},120)}).observe(document.body,{childList:true,subtree:true})}catch(_){}faz();
+})();
+</script>
 </body></html>
