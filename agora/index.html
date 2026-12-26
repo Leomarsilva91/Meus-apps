@@ -1836,7 +1836,7 @@ arruma();
 <script>
 /* Início mais limpo: menus em cima (salas, Pergunte a…, fontes e ordem dos tópicos) e o resto só informação */
 (function(){
-var CSS='.agtop{gap:8px}.agtiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}'
+var CSS='.agtop{gap:8px}.agtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}'
 +'.agtiles>button{display:grid;justify-items:center;gap:2px;padding:9px 4px;border-radius:14px;border:2px solid var(--c,var(--pri));background:color-mix(in srgb,var(--c,var(--pri)) 9%,var(--card));color:var(--ink);font:700 13px var(--fd);cursor:pointer;line-height:1.15;text-align:center}'
 +'.agtiles>button i{font-style:normal;font-size:22px}.agtiles>button small{font:600 11px var(--fb,inherit);color:var(--muted)}'
 +'.agtiles>button[aria-expanded=true]{background:var(--c,var(--pri));color:#fff}.agtiles>button[aria-expanded=true] small{color:#fff}'
@@ -1861,9 +1861,9 @@ function org(){
  if(esp&&sobre){var bd=sobre.querySelector(':scope>div');if(bd)bd.insertBefore(esp,bd.firstChild)}
  var nS=stories?stories.querySelectorAll('.st:not(.novo)').length:0;
  var row=document.createElement('div');row.className='agtiles';
- row.innerHTML=tile('salas','#5B4BD6','📂','Salas',nS+' sala'+(nS===1?'':'s'))+(perg?'<button type="button" data-act="pergunte" style="--c:#2563eb"><i aria-hidden="true">🏛️</i><span>Gabinetes</span><small>fale com políticos e especialistas</small></button>':'')+'<button type="button" data-act="manif" style="--c:#C2410C"><i aria-hidden="true">🪧</i><span>Manifestações</span><small>a rua cheia sem sair de casa</small></button>'+tile('fontes','#0E9AA7','📚','Fontes','de vários lados');
+ row.innerHTML=(perg?'<button type="button" data-act="pergunte" style="--c:#2563eb"><i aria-hidden="true">🏛️</i><span>Gabinetes</span><small>fale com políticos e especialistas</small></button>':'')+'<button type="button" data-act="manif" style="--c:#C2410C"><i aria-hidden="true">🪧</i><span>Manifestações</span><small>a rua cheia sem sair de casa</small></button>'+tile('fontes','#0E9AA7','📚','Fontes','de vários lados');
  if(perg)perg.remove();
- var pS=document.createElement('div');pS.className='agpan';pS.dataset.pan='salas';pS.hidden=ABR!=='salas';if(stories){pS.appendChild(stories)}
+ var pS=document.createElement('div');pS.className='agpan';pS.dataset.pan='salas';pS.hidden=false;if(stories){pS.appendChild(stories)}
  var pF=document.createElement('div');pF.className='agpan';pF.dataset.pan='fontes';pF.hidden=ABR!=='fontes';if(fontes){fontes.open=true;pF.appendChild(fontes)}
  card.classList.add('agtop');card.appendChild(row);card.appendChild(pS);card.appendChild(pF);
  if(abas)card.appendChild(abas);
@@ -1945,5 +1945,15 @@ let q=0;try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;faz()},1
 <style id="agmt-css">
 .abas[aria-label="Escolha a lista"]{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible!important;flex-wrap:nowrap}
 .abas[aria-label="Escolha a lista"] .chip{justify-content:center;text-align:center;white-space:normal!important;line-height:1.15;font-size:12.5px!important;padding:6px 3px!important;min-height:46px!important;min-width:0!important;width:100%}
+</style>
+<style id="agtl-css">
+.agtiles button{padding:8px 4px!important;min-height:0!important}
+.agtiles button i{font-size:24px!important}
+.agtiles button span{font-size:14.5px!important;line-height:1.15}
+.agtiles button small{font-size:11.5px!important;line-height:1.15}
+.stories{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px!important;overflow:visible!important}
+.stories .st{min-width:0!important;width:auto!important}
+.stories .st i{width:56px!important;height:56px!important;font-size:24px!important}
+.stories .st b{font-size:11.5px!important;line-height:1.15;white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 </style>
 </body></html>
