@@ -7165,4 +7165,76 @@ window.__fxN=()=>flashes().length;window.__fxPoe=poe;window.__fxFaixa=faixa;
 const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{poe()}catch(_){}try{faixa()}catch(_){}return r};setTimeout(()=>{poe();faixa()},1500);
 })();
 </script>
+<style id="abx-css">
+.abx-h{display:none!important}
+#abxl{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#abxl .bx{background:var(--card,#fff);color:inherit;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;max-height:88vh;overflow:auto}
+#abxl .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#abxl .hd b{font-size:17px}
+#abxl .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#abxl .g button{border:1.5px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:14px;min-height:54px;padding:8px 10px;font:700 14px var(--fb,system-ui);display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
+#abxl .g button span{font-size:22px;flex:none}
+#abxl .g button:only-child,#abxl .g button.w{grid-column:1/-1}
+</style>
+<script>
+/* __abx: página da loja enxuta. Só cabeçalho, "＋ Lançar" (todas as formas de mandar preço numa caixinha) e os produtos.
+   Dicas e avisos saem da loja (ficam no botão de dica e nas promoções da tela inicial). Usa os botões que já existem, por trás. */
+(function(){if(window.__abx)return;window.__abx=1;
+const vb=window.vitBox;
+if(typeof vb==='function')window.vitBox=function(s){let h=vb.apply(this,arguments);try{if(typeof h!=='string'||!s||!s.id)return h;
+  const bt='<button class="btn acc" type="button" data-lanc="'+esc(s.id)+'" style="flex:none;min-height:40px;padding:0 14px;width:auto">＋ Lançar</button>';
+  const r=/<button class="chip" type="button" data-ved="[^"]*" style="flex:none">✏️ [^<]*<\/button>/;
+  if(r.test(h))h=h.replace(r,bt);else h=h.replace('</b></div>','</b>'+bt+'</div>');
+  const dono=(typeof souDono==='function'&&souDono(s))||(typeof adm!=='undefined'&&adm);
+  if(dono)h=h.replace('<button class="chip" type="button" data-vx="1">Fechar</button>','<button class="chip" type="button" data-ved="'+esc(s.id)+'">✏️ Editar ou excluir</button><button class="chip" type="button" data-vx="1">Fechar</button>');
+  h=h.replace('<span class="m">É o dono? Toque em “Esta loja é minha” para cadastrar os seus produtos.</span>','');
+ }catch(_){}return h};
+let SHOW='';
+function enxuga(){try{if(typeof mem==='undefined'||!mem.open)return;const v=document.getElementById('v');if(!v)return;
+  const ab=v.querySelector('#aquibox');if(ab)ab.classList.add('abx-h');
+  v.querySelectorAll('.shpav').forEach(e=>e.classList.add('abx-h'));
+  v.querySelectorAll('.box').forEach(e=>{const t=(e.querySelector('b,summary')||{}).textContent||'';
+   if(/Dicas da comunidade/.test(t))e.classList.add('abx-h');
+   if(/Contribuir com esta loja/.test(t)&&SHOW!=='contrib')e.classList.add('abx-h');
+   if(e.matches('details[data-k="fst"]')&&SHOW!=='fst')e.classList.add('abx-h')});
+ }catch(_){}}
+document.querySelectorAll('.shpav').forEach(e=>e.classList.add('abx-h'));
+function mostra(sel,k){SHOW=k;const e=document.querySelector(sel);if(!e)return false;e.classList.remove('abx-h');if(e.tagName==='DETAILS')e.open=true;setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'start'}),60);return true}
+function abre(id){const v=document.getElementById('v');const st=(typeof sid==='function')?sid(id):null;
+ const has=sel=>!!(v&&v.querySelector(sel));const dono=st&&((typeof souDono==='function'&&souDono(st))||(typeof adm!=='undefined'&&adm));
+ const O=[];
+ if(has('[data-aqm="man|'+id+'"]'))O.push(['✍️','Digitar um preço','aqm:man']);
+ if(has('[data-aqm="multi|'+id+'"]'))O.push(['🛍️','Vários preços de uma vez','aqm:multi']);
+ if(has('[data-aqm="tag|'+id+'"]'))O.push(['🏷️','Foto da etiqueta','aqm:tag']);
+ if(has('details[data-k="fst"]'))O.push(['📰','Encarte, lista ou PDF','fst']);else if(has('[data-aqm="enc|'+id+'"]'))O.push(['📰','Encarte ou promoção','aqm:enc']);
+ if(has('[data-aqm="nf|'+id+'"]'))O.push(['🧾','Nota fiscal ou comprovante','aqm:nf']);
+ if(has('[data-qrmenu]')&&st&&['comida','bar','feira'].includes(st.t))O.push(['📷','QR code do cardápio','qr']);
+ if(st&&['comida','bar'].includes(st.t)&&has('.box'))O.push(['🍽️','Montar o cardápio','contrib']);
+ if(has('[data-flweb]'))O.push(['🌐','Ler o encarte do site','web']);
+ if(dono)O.push(['✏️','Editar ou excluir produtos','ved']);
+ if(!O.length&&st)O.push(['🏷️','Enviar oferta desta loja','tag']);
+ const o=document.createElement('div');o.id='abxl';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML='<div class="bx"><div class="hd"><b>Lançar em '+esc(st?st.n:'esta loja')+'</b><button type="button" class="chip" data-abxf="1">Fechar</button></div><div class="g">'+O.map((x,i)=>'<button type="button" data-abxo="'+x[2]+'"'+(O.length%2&&i===O.length-1?' class="w"':'')+'><span aria-hidden="true">'+x[0]+'</span>'+x[1]+'</button>').join('')+'</div><span class="m" style="font-size:13px">O preço entra direto nesta loja. Dicas e avisos rápidos ficam no botão de dica e aparecem nas promoções.</span></div>';
+ o.dataset.sid=id;document.body.appendChild(o)}
+function fecha(){const o=document.getElementById('abxl');if(o)o.remove()}
+function clica(sel){const b=document.querySelector(sel);if(b){b.click();return true}return false}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ const l=t.closest('[data-lanc]');if(l){e.preventDefault();e.stopPropagation();abre(l.dataset.lanc);return}
+ const o=document.getElementById('abxl');if(!o)return;
+ if(t===o||t.closest('[data-abxf]')){e.preventDefault();e.stopPropagation();fecha();return}
+ const x=t.closest('[data-abxo]');if(!x)return;e.preventDefault();e.stopPropagation();const id=o.dataset.sid,k=x.dataset.abxo;fecha();
+ if(k.indexOf('aqm:')===0){clica('[data-aqm="'+k.slice(4)+'|'+id+'"]');return}
+ if(k==='fst'){mostra('details[data-k="fst"]','fst');return}
+ if(k==='contrib'){const b=[...document.querySelectorAll('#v .box')].find(e=>/Contribuir com esta loja/.test(e.textContent));if(b){SHOW='contrib';b.classList.remove('abx-h');if(b.tagName==='DETAILS')b.open=true;setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'start'}),60)}return}
+ if(k==='qr'){clica('[data-qrmenu]');return}
+ if(k==='web'){clica('[data-flweb]');return}
+ if(k==='ved'){clica('[data-ved="'+id+'"]')||(()=>{const el=document.createElement('button');el.setAttribute('data-ved',id);el.hidden=true;document.body.appendChild(el);el.click();el.remove()})();return}
+ if(k==='tag'){const st=sid(id);const el=document.createElement('button');el.setAttribute('data-tagloja',st?st.n:'');el.hidden=true;document.body.appendChild(el);el.click();el.remove()}
+},true);
+let lastOpen='';
+const r0=window.render;window.render=function(){if(typeof mem!=='undefined'&&mem.open!==lastOpen){lastOpen=mem.open;SHOW=''}const r=r0.apply(this,arguments);try{enxuga()}catch(_){}return r};
+let q=0;try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;enxuga();document.querySelectorAll('.shpav:not(.abx-h)').forEach(e=>e.classList.add('abx-h'))},120)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+setTimeout(enxuga,1500);
+})();
+</script>
 </body></html>
