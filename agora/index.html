@@ -1658,12 +1658,19 @@ button[data-mx]{font-size:20px!important;font-weight:800;min-width:46px;padding:
 #rxs .rxs-e button{flex:1;min-width:0;display:grid;place-items:center;gap:2px;border:2px solid transparent;border-radius:14px;background:transparent;font-size:30px;line-height:1.1;padding:6px 2px;cursor:pointer;color:inherit}
 #rxs .rxs-e button small{font:700 10.5px var(--fb,system-ui);color:var(--muted,#585f73);text-align:center}
 #rxs .rxs-e button[aria-pressed=true]{border-color:var(--pri,#3a3b9c);background:var(--card,#fff)}
-#rxs .rxs-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#rxs .rxs-l button{border:1.5px solid var(--line,#e0dcee);background:var(--card,#fff);color:inherit;border-radius:14px;padding:7px 2px;font:700 12px var(--fb,system-ui);min-height:60px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;text-align:center}
-#rxs .rxs-l button .ic{font-size:21px;line-height:1}
-#rxs .rxs-r{display:flex;gap:8px;align-items:flex-end}
-#rxs .rxs-r textarea{flex:1;min-height:46px;max-height:120px;resize:none;border:1.5px solid var(--line,#e0dcee);border-radius:16px;padding:11px 12px;font:500 15px var(--fb,system-ui);background:var(--bg,#f6f7fb);color:inherit;field-sizing:content}
-#rxs .rxs-env{width:46px;height:46px;border-radius:23px;border:0;background:var(--pri,#3a3b9c);color:#fff;font-size:20px;cursor:pointer;flex:none}
+#rxs .rxs-e{border-radius:999px!important;padding:4px 6px!important}
+#rxs .rxs-e button{font-size:28px!important;padding:6px 0!important;border-radius:999px!important}
+#rxs .rxs-e button small{display:none!important}
+#rxs .rxs-e button[aria-pressed=true]{transform:scale(1.12)}
+#rxs .rxs-h{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;padding:0 2px}
+#rxs .rxs-x{border:0;background:var(--soft,#eaedf4);color:inherit;border-radius:12px;min-height:38px;padding:0 14px;font:800 14px var(--fb,system-ui);cursor:pointer}
+#rxs .rxs-c{border:1.5px solid var(--line,#e0dcee);border-radius:20px;background:var(--bg,#f6f7fb);padding:6px 6px 6px 10px;display:grid;gap:2px}
+#rxs .rxs-c textarea{width:100%;min-height:40px;max-height:120px;resize:none;border:0;outline:none;background:transparent;padding:8px 2px;font:500 16px var(--fb,system-ui);color:inherit;field-sizing:content}
+#rxs .rxs-b{display:flex;align-items:center;gap:4px}
+#rxs .rxs-l{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+#rxs .rxs-l button{border:0;background:transparent;color:inherit;border-radius:12px;width:44px;height:44px;font-size:22px;line-height:1;cursor:pointer;flex:none;display:grid;place-items:center}
+#rxs .rxs-l button[aria-pressed=true]{background:color-mix(in srgb,var(--pri,#3a3b9c) 16%,transparent);box-shadow:none}
+#rxs .rxs-env{width:44px;height:44px;border-radius:22px;border:0;background:var(--pri,#3a3b9c);color:#fff;font-size:19px;cursor:pointer;flex:none}
 #rxs .rxs-l button[aria-pressed=true]{border-color:var(--pri,#3a3b9c);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri,#3a3b9c) 30%,transparent)}
 #rxs .rxs-f{border:0;background:var(--soft,#eaedf4);color:inherit;border-radius:14px;min-height:44px;font:800 16px var(--fb,system-ui);cursor:pointer}
 button[data-rx^="u|"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -1701,15 +1708,15 @@ async function abre(id){
     fecha();await liga(id);
     const R=pegaReais(id);
     const E=R.filter(x=>x.pick).map((x,i)=>{const t=(x.b.innerHTML||'');return `<button type="button" data-xx="${i}" aria-pressed="${x.b.getAttribute('aria-pressed')==='true'}" aria-label="${esc2(x.b.getAttribute('aria-label')||'')}">${t}</button>`}).join('');
-    const L=R.filter(x=>!x.pick).map(x=>{const i=R.indexOf(x);const h=String(x.b.innerHTML||'').trim();const m=h.match(/^(\S+)\s+([\s\S]*)$/);return `<button type="button" data-xx="${i}" aria-pressed="${x.b.getAttribute('aria-pressed')==='true'}">${m?'<span class="ic" aria-hidden="true">'+m[1]+'</span><span>'+m[2]+'</span>':h}</button>`}).join('');
+    const L=R.filter(x=>!x.pick).map(x=>{const i=R.indexOf(x);const h=String(x.b.innerHTML||'').trim();const m=h.match(/^(\S+)\s+([\s\S]*)$/);const lb=(m?m[2]:h).replace(/<[^>]*>/g,'').replace(/\s+\d+\s*$/,'').trim();return `<button type="button" data-xx="${i}" aria-pressed="${x.b.getAttribute('aria-pressed')==='true'}" aria-label="${esc2(lb)}" title="${esc2(lb)}">${m?m[1]:h}</button>`}).join('');
     const rb=document.querySelector('[data-rto="'+CSS.escape(id)+'"]');
     const mxb=document.querySelector('button[data-mx="'+CSS.escape(id)+'"]');
     const rtop=!rb&&mxb&&!mxb.closest('.resp,.filha')&&document.querySelector('button[data-rtop]');
     window.__agrxTop=!!rtop;
-    const RP=(rb||rtop)?`<div class="rxs-r"><label class="sr" for="rxs-txt">Responder</label><textarea id="rxs-txt" rows="1" maxlength="2000" placeholder="${rtop?'Dar minha opinião…':'Responder…'} (pode falar no microfone)"></textarea><button type="button" class="rxs-env" data-xx="resp" aria-label="Enviar resposta">➤</button></div>`:'';
+    const pode=!!(rb||rtop);const RP=`<div class="rxs-c">${pode?`<label class="sr" for="rxs-txt">Responder</label><textarea id="rxs-txt" rows="1" maxlength="2000" placeholder="${rtop?'Dar minha opinião…':'Responder…'}"></textarea>`:''}<div class="rxs-b"><div class="rxs-l">${L}</div>${pode?`<button type="button" class="rxs-env" data-xx="resp" aria-label="Enviar resposta">➤</button>`:''}</div></div>`;
     atual=id;window.__agrxR=R.map(x=>x.a+'='+x.v);
     const o=document.createElement('div');o.id='rxs';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Reagir e mais opções');
-    o.innerHTML=`<div class="rxs-p"><div class="rxs-t">Reaja ou responda <small style="font-weight:600;color:var(--muted,#585f73)">(pode marcar várias)</small></div><div class="rxs-e">${E}</div>${RP}<div class="rxs-l">${L}</div><button type="button" class="rxs-f" data-xx="fechar">Fechar</button></div>`;
+    o.innerHTML=`<div class="rxs-p"><div class="rxs-h"><span>Reaja ou responda</span><button type="button" class="rxs-x" data-xx="fechar">Fechar</button></div><div class="rxs-e">${E}</div>${RP}</div>`;
     document.body.appendChild(o);
     try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
   }catch(_){}
