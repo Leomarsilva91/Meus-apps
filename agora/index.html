@@ -329,7 +329,7 @@ function paiDe(x){return x.pa||x.rp||null}
 function descN(id,R0){let n=0;R0.filter(x=>paiDe(x)===id).forEach(x=>{n+=1+descN(x.id,R0)});return n}
 function arvH(R0){const ids=new Set(R0.map(x=>x.id)),raiz=R0.filter(r=>!paiDe(r)||!ids.has(paiDe(r))).sort((a,b)=>a.at-b.at);return raiz.map(r=>`<div class="card">${noH(r,R0,0)}</div>`).join('')}
 function noH(r,R0,dep){const fh=R0.filter(x=>paiDe(x)===r.id).sort((a,b)=>a.at-b.at),pai=dep?R0.find(x=>x.id===paiDe(r)):null;
- const corpo=`${cab(r)}<span class="tag pos-${esc(r.pos||'n')}">${esc(POS[r.pos||'n'])}</span>${dep?'':'<span class="rpa" style="color:var(--pri);font-weight:700">📌 Opinião sobre o tópico principal</span>'}${dep?`<span class="rpa">Respondendo a <b>${esc((pai&&pai.ap)||r.rn||'Anônimo')}</b>${pai?`: “${esc(String(pai.x||'').slice(0,50))}${String(pai.x||'').length>50?'…':''}”`:''}</span>`:''}<div class="txt">${esc(r.x)}</div>${imgsH(r)}${fonteH(r)}${acoes(r,1)}`;
+ const corpo=`${cab(r)}<span class="tag pos-${esc(r.pos||'n')}">${esc(POS[r.pos||'n'])}</span>${dep?'':'<span class="rpa">↪ sobre o tópico</span>'}${dep?`<span class="rpa">↪ a <b>${esc((pai&&pai.ap)||r.rn||'Anônimo')}</b>${pai?`: “${esc(String(pai.x||'').slice(0,50))}${String(pai.x||'').length>50?'…':''}”`:''}</span>`:''}<div class="txt">${esc(r.x)}</div>${imgsH(r)}${fonteH(r)}${acoes(r,1)}`;
  if(!fh.length)return `<div class="${dep?'filha':'resp'}">${corpo}</div>`;
  if(dep>=3)return `<div class="filha">${corpo}</div>`+fh.map(x=>noH(x,R0,dep+1)).join('');
  const tot=descN(r.id,R0);
@@ -1688,7 +1688,7 @@ document.addEventListener('click',e=>{try{
 let q=0;
 function arruma(){try{
   document.querySelectorAll('button[data-mx]:not([data-agm])').forEach(b=>{b.setAttribute('data-agm','1');b.textContent='⋯';b.setAttribute('aria-label','Reagir e mais opções');b.removeAttribute('aria-expanded')});
-  if(document.querySelector('button[data-rx^="u|"]')&&!localStorage.getItem('ag_dica_hold')){localStorage.setItem('ag_dica_hold','1');setTimeout(()=>{try{const e=document.getElementById('toast');if(e){e.textContent='Dica: segure o dedo no 👍 Útil para ver todas as reações e opções.';e.hidden=false;setTimeout(()=>{e.hidden=true},4500)}}catch(_){}},1200)}
+  if(document.querySelector('button[data-rx^="u|"]')&&!localStorage.getItem('ag_dica_hold')){localStorage.setItem('ag_dica_hold','1');setTimeout(()=>{try{const e=document.getElementById('toast');if(e){e.textContent='Dica: segure o dedo num comentário para reagir e ver as opções.';e.hidden=false;setTimeout(()=>{e.hidden=true},4500)}}catch(_){}},1200)}
 }catch(_){}}
 try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;arruma()},200)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
 arruma();
@@ -1867,6 +1867,40 @@ document.addEventListener('touchend',function(e){if(sx==null)return;var t=e.chan
 var q=0;function go(){if(q)return;q=requestAnimationFrame(function(){q=0;try{org();adota()}catch(_){}})}
 function adota(){var f=document.getElementById('fvbx'),pF=document.querySelector('.agpan[data-pan=fontes]');if(f&&pF&&f.parentNode!==pF){f.open=true;pF.appendChild(f)}}
 new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go();
+})();
+</script>
+<style id="agcm-css">
+/* comentários leves: sem quadros pesados; ações ao segurar o dedo */
+main .card:has(> .resp){background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:10px 2px!important}
+main .card:has(> .resp)::before,main .card:has(> .resp)::after{display:none!important}
+.resp{border-left:0!important;padding-left:0!important;gap:3px!important}
+.resp .tag,.filha .tag{font-size:11.5px!important;padding:1px 8px!important;min-height:0!important;justify-self:start}
+.resp .rpa,.filha .rpa{font-size:12.5px!important;font-weight:500!important;text-decoration:none!important;color:var(--muted)!important}
+.filhas{border-left:2px solid var(--line)!important;margin:6px 0 0 6px!important;padding-left:10px!important}
+.filha{border-top:0!important;margin-top:6px!important;padding-top:0!important}
+.resp .ph,.filha .ph{gap:8px!important}
+.resp .ph .av,.filha .ph .av{width:34px!important;height:34px!important;font-size:14px!important}
+.resp .txt,.filha .txt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.resp > .row,.filha > .row,.resp > .rxs ~ .row,.filha > .rxs ~ .row{display:none!important}
+.resp .cmr,.filha .cmr{display:flex;gap:14px;align-items:center}
+.resp .cmr button,.filha .cmr button{border:0;background:transparent;color:var(--muted);font:700 13.5px var(--fb,system-ui);padding:6px 0;min-height:32px;cursor:pointer}
+.resp .rxs,.filha .rxs{font-size:12.5px}
+.cm-hold{background:color-mix(in srgb,var(--pri,#3a3b9c) 8%,transparent);border-radius:10px;transition:background .2s}
+</style>
+<script>
+/* comentários: segurar o dedo abre reações e opções; embaixo fica só "Responder" e "Ouvir" em texto */
+(()=>{if(window.__agcm)return;window.__agcm=1;
+function arruma(){try{document.querySelectorAll('.resp,.filha').forEach(c=>{if(c.querySelector(':scope > .cmr'))return;const r=c.querySelector(':scope > .row button[data-rto]'),mx=c.querySelector(':scope > .row button[data-mx]');if(!r&&!mx)return;const id=(mx&&mx.getAttribute('data-mx'))||(r&&r.getAttribute('data-rto'))||'';const o=c.querySelector(':scope > .row [data-ouvir]');const d=document.createElement('div');d.className='cmr';d.innerHTML=(r?'<button type="button" data-cmr="'+id+'">↩️ Responder</button>':'')+(o?'<button type="button" data-cmo="'+id+'">🔊 Ouvir</button>':'')+'<button type="button" data-cmm="'+id+'" aria-label="Reagir e mais opções">⋯</button>';const row=c.querySelector(':scope > .row');row.parentNode.insertBefore(d,row)})}catch(_){}}
+function real(c,sel){return c.querySelector(':scope > .row '+sel)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cmr],[data-cmo],[data-cmm]');if(!b)return;e.preventDefault();e.stopPropagation();const c=b.closest('.resp,.filha');if(!c)return;const t=b.hasAttribute('data-cmr')?real(c,'[data-rto]'):b.hasAttribute('data-cmo')?real(c,'[data-ouvir]'):real(c,'button[data-mx]');if(t)t.click()},true);
+let tm=null,sx=0,sy=0,alvo=null,seg=0;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.resp,.filha');if(!c||e.target.closest('button,a,input,textarea,select,summary'))return;const own=e.target.closest('.resp,.filha');sx=e.clientX;sy=e.clientY;alvo=own;clearTimeout(tm);own.classList.add('cm-hold');tm=setTimeout(()=>{tm=null;seg=Date.now();own.classList.remove('cm-hold');const m=real(own,'button[data-mx]');if(m){try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}m.click()}},480)},true);
+function solta(){if(tm){clearTimeout(tm);tm=null}if(alvo)alvo.classList.remove('cm-hold')}
+document.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))solta()},true);
+['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,solta,true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.resp,.filha'))e.preventDefault()},true);
+document.addEventListener('click',e=>{if(Date.now()-seg<700&&e.target.closest&&e.target.closest('.resp,.filha')&&!e.target.closest('#rxs')){e.preventDefault();e.stopImmediatePropagation()}},true);
+let q=0;try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;arruma()},120)}).observe(document.body,{childList:true,subtree:true})}catch(_){}arruma();
 })();
 </script>
 </body></html>
