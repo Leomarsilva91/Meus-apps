@@ -1064,12 +1064,36 @@ function vjSheet(){var sh=document.getElementById('sh');if(!sh)return;var c=func
  +'</div></div></div>'}
 window.AR_VJ=vjSheet;
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vjhome]');if(!b)return;e.preventDefault();e.stopPropagation();vjSheet()},true);
-var VJM={carona:['🚗 Carona para o jogo','Qual jogo, de onde sai, que horas, quantas vagas e quanto cada um divide? (ou diga que procura carona)'],comp:['🙋 Companhia para ir ao jogo','Qual jogo ou evento, em que setor ou lugar você vai ficar e como prefere combinar?'],enc:['🍖 Encontro da torcida','Qual jogo, onde vai ser o encontro, que horas e o que levar?']};
-document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-vjmu],[data-vjtv]');if(!b)return;e.preventDefault();e.stopPropagation();
- if(b.dataset.vjtv){var j=prompt('Qual jogo ou evento? (ex.: Flamengo x Palmeiras, final da Libertadores)','');if(!j||!j.trim())return;window.open('https://www.google.com/search?q='+encodeURIComponent('onde assistir '+j.trim()+' ao vivo'),'_blank','noopener');return}
- var m=VJM[b.dataset.vjmu];if(!m)return;var t=prompt(m[1],'');if(t==null||!t.trim())return;
- var ok=window.AR_MUPOST&&await AR_MUPOST({titulo:m[0],t:t.trim()+' · Toque em 💬 Responder para combinar.',alc:'cidade'});
- if(ok){var to=document.getElementById('toast');if(to){to.textContent='📣 Publicado no Mural para quem está na sua cidade.';to.hidden=false;setTimeout(function(){to.hidden=true},3500)}}},true);
+var VJM={carona:['🚗 Carona para o jogo','De onde sai, que horas, quantas vagas e quanto cada um divide? Ou diga que procura carona.'],comp:['🙋 Companhia para ir','Em que setor ou lugar você vai ficar e como prefere combinar?'],enc:['🍖 Encontro da torcida','Onde vai ser o encontro, que horas e o que levar?'],tv:['📡 Onde vai passar','']};
+var VS={k:'',ev:null,q:''};
+function vn(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function vjEvs(q){var L=[];try{L=(window.AR_EVS?AR_EVS():[]).filter(function(e){return e&&e.t})}catch(_){}var h=new Date().toISOString().slice(0,10);L=L.filter(function(e){return !e.data||(e.fim||e.data)>=h});
+ var T=vn(q).split(/[^a-z0-9]+/).filter(function(w){return w.length>=2});
+ if(T.length){L=L.map(function(e){var s=vn(e.t+' '+(e.local||'')+' '+(e.esp||'')),w=s.split(/[^a-z0-9]+/),p=0;T.forEach(function(t){if(s.indexOf(t)>=0)p+=2;else if(w.some(function(x){return x.length>=3&&(x.indexOf(t.slice(0,3))===0)}))p+=1});return {e:e,p:p}}).filter(function(o){return o.p>0}).sort(function(a,b){return b.p-a.p||String(a.e.data).localeCompare(String(b.e.data))}).map(function(o){return o.e})}
+ else L.sort(function(a,b){return String(a.data).localeCompare(String(b.data))});return L.slice(0,6)}
+function vjDt(e){if(!e||!e.data)return '';try{return new Date(e.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(_){return e.data}}
+function es(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function vjLista(){var el=document.getElementById('vjres');if(!el)return;var L=vjEvs(VS.q);
+ el.innerHTML=L.map(function(e,i){return '<button type="button" class="ev-c" data-vjev="'+es(e.id||i)+'" style="min-height:0;padding:8px 12px"><b>'+es(e.t)+'</b><span class="muted sm">'+[vjDt(e),e.hora,e.local].filter(Boolean).map(es).join(' · ')+'</span></button>'}).join('')||(VS.q.trim().length>=3?'<span class="muted sm">Não achei na agenda do app. Pode seguir com o nome que você escreveu.</span>':'<span class="muted sm">Digite o nome do jogo, do time ou do evento.</span>');
+ el._L=L}
+function vjForm(k){VS={k:k,ev:null,q:''};var m=VJM[k],sh=document.getElementById('sh');if(!sh||!m)return;
+ sh.innerHTML='<div class="sh" data-act="fundo"><div role="dialog" aria-modal="true"><div class="shh"><button class="btn ghost" data-vjback="1" style="min-height:40px">‹ Voltar</button><h2 style="flex:1;text-align:center;font-size:18px">'+m[0]+'</h2><button class="btn ghost" data-act="fechar" style="min-height:40px">Fechar</button></div>'
+ +'<label class="f" style="display:grid;gap:4px;font-weight:700">1. Qual jogo ou evento?<input id="vjq" type="search" autocomplete="off" placeholder="Ex.: Flamengo, final, corrida…" style="min-height:46px"></label><div id="vjsel"></div><div id="vjres" style="display:grid;gap:6px"></div>'
+ +(k==='tv'?'<button class="btn" data-vjok="1">🔎 Ver onde vai passar</button>':'<label class="f" style="display:grid;gap:4px;font-weight:700">2. Sua mensagem<textarea id="vjmsg" rows="3" maxlength="260" placeholder="'+es(m[1])+'"></textarea></label><span class="muted sm">📣 Vai para o Mural, para quem está na sua cidade. Quem se interessar responde lá.</span><button class="btn" data-vjok="1">📣 Publicar no Mural</button>')
+ +'</div></div>';vjLista();setTimeout(function(){var i=document.getElementById('vjq');if(i)i.focus()},60)}
+function vjSel(){var el=document.getElementById('vjsel'),r=document.getElementById('vjres'),q=document.getElementById('vjq');if(!el)return;if(VS.ev){el.innerHTML='<div class="card" style="gap:2px;border:2px solid var(--arq,#2563C9)"><b>✔ '+es(VS.ev.t)+'</b><span class="muted sm">'+[vjDt(VS.ev),VS.ev.hora,VS.ev.local].filter(Boolean).map(es).join(' · ')+'</span><button type="button" class="btn ghost" data-vjtroca="1" style="min-height:36px;justify-self:start">Trocar</button></div>';if(r)r.style.display='none';if(q)q.parentElement.style.display='none';var t=document.getElementById('vjmsg');if(t)t.focus()}else{el.innerHTML='';if(r)r.style.display='';if(q)q.parentElement.style.display=''}}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='vjq'){VS.q=e.target.value;vjLista()}},true);
+document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-vjmu],[data-vjtv],[data-vjev],[data-vjtroca],[data-vjback],[data-vjok]');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.dataset;
+ if(d.vjmu)return vjForm(d.vjmu);if(d.vjtv)return vjForm('tv');if(d.vjback)return vjSheet();
+ if(d.vjev!==undefined){var r=document.getElementById('vjres'),L=(r&&r._L)||[];VS.ev=L.filter(function(x,i){return String(x.id||i)===d.vjev})[0]||null;return vjSel()}
+ if(d.vjtroca){VS.ev=null;return vjSel()}
+ if(d.vjok){var nome=VS.ev?VS.ev.t:VS.q.trim();if(nome.length<3){toastV('Escolha ou escreva o jogo ou evento.');return}
+  if(VS.k==='tv'){window.open('https://www.google.com/search?q='+encodeURIComponent('onde assistir '+nome+' ao vivo'),'_blank','noopener');return}
+  var tx=(document.getElementById('vjmsg')||{}).value||'';tx=tx.trim();if(tx.length<5){toastV('Escreva a mensagem.');return}
+  var info=VS.ev?[vjDt(VS.ev),VS.ev.hora,VS.ev.local].filter(Boolean).join(' · '):'';
+  var ok=window.AR_MUPOST&&await AR_MUPOST({titulo:(VJM[VS.k][0]+': '+nome).slice(0,60),t:(info?'📅 '+info+'\n':'')+tx,onde:VS.ev&&VS.ev.local||'',esp:VS.ev&&VS.ev.esp||'',alc:'cidade'});
+  if(ok){var sh=document.getElementById('sh');if(sh)sh.innerHTML='';toastV('📣 Publicado no Mural.');var t=document.createElement('button');t.setAttribute('data-muhome','1');t.style.display='none';document.body.appendChild(t);t.click();t.remove()}}},true);
+function toastV(m){var to=document.getElementById('toast');if(!to)return alert(m);to.textContent=m;to.hidden=false;clearTimeout(toastV.h);toastV.h=setTimeout(function(){to.hidden=true},3500)}
 new MutationObserver(casca).observe(document.documentElement,{childList:true,subtree:true});casca();
 })();
 </script>
