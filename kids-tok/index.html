@@ -1,0 +1,325 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Kids Tok</title>
+<meta name="theme-color" content="#FFF8EE">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#FFF8EE;--card:#fff;--ink:#1E2A3A;--mut:#4A5568;--line:#E7DCCB;--pri:#2F6BFF;--pri2:#1D4ED8;--bad:#B42318;--fd:'Baloo 2',system-ui,sans-serif;--fb:Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.4;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2{font-family:var(--fd);font-weight:800;margin:0;line-height:1.1}
+p{margin:0}
+:focus-visible{outline:3px solid #F28C38;outline-offset:2px}
+#app{max-width:520px;margin:0 auto;min-height:100%;position:relative}
+.scr{min-height:100vh;min-height:100dvh;padding:calc(76px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.top{position:fixed;z-index:30;top:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.top.clear{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.ib{width:44px;height:44px;border-radius:22px;border:1.5px solid var(--line);background:rgba(255,255,255,.92);display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px}
+.sp{flex:1}
+.pill{height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:rgba(255,255,255,.92);display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;white-space:nowrap}
+.help{background:var(--bad);border-color:var(--bad);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:800;font-size:24px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--pri);display:grid;place-items:center}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px}
+.bar{height:12px;border-radius:6px;background:#E8EEFF;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;border-radius:6px;background:var(--pri)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}
+.sec h2{font-size:21px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ep{display:block;text-align:left;padding:0;background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.ep .th{height:92px;display:grid;place-items:center;font-size:44px;position:relative}
+.ep .th em{position:absolute;right:8px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-style:normal;font-size:12px;font-weight:800;padding:2px 7px;border-radius:8px}
+.ep .th s{position:absolute;left:8px;top:6px;background:rgba(255,255,255,.92);text-decoration:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px;color:#1E2A3A}
+.ep .tx{padding:8px 10px 10px}.ep .tg{font-size:12px;font-weight:800}.ep b{display:block;font-size:15px;line-height:1.25}
+.big{width:100%;height:54px;border-radius:27px;border:none;background:var(--ink);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.big.out{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.mt{margin-top:12px}.mut{color:var(--mut)}.sm{font-size:13px}
+.tile{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;text-align:left;border:none}
+/* player */
+.pl{position:fixed;inset:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);touch-action:pan-x}
+.stage{flex:1;position:relative;border-radius:0 0 32px 32px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:90px 76px 110px 22px;transition:transform .25s ease,opacity .25s ease}
+.stage .emo{font-size:110px;line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.18))}
+.stage .cap{margin-top:18px;font-family:var(--fd);font-weight:800;font-size:23px;line-height:1.2;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+.stage .play{width:92px;height:92px;border-radius:46px;border:none;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.stage .top .pill{color:var(--ink)}
+.stage .meta{position:absolute;left:20px;right:80px;bottom:20px}
+.stage .meta small{font-size:13px;font-weight:800;opacity:.95}
+.stage .meta h2{font-size:25px;color:#fff}
+.prog{display:flex;gap:4px;margin-top:10px}.prog i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.35)}.prog i.on{background:#fff}
+.side{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:12px}
+.side button{width:52px;height:52px;border-radius:26px;border:none;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:24px}
+.side button.on{outline:3px solid #fff;transform:scale(1.08)}
+.below{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+.dots{display:flex;gap:4px;margin-top:8px}.dots i{flex:1;height:8px;border-radius:4px;background:#E2D8C8}
+.bg-blue{background:#2F6BFF}.bg-orange{background:#E8792A}.bg-green{background:#14946B}.bg-purple{background:#7C4FE0}.bg-teal{background:#0F8C80}.bg-pink{background:#C93D7C}.bg-rose{background:#B83A3A}.bg-indigo{background:#4A4FC9}
+/* sheets */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:16px;font-weight:700;font-size:14px;z-index:90;max-width:90vw;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(20,25,35,.45);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--bg);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.pin{display:flex;gap:10px;justify-content:center;margin:16px 0}.pin i{width:18px;height:18px;border-radius:9px;border:2px solid var(--ink)}.pin i.f{background:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kp button{height:58px;border-radius:18px;border:1.5px solid var(--line);background:#fff;font-size:22px;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #EEE9E1}
+.row:first-of-type{border-top:none}
+.stp{display:flex;align-items:center;gap:8px}.stp button{width:44px;height:44px;border-radius:22px;border:1.5px solid #D8D2C8;background:#fff;font-size:22px;font-weight:800}.stp b{min-width:74px;text-align:center;font-size:17px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #D8D2C8;background:#fff;font-weight:800;font-size:14px}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.sw{width:56px;height:32px;border-radius:16px;border:none;background:#C9C2B6;position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:13px;background:#fff;transition:left .2s}.sw.on{background:#14946B}.sw.on::after{left:27px}
+.tag{height:30px;padding:0 10px;border-radius:15px;background:#EEE9E1;display:flex;align-items:center;font-size:12px;font-weight:800;color:var(--mut);flex:none}
+.mood{height:108px;border-radius:22px;border:3px solid #fff;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:14px}
+.mood span{font-size:46px;line-height:1}.mood.on{border-color:#6D4BD8}
+.ball{width:200px;height:200px;border-radius:100px;background:#2A9D8F;display:grid;place-items:center;color:#fff;font-family:var(--fd);font-weight:800;font-size:26px;transition:transform 4s ease-in-out}
+.tel{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 14px}
+.tel b.n{width:56px;height:56px;border-radius:16px;color:#fff;display:grid;place-items:center;font-family:var(--fd);font-size:20px;flex:none}
+.fold{width:100%;height:52px;border:none;background:transparent;display:flex;justify-content:space-between;align-items:center;padding:0;font-weight:800;font-size:16px}
+@media (prefers-reduced-motion:reduce){.stage,.ball{transition:none}}
+</style></head><body><div id="app"></div>
+<script>
+(function(){
+'use strict';
+/* ====== conteúdo (protótipo: episódios narrados; depois entram vídeos de criadores conferidos) ====== */
+const TEMAS={ciencia:{n:'Ciência',c:'blue',tc:'#1D4ED8'},historias:{n:'Histórias',c:'orange',tc:'#B45309'},musica:{n:'Música',c:'green',tc:'#047857'},desenho:{n:'Desenho',c:'purple',tc:'#6D28D9'},animais:{n:'Animais',c:'teal',tc:'#0F766E'},ingles:{n:'Inglês',c:'pink',tc:'#BE185D'},sentimentos:{n:'Sentimentos',c:'indigo',tc:'#4338CA'},protecao:{n:'Se proteger',c:'rose',tc:'#B91C1C'}};
+const EPS=[
+{id:'ceu',tm:'ciencia',t:'Por que o céu é azul?',au:'Prof. Ana Luz',e:'☀️',c:[['☀️','A luz do sol parece branca, mas tem todas as cores misturadas.'],['🌬️','Quando chega aqui, ela bate em pedacinhos minúsculos do ar.'],['💙','A luz azul é a que mais se espalha pelo céu inteiro.'],['👀','Por isso, para onde você olha, vê azul!'],['🌇','No fim da tarde a luz atravessa mais ar, e o céu fica laranja.']]},
+{id:'lua',tm:'ciencia',t:'Por que a lua muda de forma?',au:'Prof. Ana Luz',e:'🌙',c:[['🌕','A lua não tem luz própria. Quem ilumina a lua é o sol.'],['🌍','Ela dá uma volta inteira na Terra em quase um mês.'],['🌓','Enquanto gira, a gente vê pedaços diferentes da parte iluminada.'],['🌑','Por isso tem lua nova, crescente, cheia e minguante.']]},
+{id:'dente',tm:'ciencia',t:'Por que escovar os dentes?',au:'Dra. Bia, dentista',e:'🪥',c:[['🦠','Na boca vivem bichinhos tão pequenos que a gente nem vê.'],['🍬','Eles adoram açúcar e fazem um ácido que estraga o dente.'],['🪥','A escova e a pasta tiram os bichinhos e os restos de comida.'],['🌙','Escove depois de comer e antes de dormir!']]},
+{id:'tita',tm:'historias',t:'A tartaruga que queria voar',au:'Contadora Rosa',e:'🐢',c:[['🐢','Tita era uma tartaruga que passava o dia olhando os pássaros.'],['🐦','Um dia ela pediu ao amigo Bento: me ensina a voar?'],['🌊','Bento levou Tita até o lago. Ela mergulhou e deslizou na água.'],['✨','Debaixo d’água, Tita voava! Cada um tem seu jeito de voar.']]},
+{id:'ipe',tm:'historias',t:'O ipê que esperou a seca',au:'Contadora Rosa',e:'🌳',c:[['🍂','No Cerrado, na seca, quase tudo fica marrom e sem flor.'],['🌳','Mas o ipê guarda forças lá dentro, bem quietinho.'],['🌼','E é justo na seca que ele floresce: amarelo, roxo, branco!'],['💛','Às vezes a gente brilha bem nas horas mais difíceis.']]},
+{id:'batuque',tm:'musica',t:'Batucada com panelas',au:'Maestro Zé',e:'🥁',c:[['🍳','Peça a um adulto uma panela e uma colher de pau.'],['🐢','Bata devagar: tum... tum... tum...'],['🐇','Agora bem rápido: tum-tum-tum-tum!'],['🎶','Invente o seu ritmo e chame a família para batucar junto.']]},
+{id:'dino',tm:'desenho',t:'Desenhe um dinossauro',au:'Tio Léo, desenhista',e:'🦕',c:[['🫘','Desenhe um feijão grande deitado. Esse é o corpo.'],['🦒','Faça um pescoço comprido para cima, com uma bolinha na ponta.'],['🦵','Agora um rabo fininho e quatro patas bem grossas.'],['🖍️','Pinte com a cor que você quiser. Dinossauro pode ser roxo!']]},
+{id:'abelha',tm:'animais',t:'O trabalho das abelhas',au:'Bióloga Carol',e:'🐝',c:[['🌸','As abelhas levam pólen de uma flor para outra.'],['🍎','Isso ajuda as plantas a fazerem frutas e sementes.'],['🍽️','Muita comida que a gente come depende delas.'],['😌','Viu uma abelha? Fique calmo e deixe ela trabalhar.']]},
+{id:'tamandua',tm:'animais',t:'O tamanduá-bandeira',au:'Bióloga Carol',e:'🐜',c:[['🌾','O tamanduá-bandeira vive no Cerrado e em outros lugares do Brasil.'],['👅','Ele tem uma língua compridona e grudenta.'],['🐜','Come formigas e cupins, milhares por dia!'],['😮','E sabe o mais curioso? Ele não tem nenhum dente.']]},
+{id:'cores',tm:'ingles',t:'As cores em inglês',au:'Teacher Mel',e:'🎨',c:[['🔴','Vermelho em inglês é red.'],['🔵','Azul é blue.'],['🟡','Amarelo é yellow.'],['🟢','Verde é green. Agora fale comigo: red, blue, yellow, green!']]},
+{id:'raiva',tm:'sentimentos',t:'O vulcão da raiva',au:'Psicóloga Lu',e:'🌋',c:[['😠','Raiva é um sentimento normal. Todo mundo sente.'],['🌋','Quando ela cresce, o corpo esquenta, igual a um vulcão.'],['🌬️','Antes de explodir: pare e respire fundo três vezes.'],['🗣️','Depois fale: eu fiquei bravo porque...'],['🤝','Sentir raiva pode. Machucar alguém, não.']]},
+{id:'triste',tm:'sentimentos',t:'Quando a tristeza chega',au:'Psicóloga Lu',e:'🌧️',c:[['🌧️','Todo mundo fica triste às vezes, até os adultos.'],['💧','Chorar ajuda o corpo a soltar o que está apertado.'],['👂','Conte para alguém de confiança o que está sentindo.'],['🤗','Um abraço, um desenho ou um passeio podem ajudar.']]},
+{id:'medo',tm:'sentimentos',t:'Quando o medo aparece de noite',au:'Psicóloga Lu',e:'🌜',c:[['🛎️','Medo é um aviso do corpo para a gente ter cuidado.'],['🌑','No escuro, a imaginação inventa um monte de coisas.'],['🧸','Abrace seu bichinho e respire bem devagar.'],['💡','Se o medo ficar grande, chame um adulto. Ele vai ajudar.']]},
+{id:'mochila',tm:'sentimentos',t:'A mochila das preocupações',au:'Psicóloga Lu',e:'🎒',c:[['🎒','Preocupação é como pedra na mochila: vai pesando.'],['🗣️','Quando você conta para alguém, a mochila fica mais leve.'],['✋','Pense: o que eu posso fazer? E o que não depende de mim?'],['🪶','O que não depende de você, pode deixar com os adultos.']]},
+{id:'amigo',tm:'sentimentos',t:'Como fazer um amigo novo',au:'Psicóloga Lu',e:'🤝',c:[['😊','Sorria e diga oi.'],['❓','Pergunte o nome e do que a pessoa gosta de brincar.'],['⚽','Convide para brincar junto.'],['🌱','Nem sempre dá certo na primeira vez. Tudo bem, tente de novo.']]},
+{id:'seguro',tm:'protecao',t:'Segredo que dá medo, a gente conta',au:'Psicóloga Lu',e:'🛡️',c:[['🎭','Na internet, tem adulto que finge ser criança.'],['📵','Nunca mande foto, endereço ou nome da escola para quem você não conhece.'],['🤫','Se alguém pedir segredo, conte para um adulto de confiança.'],['🛡️','Segredo que dá medo não é segredo. É pedido de ajuda.']]}
+];
+const MOODS=[{id:'bem',n:'Bem',e:'😊',f:'Que bom! Que tal aprender algo novo hoje?',ep:'amigo'},{id:'triste',n:'Triste',e:'😢',f:'Tudo bem ficar triste. Falar ajuda.',ep:'triste'},{id:'bravo',n:'Bravo',e:'😠',f:'Raiva é normal. Dá para sentir sem machucar ninguém.',ep:'raiva'},{id:'medo',n:'Com medo',e:'😨',f:'Medo é um aviso do corpo. Vamos entender juntos.',ep:'medo'},{id:'preo',n:'Preocupado',e:'😟',f:'Preocupação fica menor quando a gente divide.',ep:'mochila'},{id:'so',n:'Sozinho',e:'🥺',f:'Você não está sozinho. Tem gente que gosta de você.',ep:'amigo'}];
+
+/* ====== dados guardados só neste aparelho ====== */
+const K='kidstok_v1';
+const DEF={nome:'',pin:'',min:30,vids:10,par:5,temas:{ciencia:1,historias:1,musica:1,desenho:1,animais:1,ingles:1,sentimentos:1,protecao:1},f1:true,dias:{},bandeiras:[]};
+let D;try{D=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){D=Object.assign({},DEF)}
+D.temas.protecao=1;D.temas.sentimentos=D.temas.sentimentos===0?0:1;
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function dia(){const k=hoje();if(!D.dias[k])D.dias[k]={seg:0,vistos:[],extra:0,pos:0};const ks=Object.keys(D.dias).sort();while(ks.length>14)delete D.dias[ks.shift()];return D.dias[k]}
+function lista(){const k=hoje();let seed=0;for(const ch of k)seed=(seed*31+ch.charCodeAt(0))%9973;
+  const ok=EPS.filter(e=>D.temas[e.tm]);const a=ok.slice();for(let i=a.length-1;i>0;i--){seed=(seed*7+13)%9973;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}
+  const prot=a.findIndex(e=>e.tm==='protecao');if(prot>3){const [p]=a.splice(prot,1);a.splice(2,0,p)}
+  return a.slice(0,Math.min(D.vids,a.length))}
+const limSeg=()=>(D.min+dia().extra)*60;
+const resta=()=>Math.max(0,limSeg()-dia().seg);
+const fmt=s=>{const m=Math.ceil(s/60);return m+' min'};
+
+/* ====== navegação com Voltar do celular ====== */
+const S={tela:'inicio',pilha:[],idx:0,cena:-1,tocando:false,mood:null,reac:{},avisoPar:false,ext:null};
+function vai(t,o){S.pilha.push({tela:S.tela,y:scrollY});S.tela=t;Object.assign(S,o||{});history.pushState({k:1},'');para();R();scrollTo(0,0)}
+function volta(){if(S.pilha.length){const p=S.pilha.pop();S.tela=p.tela;para();R();requestAnimationFrame(()=>scrollTo(0,p.y||0))}}
+function inicio(){S.pilha=[];S.tela='inicio';para();R();scrollTo(0,0)}
+addEventListener('popstate',()=>{if(document.querySelector('.ov')){fechaOv();history.pushState({k:1},'');return}if(S.pilha.length){volta();}});
+history.replaceState({k:0},'');
+
+/* ====== ícones ====== */
+const I={back:'<svg viewBox="0 0 24 24" fill="none" stroke="#1E2A3A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7l7 7"/></svg>',home:'<svg viewBox="0 0 24 24" fill="none" stroke="#1E2A3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7l8 7M6 10v10h12V10"/></svg>',heart:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A5568" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',play:'<svg width="40" height="40" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#1E2A3A"/></svg>',up:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7l7 7"/></svg>'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const topNav=(extra,clear)=>`<div class="top${clear?' clear':''}"><button class="ib" data-a="volta" aria-label="Voltar">${I.back}</button><button class="ib" data-a="inicio" aria-label="Início">${I.home}</button><span class="sp"></span>${extra||''}</div>`;
+const helpBtn=`<button class="pill help" data-a="ajuda">${I.heart}Preciso de ajuda</button>`;
+
+/* ====== telas ====== */
+const V={};
+V.inicio=()=>{const d=dia(),L=lista(),r=resta(),vistos=d.vistos.length;const nome=D.nome?esc(D.nome):'';
+ if(!D.f1)return `<div class="top"><div class="brand"><span class="logo">${logoSvg(24)}</span>Kids Tok</div><span class="sp"></span><button class="pill" data-a="pais">${I.lock}Pais</button></div><div class="scr"><div class="card" style="text-align:center;padding:30px 18px"><div style="font-size:60px">😴</div><h1 style="font-size:26px;margin-top:8px">O Kids Tok está descansando</h1><p class="mut mt">Seus pais pausaram o app por enquanto.</p></div></div>`;
+ const pct=Math.min(100,Math.round(d.seg/limSeg()*100));
+ return `<div class="top"><div class="brand"><span class="logo">${logoSvg(24)}</span>Kids Tok</div><span class="sp"></span><button class="ib help" data-a="ajuda" aria-label="Preciso de ajuda" style="background:var(--bad);border-color:var(--bad)">${I.heart}</button><button class="pill" data-a="pais">${I.lock}Pais</button></div>
+ <div class="scr">
+  <h1 style="font-size:30px">Oi${nome?', '+nome:''}!</h1><p class="mut" style="margin-top:4px">O que vamos descobrir hoje?</p>
+  <div class="card mt"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span>Seu tempo de hoje</span><span style="color:var(--pri2)">${r>0?'faltam '+fmt(r):'acabou por hoje'}</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="sm mut" style="margin-top:8px">${Math.max(0,L.length-vistos)} de ${L.length} vídeos de hoje ainda para ver</div></div>
+  <button class="big mt" data-a="feed" style="background:var(--pri)">▶ Assistir a lista de hoje</button>
+  <div class="grid2 mt">
+   <button class="tile" data-a="sentir" style="background:#EDE7FF"><span style="font-size:32px">😊</span><span><b style="display:block;font-size:14px;color:#3B2A80">Como você está?</b><span class="sm" style="color:#4B3A90">Sentimentos e calma</span></span></button>
+   <div class="tile" style="background:#FBF3E6;border:1.5px dashed #C9BBA4"><span style="font-size:28px">👨‍👩‍👧</span><span><b style="display:block;font-size:14px;color:#5B4B35">Vídeos da família</b><span class="sm" style="color:#6B5B45">Em breve · Fase 2</span></span></div>
+  </div>
+  <div class="sec"><h2>Vídeos de hoje</h2><span class="sm mut" style="font-weight:700">escolhidos pelos seus pais</span></div>
+  <div class="grid2">${L.map((e,i)=>epCard(e,i,d.vistos.includes(e.id))).join('')}</div>
+ </div>`};
+function epCard(e,i,visto){const T=TEMAS[e.tm];return `<button class="ep" data-a="feed" data-i="${i}"><div class="th bg-${T.c}">${e.e}<em>${e.c.length} partes</em>${visto?'<s>✓ visto</s>':''}</div><div class="tx"><div class="tg" style="color:${T.tc}">${T.n}</div><b>${esc(e.t)}</b></div></button>`}
+function logoSvg(s){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg>`}
+
+V.feed=()=>{const L=lista();const e=L[S.idx];if(!e)return '';const T=TEMAS[e.tm];const d=dia();const n=L.length;
+ const cena=S.cena>=0?e.c[Math.min(S.cena,e.c.length-1)]:null;const fim=S.cena>=e.c.length;
+ const parN=S.idx+1;
+ return `<div class="pl" id="pl"><div class="stage bg-${T.c}" id="stage">
+   ${topNav(`<span class="pill" style="border:none">${resta()>0?'faltam '+fmt(resta()):'0 min'}</span>`,true)}
+   ${S.cena<0?`<div class="emo">${e.e}</div><button class="play mt" data-a="toca" aria-label="Assistir" style="margin-top:22px">${I.play}</button><div class="cap" style="font-size:17px">Toque para assistir</div>`:fim?`<div class="emo">🎉</div><div class="cap">Fim! Gostou?</div><button class="pill mt" data-a="toca" style="margin-top:16px;border:none">↺ Ver de novo</button>`:`<div class="emo">${cena[0]}</div><div class="cap">${esc(cena[1])}</div>`}
+   <div class="side">
+    <button data-a="reac" data-r="estrela" class="${S.reac[e.id]==='estrela'?'on':''}" aria-label="Estrela">⭐</button>
+    <button data-a="reac" data-r="amei" class="${S.reac[e.id]==='amei'?'on':''}" aria-label="Amei">💗</button>
+    <button data-a="mais" aria-label="Quero saber mais">❓</button>
+    <button data-a="band" aria-label="Avisar um adulto sobre este vídeo">🚩</button>
+   </div>
+   <div class="meta"><small>${T.n} · ${esc(e.au)}</small><h2>${esc(e.t)}</h2><div class="prog">${e.c.map((_,i)=>`<i class="${S.cena>i||fim?'on':''}"></i>`).join('')}</div></div>
+  </div>
+  <div class="below">
+   <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span>Vídeo ${parN} de ${n} da lista de hoje</span><span class="sm mut">parada a cada ${D.par}</span></div>
+   <div class="dots">${L.map((x,i)=>`<i style="background:${i===S.idx?'#1E2A3A':d.vistos.includes(x.id)?'#2F6BFF':((i+1)%D.par===0?'#F2B27A':'#E2D8C8')}"></i>`).join('')}</div>
+   <button class="big mt" data-a="prox">${I.up} Deslize para cima para o próximo</button>
+   <div class="sm mut" style="margin-top:6px">Nada começa sozinho. A lista do dia tem fim.</div>
+  </div></div>`};
+
+V.parada=()=>{const L=lista(),n=S.parN||D.par,falta=Math.max(0,L.length-n);return `<div class="scr" style="background:#FFF1DD;text-align:center;display:flex;flex-direction:column;align-items:center">
+ <div style="margin-top:40px;width:150px;height:150px;border-radius:75px;background:#B4500C;display:grid;place-items:center;color:#fff;font-family:var(--fd);font-weight:800;font-size:72px">${n}</div>
+ <h1 style="font-size:32px;margin-top:24px">Você já viu ${n} vídeos!</h1>
+ <p style="margin-top:10px;font-size:17px;color:#2D3B4E">Que tal esticar o corpo, beber água ou contar para alguém o que aprendeu?</p>
+ <div class="grid2 mt" style="grid-template-columns:repeat(3,minmax(0,1fr));width:100%;font-weight:800;font-size:13px"><div class="card" style="padding:12px 4px">🙆 Esticar o corpo</div><div class="card" style="padding:12px 4px">💧 Beber água</div><div class="card" style="padding:12px 4px">🗣️ Contar o que aprendeu</div></div>
+ <button class="big" data-a="continua" style="margin-top:24px">Ver mais um pouco (faltam ${falta})</button>
+ <button class="big out mt" data-a="inicio">Vou brincar</button>
+ <p class="sm mut mt">A parada e o tamanho da lista são escolhidos pelos seus pais.</p></div>`};
+
+V.fim=()=>{const tempo=resta()<=0;return `<div class="scr" style="background:#E9F7EF;text-align:center;display:flex;flex-direction:column;align-items:center">
+ <div style="font-size:110px;margin-top:40px">🌳</div>
+ <h1 style="font-size:34px;margin-top:10px">Hora de brincar lá fora!</h1>
+ <p style="margin-top:12px;font-size:17px;color:#2D3B4E">${tempo?'O seu tempo de hoje acabou.':'Você viu todos os vídeos de hoje.'} Amanhã tem mais coisa legal esperando por você.</p>
+ <div class="card mt" style="width:100%;text-align:left"><b>Que tal agora…</b><div class="grid2 mt" style="grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-weight:800;font-size:13px"><div style="background:#FFF1DD;border-radius:16px;padding:12px 4px">🖍️ Desenhar</div><div style="background:#E8EEFF;border-radius:16px;padding:12px 4px">⛅ Olhar o céu</div><div style="background:#FCE7EE;border-radius:16px;padding:12px 4px">🥁 Batucar</div></div></div>
+ <button class="big" data-a="inicio" style="margin-top:22px">Até amanhã!</button>
+ <p class="sm mut mt">Só os pais podem dar mais tempo, com a senha deles.</p></div>`};
+
+V.sentir=()=>{const m=MOODS.find(x=>x.id===S.mood);const ep=m&&EPS.find(e=>e.id===m.ep);return `${topNav(helpBtn)}<div class="scr" style="background:#F3F0FF">
+ <h1 style="font-size:32px">Como você está hoje?</h1><p class="mut" style="margin-top:6px">Toque numa carinha. Todo sentimento é normal.</p>
+ <div class="grid2 mt" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${MOODS.map(x=>`<button class="mood${S.mood===x.id?' on':''}" data-a="mood" data-m="${x.id}"><span>${x.e}</span>${x.n}</button>`).join('')}</div>
+ ${m?`<div class="card mt" style="border:none"><b style="font-size:16px">${m.f}</b>
+   ${ep?`<button class="tile mt" data-a="verep" data-e="${ep.id}" style="background:#F3F0FF;width:100%"><span style="width:60px;height:60px;border-radius:14px;background:#6D4BD8;display:grid;place-items:center;font-size:30px;flex:none">${ep.e}</span><span><span class="sm" style="font-weight:800;color:#5B3CC4">Vídeo com a psicóloga</span><b style="display:block;font-size:15px">${esc(ep.t)}</b></span></button>`:''}
+   <button class="big mt" data-a="calma">Ir para o Cantinho da calma</button></div>`:''}
+ <p class="sm mut mt" style="display:flex;gap:6px;align-items:center">${I.lock} Ninguém vê o que você marcou. Nem fica guardado.</p></div>`};
+
+V.calma=()=>`${topNav(helpBtn)}<div class="scr" style="background:#E6F4F1;text-align:center;display:flex;flex-direction:column;align-items:center">
+ <h1 style="font-size:32px">Cantinho da calma</h1><p class="mut" style="margin-top:6px">Respire junto com a bolinha</p>
+ <div style="margin-top:24px;width:240px;height:240px;border-radius:120px;background:#CBEDE5;display:grid;place-items:center"><div class="ball" id="ball">Puxe o ar…</div></div>
+ <p style="margin-top:14px;font-weight:700;color:#2D3B4E">4 segundos puxando · 4 soltando</p>
+ <div class="grid2 mt" style="grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:10px">
+  <button class="card" data-a="dica" data-d="contar" style="padding:14px 6px"><div style="font-family:var(--fd);font-weight:800;font-size:26px;color:#1F6F66">10</div><div class="sm" style="font-weight:800">Contar até 10 devagar</div></button>
+  <button class="card" data-a="dica" data-d="caixa" style="padding:14px 6px"><div style="font-size:26px">📦</div><div class="sm" style="font-weight:800">A caixa da calma</div></button>
+  <button class="card" data-a="dica" data-d="ver" style="padding:14px 6px"><div style="font-size:26px">👀</div><div class="sm" style="font-weight:800">5 coisas que eu vejo</div></button>
+ </div>
+ <div class="card mt" style="text-align:left;border:none">Melhorou um pouco? Se o sentimento continuar grande, conte para um adulto de confiança. Pedir ajuda é coisa de quem é forte.</div></div>`;
+
+V.ajuda=()=>`${topNav('')}<div class="scr" style="background:#FFF5F3">
+ <h1 style="font-size:32px">Você não está sozinho</h1><p style="margin-top:6px;color:#2D3B4E">Se algo está pesado, deu medo ou alguém fez mal a você, peça ajuda. A culpa nunca é sua.</p>
+ <div class="card mt" style="border:none"><b>1. Fale com um adulto de confiança</b><p class="sm mut" style="margin-top:4px">Mãe, pai, avó, professora, a moça da coordenação. Diga: "preciso conversar".</p></div>
+ <div style="display:grid;gap:10px;margin-top:10px">
+  <a class="tel" href="tel:188"><b class="n" style="background:#1D4ED8">188</b><span><b>CVV · conversar</b><span class="sm mut" style="display:block">Para quem está muito triste. Grátis, a qualquer hora.</span></span></a>
+  <a class="tel" href="tel:100"><b class="n" style="background:#6D4BD8">100</b><span><b>Disque 100</b><span class="sm mut" style="display:block">Se alguém está machucando ou abusando de você.</span></span></a>
+  <div class="grid2"><a class="tel" href="tel:190" style="background:var(--bad);color:#fff;flex-direction:column;gap:0;text-align:center"><b style="font-family:var(--fd);font-size:26px">190</b><span class="sm" style="font-weight:800">Polícia · perigo agora</span></a><a class="tel" href="tel:192" style="background:var(--bad);color:#fff;flex-direction:column;gap:0;text-align:center"><b style="font-family:var(--fd);font-size:26px">192</b><span class="sm" style="font-weight:800">SAMU · machucado</span></a></div>
+ </div>
+ <p class="sm mut mt">No Kids Tok ninguém pode te mandar mensagem. Se alguém pedir foto, segredo ou encontro em outro lugar, conte para um adulto.</p></div>`;
+
+V.pais=()=>{const d=dia();const ks=Object.keys(D.dias).sort().slice(-7);let vs=0,sg=0;const porT={};ks.forEach(k=>{const x=D.dias[k];vs+=x.vistos.length;sg+=x.seg;x.vistos.forEach(id=>{const e=EPS.find(z=>z.id===id);if(e)porT[e.tm]=(porT[e.tm]||0)+1})});
+ const top=Object.entries(porT).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>TEMAS[t].n+' ('+n+')').join(', ')||'nada ainda';
+ const stp=(lab,sub,val,k)=>`<div class="row"><div><b style="font-size:16px">${lab}</b><div class="sm mut">${sub}</div></div><div class="stp"><button data-a="stp" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b>${val}</b><button data-a="stp" data-k="${k}" data-d="1" aria-label="Mais">+</button></div></div>`;
+ return `${topNav('')}<div class="scr" style="background:#F5F3EF">
+ <h1 style="font-size:26px">Painel dos pais</h1><p class="sm mut" style="margin-top:4px">Tudo fica guardado só neste aparelho.</p>
+ <div class="card mt" style="border:none"><div class="row"><div style="flex:1"><b style="font-size:16px">Nome da criança</b><input id="nm" value="${esc(D.nome)}" maxlength="20" placeholder="Só o primeiro nome" style="margin-top:6px;width:100%;height:44px;border-radius:12px;border:1.5px solid #D8D2C8;padding:0 12px;font-size:16px"></div></div></div>
+ <div class="card mt" style="border:none">${stp('Tempo por dia','Depois aparece a hora de parar',D.min+' min','min')}${stp('Vídeos por dia','A lista do feed acaba aqui',D.vids,'vids')}${stp('Parada a cada','Pausa para brincar e respirar',D.par+' vídeos','par')}
+  <div class="row"><div><b style="font-size:16px">Hoje</b><div class="sm mut">Usou ${Math.round(d.seg/60)} min · viu ${d.vistos.length} vídeos</div></div><button class="pill" data-a="extra">+10 min hoje</button></div></div>
+ <div class="card mt" style="border:none"><b style="font-size:16px">Temas que podem aparecer</b><div class="chips mt">${Object.entries(TEMAS).map(([k,t])=>`<button class="chip${D.temas[k]?' on':''}" data-a="tema" data-t="${k}"${k==='protecao'?' disabled title="Sempre ligado"':''}>${t.n}${k==='protecao'?' 🔒':''}</button>`).join('')}</div><p class="sm mut" style="margin-top:8px">"Se proteger" fica sempre ligado.</p></div>
+ <div class="card mt" style="border:none"><b style="font-size:16px">Fases do app</b><p class="sm mut">Cada parte nova só liga quando estiver pronta e segura.</p>
+  <div class="row"><div><b>Fase 1 · Assistir</b><div class="sm mut">Feed de deslizar com vídeos conferidos</div></div><button class="sw${D.f1?' on':''}" data-a="f1" aria-label="Ligar ou desligar a Fase 1"></button></div>
+  <div class="row"><div><b style="color:var(--mut)">Fase 2 · Vídeos da família</b><div class="sm mut">A criança grava, só a família aprovada vê</div></div><span class="tag">🔒 em breve</span></div>
+  <div class="row"><div><b style="color:var(--mut)">Fase 3 · Turma da escola</b><div class="sm mut">O professor aprova cada vídeo</div></div><span class="tag">futuro</span></div></div>
+ <div class="card mt" style="border:none;padding:0 16px"><button class="fold" data-a="rel">O que foi visto nos últimos 7 dias <span style="font-size:22px">${S.rel?'−':'+'}</span></button>${S.rel?`<div style="padding-bottom:14px;font-size:14px;line-height:1.55">${vs} vídeos · ${Math.round(sg/60)} min no total<br>Mais vistos: ${top}<br>Avisos de bandeira: ${D.bandeiras.length}${D.bandeiras.length?' ('+D.bandeiras.slice(-3).map(b=>esc(b.t)).join('; ')+')':''}<br><span class="mut">Os sentimentos marcados em "Como você está?" não são guardados.</span></div>`:''}</div>
+ <div class="card mt" style="border:none;padding:0 16px"><button class="fold" data-a="dsg">Como o Kids Tok protege <span style="font-size:22px">${S.dsg?'−':'+'}</span></button>${S.dsg?`<div style="padding-bottom:14px;font-size:14px;line-height:1.55">• Sem rolagem infinita e sem vídeo que começa sozinho<br>• Lista do dia com fim e parada a cada ${D.par} vídeos<br>• Sem anúncios, sem curtidas contadas, sem mensagens, sem localização<br>• Vídeos de criadores conferidos, revisados antes de entrar<br>• Botão "Preciso de ajuda" sempre à vista</div>`:''}</div>
+ <button class="big out mt" data-a="trocapin">Trocar a senha dos pais</button>
+ <p class="sm mut mt" style="text-align:center">Protótipo de teste · os vídeos de verdade entram quando os criadores forem conferidos.</p></div>`};
+
+/* ====== render e ações ====== */
+const app=document.getElementById('app');
+const COR={inicio:'#FFF8EE',feed:'#FFF8EE',ext:'#FFF8EE',pais:'#F5F3EF',sentir:'#F3F0FF',calma:'#E6F4F1',ajuda:'#FFF5F3',parada:'#FFF1DD',fim:'#E9F7EF'};
+function R(){const cr=COR[S.tela]||'#FFF8EE';document.documentElement.style.setProperty('--bg',cr);document.querySelector('meta[name=theme-color]').setAttribute('content',cr);app.innerHTML=(V[S.tela]||V.inicio)();if(S.tela==='calma')calmaLoop();if(S.tela==='feed')ligaSwipe()}
+let tz;function toast(t){document.querySelector('.toast')?.remove();const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);clearTimeout(tz);tz=setTimeout(()=>el.remove(),2800)}
+
+/* narração */
+let tm=null;const fala=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+function para(){clearTimeout(tm);S.tocando=false;try{speechSynthesis.cancel()}catch(e){}}
+function toca(){const e=lista()[S.idx];if(!e)return;para();S.cena=0;S.tocando=true;passo()}
+function passo(){const e=lista()[S.idx];R();if(S.cena>=e.c.length){S.tocando=false;marcaVisto(e.id);return}
+ const t=e.c[S.cena][1];fala(t);const ms=Math.max(3200,t.length*75);tm=setTimeout(()=>{if(S.tela!=='feed'||!S.tocando)return;S.cena++;passo()},ms)}
+function marcaVisto(id){const d=dia();if(!d.vistos.includes(id)){d.vistos.push(id);sv()}}
+function proximo(){const L=lista();const d=dia();const e=L[S.idx];
+ if(e&&S.cena>=0)marcaVisto(e.id);para();
+ if(resta()<=0){S.tela='fim';R();return}
+ if(S.idx+1>=L.length){S.tela='fim';R();return}
+ const passou=S.idx+1;
+ if(passou%D.par===0&&S.avisoPar!==passou){S.avisoPar=passou;S.parN=passou;S.idx++;S.cena=-1;S.tela='parada';R();return}
+ S.idx++;S.cena=-1;anima(-1)}
+function anterior(){if(S.idx>0){para();S.idx--;S.cena=-1;anima(1)}}
+function anima(dir){R();const st=document.getElementById('stage');if(!st||matchMedia('(prefers-reduced-motion: reduce)').matches)return;st.style.transition='none';st.style.transform=`translateY(${dir<0?60:-60}px)`;st.style.opacity='.3';requestAnimationFrame(()=>{st.style.transition='';st.style.transform='';st.style.opacity=''})}
+function ligaSwipe(){const pl=document.getElementById('pl');if(!pl)return;let y0=null,x0=0;
+ pl.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
+ pl.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0,dx=e.changedTouches[0].clientX-x0;y0=null;if(Math.abs(dy)<60||Math.abs(dx)>Math.abs(dy))return;if(dy<0)proximo();else anterior()},{passive:true});
+ pl.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<40||pl.__w)return;pl.__w=1;setTimeout(()=>pl.__w=0,700);e.deltaY>0?proximo():anterior()},{passive:true})}
+
+/* relógio do tempo de uso (só conta assistindo) */
+setInterval(()=>{if(S.tela!=='feed'||document.hidden)return;const d=dia();d.seg++;if(d.seg%10===0)sv();if(resta()<=0){para();sv();S.tela='fim';R();return}
+ const p=document.querySelector('.stage .top .pill');if(p)p.textContent='faltam '+fmt(resta())},1000);
+
+/* cantinho da calma */
+let cz;function calmaLoop(){clearInterval(cz);const b=document.getElementById('ball');if(!b)return;let dentro=true;const f=()=>{const el=document.getElementById('ball');if(!el){clearInterval(cz);return}el.textContent=dentro?'Puxe o ar…':'Solte devagar…';el.style.transform=dentro?'scale(1)':'scale(.7)';dentro=!dentro};b.style.transform='scale(.7)';setTimeout(f,60);cz=setInterval(f,4000)}
+
+/* senha dos pais */
+function pinOv(modo,ok){let v='',v1='';const tit=()=>modo==='novo'?(v1?'Repita a senha':'Crie uma senha de 4 números'):'Senha dos pais';
+ const draw=()=>{ov(`<h2 style="font-size:22px;text-align:center">${tit()}</h2><p class="sm mut" style="text-align:center;margin-top:4px">${modo==='novo'?'Ela protege o painel e o tempo extra.':'Área só para adultos.'}</p><div class="pin">${[0,1,2,3].map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')}</div><div class="kp">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}">${k}</button>`).join('')}</div><button class="big out mt" data-a="fechaOv">Fechar</button>`);
+  document.querySelectorAll('.kp button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫'){v=v.slice(0,-1);draw();return}if(v.length<4)v+=k;draw();if(v.length===4)setTimeout(()=>{
+   if(modo==='novo'){if(!v1){v1=v;v='';draw();return}if(v1===v){D.pin=v;sv();fechaOv();ok()}else{v1='';v='';toast('As senhas não bateram. Tente de novo.');draw()}}
+   else{if(v===D.pin){fechaOv();ok()}else{v='';toast('Senha errada');draw()}}},150)})};draw()}
+function ov(h){fechaOv();const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sh" role="dialog" aria-modal="true">${h}</div>`;o.addEventListener('click',e=>{if(e.target===o)fechaOv()});document.body.appendChild(o)}
+function fechaOv(){document.querySelector('.ov')?.remove()}
+
+const DICAS={contar:['Contar até 10','Conte bem devagar, uma respiração para cada número. 1… 2… 3… até 10. Se quiser, conte de novo.'],caixa:['A caixa da calma','Imagine uma caixa bem forte. Coloque dentro o que está te incomodando e feche a tampa. Depois, quando estiver mais calmo, você pode abrir e conversar sobre isso com alguém.'],ver:['5 coisas que eu vejo','Olhe em volta e diga 5 coisas que você vê, 4 que você pode tocar, 3 que você ouve. Isso ajuda a cabeça a voltar para o agora.']};
+
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+ switch(a){
+ case 'volta':S.pilha.length?history.back():inicio();break;
+ case 'inicio':inicio();break;
+ case 'ajuda':vai('ajuda');break;
+ case 'sentir':S.mood=null;vai('sentir');break;
+ case 'mood':S.mood=el.dataset.m;R();break;
+ case 'calma':vai('calma');break;
+ case 'verep':{const id=el.dataset.e;const e=EPS.find(x=>x.id===id);S.ext=e;vai('ext');break}
+ case 'feed':{if(resta()<=0){vai('fim');break}const i=+(el.dataset.i||0);const L=lista();let k=i;if(!el.dataset.i){k=L.findIndex(e=>!dia().vistos.includes(e.id));if(k<0)k=0}vai('feed',{idx:k,cena:-1});break}
+ case 'toca':toca();break;
+ case 'prox':proximo();break;
+ case 'continua':S.tela='feed';R();break;
+ case 'reac':{const id=lista()[S.idx].id;S.reac[id]=S.reac[id]===el.dataset.r?null:el.dataset.r;const keep=S.tocando;if(!keep)R();else{document.querySelectorAll('.side [data-a="reac"]').forEach(b=>b.classList.toggle('on',b.dataset.r===S.reac[id]))}toast(S.reac[id]?'Figurinha enviada!':'Figurinha tirada');break}
+ case 'mais':{const e=lista()[S.idx];const out=lista().filter(x=>x.tm===e.tm&&x.id!==e.id);toast(out.length?'Na sua lista tem mais de '+TEMAS[e.tm].n+': “'+out[0].t+'”':'Pergunte para um adulto: ele pode procurar mais sobre isso com você!');break}
+ case 'band':{const e=lista()[S.idx];D.bandeiras.push({t:e.t,d:hoje()});sv();toast('Obrigado! Avisamos seus pais e a equipe vai olhar este vídeo.');break}
+ case 'pais':D.pin?pinOv('ver',()=>vai('pais')):pinOv('novo',()=>vai('pais'));break;
+ case 'trocapin':pinOv('novo',()=>toast('Senha trocada'));break;
+ case 'stp':{const k=el.dataset.k,dd=+el.dataset.d;const lim={min:[10,120,10],vids:[3,EPS.length,1],par:[2,10,1]}[k];D[k]=Math.max(lim[0],Math.min(lim[1],D[k]+dd*lim[2]));sv();R();break}
+ case 'extra':dia().extra+=10;sv();R();toast('Mais 10 minutos liberados hoje');break;
+ case 'tema':{const t=el.dataset.t;if(t==='protecao')break;D.temas[t]=D.temas[t]?0:1;if(!Object.keys(D.temas).some(k=>D.temas[k]&&k!=='protecao'))D.temas[t]=1;sv();R();break}
+ case 'f1':D.f1=!D.f1;sv();R();break;
+ case 'rel':S.rel=!S.rel;R();break;
+ case 'dsg':S.dsg=!S.dsg;R();break;
+ case 'dica':{const x=DICAS[el.dataset.d];ov(`<h2 style="font-size:24px">${x[0]}</h2><p style="margin-top:10px;font-size:17px;line-height:1.5">${x[1]}</p><button class="big mt" data-a="fechaOv">Fechar</button>`);fala(x[1]);break}
+ case 'fechaOv':fechaOv();try{speechSynthesis.cancel()}catch(e){}break;
+ }});
+document.addEventListener('input',e=>{if(e.target.id==='nm'){D.nome=e.target.value.trim().slice(0,20);sv()}});
+
+/* episódio avulso aberto a partir de "Como você está?" */
+V.ext=()=>{const e=S.ext;if(!e)return V.inicio();const T=TEMAS[e.tm];const c=S.cena>=0&&S.cena<e.c.length?e.c[S.cena]:null;const fim=S.cena>=e.c.length;
+ return `<div class="pl"><div class="stage bg-${T.c}" style="padding-right:22px">${topNav('',true)}
+ ${S.cena<0?`<div class="emo">${e.e}</div><button class="play" data-a="tocaext" aria-label="Assistir" style="margin-top:22px">${I.play}</button><div class="cap" style="font-size:17px">Toque para assistir</div>`:fim?`<div class="emo">💜</div><div class="cap">Lembre: você pode sempre pedir ajuda.</div>`:`<div class="emo">${c[0]}</div><div class="cap">${esc(c[1])}</div>`}
+ <div class="meta" style="right:20px"><small>${T.n} · ${esc(e.au)}</small><h2>${esc(e.t)}</h2><div class="prog">${e.c.map((_,i)=>`<i class="${S.cena>i||fim?'on':''}"></i>`).join('')}</div></div></div>
+ <div class="below"><button class="big" data-a="calma">Ir para o Cantinho da calma</button><button class="big out mt" data-a="ajuda">Preciso de ajuda</button></div></div>`};
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a="tocaext"]');if(!el)return;para();S.cena=0;S.tocando=true;(function pe(){R();const e=S.ext;if(S.cena>=e.c.length){S.tocando=false;return}const t=e.c[S.cena][1];fala(t);tm=setTimeout(()=>{if(S.tela!=='ext'||!S.tocando)return;S.cena++;pe()},Math.max(3200,t.length*75))})()});
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){para();sv()}});
+R();
+})();
+</script></body></html>
