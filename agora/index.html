@@ -1196,7 +1196,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* __agnt: avisos do Ágora ao abrir o app (pergunta respondida, pergunta nova para o gabinete, pedido novo, mensagem de quem pediu)
    e respostas rápidas de quem perguntou/pediu: Obrigado, Fico aguardando, Responder. */
 (()=>{
-const NV=()=>lsg('ag_ntv',{}),marca=ids=>{const v=NV(),t=Date.now();ids.forEach(i=>{v[i]=t});const k=Object.keys(v);if(k.length>600)k.sort((a,b)=>v[a]-v[b]).slice(0,k.length-600).forEach(x=>delete v[x]);lss('ag_ntv',v)};
+const NV=()=>{const v=lsg('ag_ntv2',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}},marca=ids=>{const v=NV(),t=Date.now();ids.forEach(i=>{v[i]=t});const k=Object.keys(v);if(k.length>600)k.sort((a,b)=>v[a]-v[b]).slice(0,k.length-600).forEach(x=>delete v[x]);lss('ag_ntv2',v)};
 const RAP=[['🙏','Obrigado pela resposta!','Obrigado'],['⏳','Obrigado, fico aguardando.','Fico aguardando']];
 /* respostas de quem perguntou, embaixo da resposta do gabinete */
 window.qaDe=q=>PG().filter(x=>x.k==='qa'&&x.q===q&&!removido(x)).sort((a,b)=>a.at-b.at);
