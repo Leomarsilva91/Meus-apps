@@ -105,10 +105,10 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/apps/$(app)/ljchat/$(cid)).data.p;
       }
     }
-    // Pedidos aos gabinetes do Ágora: só quem pediu (ow) e a equipe do gabinete (eq) leem e respondem; o administrador lê para moderar.
+    // Pedidos aos gabinetes do Ágora: só quem pediu (ow) e a equipe do gabinete (eq) leem e respondem; quem marcou o político no debate (vs) acompanha; o administrador lê para moderar.
     // Só quem pediu muda o texto do pedido; a equipe acrescenta o andamento (st). Ninguém troca o dono.
     match /apps/{app}/agpd/{id} {
-      allow read: if entrou() && (resource.data.ow == request.auth.uid || request.auth.uid in resource.data.eq || tkAdm());
+      allow read: if entrou() && (resource.data.ow == request.auth.uid || request.auth.uid in resource.data.eq || request.auth.uid in resource.data.get('vs', []) || tkAdm());
       allow create: if entrou() && request.resource.data.ow == request.auth.uid
         && request.resource.data.eq is list && request.resource.data.eq.size() <= 40
         && request.resource.data.d is map && !('st' in request.resource.data);
@@ -116,7 +116,9 @@ service cloud.firestore {
         && request.resource.data.ow == resource.data.ow
         && request.resource.data.eq is list && request.resource.data.eq.size() <= 40
         && (!('st' in request.resource.data) || (request.resource.data.st is list && request.resource.data.st.size() <= 300))
-        && (resource.data.ow == request.auth.uid || request.resource.data.d == resource.data.d);
+        && (resource.data.ow == request.auth.uid || request.resource.data.d == resource.data.d)
+        && (resource.data.ow == request.auth.uid || request.resource.data.get('vs', []) == resource.data.get('vs', []))
+        && request.resource.data.get('vs', []).size() <= 10;
       allow delete: if entrou() && resource.data.ow == request.auth.uid;
     }
     // Percurso do Arena compartilhado só por link: quem tem o código abre (não dá para listar todos); só o dono muda.
