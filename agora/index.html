@@ -1965,9 +1965,10 @@ main .card:has(> .resp)::before,main .card:has(> .resp)::after{display:none!impo
 .resp .cmr:not(:focus-within),.filha .cmr:not(:focus-within){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important}
 .resp .agc-dm,.filha .agc-dm{display:none!important}
 .resp,.filha{position:relative}
-html.wp main .card:has(> .resp),html.wp main .post,html.wp main .card{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.wpctr .pdia .muted,html.wpctr .pdia .small{color:rgba(255,255,255,.92)!important}html.wpctr .pdia{text-shadow:none!important}
+html.wp main .card:has(> .resp){background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 html.wp main .card:has(> .resp){border-radius:16px!important;border:0!important;padding:10px 12px!important;margin-bottom:8px!important}
-html.wp main h2,html.wp main h3,html.wp main .sec{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:4px 10px;justify-self:start;width:fit-content}
+html.wp main :is(h2,h3,.sec):not(.card *):not(.post *):not([class*="hero"] *){background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:4px 10px;justify-self:start;width:fit-content}
 #cm-dica{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:950;background:#1a1f2b;color:#fff;padding:11px 16px;border-radius:14px;font:700 14px var(--fb,system-ui);max-width:88vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .resp .cmr button,.filha .cmr button{border:0;background:transparent;color:var(--muted);font:700 13.5px var(--fb,system-ui);padding:6px 0;min-height:32px;cursor:pointer}
 .resp .rxs,.filha .rxs{font-size:12.5px}
