@@ -942,7 +942,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='sq'){S.sq=e.ta
  const reE=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  function nomes(){return gente('').map(p=>p).sort((a,b)=>b.ap.length-a.ap.length)}
  function mencionados(t){const n=norm(t),R=[];nomes().forEach(p=>{if(n.includes('@'+norm(p.ap))&&!R.includes(p.ow))R.push(p.ow)});return R.slice(0,10)}
- const TAS='#rt,#rxs-txt,#nx';
+ const TAS='#rt,#rxs-txt,#nx,#ex';
  function sugere(ta){let bx=document.getElementById('mnsug');const v=ta.value,c=ta.selectionStart==null?v.length:ta.selectionStart,antes=v.slice(0,c),m=antes.match(/(^|\s)@([^\s@]{0,24})$/);
   if(!m){if(bx)bx.remove();return}const q=norm(m[2]);const L=nomes().filter(p=>!q||norm(p.ap).startsWith(q)||norm(p.ap).includes(' '+q)).sort((a,b)=>b.pr-a.pr||a.ap.localeCompare(b.ap,'pt')).slice(0,6);
   if(!L.length){if(bx)bx.remove();return}if(!bx){bx=document.createElement('div');bx.id='mnsug';bx.setAttribute('role','listbox');bx.setAttribute('aria-label','Pessoas para mencionar')}
@@ -961,6 +961,11 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='sq'){S.sq=e.ta
   const to=mencionados(txt).filter(u=>u!==uid());if(!to.length)return;const t0=Date.now();
   const iv=setInterval(()=>{const tp=topicos().find(x=>x.t&&(x.t===tit||tit.startsWith(x.t))&&(x.ow===uid()||x.ap===apelido())&&x.at>=t0-2000);
    if(tp){clearInterval(iv);pgSalvar({id:pgId('cv'),k:'cv',m:2,top:tp.id,t:String(tp.t||'').slice(0,140),to,ap:apelido(),at:Date.now()});toast(to.length===1?'A pessoa mencionada vai receber um aviso.':to.length+' pessoas mencionadas vão receber um aviso.')}
+   else if(Date.now()-t0>20000)clearInterval(iv)},400)},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-edsave]');if(!b)return;const id=b.getAttribute('data-edsave');const txt=((document.getElementById('ex')||{}).value||'').trim();if(!txt.includes('@'))return;
+  const p0=(ALL.agpo||[]).find(x=>x.id===id);if(!p0)return;const ant=mencionados(p0.x||'');const to=mencionados(txt).filter(u=>u!==uid()&&!ant.includes(u));if(!to.length)return;const t0=Date.now();
+  const iv=setInterval(()=>{const p=(ALL.agpo||[]).find(x=>x.id===id);if(p&&p.x===txt.slice(0,p.re?2000:3000)){clearInterval(iv);const top=p.re||p.id,tp=topicos().find(z=>z.id===top);
+    pgSalvar({id:pgId('cv'),k:'cv',m:p.re?1:2,top,t:String((tp&&tp.t)||'').slice(0,140),to,ap:apelido(),at:Date.now()});toast(to.length===1?'A pessoa mencionada vai receber um aviso.':to.length+' pessoas mencionadas vão receber um aviso.')}
    else if(Date.now()-t0>20000)clearInterval(iv)},400)},true);
  function destaca(){try{const L=nomes();if(!L.length)return;const rx=new RegExp('@('+L.map(p=>reE(p.ap)).join('|')+')','gi');
   document.querySelectorAll('main .resp .txt,main .filha .txt,main .resp p,main .filha p,main .card:has([data-rtop]) > p,main .card:has([data-rtop]) .txt').forEach(el=>{if(el.dataset.mnk===el.textContent||!el.textContent.includes('@'))return;
