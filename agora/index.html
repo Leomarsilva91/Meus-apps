@@ -892,9 +892,10 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='sq'){S.sq=e.ta
   const tx=('Assunto do Ágora em que '+(x.ap||'alguém')+' me '+(x.m?'mencionou':'chamou')+': “'+((tp&&tp.t)||x.t||'')+'”. '+String((tp&&tp.x)||'').slice(0,300)).slice(0,600);
   const n=Date.now().toString(36).slice(-6);pgSalvar({id:pgId('d'),k:'pd',pf:p.id,cat:'💬 Debate do Ágora',uf,cid:cid.slice(0,50),bai:'',onde:onde.slice(0,110),x:tx,top:x.top,de:x.ow||'',ap:apelido(),n,at:Date.now()});
   marcaV(cvId);document.getElementById('cvav')?.remove();toast('Levado para o seu '+gbLbl(p)+'. Protocolo P-'+n.toUpperCase()+'. Sua equipe acompanha em Pedidos.')}
- function gente(topId){const me=uid(),G=new Map();const add=(ow,ap,pr)=>{if(!ow||ow===me||!ap)return;const o=G.get(ow)||{ow,ap:String(ap).slice(0,40),pr:0,n:0};o.pr=Math.max(o.pr,pr);o.n++;G.set(ow,o)};
-  try{(respostas(topId)||[]).forEach(r=>add(r.ow,r.ap,3))}catch(_){}
-  try{topicos().forEach(t=>{if(!removido(t)){add(t.ow,t.ap,t.id===topId?3:1);try{(respostas(t.id)||[]).forEach(r=>add(r.ow,r.ap,0))}catch(_){}}})}catch(_){}
+ function gente(topId){const me=uid(),G=new Map();const add=(ow,ap,pr,at)=>{if(!ow||ow===me||!ap)return;ap=String(ap).slice(0,40);const o=G.get(ow)||{ow,ap,pr:0,n:0,at:-1};o.pr=Math.max(o.pr,pr);o.n++;if(!/^equipe ágora$/i.test(ap)&&(at||0)>=o.at){o.ap=ap;o.at=at||0}else if(o.at<0&&/^equipe ágora$/i.test(o.ap)){o.ap=ap}G.set(ow,o)};
+  try{(respostas(topId)||[]).forEach(r=>add(r.ow,r.ap,3,r.at))}catch(_){}
+  try{topicos().forEach(t=>{if(!removido(t)){add(t.ow,t.ap,t.id===topId?3:1,t.at);try{(respostas(t.id)||[]).forEach(r=>add(r.ow,r.ap,0,r.at))}catch(_){}}})}catch(_){}
+  try{Object.entries(window.AGNICKS||{}).forEach(([ow,ap])=>add(ow,ap,0,Date.now()))}catch(_){}
   return[...G.values()].sort((a,b)=>b.pr-a.pr||b.n-a.n||a.ap.localeCompare(b.ap,'pt'))}
  let SEL=new Set(),TOP=null,QQ='';
  function lista(){const L=gente(TOP&&TOP.id).filter(p=>!QQ||norm(p.ap).includes(norm(QQ))).slice(0,40);
