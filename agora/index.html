@@ -900,7 +900,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='sq'){S.sq=e.ta
  function lista(){const L=gente(TOP&&TOP.id).filter(p=>!QQ||norm(p.ap).includes(norm(QQ))).slice(0,40);
   return L.length?L.map(p=>`<label class="cvp"><input type="checkbox" data-cvp="${esc(p.ow)}"${SEL.has(p.ow)?' checked':''}><span>${esc(p.ap)}</span>${p.pr>=3?'<small>já está neste debate</small>':''}</label>`).join(''):'<span class="muted small">Ninguém encontrado com esse nome.</span>'}
  function folha(){let o=document.getElementById('cvsh');if(!o){o=document.createElement('div');o.id='cvsh';o.addEventListener('click',e=>{if(e.target===o)fecha()});document.body.appendChild(o)}
-  o.innerHTML=`<div class="cvb" role="dialog" aria-modal="true" aria-label="Compartilhar o tópico"><div class="cvh"><b>Compartilhar</b><button type="button" class="chip" data-cvx="1">Fechar</button></div>
+  o.innerHTML=`<div class="cvb" role="dialog" aria-modal="true" aria-label="Compartilhar o tópico"><div class="cvh"><b>Compartilhar</b><button type="button" class="chip" data-cvfx="1">Fechar</button></div>
    <div class="cvt">“${esc((TOP&&TOP.t)||'')}”</div>
    <b style="font-size:15px">📣 Chamar alguém do Ágora para o debate</b>
    <input id="cvq" type="search" placeholder="Procurar pelo apelido…" value="${esc(QQ)}" autocomplete="off">
@@ -919,7 +919,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='sq'){S.sq=e.ta
   const sh=t.closest('[data-agsh]');if(sh&&!window.__cvPass){const c=sh.closest('.card')||document.querySelector('main [data-rtop]')?.closest('.card');const rx=c&&c.querySelector('[data-rx^="u|"]');const id=rx?rx.getAttribute('data-rx').split('|')[1]:'';
    if(id){e.preventDefault();e.stopImmediatePropagation();window.__cvBtn=sh;abre(id);return}}
   if(!document.getElementById('cvsh'))return;
-  if(t.closest('[data-cvx]')){e.preventDefault();fecha();return}
+  if(t.closest('[data-cvfx]')){e.preventDefault();e.stopImmediatePropagation();fecha();return}
   if(t.closest('[data-cvgo]')){e.preventDefault();chama();return}
   if(t.closest('[data-cvfora]')){e.preventDefault();const b=window.__cvBtn;fecha();if(b){window.__cvPass=1;try{b.click()}finally{window.__cvPass=0}}return}
   const ab=t.closest('[data-cvab]');if(ab){e.preventDefault();e.stopImmediatePropagation();marcaV(ab.dataset.cvab);const b=document.createElement('button');b.setAttribute('data-top',ab.dataset.top);b.hidden=true;document.body.appendChild(b);b.click();b.remove();return}
