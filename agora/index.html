@@ -878,6 +878,58 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.mnchatd)S.mnchat=d.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pnsv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(!ISADM||!DB)return;const v=String((document.getElementById('pnate')||{}).value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('Escolha a data.');return}DB.collection('config').doc('pion').set({ate:v,at:Date.now()}).then(()=>{AG_PION_D=v;AG_PION_ATE=Date.parse(v+'T23:59:59-03:00');toast('Prazo salvo: '+AGPIONTXT()+'.');render()},()=>toast('Não consegui gravar agora. Tente de novo.'))},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='sq'){S.sq=e.target.value;const g=document.getElementById('sgrid');if(g)g.innerHTML=salasGrid()}},true);
+/* __agcv: chamar alguém para o debate (marcar/mencionar). Fica guardado como item 'cv' em agpg; quem foi chamado vê um aviso. */
+(()=>{const CVK='ag_cvv',CVD='ag_cvdia';
+ const vistos=()=>{try{return JSON.parse(localStorage.getItem(CVK)||'[]')}catch(_){return[]}};
+ const marcaV=id=>{const v=vistos();if(!v.includes(id)){v.push(id);try{localStorage.setItem(CVK,JSON.stringify(v.slice(-400)))}catch(_){}}};
+ const meusCv=()=>{const me=uid();if(!me)return[];const v=vistos();return PG().filter(x=>x&&x.k==='cv'&&Array.isArray(x.to)&&x.to.includes(me)&&!removido(x)&&!v.includes(x.id)&&Date.now()-(x.at||0)<14*864e5).sort((a,b)=>b.at-a.at)};
+ function gente(topId){const me=uid(),G=new Map();const add=(ow,ap,pr)=>{if(!ow||ow===me||!ap)return;const o=G.get(ow)||{ow,ap:String(ap).slice(0,40),pr:0,n:0};o.pr=Math.max(o.pr,pr);o.n++;G.set(ow,o)};
+  try{(respostas(topId)||[]).forEach(r=>add(r.ow,r.ap,3))}catch(_){}
+  try{topicos().forEach(t=>{if(!removido(t)){add(t.ow,t.ap,t.id===topId?3:1);try{(respostas(t.id)||[]).forEach(r=>add(r.ow,r.ap,0))}catch(_){}}})}catch(_){}
+  return[...G.values()].sort((a,b)=>b.pr-a.pr||b.n-a.n||a.ap.localeCompare(b.ap,'pt'))}
+ let SEL=new Set(),TOP=null,QQ='';
+ function lista(){const L=gente(TOP&&TOP.id).filter(p=>!QQ||norm(p.ap).includes(norm(QQ))).slice(0,40);
+  return L.length?L.map(p=>`<label class="cvp"><input type="checkbox" data-cvp="${esc(p.ow)}"${SEL.has(p.ow)?' checked':''}><span>${esc(p.ap)}</span>${p.pr>=3?'<small>já está neste debate</small>':''}</label>`).join(''):'<span class="muted small">Ninguém encontrado com esse nome.</span>'}
+ function folha(){let o=document.getElementById('cvsh');if(!o){o=document.createElement('div');o.id='cvsh';o.addEventListener('click',e=>{if(e.target===o)fecha()});document.body.appendChild(o)}
+  o.innerHTML=`<div class="cvb" role="dialog" aria-modal="true" aria-label="Compartilhar o tópico"><div class="cvh"><b>Compartilhar</b><button type="button" class="chip" data-cvx="1">Fechar</button></div>
+   <div class="cvt">“${esc((TOP&&TOP.t)||'')}”</div>
+   <b style="font-size:15px">📣 Chamar alguém do Ágora para o debate</b>
+   <input id="cvq" type="search" placeholder="Procurar pelo apelido…" value="${esc(QQ)}" autocomplete="off">
+   <div id="cvl" class="cvl">${lista()}</div>
+   <button type="button" class="btn acc" data-cvgo="1"${SEL.size?'':' disabled'}>📣 Chamar ${SEL.size?SEL.size+' pessoa'+(SEL.size>1?'s':''):'para o debate'}</button>
+   <button type="button" class="btn ghost" data-cvfora="1">🌐 Compartilhar fora do app (WhatsApp e outros)</button>
+   <span class="muted small">Quem você chamar recebe um aviso com o tópico. Até 10 pessoas por vez.</span></div>`}
+ function fecha(){const o=document.getElementById('cvsh');if(o)o.remove();SEL=new Set();QQ=''}
+ function abre(id){if(!uid()||!apelido()){toast('Entre na sua conta e escolha um apelido para chamar alguém.');return false}TOP=topicos().find(t=>t.id===id)||{id,t:''};SEL=new Set();QQ='';folha();return true}
+ function chama(){if(!SEL.size||!TOP)return;const d=(()=>{try{return JSON.parse(localStorage.getItem(CVD)||'{}')}catch(_){return{}}})(),hj=new Date().toDateString(),n=d.dia===hj?d.n:0;
+  if(n+SEL.size>30){toast('Limite de 30 chamadas por dia.');return}
+  pgSalvar({id:pgId('cv'),k:'cv',top:TOP.id,t:String(TOP.t||'').slice(0,140),to:[...SEL].slice(0,10),ap:apelido(),at:Date.now()});
+  try{localStorage.setItem(CVD,JSON.stringify({dia:hj,n:n+SEL.size}))}catch(_){}
+  toast('Pronto! '+SEL.size+(SEL.size>1?' pessoas foram chamadas':' pessoa foi chamada')+' para o debate.');fecha()}
+ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+  const sh=t.closest('[data-agsh]');if(sh&&!window.__cvPass){const c=sh.closest('.card')||document.querySelector('main [data-rtop]')?.closest('.card');const rx=c&&c.querySelector('[data-rx^="u|"]');const id=rx?rx.getAttribute('data-rx').split('|')[1]:'';
+   if(id){e.preventDefault();e.stopImmediatePropagation();window.__cvBtn=sh;abre(id);return}}
+  if(!document.getElementById('cvsh'))return;
+  if(t.closest('[data-cvx]')){e.preventDefault();fecha();return}
+  if(t.closest('[data-cvgo]')){e.preventDefault();chama();return}
+  if(t.closest('[data-cvfora]')){e.preventDefault();const b=window.__cvBtn;fecha();if(b){window.__cvPass=1;try{b.click()}finally{window.__cvPass=0}}return}
+  const ab=t.closest('[data-cvab]');if(ab){e.preventDefault();e.stopImmediatePropagation();marcaV(ab.dataset.cvab);const b=document.createElement('button');b.setAttribute('data-top',ab.dataset.top);b.hidden=true;document.body.appendChild(b);b.click();b.remove();return}
+ },true);
+ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+  const ab=t.closest('[data-cvab]');if(ab){e.preventDefault();e.stopImmediatePropagation();marcaV(ab.dataset.cvab);document.getElementById('cvav')?.remove();const b=document.createElement('button');b.setAttribute('data-top',ab.dataset.top);b.hidden=true;document.body.appendChild(b);b.click();b.remove();return}
+  const nx=t.closest('[data-cvno]');if(nx){e.preventDefault();e.stopImmediatePropagation();marcaV(nx.dataset.cvno);document.getElementById('cvav')?.remove();poe()}},true);
+ document.addEventListener('change',e=>{const c=e.target;if(!c||!c.matches||!c.matches('[data-cvp]'))return;if(c.checked){if(SEL.size>=10){c.checked=false;toast('Até 10 pessoas por vez.');return}SEL.add(c.dataset.cvp)}else SEL.delete(c.dataset.cvp);
+  const g=document.querySelector('[data-cvgo]');if(g){g.disabled=!SEL.size;g.textContent='📣 Chamar '+(SEL.size?SEL.size+' pessoa'+(SEL.size>1?'s':''):'para o debate')}},true);
+ document.addEventListener('input',e=>{if(e.target&&e.target.id==='cvq'){QQ=e.target.value;const l=document.getElementById('cvl');if(l)l.innerHTML=lista()}},true);
+ /* aviso para quem foi chamado */
+ function poe(){try{const m=document.querySelector('main');if(!m)return;const L=meusCv();const old=document.getElementById('cvav');
+  if(!L.length){if(old)old.remove();return}if(old&&old.dataset.k===L.map(x=>x.id).join(','))return;if(old)old.remove();
+  const d=document.createElement('div');d.id='cvav';d.className='card';d.dataset.k=L.map(x=>x.id).join(',');
+  d.innerHTML='<b>📣 Chamaram você para debater</b>'+L.slice(0,3).map(x=>`<div class="cvi"><span><b>${esc(x.ap||'Alguém')}</b> te chamou: “${esc(x.t||'um tópico')}”</span><span class="row" style="gap:6px"><button type="button" class="btn acc" data-cvab="${esc(x.id)}" data-top="${esc(x.top)}" style="min-height:40px">Abrir</button><button type="button" class="chip" data-cvno="${esc(x.id)}" aria-label="Dispensar">✕</button></span></div>`).join('')+(L.length>3?`<span class="muted small">e mais ${L.length-3}</span>`:'');
+  m.insertBefore(d,m.firstChild)}catch(_){}}
+ let qz=0;try{new MutationObserver(()=>{if(qz)return;qz=setTimeout(()=>{qz=0;poe()},300)}).observe(document.body,{childList:true,subtree:true})}catch(_){}setTimeout(poe,1500);
+ window.__agCv={abre,meusCv};
+})();
 window.__agPG=()=>pgPerfis();window.__agX={salas:()=>todasSalas(),tops:()=>topicos().filter(p=>!removido(p)),resp:id=>respostas(id),sala:id=>salaDe(id),all:()=>ALL};window.__agMN=()=>MNP().filter(mnVis);
 /* Meus › 🔔 Seguindo */
 const _vm=V.minhas;
@@ -2041,4 +2093,15 @@ document.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTo
  setTimeout(()=>b.click(),dx?120:0)},{passive:true});
 })();
 </script>
+<style id="agcv-css">
+#cvsh{position:fixed;inset:0;z-index:960;background:rgba(15,18,30,.45);display:flex;align-items:flex-end;justify-content:center}
+#cvsh .cvb{background:var(--card,#fff);color:var(--ink,#1a1f2b);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;max-height:88vh;overflow:auto;box-sizing:border-box}
+#cvsh .cvh{display:flex;justify-content:space-between;align-items:center}#cvsh .cvh b{font-size:17px}
+#cvsh .cvt{font-weight:700;color:var(--muted,#585f73);font-size:14px}
+#cvsh input[type=search]{width:100%;box-sizing:border-box;border:1.5px solid var(--line,#e0dcee);border-radius:12px;padding:11px 12px;font:500 16px var(--fb,system-ui);background:var(--bg,#f6f7fb);color:inherit}
+#cvsh .cvl{display:grid;gap:6px;max-height:38vh;overflow:auto}
+#cvsh .cvp{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line,#e0dcee);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:46px}
+#cvsh .cvp input{width:22px;height:22px;flex:none}#cvsh .cvp span{flex:1;font-weight:700}#cvsh .cvp small{color:var(--muted,#585f73);font-size:12px}
+#cvav{display:grid;gap:8px;border:2px solid var(--pri,#3a3b9c)}#cvav .cvi{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
 </body></html>
