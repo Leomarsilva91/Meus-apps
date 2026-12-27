@@ -703,7 +703,7 @@ function gbPedidos(p,eq){const P=gbPeds(p);
   <label class="sr" for="gbpx">O que precisa</label><textarea id="gbpx" rows="3" maxlength="600" placeholder="Explique o que precisa ser feito…"></textarea>
   <span class="muted small">🔒 Só você e a equipe do gabinete veem este pedido. Mesmo assim, não coloque telefone, CPF nem endereço da sua casa.</span>
   <button class="btn acc" data-gbped="1">Enviar pedido</button></div>
- ${meus.length?`<b>Meus pedidos (${meus.length})</b><div style="display:grid;gap:8px">${meus.map(d=>gbPedCard(p,d,false)).join('')}</div>`:''}
+ ${meus.length?`<b>Meus pedidos (${meus.length})</b><div style="display:grid;gap:8px">${meus.map(d=>gbPedCard(p,d,false)).join('')}</div>`:''}${ISADM&&out.length?`<details class="fold"><summary>🛡️ Moderação: pedidos de outras pessoas (${out.length})</summary><div style="display:grid;gap:8px">${out.map(d=>gbPedCard(p,d,false)).join('')}</div></details>`:''}
  <details class="fold"><summary>Pedidos de outras pessoas (${out.length})</summary><div style="display:grid;gap:8px">${out.slice(0,60).map(d=>gbPedCard(p,d,false)).join('')||'<span class="muted">Nenhum ainda.</span>'}</div></details>`}
 function gbAgenda(p,eq){const A=gbAgd(p),h=gbHoje(),fut=A.filter(x=>x.dt>=h),pas=A.filter(x=>x.dt<h).reverse();
  const it=x=>`<div class="card" style="gap:3px"><b>📅 ${esc(new Date(x.dt+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}))}${x.hr?' · '+esc(x.hr):''} · ${esc(x.t)}</b>${x.onde?`<span class="small">📍 ${esc(x.onde)}</span>`:''}${x.d?`<span class="muted small">${esc(x.d)}</span>`:''}<div class="row">${x.onde?`<a class="chip" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.onde)}" target="_blank" rel="noopener">🗺️ Mapa</a>`:''}${gbDel(x)}</div></div>`;
@@ -1004,6 +1004,7 @@ const pdEq=pfId=>{const pf=PG().find(y=>y.k==='pf'&&y.id===pfId);return pf?[...n
 const pdFV=()=>window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
 async function pdLer(){if(!DB||!UID)return;const docs={};
  for(const q of [['ow','==',UID],['eq','array-contains',UID]]){try{const sn=await DB.collection('agpd').where(q[0],q[1],q[2]).get();sn.forEach(d=>{docs[d.id]=d.data()||{}})}catch(e){}}
+ if(ISADM){try{const sn=await DB.collection('agpd').get();sn.forEach(d=>{docs[d.id]=d.data()||{}})}catch(e){}}
  const L=[];Object.keys(docs).forEach(id=>{const o=docs[id];if(!o.d||!o.ow)return;L.push(Object.assign({},o.d,{id,k:'pd',pf:o.pf||o.d.pf,ow:o.ow}));(o.st||[]).forEach(s=>{if(s&&s.id&&s.by)L.push(Object.assign({},s,{k:'st',d:id,ow:s.by}))});
   /* a equipe mudou? quem pediu atualiza a lista de quem pode ver */
   if(o.ow===UID){const eq=pdEq(o.pf);if(eq.length&&eq.some(u=>!(o.eq||[]).includes(u))){const nv=[...new Set(eq.concat([]))];DB.collection('agpd').doc(id).set({eq:nv},{merge:true}).catch(()=>{})}}});

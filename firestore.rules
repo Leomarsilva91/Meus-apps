@@ -105,10 +105,10 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/apps/$(app)/ljchat/$(cid)).data.p;
       }
     }
-    // Pedidos aos gabinetes do Ágora: só quem pediu (ow) e a equipe do gabinete (eq) leem e respondem.
+    // Pedidos aos gabinetes do Ágora: só quem pediu (ow) e a equipe do gabinete (eq) leem e respondem; o administrador lê para moderar.
     // Só quem pediu muda o texto do pedido; a equipe acrescenta o andamento (st). Ninguém troca o dono.
     match /apps/{app}/agpd/{id} {
-      allow read: if entrou() && (resource.data.ow == request.auth.uid || request.auth.uid in resource.data.eq);
+      allow read: if entrou() && (resource.data.ow == request.auth.uid || request.auth.uid in resource.data.eq || tkAdm());
       allow create: if entrou() && request.resource.data.ow == request.auth.uid
         && request.resource.data.eq is list && request.resource.data.eq.size() <= 40
         && request.resource.data.d is map && !('st' in request.resource.data);
