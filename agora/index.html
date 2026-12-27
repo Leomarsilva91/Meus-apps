@@ -930,7 +930,7 @@ EST.init({app:'ag',nome:'Ágora',cor:'#1F2A44',url:'prumo91.com.br/agora',titulo
 ]})})()}catch(e){console.warn('est',e)}</script><script src="../lixeira.js?v=1"></script>
 
 <script>window.VOZ_DICAS=["procurar economia", "abrir tópicos"];</script>
-<script src="../voz.js?v=11"></script><script src="../wp.js?v=7"></script>
+<script src="../voz.js?v=11"></script><script src="../wp.js?v=8"></script>
 <script src="../convite.js?v=11" defer></script>
 <script src="../fotoaj.js?v=1" defer></script>
 <script>
@@ -1713,7 +1713,11 @@ async function abre(id){
     const mxb=document.querySelector('button[data-mx="'+CSS.escape(id)+'"]');
     const rtop=!rb&&mxb&&!mxb.closest('.resp,.filha')&&document.querySelector('button[data-rtop]');
     window.__agrxTop=!!rtop;
-    const pode=!!(rb||rtop);const RP=`<div class="rxs-c">${pode?`<label class="sr" for="rxs-txt">Responder</label><textarea id="rxs-txt" rows="1" maxlength="2000" placeholder="${rtop?'Dar minha opinião…':'Responder…'}"></textarea>`:''}<div class="rxs-b"><div class="rxs-l">${L}</div>${pode?`<button type="button" class="rxs-env" data-xx="resp" aria-label="Enviar resposta">➤</button>`:''}</div></div>`;
+    const cEl=(()=>{const b=document.querySelector('button[data-mx="'+CSS.escape(id)+'"]')||rb;return b&&b.closest?b.closest('.resp,.filha'):null})();
+    const XU=cEl&&cEl.querySelector('button[data-rx^="u|"]'),XO=cEl&&cEl.querySelector('[data-ouvir]'),XD=cEl&&cEl.querySelector('.agc-dm');
+    const EX=(XU?`<button type="button" data-xx="ex:u" aria-pressed="${XU.getAttribute('aria-pressed')==='true'}" aria-label="Útil" title="Útil">👍</button>`:'')+(XO?`<button type="button" data-xx="ex:o" aria-label="Ouvir" title="Ouvir">🔊</button>`:'')+(XD?`<button type="button" data-xx="ex:dm" aria-label="Conversar em particular" title="Conversar em particular">💬</button>`:'');
+    window.__agrxEl=cEl;
+    const pode=!!(rb||rtop);const RP=`<div class="rxs-c">${pode?`<label class="sr" for="rxs-txt">Responder</label><textarea id="rxs-txt" rows="1" maxlength="2000" placeholder="${rtop?'Dar minha opinião…':'Responder…'}"></textarea>`:''}<div class="rxs-b"><div class="rxs-l">${EX}${L}</div>${pode?`<button type="button" class="rxs-env" data-xx="resp" aria-label="Enviar resposta">➤</button>`:''}</div></div>`;
     atual=id;window.__agrxR=R.map(x=>x.a+'='+x.v);
     const o=document.createElement('div');o.id='rxs';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Reagir e mais opções');
     o.innerHTML=`<div class="rxs-p"><div class="rxs-h"><span>Reaja ou responda</span><button type="button" class="rxs-x" data-xx="fechar">Fechar</button></div><div class="rxs-e">${E}</div>${RP}</div>`;
@@ -1741,6 +1745,7 @@ document.addEventListener('click',e=>{try{
   if(x){e.preventDefault();e.stopImmediatePropagation();
     const k=x.getAttribute('data-xx');
     if(k==='fechar'){fechaTudo();return}
+    if(String(k).indexOf('ex:')===0){const c=window.__agrxEl;const sel=k==='ex:u'?'button[data-rx^="u|"]':k==='ex:o'?'[data-ouvir]':'.agc-dm';fechaTudo().then(()=>{const t=c&&c.isConnected?c.querySelector(sel):null;if(t)t.click()});return}
     if(k==='resp'){const tx=((document.getElementById('rxs-txt')||{}).value||'').trim();const id0=atual;
       if(tx.length<2){const ta=document.getElementById('rxs-txt');if(ta){ta.focus();ta.placeholder='Escreva a resposta aqui…'}return}
       fechaTudo().then(()=>{const b=document.querySelector('[data-rto="'+CSS.escape(id0)+'"]')||(window.__agrxTop?document.querySelector('button[data-rtop]'):null);if(!b)return;b.click();
@@ -1953,6 +1958,10 @@ main .card:has(> .resp)::before,main .card:has(> .resp)::after{display:none!impo
 .resp .txt,.filha .txt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .resp > .row,.filha > .row,.resp > .rxs ~ .row,.filha > .rxs ~ .row{display:none!important}
 .resp .cmr,.filha .cmr{display:flex;gap:14px;align-items:center}
+.resp .cmr:not(:focus-within),.filha .cmr:not(:focus-within){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important}
+.resp .agc-dm,.filha .agc-dm{display:none!important}
+.resp,.filha{position:relative}
+#cm-dica{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:950;background:#1a1f2b;color:#fff;padding:11px 16px;border-radius:14px;font:700 14px var(--fb,system-ui);max-width:88vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .resp .cmr button,.filha .cmr button{border:0;background:transparent;color:var(--muted);font:700 13.5px var(--fb,system-ui);padding:6px 0;min-height:32px;cursor:pointer}
 .resp .rxs,.filha .rxs{font-size:12.5px}
 .cm-hold{background:color-mix(in srgb,var(--pri,#3a3b9c) 8%,transparent);border-radius:10px;transition:background .2s}

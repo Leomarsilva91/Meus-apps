@@ -21,6 +21,8 @@
 
   var css = document.createElement('style');
   css.textContent = '#wpbg{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;pointer-events:none}#wpbg::after{content:"";position:absolute;inset:0;background:var(--wpc,#fff);opacity:var(--wpv,.55)}' +
+    'html.wpctr body{color:#0d121b}html.wpctr .muted,html.wpctr .m,html.wpctr .mut,html.wpctr .small,html.wpctr .sm,html.wpctr small,html.wpctr .bxs{color:#2b3140!important}' +
+    'html.wpctr main,html.wpctr #v,html.wpctr #app>.scr{text-shadow:0 0 2px rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.7)}' +
     'html.wp,html.wp body{background-color:transparent!important;background-image:none!important}html.wp .wpT{background-color:transparent!important;background-image:none!important}' +
     
     '#wpcard{box-sizing:border-box;width:100%;flex-basis:100%;display:grid;gap:8px;text-align:left;margin:12px 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.92);color:#1f2937;border:1px solid rgba(0,0,0,.08)}#wpcard .wpr{display:flex;flex-wrap:wrap;gap:8px}#wpcard button{font:inherit;font-size:14px;padding:8px 12px;border-radius:999px;border:1.5px solid rgba(0,0,0,.15);background:#fff;color:#1f2937;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#wpcard button[aria-pressed=true]{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.25)}#wpcard .m{color:#6b7280;font-size:13px}';
@@ -34,16 +36,34 @@
     var L = [document.body].concat(Array.prototype.slice.call(document.querySelectorAll('body > *, #app, main, #v, .wrap, #root, .app, .page, .scr, .screen')));
     L.forEach(function (e) { if (!e || e.id === 'wpbg' || e.classList.contains('wpT')) return; var st = getComputedStyle(e); if (st.position === 'fixed' && e !== document.body) return; var r = e.getBoundingClientRect(); if (r.width < W * .8 || (r.height < H * .4 && e !== document.body)) return; var c = cor(e); if (c && corBase && c === corBase) e.classList.add('wpT'); });
   }
+  /* leitura automática: mede a foto e, se for clara ou cheia de detalhes, reforça o véu e escurece o texto */
+  var AUTO = { k: '', v: 0 };
+  function lin(c) { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
+  function lumRGB(r, g2, b) { return .2126 * lin(r) + .7152 * lin(g2) + .0722 * lin(b); }
+  function lumCor(c) { var m = String(c || '').match(/\d+(\.\d+)?/g); return m && m.length >= 3 ? lumRGB(+m[0], +m[1], +m[2]) : 1; }
+  function veuMin(L) {
+    var Lb = lumCor(corBase); L.sort(function (a, b) { return a - b; }); var n = L.length, p10 = L[Math.floor(n * .1)], p90 = L[Math.floor(n * .9)], md = L.reduce(function (a, b) { return a + b; }, 0) / n;
+    var dv = Math.sqrt(L.reduce(function (a, b) { return a + (b - md) * (b - md); }, 0) / n), v;
+    if (Lb > .4) { var alvo = .5; v = p10 >= alvo ? .25 : (alvo - p10) / Math.max(.05, Lb - p10); }
+    else { var alvo2 = .04; v = p90 <= alvo2 ? .25 : (p90 - alvo2) / Math.max(.05, p90 - Lb); }
+    if (dv > .15) v += .1; return Math.max(.2, Math.min(.86, v)); }
+  function mede(src, cb) { try { var im = new Image(); im.onload = function () { try { var c = document.createElement('canvas'); c.width = 40; c.height = 40; var x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40); var d = x.getImageData(0, 0, 40, 40).data, L = []; for (var i = 0; i < d.length; i += 4) L.push(lumRGB(d[i], d[i + 1], d[i + 2])); cb(veuMin(L)); } catch (_) { cb(.55); } }; im.onerror = function () { cb(.55); }; im.src = src; } catch (_) { cb(.55); } }
+  function veuEf(w) { var v = w && w.v != null ? +w.v : .55; return Math.max(v, AUTO.v || 0); }
+  function poeVeu(w) { bg.style.setProperty('--wpv', String(veuEf(w))); }
+  function autoDe(w) { var de = document.documentElement; var clara = lumCor(corBase) > .4; de.classList.toggle('wpctr', !!w && clara);
+    var pr = w && w.pr; if (pr) { AUTO = { k: 'pr:' + pr, v: pr === 'noite' ? .72 : .5 }; poeVeu(w); return; }
+    if (!IMG) return; var k = IMG.length + ':' + IMG.slice(-40); if (AUTO.k === k) { poeVeu(w); return; }
+    AUTO = { k: k, v: .55 }; poeVeu(w); mede(IMG, function (v) { if (AUTO.k !== k) return; AUTO.v = v; poeVeu(g()); }); }
   function aplica() {
     var w = g(); var de = document.documentElement;
-    if (!w) { de.classList.remove('wp'); bg.remove(); document.querySelectorAll('.wpT').forEach(function (e) { e.classList.remove('wpT'); }); return; }
+    if (!w) { de.classList.remove('wp'); de.classList.remove('wpctr'); AUTO = { k: '', v: 0 }; bg.remove(); document.querySelectorAll('.wpT').forEach(function (e) { e.classList.remove('wpT'); }); return; }
     if (!corBase) { de.classList.remove('wp'); corBase = cor(document.body) || cor(de) || 'rgb(255, 255, 255)'; }
     de.classList.add('wp'); if (!bg.isConnected && document.body) document.body.prepend(bg);
     var pr = w.pr && PR.filter(function (x) { return x[0] === w.pr; })[0];
     if (pr) bg.style.backgroundImage = pr[2];
     else if (IMG) bg.style.backgroundImage = 'url("' + IMG + '")';
-    else if (w.foto || w.img) { if (w.img) IMG = w.img; else idb('get', K).then(function (d) { if (d) { IMG = d; bg.style.backgroundImage = 'url("' + d + '")'; } }); }
-    bg.style.setProperty('--wpv', String(w.v == null ? .55 : w.v)); bg.style.setProperty('--wpc', corBase);
+    else if (w.foto || w.img) { if (w.img) IMG = w.img; else idb('get', K).then(function (d) { if (d) { IMG = d; bg.style.backgroundImage = 'url("' + d + '")'; autoDe(g()); } }); }
+    bg.style.setProperty('--wpc', corBase); poeVeu(w); autoDe(w);
     limpa();
   }
   function fotoPerfil() { try { if (typeof fotoU === 'function' && fotoU()) return fotoU(); } catch (_) {} var i = document.querySelector('#pr-acc img, .pr-av img, header img[src^="data:"], header img[src^="http"]'); return i && i.src ? i.src : ''; }
@@ -52,7 +72,7 @@
     return '<b>🖼️ Papel de parede</b><span class="m">Escolha uma foto para o fundo do app: uma paisagem, a família, um lugar especial. A foto fica no seu celular, com uma cópia na sua conta para não se perder.</span>' +
       '<div class="wpr"><button type="button" data-wpf="1">📷 Escolher foto do celular</button>' + (f ? '<button type="button" data-wpu="1">👤 Usar a foto do perfil</button>' : '') + (w ? '<button type="button" data-wpx="1">✕ Voltar ao fundo normal</button>' : '') + '</div>' +
       '<span class="m">Ou uma das prontas:</span><div class="wpr">' + PR.map(function (p) { return '<button type="button" data-wpp="' + p[0] + '" aria-pressed="' + !!(w && w.pr === p[0]) + '"><span aria-hidden="true" style="width:18px;height:18px;border-radius:50%;background:' + p[2] + '"></span>' + p[1] + '</button>'; }).join('') + '</div>' +
-      (w ? '<label for="wpv"><b>Véu sobre a foto</b> <span class="m">(mais foto ← → mais fácil de ler)</span></label><input id="wpv" type="range" min="0.15" max="0.85" step="0.05" value="' + v + '" style="width:100%">' : '') +
+      (w ? '<label for="wpv"><b>Véu sobre a foto</b> <span class="m">(mais foto ← → mais fácil de ler). Se a foto for clara ou cheia de detalhes, o app reforça sozinho para o texto continuar fácil de ler.</span></label><input id="wpv" type="range" min="0.15" max="0.85" step="0.05" value="' + v + '" style="width:100%">' : '') +
       '<input type="file" id="wpin" accept="image/*" hidden>';
   }
   function poeCard() { /* procura um título "Configurações" visível e põe o cartão no fim daquela tela ou caixa */
@@ -87,7 +107,7 @@
     if (D.wpu) comprime(fotoPerfil(), function (d) { if (!d) return msg('Não consegui usar essa foto.'); svImg(d, { v: w.v == null ? .55 : w.v }).then(function (okk) { if (!okk) return msg('Não consegui guardar essa foto.'); pronto('Sua foto do perfil virou o papel de parede.'); }); });
   }, true);
   window.addEventListener('change', function (e) { if (e.target.id !== 'wpin') return; var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { comprime(r.result, function (d) { var w = g() || {}; if (!d) return msg('Não consegui usar essa foto.'); svImg(d, { v: w.v == null ? .55 : w.v }).then(function (okk) { if (!okk) return msg('Não consegui guardar essa foto. Tente outra.'); pronto('Papel de parede trocado.'); }); }); }; r.readAsDataURL(f); }, true);
-  window.addEventListener('input', function (e) { if (e.target.id !== 'wpv') return; var w = g(); if (!w) return; w.v = +e.target.value; sv(w); bg.style.setProperty('--wpv', String(w.v)); }, true);
+  window.addEventListener('input', function (e) { if (e.target.id !== 'wpv') return; var w = g(); if (!w) return; w.v = +e.target.value; sv(w); poeVeu(w); }, true);
 
 
   /* cópia na conta: se o celular apagar a memória, a foto volta sozinha */
