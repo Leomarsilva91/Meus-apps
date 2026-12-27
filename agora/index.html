@@ -1974,7 +1974,7 @@ document.addEventListener('click',e=>{try{
   if(x){e.preventDefault();e.stopImmediatePropagation();
     const k=x.getAttribute('data-xx');
     if(k==='fechar'){fechaTudo();return}
-    if(String(k).indexOf('ex:')===0){const c=window.__agrxEl;const sel=k==='ex:u'?'button[data-rx^="u|"]':k==='ex:o'?'[data-ouvir]':'.agc-dm';fechaTudo().then(()=>{const t=c&&c.isConnected?c.querySelector(sel):null;if(t)t.click()});return}
+    if(String(k).indexOf('ex:')===0){const c=window.__agrxEl,id0=atual;const sel=k==='ex:u'?'button[data-rx^="u|"]':k==='ex:o'?'[data-ouvir]':'.agc-dm';fechaTudo().then(()=>setTimeout(()=>{let t=c&&c.isConnected?c.querySelector(sel):null;if(!t){const ub=document.querySelector('button[data-rx="u|'+CSS.escape(id0)+'"]');if(k==='ex:u')t=ub;else{const cd=ub&&ub.closest('.resp,.card,article,li');t=cd&&cd.querySelector(sel)}}if(t){seg=0;t.click()}else toast('Não consegui agora. Tente de novo.')},120));return}
     if(k==='resp'){const tx=((document.getElementById('rxs-txt')||{}).value||'').trim();const id0=atual;
       if(tx.length<2){const ta=document.getElementById('rxs-txt');if(ta){ta.focus();ta.placeholder='Escreva a resposta aqui…'}return}
       fechaTudo().then(()=>{const b=document.querySelector('[data-rto="'+CSS.escape(id0)+'"]')||(window.__agrxTop?document.querySelector('button[data-rtop]'):null);if(!b)return;b.click();
