@@ -1666,9 +1666,13 @@ button[data-mx]{font-size:20px!important;font-weight:800;min-width:46px;padding:
 #rxs .rxs-x{border:0;background:var(--soft,#eaedf4);color:inherit;border-radius:12px;min-height:38px;padding:0 14px;font:800 14px var(--fb,system-ui);cursor:pointer}
 #rxs .rxs-c{border:1.5px solid var(--line,#e0dcee);border-radius:20px;background:var(--bg,#f6f7fb);padding:6px 6px 6px 10px;display:grid;gap:2px}
 #rxs .rxs-c textarea{width:100%;min-height:40px;max-height:120px;resize:none;border:0;outline:none;background:transparent;padding:8px 2px;font:500 16px var(--fb,system-ui);color:inherit;field-sizing:content}
-#rxs .rxs-b{display:flex;align-items:center;gap:4px}
-#rxs .rxs-l{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-#rxs .rxs-l button{border:0;background:transparent;color:inherit;border-radius:12px;width:44px;height:44px;font-size:22px;line-height:1;cursor:pointer;flex:none;display:grid;place-items:center}
+#rxs .rxs-p,#rxs .rxs-p *{box-sizing:border-box;min-width:0}
+#rxs .rxs-p{overflow-x:hidden}
+#rxs .rxs-b{display:flex;align-items:flex-end;gap:4px;min-width:0}
+#rxs .rxs-l{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:0}
+#rxs .rxs-l button{border:0;background:transparent;color:inherit;border-radius:12px;width:42px;height:42px;font-size:21px;line-height:1;cursor:pointer;flex:none;display:grid;place-items:center}
+#rxs .rxs-e{display:flex!important;justify-content:space-between;overflow:hidden}
+#rxs .rxs-e button{flex:1 1 0;min-width:0}
 #rxs .rxs-l button[aria-pressed=true]{background:color-mix(in srgb,var(--pri,#3a3b9c) 16%,transparent);box-shadow:none}
 #rxs .rxs-env{width:44px;height:44px;border-radius:22px;border:0;background:var(--pri,#3a3b9c);color:#fff;font-size:19px;cursor:pointer;flex:none}
 #rxs .rxs-l button[aria-pressed=true]{border-color:var(--pri,#3a3b9c);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri,#3a3b9c) 30%,transparent)}
@@ -1961,6 +1965,9 @@ main .card:has(> .resp)::before,main .card:has(> .resp)::after{display:none!impo
 .resp .cmr:not(:focus-within),.filha .cmr:not(:focus-within){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important}
 .resp .agc-dm,.filha .agc-dm{display:none!important}
 .resp,.filha{position:relative}
+html.wp main .card:has(> .resp),html.wp main .post,html.wp main .card{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.wp main .card:has(> .resp){border-radius:16px!important;border:0!important;padding:10px 12px!important;margin-bottom:8px!important}
+html.wp main h2,html.wp main h3,html.wp main .sec{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:4px 10px;justify-self:start;width:fit-content}
 #cm-dica{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:950;background:#1a1f2b;color:#fff;padding:11px 16px;border-radius:14px;font:700 14px var(--fb,system-ui);max-width:88vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .resp .cmr button,.filha .cmr button{border:0;background:transparent;color:var(--muted);font:700 13.5px var(--fb,system-ui);padding:6px 0;min-height:32px;cursor:pointer}
 .resp .rxs,.filha .rxs{font-size:12.5px}
