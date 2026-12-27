@@ -1024,11 +1024,11 @@ let PDL=lsg('ag_pdl',[]);
 function pdInj(){const ids=new Set(PDL.map(x=>x.id));ALL.agpg=(ALL.agpg||[]).filter(x=>!x._pv&&!ids.has(x.id)).concat(PDL.map(x=>Object.assign({},x,{_pv:1})))}
 const pdEq=pfId=>{const pf=PG().find(y=>y.k==='pf'&&y.id===pfId);return pf?[...new Set(gbEq(pf))].filter(Boolean):[]};
 const pdFV=()=>window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
-async function pdLer(){if(!DB||!UID)return;const docs={};
+window.__pdLer=()=>pdLer();async function pdLer(){if(!DB||!UID)return;const docs={};
  for(const q of [['ow','==',UID],['eq','array-contains',UID],['vs','array-contains',UID]]){try{const sn=await DB.collection('agpd').where(q[0],q[1],q[2]).get();sn.forEach(d=>{docs[d.id]=d.data()||{}})}catch(e){}}
  if(ISADM){try{const sn=await DB.collection('agpd').get();sn.forEach(d=>{docs[d.id]=d.data()||{}})}catch(e){}}
  const N={};try{const sn=await (ISADM?DB.collection('agpdn'):DB.collection('agpdn').where('eq','array-contains',UID)).get();sn.forEach(d=>{const o=d.data()||{};if(Array.isArray(o.m))N[d.id]=o.m})}catch(e){}window.__pdN=N;
- const L=[];Object.keys(docs).forEach(id=>{const o=docs[id];if(!o.d||!o.ow)return;L.push(Object.assign({},o.d,{id,k:'pd',pf:o.pf||o.d.pf,ow:o.ow,_eq:o.eq||[],_vs:o.vs||[]}));if(o.ow===UID&&o.d.de&&o.d.de!==UID&&!(o.vs||[]).includes(o.d.de))DB.collection('agpd').doc(id).set({vs:[o.d.de]},{merge:true}).catch(()=>{});(o.st||[]).forEach(s=>{if(s&&s.id&&s.by)L.push(Object.assign({},s,{k:'st',d:id,ow:s.by}))});(o.cm||[]).forEach(c=>{if(c&&c.id)L.push(Object.assign({},c,{k:'pr',d:id,pf:o.pf,ow:o.ow}))});
+ const L=[];Object.keys(docs).forEach(id=>{const o=docs[id];if(!o.d||!o.ow)return;L.push(Object.assign({},o.d,{id,k:'pd',pf:o.pf||o.d.pf,ow:o.ow,_eq:o.eq||[],_vs:o.vs||[]}));if(o.ow===UID&&o.d.de&&o.d.de!==UID&&!(o.vs||[]).includes(o.d.de))DB.collection('agpd').doc(id).set({vs:[o.d.de]},{merge:true}).catch(()=>{});(o.st||[]).forEach(s=>{if(s&&s.id&&s.by)L.push(Object.assign({},s,{k:'st',d:id,ow:s.by}))});(o.cm||[]).forEach(c=>{if(c&&c.id)L.push(Object.assign({},c,{k:'pr',d:id,pf:o.pf,ow:o.ow}))});(o.aq||[]).forEach(a=>{if(a&&a.id&&a.u)L.push(Object.assign({},a,{k:'aq',d:id,pf:o.pf,ow:a.u,_pdow:o.ow}))});
   /* a equipe mudou? quem pediu atualiza a lista de quem pode ver */
   if(o.ow===UID){const eq=pdEq(o.pf);if(eq.length&&eq.some(u=>!(o.eq||[]).includes(u))){const nv=[...new Set(eq.concat([]))];DB.collection('agpd').doc(id).set({eq:nv},{merge:true}).catch(()=>{})}}});
  if(Object.keys(docs).length||!PDL.length){const loc=PDL.filter(x=>x._lo&&!L.some(y=>y.id===x.id));PDL=L.concat(loc);lss('ag_pdl',PDL)}
@@ -1218,8 +1218,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function novidades(){const me=uid();if(!me)return [];const v=NV(),O=[];
  // minhas perguntas respondidas
  PG().filter(q=>q.k==='q'&&(q.ow||'')===me&&!removido(q)).forEach(q=>{pgPerfis().forEach(p=>{const R=pgResp(q.id,p).filter(a=>(a.ow||'')!==me&&!v[a.id]);if(R.length)O.push({t:'💬',h:`<b>${esc(p.n)}</b> respondeu sua pergunta: “${esc(String(q.x).slice(0,70))}”`,pf:p.id,sec:'perg',ab:'rs',fo:q.id,ids:R.map(a=>a.id),at:R[R.length-1].at})})});
+ // arquivos que o gabinete mandou nos meus pedidos
+ (()=>{const G={};PG().filter(x=>x.k==='aq'&&x._pdow===me&&(x.ow||'')!==me&&!v[x.id]).forEach(x=>{(G[x.d]=G[x.d]||[]).push(x)});Object.keys(G).forEach(d=>{const A=G[d],p=pgPerfil(A[0].pf);if(!p)return;O.push({t:'📎',h:`<b>${esc(p.n)}</b> mandou ${A.length>1?A.length+' arquivos':'um arquivo'} no seu pedido: “${esc(A[A.length-1].n)}”`,pf:p.id,sec:'ped',fo:d,ids:A.map(x=>x.id),at:A[A.length-1].at})})})();
  // para quem é do gabinete
  pgPerfis().filter(p=>gbSou(p)).forEach(p=>{
+  const F=PG().filter(x=>x.k==='aq'&&x.pf===p.id&&x.ow===x._pdow&&(x.ow||'')!==me&&!v[x.id]);if(F.length)O.push({t:'📎',h:`${F.length>1?F.length+' arquivos':'Um arquivo'} de quem fez pedido: “${esc(F[F.length-1].n)}”`,pf:p.id,sec:'ped',fo:F[F.length-1].d,ids:F.map(x=>x.id),at:F[F.length-1].at});
   const Q=pgPergs(p).filter(q=>(q.ow||'')!==me&&!pgResp(q.id,p).length&&!v[q.id]);if(Q.length)O.push({t:'🙋',h:`${Q.length} pergunta${Q.length>1?'s':''} nova${Q.length>1?'s':''} no ${esc(gbLbl(p))}${pgPerfis().filter(gbSou).length>1?' de '+esc(p.n):''}`,pf:p.id,sec:'perg',fo:Q[0].id,ids:Q.map(q=>q.id),at:Q[0].at});
   const P=gbPeds(p).filter(x=>(x.ow||'')!==me&&!v[x.id]&&!gbSts(p,x).length);if(P.length)O.push({t:'📋',h:`${P.length} pedido${P.length>1?'s':''} novo${P.length>1?'s':''} esperando resposta`,pf:p.id,sec:'ped',fo:P[0].id,ids:P.map(x=>x.id),at:P[0].at});
   const A=PG().filter(x=>x.k==='qa'&&x.pf===p.id&&(x.ow||'')!==me&&!v[x.id]);if(A.length)O.push({t:'↪',h:`${A.length} resposta${A.length>1?'s':''} de quem perguntou (ex.: “${esc(A[A.length-1].x.slice(0,40))}”)`,pf:p.id,sec:'perg',ab:'rs',fo:A[A.length-1].q,ids:A.map(x=>x.id),at:A[A.length-1].at});
@@ -1245,6 +1248,53 @@ addEventListener('hashchange',()=>{const m=/^#nt=(.+)$/.exec(location.hash);if(!
 let tq=0;new MutationObserver(()=>{if(tq)return;tq=setTimeout(()=>{tq=0;poeNt()},350)}).observe(document.body,{childList:true,subtree:true});setInterval(poeNt,5000);
 /* título da aba e ícone do app com o número de novidades */
 setInterval(()=>{try{const n=novidades().reduce((a,o)=>a+o.ids.length,0);document.title=(n?'('+n+') ':'')+document.title.replace(/^\(\d+\)\s*/,'');if(navigator.setAppBadge){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}}catch(_){}},6000);
+})();
+
+/* ---- arquivos na conversa do pedido: só quem pediu e a equipe do gabinete abrem ---- */
+(()=>{if(window.__agaq)return;window.__agaq=1;
+const CH=930000,MAX=5e6,FV=()=>window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
+const kb=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+const ico=t=>/^image\//.test(t)?'🖼️':/pdf/.test(t)?'📕':/sheet|excel|csv/.test(t)?'📊':/word|document|text/.test(t)?'📄':'📎';
+const aqDe=d=>PG().filter(x=>x.k==='aq'&&x.d===d).sort((a,b)=>a.at-b.at);
+const pode=(d,eq)=>eq||(d.ow||'')===uid();
+const _pr=window.prHtml;
+window.prHtml=(p,d,eq)=>{let h='';try{const ok=pode(d,eq)||ISADM,L=ok?aqDe(d.id):[],noBanco=Array.isArray(d._eq);
+ if(L.length)h+=`<div style="display:grid;gap:5px">${L.map(a=>`<div class="small" style="padding-left:8px;border-left:3px solid var(--acc,#f59e0b);display:flex;gap:6px;align-items:center;flex-wrap:wrap">📎 <b>${esc(a.u===d.ow?(a.ap||'Quem pediu'):gbNome(p,a.u))}</b> <button class="chip" data-aqab="${esc(a.id)}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ico(a.t)} ${esc(a.n)} · ${kb(a.s)}</button><span class="muted">${ago(a.at)}</span></div>`).join('')}</div>`;
+ if(pode(d,eq))h+=noBanco?`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="chip" data-aqadd="${esc(d.id)}" ${S.aqup===d.id?'disabled':''}>${S.aqup===d.id?'⏳ Enviando…':'📎 Enviar arquivo'}</button><span class="muted small">Foto, PDF ou documento, até 5 MB. Só ${eq?'quem pediu':'o '+esc(gbLbl(p))} e você abrem.</span></div>`:`<span class="muted small">📎 Dá para mandar arquivos assim que o pedido chegar ao ${esc(gbLbl(p))}.</span>`;
+ }catch(_){}return h+_pr(p,d,eq)};
+let alvo='';const inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.csv';inp.style.display='none';
+const poe=()=>{if(!inp.isConnected&&document.body)document.body.appendChild(inp)};poe();addEventListener('DOMContentLoaded',poe);
+const reduz=f=>new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const m=1800,k=Math.min(1,m/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>r(b&&b.size<f.size?b:f),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);r(f)};im.src=u});
+const b64=bl=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.onerror=j;fr.readAsDataURL(bl)});
+inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0],pd=alvo;inp.value='';if(!f||!pd)return;
+ if(!DB){toast('Sem conexão com o servidor agora. Tente de novo.');return}
+ let bl=f,nome=(f.name||'arquivo').slice(0,80),tp=f.type||'application/octet-stream';
+ try{if(/^image\/(jpe?g|png|webp|heic|heif)/i.test(tp)&&f.size>350e3){const r=await reduz(f);if(r!==f){bl=r;tp='image/jpeg';nome=nome.replace(/\.[^.]+$/,'')+'.jpg'}}}catch(_){}
+ if(bl.size>MAX){toast('Arquivo grande demais: o limite é 5 MB.');return}
+ S.aqup=pd;render();
+ try{const tx=await b64(bl),n=Math.max(1,Math.ceil(tx.length/CH)),fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),me=uid();
+  for(let i=0;i<n;i++)await DB.collection('agpdf').doc(i?fid+'_'+i:fid).set({p:pd,u:me,i,n,b:tx.slice(i*CH,(i+1)*CH),at:Date.now()});
+  const m={id:fid,n:nome,t:tp.slice(0,80),s:bl.size,c:n,u:me,ap:apelido(),at:Date.now()},ref=DB.collection('agpd').doc(pd),fv=FV();
+  if(fv&&fv.arrayUnion)await ref.update({aq:fv.arrayUnion(m)});else{const g=await ref.get();const o=(g.exists&&g.data())||{};await ref.set({aq:(o.aq||[]).concat([m])},{merge:true})}
+  toast('Arquivo enviado. O outro lado recebe o aviso.');try{await window.__pdLer()}catch(_){}
+ }catch(e){toast('Não consegui enviar o arquivo. Confira a internet e tente de novo.')}
+ S.aqup='';render()});
+const fecha=()=>document.getElementById('aqov')?.remove();
+async function abre(a){if(!DB)return toast('Sem conexão agora.');toast('Abrindo o arquivo…');
+ try{const P=[];for(let i=0;i<(a.c||1);i++){const g=await DB.collection('agpdf').doc(i?a.id+'_'+i:a.id).get();if(!g.exists)throw 0;P.push((g.data()||{}).b||'')}
+  const bin=atob(P.join('')),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const bl=new Blob([u8],{type:a.t||'application/octet-stream'}),url=URL.createObjectURL(bl),img=/^image\//.test(a.t);let fl=null;try{fl=new File([bl],a.n,{type:bl.type})}catch(_){}
+  const sh=fl&&navigator.canShare&&navigator.canShare({files:[fl]});fecha();
+  const o=document.createElement('div');o.id='aqov';o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(10,12,20,.78);display:flex;align-items:center;justify-content:center;padding:14px';
+  o.innerHTML=`<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:18px;max-width:560px;width:100%;max-height:92vh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden"><div style="display:flex;gap:8px;align-items:center;padding:12px 14px"><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ico(a.t)} ${esc(a.n)}</b><button class="btn" data-aqf style="min-height:40px">Fechar</button></div><div style="overflow:auto;padding:0 14px;text-align:center">${img?`<img src="${url}" alt="${esc(a.n)}" style="max-width:100%;max-height:62vh;border-radius:10px">`:`<p class="muted" style="margin:18px 0">${kb(a.s)} · Baixe para abrir no seu celular${sh?' ou envie direto para outro aplicativo':''}.</p>`}</div><div style="display:grid;grid-template-columns:${sh?'1fr 1fr':'1fr'};gap:8px;padding:12px 14px"><button class="btn acc" data-aqbx style="min-height:46px">⬇️ Baixar</button>${sh?'<button class="btn" data-aqsh style="min-height:46px">📤 Abrir em outro app</button>':''}</div></div>`;
+  o.addEventListener('click',async ev=>{const t=ev.target;if(t===o||t.closest('[data-aqf]')){URL.revokeObjectURL(url);return fecha()}
+   if(t.closest('[data-aqbx]')){const l=document.createElement('a');l.href=url;l.download=a.n;document.body.appendChild(l);l.click();l.remove();toast('Arquivo baixado. Ele fica na pasta Downloads.')}
+   if(t.closest('[data-aqsh]')){try{await navigator.share({files:[fl],title:a.n})}catch(_){}}});
+  document.body.appendChild(o);
+ }catch(e){toast('Não consegui abrir o arquivo. Só quem pediu e a equipe do gabinete podem abrir.')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aqadd],[data-aqab]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.aqadd){if(S.aqup)return toast('Espere terminar o envio.');alvo=b.dataset.aqadd;poe();inp.click();return}
+ const a=PG().find(x=>x.k==='aq'&&x.id===b.dataset.aqab);if(a)abre(a)},true);
 })();
 window.__agPG=()=>pgPerfis();window.__agX={salas:()=>todasSalas(),tops:()=>topicos().filter(p=>!removido(p)),resp:id=>respostas(id),sala:id=>salaDe(id),all:()=>ALL};window.__agMN=()=>MNP().filter(mnVis);
 /* Meus › 🔔 Seguindo */
