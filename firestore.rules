@@ -119,6 +119,13 @@ service cloud.firestore {
         && (resource.data.ow == request.auth.uid || request.resource.data.d == resource.data.d);
       allow delete: if entrou() && resource.data.ow == request.auth.uid;
     }
+    // Percurso do Arena compartilhado só por link: quem tem o código abre (não dá para listar todos); só o dono muda.
+    match /apps/{app}/arpcl/{code} {
+      allow get: if entrou();
+      allow create: if entrou() && code.size() >= 10 && request.resource.data.ow == request.auth.uid;
+      allow update: if entrou() && resource.data.ow == request.auth.uid && request.resource.data.ow == resource.data.ow;
+      allow delete: if entrou() && resource.data.ow == request.auth.uid;
+    }
     // Avisos da administração para a equipe de um gabinete sobre um pedido (ex.: possível crime): só a equipe e o administrador leem; só o administrador escreve.
     match /apps/{app}/agpdn/{id} {
       allow read: if entrou() && (request.auth.uid in resource.data.eq || tkAdm());
@@ -129,9 +136,9 @@ service cloud.firestore {
     // posse = pedidos de "esta loja/grupo é meu" (com CNPJ): só a pessoa e o administrador leem. dono = posse aprovada: só o administrador grava.
     // lix = lixeira de 6 meses do que foi apagado (Marco Civil, art. 15): só a própria pessoa e o administrador leem.
     match /apps/{app}/{col}/{uid} {
-      allow read: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn']) && (
+      allow read: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn', 'arpcl']) && (
         !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct', 'ljchat', 'ljcad', 'lix', 'posse']) || request.auth.uid == uid || adm());
-      allow write: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn']) && (
+      allow write: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn', 'arpcl']) && (
         (!(col in ['config', 'comx', 'pts', 'offers', 'pub', 'news', 'stores', 'ph', 'tips', 'ads', 'radok', 'dono', 'fom', 'vita']) && request.auth.uid == uid) || adm());
     }
   }
