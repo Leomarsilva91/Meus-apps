@@ -1118,15 +1118,21 @@ let ocupado=0;async function autoAprova(){if(ocupado)return;try{const me=uid();i
 /* entrar com código da equipe (funciona mesmo sem e-mail cadastrado) */
 window.eqEntrarHtml=()=>`<div class="card" style="gap:8px;border:2px solid var(--per)"><b>🔑 Entrar com código da equipe</b><span class="muted small">Recebeu um código do gabinete ou escritório? Digite aqui.</span><label class="sr" for="eqcod">Código</label><input id="eqcod" type="text" maxlength="9" placeholder="Ex.: K7P2-Q9MX" autocapitalize="characters" autocomplete="off" style="font-size:22px;letter-spacing:3px;text-align:center" value="${esc(S.eqcod||'')}"><button class="btn acc" data-eqentra="1">Entrar</button><button class="chip" data-eqentrax="1">Fechar</button></div>`;
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-eqentrar],[data-eqentra],[data-eqentrax]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
- if(b.dataset.eqentrar){S.eqentra=1;render();setTimeout(()=>{const i=document.getElementById('eqcod');if(i){i.scrollIntoView({block:'center'});i.focus()}},80);return}
+ if(b.dataset.eqentrar){S.eqentra=!S.eqentra?1:0;render();setTimeout(()=>{const i=document.getElementById('eqcod');if(i){i.scrollIntoView({block:'center'});i.focus()}},80);return}
  if(b.dataset.eqentrax){S.eqentra=0;return render()}
  const c=String((document.getElementById('eqcod')||{}).value||'').toUpperCase().replace(/\s+/g,'');if(c.replace('-','').length<8){toast('Digite o código completo (8 letras e números).');return}if(!uid()){toast('Sem conexão. Tente de novo em instantes.');return}
  const h=await h256(c),x=PG().find(y=>y.k==='eqp'&&y.h===h);if(!x){toast('Código não encontrado. Confira com quem te mandou.');return}const p=pgPerfil(x.pf);if(!p){toast('Gabinete não encontrado.');return}
  M.agpg=(M.agpg||[]).filter(y=>!(y.k==='eqj'&&y.pf===p.id));pgSalvar({id:pgId('j'),k:'eqj',pf:p.id,cod:c,n:x.n,at:Date.now()});lss('ag_eqmeu',{pf:p.id,n:x.n,at:Date.now()});
  S.eqentra=0;toast('Pronto, '+x.n.split(' ')[0]+'! Assim que o titular abrir o app, você entra. O gabinete abre sozinho aqui.');render()},true);
-(function(){try{const q=new URLSearchParams(location.search).get('eqcod');if(q){S.eqcod=q.toUpperCase();S.eqentra=1;history.replaceState(history.state,'',location.pathname)}}catch(_){}})();
-function poeEntra(){try{const pq=document.querySelector('[data-agperg]');if(!pq)return;let w=document.getElementById('eqentw');const want=S.eqentra?'f':'b';if(w&&w.dataset.m===want&&w.previousElementSibling===pq)return;if(w)w.remove();w=document.createElement('div');w.id='eqentw';w.dataset.m=want;w.style.cssText='margin-top:8px;display:grid';
- w.innerHTML=S.eqentra?eqEntrarHtml():'<button type="button" class="chip" data-eqentrar="1" style="justify-self:center">🔑 Sou da equipe de um gabinete: entrar com código</button>';pq.after(w);if(S.eqentra){const i=w.querySelector('#eqcod');if(i&&S.eqcod)i.value=S.eqcod}}catch(_){}}
+(function(){try{const q=new URLSearchParams(location.search).get('eqcod');if(q){S.eqcod=q.toUpperCase();S.eqentra=1;history.replaceState(history.state,'',location.pathname);let n=0;const t=setInterval(()=>{n++;if(document.querySelector('main')){clearInterval(t);const g=document.createElement('button');g.setAttribute('data-act','pergunte');g.hidden=true;document.body.appendChild(g);g.click();g.remove()}else if(n>40)clearInterval(t)},400)}}catch(_){}})();
+function poeEntra(){try{const anc=S.v==='pergunte'?document.querySelector('main [role=group][aria-label="Filtrar"]'):null;let row=document.getElementById('eqrow');const want=S.eqentra?'f':'b';
+ if(!anc){if(row)row.remove();document.getElementById('eqentw')?.remove();return}if(row&&row.dataset.m===want&&row.isConnected)return;
+ if(row){const mv=row.querySelector('button.card[data-pgv]');if(mv)row.before(mv);row.remove()}document.getElementById('eqentw')?.remove();
+ const mine=[...document.querySelectorAll('main button.card[data-pgv]')].find(b=>/Abrir meu/.test(b.textContent));
+ const ent=document.createElement('button');ent.type='button';ent.className='card';ent.setAttribute('data-eqentrar','1');ent.style.cssText='text-align:left;gap:2px;border:2px dashed var(--per);padding:10px 12px;cursor:pointer';ent.innerHTML='<b>🔑 Entrar com código</b><span class="muted small">sou da equipe de um gabinete ou escritório</span>';
+ row=document.createElement('div');row.id='eqrow';row.dataset.m=want;row.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:2px 0 8px';
+ if(mine){mine.before(row);mine.style.padding='10px 12px';row.appendChild(mine)}else anc.before(row);row.appendChild(ent);
+ if(S.eqentra){const w=document.createElement('div');w.id='eqentw';w.style.cssText='display:grid;margin-bottom:8px';w.innerHTML=eqEntrarHtml();row.after(w);const ii=w.querySelector('#eqcod');if(ii&&S.eqcod)ii.value=S.eqcod}}catch(_){}}
 let tqE=0;new MutationObserver(()=>{if(tqE)return;tqE=setTimeout(()=>{tqE=0;poeEntra()},200)}).observe(document.body,{childList:true,subtree:true});
 
 /* aviso para quem foi colocado na equipe direto pelo titular; pode sair */
