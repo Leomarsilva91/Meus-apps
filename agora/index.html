@@ -722,6 +722,7 @@ function gbPedidos(p,eq){const P=gbPeds(p);
   <div class="abas" role="group" aria-label="Assunto">${GCAT.map(k=>`<button class="chip" data-gbcat="${esc(k)}" aria-pressed="${c===k}">${k}</button>`).join('')}</div>
   <b class="small">Onde?</b><div style="display:grid;grid-template-columns:84px 1fr;gap:6px"><select id="gbpu" aria-label="Estado" style="min-height:44px"><option value="">UF</option>${GUF.map(u=>`<option ${lsg('ag_uf','')===u?'selected':''}>${u}</option>`).join('')}</select><input id="gbpc" type="text" maxlength="50" placeholder="Cidade" aria-label="Cidade" value="${esc(lsg('ag_cid',''))}"></div><input id="gbpb" type="text" maxlength="50" placeholder="Bairro ou região (ex.: Setor Leste)" aria-label="Bairro">
   <label class="sr" for="gbpx">O que precisa</label><textarea id="gbpx" rows="3" maxlength="600" placeholder="Explique o que precisa ser feito…"></textarea>
+  ${window.aqFormHtml?aqFormHtml():''}
   <span class="muted small">🔒 Só você e a equipe do gabinete veem este pedido. Mesmo assim, não coloque telefone, CPF nem endereço da sua casa.</span>
   <button class="btn acc" data-gbped="1">Enviar pedido</button></div>
  ${meus.length?`<b>Meus pedidos (${meus.length})</b><div style="display:grid;gap:8px">${meus.map(d=>gbPedCard(p,d,false)).join('')}</div>`:''}${ISADM&&out.length?`<details class="fold"><summary>🛡️ Moderação: pedidos de outras pessoas (${out.length})</summary><div style="display:grid;gap:8px">${out.map(d=>gbPedCard(p,d,false)).join('')}</div></details>`:''}
@@ -800,7 +801,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const novo=o=>{pgSalvar(Object.assign({id:pgId(o.k),pf:p.id,at:Date.now()},o));render()};
  if(d.gbseg){if(gbSeg(p)){M.agpg=M.agpg.filter(x=>!(x.k==='sg'&&x.pf===p.id));salvar('agpg');toast('Você não acompanha mais.')}else{pgSalvar({id:'sg'+p.id,k:'sg',pf:p.id,at:Date.now()});toast('Acompanhando: avisos, agenda e enquetes ficam à mão.')}return render()}
  if(d.gbped){const x=val('gbpx'),uf=val('gbpu'),cid=gbCap(val('gbpc')),bai=gbCap(val('gbpb')),o=[bai,cid].filter(Boolean).join(', ')+(uf?' - '+uf:'');if(!S.gbcat){toast('Escolha o assunto do pedido.');return}if(!uf||cid.length<2){toast('Diga o estado e a cidade.');return}lss('ag_uf',uf);lss('ag_cid',cid);if(x.length<10){toast('Explique um pouco mais o que precisa.');return}if(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}|\(?\d{2}\)?\s?9?\d{4}-?\d{4}/.test(x)){toast('Por segurança, tire telefone ou CPF do texto.');return}
-  const n=Date.now().toString(36).slice(-6);pgSalvar({id:pgId('d'),k:'pd',pf:p.id,cat:S.gbcat,uf,cid:cid.slice(0,50),bai:bai.slice(0,50),onde:o.slice(0,110),x:x.slice(0,600),ap:apelido(),n,at:Date.now()});S.gbcat='';toast('Pedido enviado. Protocolo P-'+n.toUpperCase()+'.');return render()}
+  const n=Date.now().toString(36).slice(-6),_nid=pgId('d');try{window.__aqNovo&&__aqNovo(_nid)}catch(_){}pgSalvar({id:_nid,k:'pd',pf:p.id,cat:S.gbcat,uf,cid:cid.slice(0,50),bai:bai.slice(0,50),onde:o.slice(0,110),x:x.slice(0,600),ap:apelido(),n,at:Date.now()});S.gbcat='';toast('Pedido enviado. Protocolo P-'+n.toUpperCase()+'.');return render()}
  if(!eq&&!d.gbvt&&!d.gbjoin&&!d.gbdel)return toast('Só o '+gbLbl(p)+' faz isso.');
  if(d.gbstok){const x=val('gbsx_'+d.gbstok).slice(0,300);const pd=PG().find(y=>y.id===d.gbstok);let s=(S.gbst||{})[d.gbstok];if(!s&&!x){toast('Escolha a nova situação ou escreva uma mensagem.');return}if(!s)s=pd?gbStA(p,pd):'rec';novo({k:'st',d:d.gbstok,s,x});if(S.gbst)delete S.gbst[d.gbstok];toast('Enviado. Quem pediu recebe o aviso.');return}
  if(d.gbagd){const t=val('gbat'),dt=val('gbad');if(t.length<3||!dt){toast('Diga o que é e o dia.');return}novo({k:'ag',t:t.slice(0,80),dt,hr:val('gbah'),onde:val('gbao').slice(0,100),d:val('gbax').slice(0,300)});toast('Publicado na agenda.');return}
@@ -1266,19 +1267,31 @@ let alvo='';const inp=document.createElement('input');inp.type='file';inp.accept
 const poe=()=>{if(!inp.isConnected&&document.body)document.body.appendChild(inp)};poe();addEventListener('DOMContentLoaded',poe);
 const reduz=f=>new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const m=1800,k=Math.min(1,m/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>r(b&&b.size<f.size?b:f),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);r(f)};im.src=u});
 const b64=bl=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.onerror=j;fr.readAsDataURL(bl)});
-inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0],pd=alvo;inp.value='';if(!f||!pd)return;
- if(!DB){toast('Sem conexão com o servidor agora. Tente de novo.');return}
- let bl=f,nome=(f.name||'arquivo').slice(0,80),tp=f.type||'application/octet-stream';
+async function prepara(f){let bl=f,nome=(f.name||'arquivo').slice(0,80),tp=f.type||'application/octet-stream';
  try{if(/^image\/(jpe?g|png|webp|heic|heif)/i.test(tp)&&f.size>350e3){const r=await reduz(f);if(r!==f){bl=r;tp='image/jpeg';nome=nome.replace(/\.[^.]+$/,'')+'.jpg'}}}catch(_){}
- if(bl.size>MAX){toast('Arquivo grande demais: o limite é 5 MB.');return}
+ return {bl,nome,tp}}
+/* sobe o arquivo já preparado; o pedido precisa já estar guardado no gabinete */
+async function subir(pd,F){if(!DB)throw 'sem';const ref=DB.collection('agpd').doc(pd),g=await ref.get();if(!g.exists)throw 'ainda';
+ const tx=await b64(F.bl),n=Math.max(1,Math.ceil(tx.length/CH)),fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),me=uid();
+ for(let i=0;i<n;i++)await DB.collection('agpdf').doc(i?fid+'_'+i:fid).set({p:pd,u:me,i,n,b:tx.slice(i*CH,(i+1)*CH),at:Date.now()});
+ const m={id:fid,n:F.nome,t:F.tp.slice(0,80),s:F.bl.size,c:n,u:me,ap:apelido(),at:Date.now()},fv=FV();
+ if(fv&&fv.arrayUnion)await ref.update({aq:fv.arrayUnion(m)});else{const o=(await ref.get()).data()||{};await ref.set({aq:(o.aq||[]).concat([m])},{merge:true})}}
+inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0],pd=alvo;inp.value='';if(!f||!pd)return;
+ if(pd==='__form'){if(FORM.length>=3)return toast('Até 3 arquivos por pedido. Depois dá para mandar mais na conversa.');const F=await prepara(f);if(F.bl.size>MAX)return toast('Arquivo grande demais: o limite é 5 MB.');FORM.push(F);return fRe()}
+ if(!DB){toast('Sem conexão com o servidor agora. Tente de novo.');return}
+ const F=await prepara(f);if(F.bl.size>MAX){toast('Arquivo grande demais: o limite é 5 MB.');return}
  S.aqup=pd;render();
- try{const tx=await b64(bl),n=Math.max(1,Math.ceil(tx.length/CH)),fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),me=uid();
-  for(let i=0;i<n;i++)await DB.collection('agpdf').doc(i?fid+'_'+i:fid).set({p:pd,u:me,i,n,b:tx.slice(i*CH,(i+1)*CH),at:Date.now()});
-  const m={id:fid,n:nome,t:tp.slice(0,80),s:bl.size,c:n,u:me,ap:apelido(),at:Date.now()},ref=DB.collection('agpd').doc(pd),fv=FV();
-  if(fv&&fv.arrayUnion)await ref.update({aq:fv.arrayUnion(m)});else{const g=await ref.get();const o=(g.exists&&g.data())||{};await ref.set({aq:(o.aq||[]).concat([m])},{merge:true})}
-  toast('Arquivo enviado. O outro lado recebe o aviso.');try{await window.__pdLer()}catch(_){}
- }catch(e){toast('Não consegui enviar o arquivo. Confira a internet e tente de novo.')}
+ try{await subir(pd,F);toast('Arquivo enviado. O outro lado recebe o aviso.');try{await window.__pdLer()}catch(_){}}
+ catch(e){toast('Não consegui enviar o arquivo. Confira a internet e tente de novo.')}
  S.aqup='';render()});
+/* anexos escolhidos no formulário do pedido: seguem assim que o pedido chega ao gabinete */
+const FORM=[];
+const fIn=()=>`${FORM.map((F,i)=>`<div class="small" style="display:flex;gap:6px;align-items:center"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ico(F.tp)} ${esc(F.nome)} · ${kb(F.bl.size)}</span><button class="chip" data-aqfx="${i}" aria-label="Tirar ${esc(F.nome)}">✕</button></div>`).join('')}${FORM.length<3?`<button class="chip" data-aqadd="__form" style="justify-self:start">📎 ${FORM.length?'Anexar outro arquivo':'Anexar arquivo (opcional)'}</button>`:''}${FORM.length?'':'<span class="muted small">Foto, PDF ou documento, até 5 MB cada.</span>'}`;
+window.aqFormHtml=()=>`<div id="aqfbx" style="display:grid;gap:6px">${fIn()}</div>`;const fRe=()=>{const e=document.getElementById('aqfbx');if(e)e.innerHTML=fIn();else render()};
+window.__aqNovo=nid=>{if(!FORM.length)return;const L=FORM.splice(0);let t=0;
+ const tenta=async()=>{t++;while(L.length){try{await subir(nid,L[0]);L.shift()}catch(e){if(t<60)return setTimeout(tenta,t<5?1500:4000);toast('Não consegui anexar '+L.length+' arquivo(s). Mande pela conversa do pedido.');return}}
+  toast('Arquivo(s) anexado(s) ao pedido.');try{await window.__pdLer()}catch(_){}};
+ setTimeout(tenta,1500)};
 const fecha=()=>document.getElementById('aqov')?.remove();
 async function abre(a){if(!DB)return toast('Sem conexão agora.');toast('Abrindo o arquivo…');
  try{const P=[];for(let i=0;i<(a.c||1);i++){const g=await DB.collection('agpdf').doc(i?a.id+'_'+i:a.id).get();if(!g.exists)throw 0;P.push((g.data()||{}).b||'')}
@@ -1292,7 +1305,8 @@ async function abre(a){if(!DB)return toast('Sem conexão agora.');toast('Abrindo
    if(t.closest('[data-aqsh]')){try{await navigator.share({files:[fl],title:a.n})}catch(_){}}});
   document.body.appendChild(o);
  }catch(e){toast('Não consegui abrir o arquivo. Só quem pediu e a equipe do gabinete podem abrir.')}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aqadd],[data-aqab]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aqadd],[data-aqab],[data-aqfx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.aqfx){FORM.splice(+b.dataset.aqfx,1);return fRe()}
  if(b.dataset.aqadd){if(S.aqup)return toast('Espere terminar o envio.');alvo=b.dataset.aqadd;poe();inp.click();return}
  const a=PG().find(x=>x.k==='aq'&&x.id===b.dataset.aqab);if(a)abre(a)},true);
 })();
