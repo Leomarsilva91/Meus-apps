@@ -119,13 +119,19 @@ service cloud.firestore {
         && (resource.data.ow == request.auth.uid || request.resource.data.d == resource.data.d);
       allow delete: if entrou() && resource.data.ow == request.auth.uid;
     }
+    // Avisos da administração para a equipe de um gabinete sobre um pedido (ex.: possível crime): só a equipe e o administrador leem; só o administrador escreve.
+    match /apps/{app}/agpdn/{id} {
+      allow read: if entrou() && (request.auth.uid in resource.data.eq || tkAdm());
+      allow write: if tkAdm() && request.resource.data.eq is list && request.resource.data.eq.size() <= 40
+        && request.resource.data.m is list && request.resource.data.m.size() <= 50;
+    }
     // Áreas que só o administrador lê por inteiro (cada pessoa vê só o seu).
     // posse = pedidos de "esta loja/grupo é meu" (com CNPJ): só a pessoa e o administrador leem. dono = posse aprovada: só o administrador grava.
     // lix = lixeira de 6 meses do que foi apagado (Marco Civil, art. 15): só a própria pessoa e o administrador leem.
     match /apps/{app}/{col}/{uid} {
-      allow read: if entrou() && !col.matches('sync_ms_.*') && col != 'agpd' && (
+      allow read: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn']) && (
         !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct', 'ljchat', 'ljcad', 'lix', 'posse']) || request.auth.uid == uid || adm());
-      allow write: if entrou() && !col.matches('sync_ms_.*') && col != 'agpd' && (
+      allow write: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn']) && (
         (!(col in ['config', 'comx', 'pts', 'offers', 'pub', 'news', 'stores', 'ph', 'tips', 'ads', 'radok', 'dono', 'fom', 'vita']) && request.auth.uid == uid) || adm());
     }
   }
