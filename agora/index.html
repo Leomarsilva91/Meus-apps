@@ -701,7 +701,7 @@ function gbPedidos(p,eq){const P=gbPeds(p);
   <div class="abas" role="group" aria-label="Assunto">${GCAT.map(k=>`<button class="chip" data-gbcat="${esc(k)}" aria-pressed="${c===k}">${k}</button>`).join('')}</div>
   <b class="small">Onde?</b><div style="display:grid;grid-template-columns:84px 1fr;gap:6px"><select id="gbpu" aria-label="Estado" style="min-height:44px"><option value="">UF</option>${GUF.map(u=>`<option ${lsg('ag_uf','')===u?'selected':''}>${u}</option>`).join('')}</select><input id="gbpc" type="text" maxlength="50" placeholder="Cidade" aria-label="Cidade" value="${esc(lsg('ag_cid',''))}"></div><input id="gbpb" type="text" maxlength="50" placeholder="Bairro ou região (ex.: Setor Leste)" aria-label="Bairro">
   <label class="sr" for="gbpx">O que precisa</label><textarea id="gbpx" rows="3" maxlength="600" placeholder="Explique o que precisa ser feito…"></textarea>
-  <span class="muted small">🔓 O pedido fica público, como numa ouvidoria aberta. Não coloque telefone, CPF, endereço da sua casa nem dados de saúde.</span>
+  <span class="muted small">🔒 Só você e a equipe do gabinete veem este pedido. Mesmo assim, não coloque telefone, CPF nem endereço da sua casa.</span>
   <button class="btn acc" data-gbped="1">Enviar pedido</button></div>
  ${meus.length?`<b>Meus pedidos (${meus.length})</b><div style="display:grid;gap:8px">${meus.map(d=>gbPedCard(p,d,false)).join('')}</div>`:''}
  <details class="fold"><summary>Pedidos de outras pessoas (${out.length})</summary><div style="display:grid;gap:8px">${out.slice(0,60).map(d=>gbPedCard(p,d,false)).join('')||'<span class="muted">Nenhum ainda.</span>'}</div></details>`}
@@ -996,6 +996,31 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='sq'){S.sq=e.ta
  let qp=0;try{new MutationObserver(()=>{if(qp)return;qp=setTimeout(()=>{qp=0;poePd()},350)}).observe(document.body,{childList:true,subtree:true})}catch(_){}setTimeout(poePd,1600);
  window.__agCv={abre,meusCv,mencionados};
 })();
+/* __agpd: pedidos aos gabinetes ficam numa área trancada do banco (agpd/{id do pedido}): só quem pediu (ow) e a equipe do gabinete (eq) leem.
+   Os itens 'pd' e 'st' saem do agpg público. Se a gravação trancada falhar (regras ainda não publicadas, sem internet), nada se perde: o item fica onde estava e tenta de novo depois. */
+let PDL=lsg('ag_pdl',[]);
+function pdInj(){const ids=new Set(PDL.map(x=>x.id));ALL.agpg=(ALL.agpg||[]).filter(x=>!x._pv&&!ids.has(x.id)).concat(PDL.map(x=>Object.assign({},x,{_pv:1})))}
+const pdEq=pfId=>{const pf=PG().find(y=>y.k==='pf'&&y.id===pfId);return pf?[...new Set(gbEq(pf))].filter(Boolean):[]};
+const pdFV=()=>window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
+async function pdLer(){if(!DB||!UID)return;const docs={};
+ for(const q of [['ow','==',UID],['eq','array-contains',UID]]){try{const sn=await DB.collection('agpd').where(q[0],q[1],q[2]).get();sn.forEach(d=>{docs[d.id]=d.data()||{}})}catch(e){}}
+ const L=[];Object.keys(docs).forEach(id=>{const o=docs[id];if(!o.d||!o.ow)return;L.push(Object.assign({},o.d,{id,k:'pd',pf:o.pf||o.d.pf,ow:o.ow}));(o.st||[]).forEach(s=>{if(s&&s.id&&s.by)L.push(Object.assign({},s,{k:'st',d:id,ow:s.by}))});
+  /* a equipe mudou? quem pediu atualiza a lista de quem pode ver */
+  if(o.ow===UID){const eq=pdEq(o.pf);if(eq.length&&eq.some(u=>!(o.eq||[]).includes(u))){const nv=[...new Set(eq.concat([]))];DB.collection('agpd').doc(id).set({eq:nv},{merge:true}).catch(()=>{})}}});
+ if(Object.keys(docs).length||!PDL.length){const loc=PDL.filter(x=>x._lo&&!L.some(y=>y.id===x.id));PDL=L.concat(loc);lss('ag_pdl',PDL)}
+ pdInj();render();pdMover()}
+async function pdMover(){if(!DB||!UID||pdMover.on)return;const L=(M.agpg||[]).filter(x=>x&&(x.k==='pd'||x.k==='st'));if(!L.length)return;pdMover.on=1;const ok=new Set(),FV=pdFV(),ref=id=>DB.collection('agpd').doc(id);
+ try{for(const x of L.filter(x=>x.k==='pd')){const eq=pdEq(x.pf);if(!eq.length)continue;const d=Object.assign({},x);delete d.ow;delete d._pv;
+   try{await ref(x.id).set(Object.assign({ow:UID,eq,pf:x.pf,d},FV?{u:FV.serverTimestamp()}:{}),{merge:true});ok.add(x.id);PDL=PDL.filter(y=>y.id!==x.id).concat([Object.assign({},d,{ow:UID})])}catch(e){}}
+  for(const x of L.filter(x=>x.k==='st')){const s=Object.assign({},x,{by:UID});delete s.ow;delete s._pv;delete s.k;const eq=pdEq(x.pf);
+   try{if(FV)await ref(x.d).update(Object.assign({st:FV.arrayUnion(s),u:FV.serverTimestamp()},eq.length?{eq:FV.arrayUnion(...eq)}:{}));
+    else{const g=await ref(x.d).get();if(!g.exists)throw 0;const o=g.data()||{};await ref(x.d).set(Object.assign(o,{st:(o.st||[]).filter(y=>y.id!==s.id).concat([s]),eq:[...new Set((o.eq||[]).concat(eq))]}))}
+    ok.add(x.id);PDL=PDL.filter(y=>y.id!==x.id).concat([Object.assign({},s,{k:'st',ow:UID})])}catch(e){}}
+  if(ok.size){M.agpg=M.agpg.filter(x=>!ok.has(x.id));lss('ag_pdl',PDL);_pdSal('agpg');pdInj();render()}}finally{pdMover.on=0}}
+const _pdSal=salvar,_pdCar=carregar;
+salvar=function(c){_pdSal(c);if(c==='agpg'){pdInj();setTimeout(pdMover,50)}};
+carregar=async function(){await _pdCar();pdInj();await pdLer()};
+pdInj();
 window.__agPG=()=>pgPerfis();window.__agX={salas:()=>todasSalas(),tops:()=>topicos().filter(p=>!removido(p)),resp:id=>respostas(id),sala:id=>salaDe(id),all:()=>ALL};window.__agMN=()=>MNP().filter(mnVis);
 /* Meus › 🔔 Seguindo */
 const _vm=V.minhas;

@@ -105,13 +105,27 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/apps/$(app)/ljchat/$(cid)).data.p;
       }
     }
+    // Pedidos aos gabinetes do Ágora: só quem pediu (ow) e a equipe do gabinete (eq) leem e respondem.
+    // Só quem pediu muda o texto do pedido; a equipe acrescenta o andamento (st). Ninguém troca o dono.
+    match /apps/{app}/agpd/{id} {
+      allow read: if entrou() && (resource.data.ow == request.auth.uid || request.auth.uid in resource.data.eq);
+      allow create: if entrou() && request.resource.data.ow == request.auth.uid
+        && request.resource.data.eq is list && request.resource.data.eq.size() <= 40
+        && request.resource.data.d is map && !('st' in request.resource.data);
+      allow update: if entrou() && (resource.data.ow == request.auth.uid || request.auth.uid in resource.data.eq)
+        && request.resource.data.ow == resource.data.ow
+        && request.resource.data.eq is list && request.resource.data.eq.size() <= 40
+        && (!('st' in request.resource.data) || (request.resource.data.st is list && request.resource.data.st.size() <= 300))
+        && (resource.data.ow == request.auth.uid || request.resource.data.d == resource.data.d);
+      allow delete: if entrou() && resource.data.ow == request.auth.uid;
+    }
     // Áreas que só o administrador lê por inteiro (cada pessoa vê só o seu).
     // posse = pedidos de "esta loja/grupo é meu" (com CNPJ): só a pessoa e o administrador leem. dono = posse aprovada: só o administrador grava.
     // lix = lixeira de 6 meses do que foi apagado (Marco Civil, art. 15): só a própria pessoa e o administrador leem.
     match /apps/{app}/{col}/{uid} {
-      allow read: if entrou() && !col.matches('sync_ms_.*') && (
+      allow read: if entrou() && !col.matches('sync_ms_.*') && col != 'agpd' && (
         !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct', 'ljchat', 'ljcad', 'lix', 'posse']) || request.auth.uid == uid || adm());
-      allow write: if entrou() && !col.matches('sync_ms_.*') && (
+      allow write: if entrou() && !col.matches('sync_ms_.*') && col != 'agpd' && (
         (!(col in ['config', 'comx', 'pts', 'offers', 'pub', 'news', 'stores', 'ph', 'tips', 'ads', 'radok', 'dono', 'fom', 'vita']) && request.auth.uid == uid) || adm());
     }
   }
