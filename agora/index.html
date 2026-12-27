@@ -1091,7 +1091,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(d.act==='pergunte')return ir('pergunte');
  if(d.pgv!==undefined){ir('perfilpg',{pg:d.pgv,pgs:'',pgab:'nr',pgR:null});setTimeout(()=>{const t=$('#pgx');if(t)t.focus()},120);return};
  if(d.pgf){S.pgf=d.pgf;return render()}
- if(d.pgt){S.pgt=d.pgt;return render()}
+ if(d.pgt){S.pgt=d.pgt;const g=b.closest('[role=group]');if(g)g.querySelectorAll('[data-pgt]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
  if(d.pgab){S.pgab=d.pgab;return render()}
  if(d.pgr!==undefined){S.pgR=d.pgr||null;render();const t=$('#pga');if(t)t.focus();return}
  if(d.pgouvir){const q=PG().find(x=>x.id===d.pgouvir),p=pgPerfil(S.pg);if(q&&p)falar('Pergunta: '+q.x+'. Resposta de '+p.n+': '+pgResp(q.id,p).map(r=>r.x).join(' '));return}
