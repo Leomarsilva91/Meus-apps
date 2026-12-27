@@ -1537,7 +1537,7 @@ function painel(){var v=document.getElementById('cpv');if(!v)return;var c=ach(SE
  var em='🏆';try{em=AR_ESPOF(c.esp)[1]}catch(_){}
  var h='<div class="hd"><button class="btn ghost" data-cpx="1" style="min-height:42px">← Voltar</button><b>'+em+' '+es(c.grupo||c.nome)+'</b><button class="btn ghost" data-cpx="1" style="min-height:42px">Fechar</button></div>'
  +(irmaos.length>1?'<div class="sr" role="group" aria-label="Séries">'+irmaos.map(function(x){return '<button class="chip" data-cpser="'+es(x.pk)+'" aria-pressed="'+(x.pk===c.pk)+'">'+es(x.serie||x.nome)+'</button>'}).join('')+'</div>':'')
- +'<div class="card" style="gap:4px"><b>'+es(c.nome)+'</b><span class="muted sm">'+tp[1]+' '+es(tp[2])+(c.reg?' · '+es(c.reg):'')+(c.temp?' · Temporada '+es(c.temp):'')+'</span>'+(c.obs?'<span class="sm">'+es(c.obs)+'</span>':'')+(errado(c)?'<span class="sm" style="color:#B42318;font-weight:700">⚠️ Os times que vieram eram de outro campeonato'+(pode?' e foram limpos. Use 🔎 Buscar os times na internet de novo, ou 📷/📋 para colocar a lista certa.':'. O dono do campeonato pode limpar e buscar de novo.')+'</span>':'')+(c.link?'<a class="btn ghost" href="'+es(c.link)+'" target="_blank" rel="noopener noreferrer">🔗 Site oficial</a>':'')+'<span class="muted" style="font-size:12px">'+(c.app?'Cadastrado pelo app':'Cadastrado por '+es(c.u===UID?'você':c.nick))+'</span>'
+ +'<div class="card" style="gap:4px"><b>'+es(c.nome)+'</b><span class="muted sm">'+tp[1]+' '+es(tp[2])+(c.reg?' · '+es(c.reg):'')+(c.temp?' · Temporada '+es(c.temp):'')+'</span>'+(c.obs?'<span class="sm">'+es(c.obs)+'</span>':'')+(!errado(c)&&(c.times||[]).length===10&&/TheSportsDB/.test(c.obs||'')?'<span class="sm" style="color:#9A3412;font-weight:700">⚠️ O site de esportes gratuito mostra no máximo 10 times. '+(pode?'Toque em 🔎 Buscar os times na internet para completar a lista.':'O dono pode completar a lista.')+'</span>':'')+(errado(c)?'<span class="sm" style="color:#B42318;font-weight:700">⚠️ Os times que vieram eram de outro campeonato'+(pode?' e foram limpos. Use 🔎 Buscar os times na internet de novo, ou 📷/📋 para colocar a lista certa.':'. O dono do campeonato pode limpar e buscar de novo.')+'</span>':'')+(c.link?'<a class="btn ghost" href="'+es(c.link)+'" target="_blank" rel="noopener noreferrer">🔗 Site oficial</a>':'')+'<span class="muted" style="font-size:12px">'+(c.app?'Cadastrado pelo app':'Cadastrado por '+es(c.u===UID?'você':c.nick))+'</span>'
   +(pode?'<div class="row"><button class="chip" data-cped="'+es(c.pk)+'">✏️ Editar</button><button class="chip" data-cpdel="'+es(c.pk)+'">🗑️ Excluir do app</button></div>':'')+'</div>'
  +'<button class="btn" data-cptb="'+es(c.pk)+'" style="width:100%;background:var(--are);color:#fff">📊 Tabela, jogos e classificação'+(tbn?' ('+tbn+')':'')+'</button>'
  +(function(){var nm=c.nome+(c.temp&&String(c.nome).indexOf(c.temp)<0?' '+c.temp:''),g=function(q){return 'https://www.google.com/search?q='+encodeURIComponent(q)},a=function(h,t){return '<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+es(h)+'" style="justify-content:flex-start;min-height:44px">'+t+'</a>'};
@@ -1655,10 +1655,14 @@ function idDe(n){var k=nrm(n);if(IDS[k])return IDS[k];var a=Object.keys(IDS).fil
 function nomesT(j){return ((j&&j.teams)||[]).map(function(t){return String(t.strTeam||'').trim()}).filter(Boolean)}
 function nomesE(j){var E=(j&&(j.events||j.results))||[],T=[];E.forEach(function(e){if(e.strHomeTeam)T.push(String(e.strHomeTeam).trim());if(e.strAwayTeam)T.push(String(e.strAwayTeam).trim())});return T}
 async function timesId(id,nome){var T=[];var lg=null;try{var j0=await sdbj('lookupleague.php?id='+id);lg=j0&&(j0.leagues||[])[0]}catch(_){}var ln=(lg&&lg.strLeague)||nome||'';
- if(ln){T=nomesT(await sdbj('search_all_teams.php?l='+encodeURIComponent(ln)))}if(T.length<4)T=T.concat(nomesT(await sdbj('lookup_all_teams.php?id='+id)));
+ var cap=false;if(ln){T=nomesT(await sdbj('search_all_teams.php?l='+encodeURIComponent(ln)));if(T.length===10)cap=true}if(T.length<4){var T2=nomesT(await sdbj('lookup_all_teams.php?id='+id));if(T2.length===10)cap=true;T=T.concat(T2)}
  if(T.length<4){var ss=[];if(lg&&lg.strCurrentSeason)ss.push(lg.strCurrentSeason);var y=new Date().getFullYear();ss.push(y+'',(y-1)+'-'+y,y+'-'+(y+1),(y-1)+'');ss=[...new Set(ss)];for(var i=0;i<ss.length&&T.length<4;i++){T=T.concat(nomesE(await sdbj('eventsseason.php?id='+id+'&s='+encodeURIComponent(ss[i]))))}
   T=T.concat(nomesE(await sdbj('eventsnextleague.php?id='+id)),nomesE(await sdbj('eventspastleague.php?id='+id)))}
- return {liga:lg||{strLeague:ln||nome,idLeague:id},times:[...new Set(T)].sort(function(a,b){return a.localeCompare(b,'pt')}).slice(0,64)}}
+ var U=[...new Set(T)];return {liga:lg||{strLeague:ln||nome,idLeague:id},times:U.sort(function(a,b){return a.localeCompare(b,'pt')}).slice(0,64),cap:cap&&U.length<=12}}
+/* o site gratuito corta em 10 times: completa com a Wikipédia ou a IA, juntando sem repetir */
+function junta(A,B){var vis={},R=[];(A||[]).concat(B||[]).forEach(function(t){var k=nrm(t).replace(/\b(fc|ec|sc|ac|esporte clube|futebol clube|clube)\b/g,'').replace(/[^a-z0-9]/g,'');if(!k||vis[k])return;vis[k]=1;R.push(t)});return R}
+async function completa(nome,T,reg){var fonte='';try{var wk=await timesWiki(nome);if(wk&&wk.times.length>T.length){return {times:wk.times,fonte:'Wikipédia'}}}catch(_){}
+ try{var st=await iaSoTimes(nome+(reg?' ('+reg+')':''));if(st.length>T.length){return {times:junta(st,T),fonte:'IA (conferir)'}}}catch(_){}return null}
 async function ligas(){if(LGS)return LGS;var j=await sdbj('all_leagues.php');LGS=(j&&j.leagues)||[];return LGS}
 function tipoSdb(n){var x=nrm(n);if(/uefa|libertadores|sudamericana|conmebol|concacaf|afc |caf /.test(x))return 'continental';if(/brazilian|copa do brasil/.test(x))return /paulista|carioca|mineiro|gaucho|brasiliense|baiano|pernambucano|cearense|paranaense|goiano|catarinense|nordeste/.test(x)?'estadual':'nacional';if(/world cup|copa america|nations|euro 20|international/.test(x))return 'selecoes';return 'liga_int'}
 async function achaLiga(nome){var L=await ligas();if(!L.length)return null;var k=nrm(nome),alvo=SIN[k]?nrm(SIN[k]):null;
@@ -1740,7 +1744,7 @@ function mundo(){var o=document.getElementById('cpmd');if(!o){o=document.createE
  return Promise.resolve()}
 async function mundoAdd(i){var x=CAT[i];if(!x)return;if(!DB||!UID){alert('Entre na sua conta primeiro.');return}
  MBUSY[i]=1;mundoRefaz();var r=null,wk=null,T=[],fonte='';
- if(x.id){try{r=await timesId(x.id,'')}catch(_){}T=(r&&r.times)||[];if(T.length)fonte='TheSportsDB'}
+ if(x.id){try{r=await timesId(x.id,'')}catch(_){}T=(r&&r.times)||[];if(T.length)fonte='TheSportsDB';if(r&&r.cap){var cp=await completa(x.nome,T,'');if(cp){T=cp.times;fonte=cp.fonte}}}
  if(!T.length){try{wk=await timesWiki(x.nome);if(wk){T=wk.times;fonte='Wikipédia'}}catch(_){}}
  if(!T.length&&x.tipo!=='outro'){try{T=await iaSoTimes(x.nome);if(T.length)fonte='IA'}catch(_){}}
  var lg=(r&&r.liga)||{},o=await rd();o.items=Array.isArray(o.items)?o.items:[];
@@ -1799,6 +1803,7 @@ async function timesWiki(nome){var y=new Date().getFullYear(),R=[];
  return null}
 async function iaTimes(pk){var c=ach(pk);if(!c)return;IAERR='';NETERR=0;var b=document.querySelector('[data-cpiatm]');if(b){b.disabled=true;b.textContent='Buscando os times na internet…'}
  try{var x=null,net=null;try{net=await timesNet(c.nome)}catch(_){}if(net&&net.times.length)x={times:net.times,temp:'',esp:c.esp,obs:'Times da internet (TheSportsDB): '+net.liga.strLeague};
+  if(x&&net.cap){if(b)b.textContent='O site mostrou só 10 times. Completando a lista…';var cp=await completa(c.nome,x.times,c.reg);if(cp)x={times:cp.times,temp:'',esp:c.esp,obs:'Times da internet ('+cp.fonte+')'}}
   var netFalhou=!x&&NETERR>0;
   if(!x){try{var wk=await timesWiki(c.nome);if(wk)x={times:wk.times,temp:'',esp:c.esp,obs:'Times da internet (Wikipédia): '+wk.fonte}}catch(_){}}
   if(!x){var st=await iaSoTimes(c.nome+(c.reg?' ('+c.reg+')':''));if(st.length)x={times:st,temp:'',esp:c.esp,obs:'Times sugeridos pela IA. Conferir.'}}
