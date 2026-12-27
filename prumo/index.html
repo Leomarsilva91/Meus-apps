@@ -3838,10 +3838,13 @@ function lbVal(g){const L=lbD(g);return +L.v>0?+L.v:Math.round(lbNeed(g))}
 function mesAp(g,y,m){const k=y+'-'+pad(m+1);return (g.aportes||[]).filter(a=>a&&String(a.d).slice(0,7)===k).reduce((s,a)=>s+(+a.v||0),0)}
 function nextAp(g){const L=lbD(g);if(!L.on||!(+L.dia>=1))return null;const v=lbVal(g),d=Math.min(+L.dia,28);
   const pago=mesAp(g,Y,M)>=Math.max(1,v*0.95-0.5);let y=Y,m=M;if(pago){m++;if(m>11){m=0;y++}}
-  const di=Math.min(d,dim(y,m)),dt=y+'-'+pad(m+1)+'-'+pad(di);if(g.prazo&&dt>g.prazo&&!(!pago&&dt<=TODAYISO))return null;
-  return{dt,dias:daysTo(dt),v,pago}}
-window.lembDue=function(g){const out=[],L=lbD(g),ant=+L.ant||0,n=nextAp(g);
-  if(n&&n.dias<=ant)out.push({k:'ap',id:g.id+':ap:'+n.dt,t:n.dias<0?'Aporte atrasado':n.dias===0?'Hoje é dia do aporte':'Aporte em '+n.dias+(n.dias===1?' dia':' dias'),d:n.dt,dias:n.dias,v:n.v});
+  let di=Math.min(d,dim(y,m)),dt=y+'-'+pad(m+1)+'-'+pad(di);
+  if(L.ini&&dt<L.ini){y=+L.ini.slice(0,4);m=+L.ini.slice(5,7)-1;di=Math.min(d,dim(y,m));dt=y+'-'+pad(m+1)+'-'+pad(di);if(dt<L.ini){m++;if(m>11){m=0;y++}di=Math.min(d,dim(y,m));dt=y+'-'+pad(m+1)+'-'+pad(di)}}
+  if(g.prazo&&dt>g.prazo&&!(!pago&&dt<=TODAYISO))return null;
+  return{dt,dias:daysTo(dt),v,pago:pago&&!(L.ini&&L.ini>TODAYISO)}}
+function avisoDt(dt,avd){avd=Math.min(+avd||0,28);if(!(avd>=1))return '';let y=+dt.slice(0,4),m=+dt.slice(5,7)-1;if(avd>+dt.slice(8,10)){m--;if(m<0){m=11;y--}}return y+'-'+pad(m+1)+'-'+pad(Math.min(avd,dim(y,m)))}
+window.lembDue=function(g){const out=[],L=lbD(g),ant=+L.ant||0,n=nextAp(g),av=n&&L.ant==='d'?avisoDt(n.dt,L.avd):'';
+  if(n&&(av?TODAYISO>=av:n.dias<=ant))out.push({k:'ap',id:g.id+':ap:'+n.dt,t:n.dias<0?'Aporte atrasado':n.dias===0?'Hoje é dia do aporte':'Aporte em '+n.dias+(n.dias===1?' dia':' dias'),d:n.dt,dias:n.dias,v:n.v});
   (g.comp||[]).forEach(c=>{if(c.ok||!c.d)return;const dd=daysTo(c.d);if(dd<=Math.max(ant,1))out.push({k:'cp',id:g.id+':cp:'+c.id,t:(dd<0?'Atrasado: ':dd===0?'Hoje: ':'Em '+dd+(dd===1?' dia: ':' dias: '))+c.t,d:c.d,dias:dd,v:+c.v||0})});
   return out};
 function lbStatus(g){const n=nextAp(g),L=lbD(g);if(!L.on)return 'desligado';if(!n)return +L.dia>=1?'em dia':'escolha o dia';
@@ -3851,8 +3854,9 @@ window.lembBox=function(g){const L=lbD(g),need=lbNeed(g),n=nextAp(g),C=(g.comp||
   const due=lembDue(g),al=due.map(x=>`<div class="lb-al${x.dias<0?' late':''}"><span>🔔 ${esc(x.t)}${x.v>0?' · '+brl0(x.v):''}</span>${x.k==='ap'?`<button class="btn meta sm" data-gr="dep" data-lbv="${Math.round(x.v)}">Lançar agora</button>`:`<button class="btn ghost sm" data-lbok="${esc(x.id.split(':cp:')[1])}">Feito</button>`}</div>`).join('');
   return `${al}<details class="grs-fold grs-lb" data-lbg="${g.id}"${o?' open':''}><summary>🔔 Lembretes e compromissos<span class="lbs">${lbStatus(g)}</span></summary><div class="lb-in">
    <button type="button" class="lb-sw" role="switch" aria-checked="${!!L.on}" data-lbon="${g.id}"><span>Me avisar do aporte todo mês</span><i></i></button>
-   ${L.on?`<div class="lb-g3"><label>Dia do mês<input inputmode="numeric" maxlength="2" data-lb="dia" value="${L.dia||''}" placeholder="1 a 28"></label><label>Valor do aporte (R$)<input inputmode="decimal" data-lb="v" value="${+L.v>0?String(L.v).replace('.',','):''}" placeholder="${brl0(need).replace('R$','').trim()}"></label><label>Avisar<select data-lb="ant">${[[0,'No dia'],[1,'1 dia antes'],[2,'2 dias antes'],[3,'3 dias antes'],[5,'5 dias antes']].map(([v,l])=>`<option value="${v}"${(+L.ant||0)===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
-   <div class="lb-nx">${n?(n.pago&&n.dias>0?'✅ Aporte deste mês já feito. ':'')+`Próximo aporte: <b>${fd(n.dt)}</b>${n.dias>0?' (em '+n.dias+(n.dias===1?' dia)':' dias)'):n.dias===0?' (hoje)':' (atrasado)'} · <b class="num">${brl0(n.v)}</b>`:+L.dia>=1?'Sem próximos aportes até o prazo.':'Escolha o dia do mês em que você costuma guardar, por exemplo o dia em que recebe.'}</div>`:''}
+   ${L.on?`<div class="lb-g3"><label>Dia do mês<input inputmode="numeric" maxlength="2" data-lb="dia" value="${L.dia||''}" placeholder="1 a 28"></label><label>Valor do aporte (R$)<input inputmode="decimal" data-lb="v" value="${+L.v>0?String(L.v).replace('.',','):''}" placeholder="${brl0(need).replace('R$','').trim()}"></label><label>Avisar<select data-lb="ant">${[[0,'No dia'],[1,'1 dia antes'],[2,'2 dias antes'],[3,'3 dias antes'],[5,'5 dias antes'],['d','No dia que eu escolher']].map(([v,l])=>`<option value="${v}"${(L.ant==='d'?v==='d':(+L.ant||0)===v)?' selected':''}>${l}</option>`).join('')}</select></label></div>
+   <div class="lb-g3" style="grid-template-columns:1.4fr 1fr"><label>Começar a guardar em<input type="date" data-lb="ini" value="${L.ini||''}"></label>${L.ant==='d'?`<label>Dia do aviso<input inputmode="numeric" maxlength="2" data-lb="avd" value="${L.avd||''}" placeholder="1 a 28"></label>`:'<span></span>'}</div>
+   <div class="lb-nx">${n?(n.pago&&n.dias>0?'✅ Aporte deste mês já feito. ':'')+`Próximo aporte: <b>${fd(n.dt)}</b>${n.dias>0?' (em '+n.dias+(n.dias===1?' dia)':' dias)'):n.dias===0?' (hoje)':' (atrasado)'} · <b class="num">${brl0(n.v)}</b>${L.ant==='d'&&avisoDt(n.dt,L.avd)?' · 🔔 aviso em <b>'+fd(avisoDt(n.dt,L.avd))+'</b>':''}${L.ini&&L.ini>TODAYISO?'<br>🗓️ Começa em <b>'+fd(L.ini)+'</b>. Antes disso, nada fica atrasado.':''}`:+L.dia>=1?'Sem próximos aportes até o prazo.':'Escolha o dia do mês em que você costuma guardar, por exemplo o dia em que recebe.'}</div>`:''}
    <b style="font-size:14px">Compromissos da meta</b><span class="muted small" style="margin-top:-6px">Datas importantes para chegar lá: pagar um sinal, uma parcela, uma reserva.</span>
    ${C.length?`<div class="lb-cp">${C.map(c=>`<div class="${c.ok?'ok':''}"><span style="min-width:0"><b style="overflow-wrap:anywhere">${esc(c.t)}</b><br><span class="muted small">${c.d?fd(c.d):'sem data'}${+c.v>0?' · '+brl0(+c.v):''}${!c.ok&&c.d&&daysTo(c.d)<0?' · atrasado':''}</span></span><span style="flex:none"><button class="x" data-lbok="${c.id}">${c.ok?'Desfazer':'Feito'}</button><button class="x" data-lbdel="${c.id}" aria-label="Apagar ${esc(c.t)}">Apagar</button></span></div>`).join('')}</div>`:''}
    <div class="lb-add"><input class="w" id="lb-ct" maxlength="60" placeholder="Ex.: Pagar o sinal do buffet"><input id="lb-cd" type="date" min="${TODAYISO}" aria-label="Data do compromisso"><input id="lb-cv" inputmode="decimal" placeholder="Valor (opcional)" aria-label="Valor do compromisso"><button class="btn ghost sm w" data-lbadd="${g.id}">Adicionar compromisso</button></div>
@@ -3888,7 +3892,9 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
 document.addEventListener('change',e=>{const i=e.target;if(!i||!i.dataset||!i.dataset.lb)return;e.stopImmediatePropagation();const g=S.goals.find(x=>x.id===UI.plan);if(!g)return;const L=lbD(g),k=i.dataset.lb;
   if(k==='dia'){const d=parseInt(i.value,10);if(i.value.trim()===''){L.dia=''}else if(!(d>=1&&d<=31)){toast('Escolha um dia de 1 a 28.');return render(true)}else{L.dia=Math.min(d,28);if(d>28)toast('Usei o dia 28, que existe em todos os meses.')}}
   else if(k==='v'){const v=num(i.value);L.v=i.value.trim()===''||isNaN(v)||v<0?'':v}
-  else if(k==='ant')L.ant=+i.value||0;
+  else if(k==='ant'){L.ant=i.value==='d'?'d':(+i.value||0);if(L.ant==='d'&&!(+L.avd>=1)&&+L.dia>=1)L.avd=Math.max(1,+L.dia-1)}
+  else if(k==='ini'){L.ini=/^\d{4}-\d{2}-\d{2}$/.test(i.value)?i.value:'';if(L.ini&&!(+L.dia>=1))L.dia=Math.min(+L.ini.slice(8,10),28)}
+  else if(k==='avd'){const d=parseInt(i.value,10);if(i.value.trim()==='')L.avd='';else if(!(d>=1&&d<=31)){toast('Escolha um dia de 1 a 28.');return render(true)}else L.avd=Math.min(d,28)}
   save();render(true)},true);
 document.addEventListener('input',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.lb)e.stopImmediatePropagation()},true);
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-lbon],[data-lbadd],[data-lbok],[data-lbdel],[data-lbics],[data-lbnt],[data-sel^="plan:"]');if(!b)return;
