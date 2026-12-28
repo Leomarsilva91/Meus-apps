@@ -15,7 +15,6 @@
       history.replaceState(history.state, '', location.pathname);
     } else R = JSON.parse(sessionStorage.getItem(K) || 'null');
   } catch (_) {}
-  if (!R || !(R.u || R.t || R.x || R.arq)) return;
   var CK = location.pathname + '__rcfile';
 
   function es(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -25,6 +24,7 @@
   function aviso(m) { try { (window.toast || function (t) { alert(t); })(m); } catch (_) {} }
   function fim() { try { sessionStorage.removeItem(K); } catch (_) {} try { caches.open('rc-share').then(function (c) { c.delete(CK); }); } catch (_) {} var o = document.getElementById('rcsh'); if (o) o.remove(); }
   window.RECEBER = { dado: R, espera: espera, poe: poe, aviso: aviso, fim: fim, ehMapa: function (u) { return /google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|waze\.com|openstreetmap/.test(u || ''); } };
+  if (!R || !(R.u || R.t || R.x || R.arq)) return;
 
   function mostra() {
     var so = R.file && !(R.t || R.x || R.u), O = (window.RECEBER_OPCOES || []).filter(function (op) { return R.file ? (so ? op.arq : true) : !op.so; });

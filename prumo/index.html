@@ -8984,5 +8984,5 @@ setInterval(liga,3000);setTimeout(liga,1200);
 <script>/* Foto ou PDF compartilhado de outro app (galeria, banco, WhatsApp): vai para Importar, no tipo que a pessoa escolher. Nada é lançado sem ela conferir. */
 window.RECEBER_OPCOES=[['cupom','🧾 Cupom ou nota de mercado'],['comp','💸 Comprovante ou conta (PIX, água, luz, boleto)'],['fatura','💳 Fatura do cartão de crédito'],['extrato','🏦 Extrato do banco']].map(function(o){return {arq:1,so:1,t:o[1],f:function(R){if(!R.file)return;try{UI.ed=null;UI.plan=null;UI.cap=null;UI.tab='casa';UI.cs='importar';UI.ctipo=o[0];render(true);scrollTo(0,0)}catch(_){}
  RECEBER.espera('input[data-cif]:not([capture])',function(el){try{var dt=new DataTransfer();dt.items.add(R.file);el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}));RECEBER.aviso('Lendo o arquivo… confira os itens antes de lançar.')}catch(_){RECEBER.aviso('Não consegui abrir o arquivo aqui. Escolha ele de novo em Importar.')}},6000)}}});</script>
-<script src="../receber.js?v=2"></script>
+<script src="../receber.js?v=3"></script>
 </body></html>
