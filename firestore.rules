@@ -131,6 +131,13 @@ service cloud.firestore {
         && (request.auth.uid == pdo(request.resource.data.p).ow || request.auth.uid in pdo(request.resource.data.p).eq);
       allow delete: if entrou() && resource.data.u == request.auth.uid;
     }
+    // Arena "Bora?" privado: só quem criou (ow) e quem foi chamado (para) leem; só quem criou muda ou apaga.
+    match /apps/{app}/arborap/{id} {
+      allow read: if entrou() && (tkAdm() || resource.data.ow == request.auth.uid || request.auth.uid in resource.data.para);
+      allow create: if entrou() && request.resource.data.ow == request.auth.uid && request.resource.data.para is list && request.resource.data.para.size() <= 200;
+      allow update: if entrou() && resource.data.ow == request.auth.uid && request.resource.data.ow == resource.data.ow;
+      allow delete: if entrou() && resource.data.ow == request.auth.uid;
+    }
     // Percurso do Arena compartilhado só por link: quem tem o código abre (não dá para listar todos); só o dono muda.
     match /apps/{app}/arpcl/{code} {
       allow get: if entrou();
@@ -148,9 +155,9 @@ service cloud.firestore {
     // posse = pedidos de "esta loja/grupo é meu" (com CNPJ): só a pessoa e o administrador leem. dono = posse aprovada: só o administrador grava.
     // lix = lixeira de 6 meses do que foi apagado (Marco Civil, art. 15): só a própria pessoa e o administrador leem.
     match /apps/{app}/{col}/{uid} {
-      allow read: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn', 'arpcl', 'agpdf']) && (
+      allow read: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn', 'arpcl', 'agpdf', 'arborap']) && (
         !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct', 'ljchat', 'ljcad', 'lix', 'posse']) || request.auth.uid == uid || adm());
-      allow write: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn', 'arpcl', 'agpdf']) && (
+      allow write: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn', 'arpcl', 'agpdf', 'arborap']) && (
         (!(col in ['config', 'comx', 'pts', 'offers', 'pub', 'news', 'stores', 'ph', 'tips', 'ads', 'radok', 'dono', 'fom', 'vita']) && request.auth.uid == uid) || adm());
     }
   }
