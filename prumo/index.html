@@ -1717,7 +1717,7 @@ function docKind(){
   if(UI.tab==='casa'&&cD().gastos.length)return['casa',null];
   if(UI.tab==='dividas'&&UI.div==='roteiro'&&UI.sel&&S.debts.some(x=>x.id===UI.sel))return['neg',UI.sel];
   if(UI.tab==='dividas'&&S.debts.length&&!(UI.div==='roteiro'&&UI.sel))return['divs',null];
-  if(UI.tab==='metas'&&!UI.plan&&S.goals.length)return['metas',null];
+  if(UI.tab==='metas'&&!UI.plan&&!UI.cap&&S.goals.length)return['metas',null];
   return null;
 }
 function injectDocs(){
