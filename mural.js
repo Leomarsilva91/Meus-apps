@@ -141,16 +141,20 @@
   }
   /* os de 24 horas: tela própria, aberta pelo botão do topo; não mistura com a de publicações que ficam */
   function desenhaSS() {
-    var o = document.getElementById('murss'); if (!o) return; var B = bolinhas(false);
-    var h = '<div class="mur-top"><b style="font-size:19px">' + es(ICS() + ' ' + NS()) + '</b><button type="button" class="mur-x" data-murfx="murss">Fechar</button></div>'
-      + '<span style="color:#475569;font-size:14px">O que está acontecendo agora. Tudo aqui some sozinho em 24 horas.</span>'
-      + '<button type="button" class="mur-p" data-murnovo="s" style="min-height:48px">＋ Pôr ' + es(NOS()) + '</button>'
-      + (B.n ? '<div class="mur-row" role="list" aria-label="' + es(NS()) + '" style="flex-wrap:wrap;overflow:visible">' + B.h + '</div>' : '<span class="mur-vz">Nada nas últimas 24 horas. Seja o primeiro!</span>')
-      + '<button type="button" class="mur-l" data-murfeed="1" style="min-height:44px">' + es(C.ic + ' Ver ' + C.nome) + ' ›</button>';
-    var cx = o.querySelector('.mur-f'); if (!cx) { o.innerHTML = folha(h); } else cx.innerHTML = h;
+    var o = document.getElementById('murss'); if (!o) return;
+    if (posts('s').length) { o.remove(); return abreSS(); }
+    o.innerHTML = '<div style="width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto 1fr;background:' + cor() + ';color:#fff">'
+      + '<div style="display:flex;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 10px) 12px 0"><button type="button" class="mur-x" data-murfx="murss" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5)">Fechar</button></div>'
+      + '<div style="display:grid;place-items:center;align-content:center;gap:16px;padding:20px;text-align:center"><span style="font-size:64px">' + es(ICS()) + '</span><b style="font-size:24px">' + es(NS()) + '</b><span style="font-size:16px;opacity:.9">Nada nas últimas 24 horas. Seja o primeiro!</span><button type="button" class="mur-ch" data-murnovo="s" style="background:#fff;color:#111;min-height:52px;padding:0 24px;font-size:17px;font-weight:800">＋ Pôr ' + es(NOS()) + '</button></div></div>';
   }
-  function abreSS() { ov('murss', ''); desenhaSS(); }
-  function abreFeed() { PG = 0; try { localStorage.setItem('mur_ultf', String(Date.now())); } catch (_) {} ov('murfd', ''); desenhaFeed(); }
+  function abreSS() {
+    var S = posts('s');
+    if (S.length) { var vis = vistos(), U = []; S.forEach(function (p) { if (U.indexOf(p.au) < 0) U.push(p.au); });
+      var u = U.filter(function (a) { return a !== UID && S.some(function (p) { return p.au === a && !vis[p.k]; }); })[0] || U.filter(function (a) { return a !== UID; })[0] || U[0];
+      return abreStory(u); }
+    ov('murss', '', 1); desenhaSS();
+  }
+  function abreFeed() { PG = 0; try { localStorage.setItem('mur_ultf', String(Date.now())); } catch (_) {} ov('murfd', '', 1); desenhaFeed(); }
 
   /* publicação em tela cheia: desliza para o lado ou para cima e vê as dos outros, com coisas do app no meio */
   var PV = null;
@@ -217,7 +221,7 @@
     var pa = palmas(p.k), meu = p.au === UID;
     o.innerHTML = '<div style="position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto 1fr auto;background:' + (p.img ? '#000' : es(p.bg || cor())) + ';color:#fff">'
       + '<div style="padding:10px 12px calc(6px);display:grid;gap:8px;z-index:2"><div style="display:flex;gap:4px">' + L.map(function (_, i) { return '<span style="flex:1;height:3px;border-radius:2px;overflow:hidden;background:' + (i < SV.i ? '#fff' : 'rgba(255,255,255,.35)') + '">' + (i === SV.i ? '<i id="murpb" style="display:block;height:100%;width:0;background:#fff"></i>' : '') + '</span>'; }).join('') + '</div>'
-      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">' + es(meu ? 'Você' : p.nick) + ' <span style="font-weight:400;opacity:.8">· ' + ago(p.at) + '</span></b><button type="button" class="mur-x" id="murpp" data-murpp="1" aria-label="Pausar" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5);min-width:48px">⏸</button><button type="button" class="mur-x" data-murfx="murst" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5)">Fechar</button></div></div>'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">' + es(meu ? 'Você' : p.nick) + ' <span style="font-weight:400;opacity:.8">· ' + ago(p.at) + '</span></b><button type="button" class="mur-x" data-murnovo="s" aria-label="Pôr ' + es(NOS()) + '" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5);min-width:48px">＋</button><button type="button" class="mur-x" id="murpp" data-murpp="1" aria-label="Pausar" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5);min-width:48px">⏸</button><button type="button" class="mur-x" data-murfx="murst" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5)">Fechar</button></div></div>'
       + '<div id="murmid" style="position:relative;display:grid;place-items:center;padding:14px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><span id="murpz" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 12px;font:700 14px system-ui;z-index:3">⏸ Pausado</span>' + (p.img ? '<img src="' + p.img + '" alt="' + es(NS()) + ' de ' + es(p.nick) + '" style="max-width:100%;max-height:70vh;border-radius:10px">' : '')
       + (p.x ? '<p style="margin:' + (p.img ? '10px 0 0' : '0') + ';font:800 ' + (p.img ? '18px' : (p.x.length > 120 ? '20px' : '26px')) + '/1.35 system-ui;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.4)">' + es(p.x) + '</p>' : '')
       + '<button type="button" data-mursv="-1" aria-label="Anterior" style="position:absolute;left:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button><button type="button" data-mursv="1" aria-label="Próximo" style="position:absolute;right:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button></div>'
@@ -289,7 +293,7 @@
     var b = e.target.closest && e.target.closest('[data-murnovo],[data-murfeed],[data-murss],[data-murver],[data-murfx],[data-murtp],[data-murbg],[data-murfoto],[data-murfotox],[data-murok],[data-murpa],[data-murden],[data-murdel],[data-murpg],[data-mursv],[data-mursh],[data-murpp],[data-murpo],[data-murpv],[data-murpvn],[data-murmx]');
     if (!b) return; e.preventDefault(); e.stopPropagation(); var d = b.dataset;
     if ((d.murnovo || d.murfeed || d.murpo) && document.getElementById('murpvw')) { document.getElementById('murpvw').remove(); PV = null; }
-    if (d.murnovo) return form({ tp: d.murnovo });
+    if (d.murnovo) { var st0 = document.getElementById('murst'); if (st0) { if (SV) clearTimeout(SV.t); SV = null; st0.remove(); } return form({ tp: d.murnovo }); }
     if (d.murss) return abreSS();
     if (d.murfeed) { var ss = document.getElementById('murss'); if (ss) ss.remove(); return abreFeed(); }
     if (d.murver) return abreStory(d.murver);
@@ -343,7 +347,7 @@
     + '.mur-p{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:' + cor() + ';color:#fff;font:800 14.5px system-ui;cursor:pointer}'
     + '.mur-ult{text-align:left;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:8px 10px;font:14px/1.4 system-ui;color:#1f2937;cursor:pointer}'
     + '.mur-vz{color:#64748b;font-size:14px}'
-    + '.mur-f{background:#fff;color:#1a1f2b;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:90vh;overflow:auto;font:16px/1.45 system-ui,sans-serif}'
+    + '#murfd .mur-f{max-height:none;height:100%;border-radius:0;padding-top:calc(16px + env(safe-area-inset-top));align-content:start}.mur-f{background:#fff;color:#1a1f2b;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:90vh;overflow:auto;font:16px/1.45 system-ui,sans-serif}'
     + '.mur-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:#fff;padding:6px 0;z-index:1}'
     + '.mur-card{display:grid;gap:8px;border:1px solid #E2E8F0;border-radius:16px;padding:12px}.mur-lk{color:' + cor() + ';font-weight:700;word-break:break-all}';
   document.head.appendChild(css);
