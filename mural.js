@@ -24,7 +24,7 @@
     try { DB = lg() ? await cl.use('db') : null; } catch (_) { DB = null; }
     R = DB; if (!R) { try { R = await cl.use('dbany'); } catch (_) { R = null; } }
     if (!R) { ON = 0; return; }
-    var lis = function (c, f) { try { R.collection(c).onSnapshot(function (sn) { var o = {}; sn.docs.forEach(function (d) { o[d.id] = d.data() || {}; }); f(o); mostra(); if (document.getElementById('murfd')) desenhaFeed(); if (document.getElementById('murpvw')) desenhaPV(); if (C.mudou) { clearTimeout(lis.t); lis.t = setTimeout(function () { try { C.mudou(); } catch (_) {} }, 400); } }, function () {}); } catch (_) {} };
+    var lis = function (c, f) { try { R.collection(c).onSnapshot(function (sn) { var o = {}; sn.docs.forEach(function (d) { o[d.id] = d.data() || {}; }); f(o); mostra(); if (document.getElementById('murfd')) desenhaFeed(); if (document.getElementById('murpvw')) desenhaPV(); if (document.getElementById('murss')) desenhaSS(); if (C.mudou) { clearTimeout(lis.t); lis.t = setTimeout(function () { try { C.mudou(); } catch (_) {} }, 400); } }, function () {}); } catch (_) {} };
     lis('mur', function (o) { MU = o; }); lis('murp', function (o) { MP = o; }); lis('murd', function (o) { MD = o; });
   }
   function denuncias(k) { var n = 0, eu = 0; Object.keys(MD).forEach(function (u) { (MD[u].items || []).forEach(function (i) { if (i.k === k) { n += i.a ? 3 : 1; if (u === UID) eu = 1; } }); }); return { n: n, eu: eu }; }
@@ -45,8 +45,8 @@
     var S = posts('s'), vis = vistos(), por = {};
     S.forEach(function (p) { (por[p.au] = por[p.au] || []).push(p); });
     var autores = Object.keys(por).sort(function (a, b) { var na = por[a].some(function (p) { return !vis[p.k]; }), nb = por[b].some(function (p) { return !vis[p.k]; }); return (a === UID ? -1 : b === UID ? 1 : 0) || (nb - na) || (por[b][0].at - por[a][0].at); });
-    return { n: autores.length, h: (comNovo ? '<button type="button" class="mur-b" data-murnovo="s" aria-label="Publicar um story"><span class="mur-c" style="background:#fff;color:' + cor() + ';border:2px dashed ' + cor() + '">＋</span><span class="mur-n">Seu story</span></button>' : '')
-      + autores.map(function (u) { var L = por[u], nv = L.some(function (p) { return !vis[p.k]; }), p0 = L[0]; return '<button type="button" class="mur-b" data-murver="' + es(u) + '" aria-label="Ver stories de ' + es(p0.nick) + '"><span class="mur-c" style="' + (p0.img ? 'background-image:url(' + p0.img + ');background-size:cover;background-position:center;' : 'background:' + es(p0.bg || cor()) + ';') + 'box-shadow:0 0 0 3px ' + (nv ? cor() : '#cbd5e1') + '">' + (p0.img ? '' : es(String(p0.nick).slice(0, 1).toUpperCase())) + '</span><span class="mur-n">' + es(u === UID ? 'Você' : p0.nick) + '</span></button>'; }).join('') };
+    return { n: autores.length, h: (comNovo ? '<button type="button" class="mur-b" data-murnovo="s" aria-label="Pôr ' + es(NOS()) + '"><span class="mur-c" style="background:#fff;color:' + cor() + ';border:2px dashed ' + cor() + '">＋</span><span class="mur-n">Pôr o seu</span></button>' : '')
+      + autores.map(function (u) { var L = por[u], nv = L.some(function (p) { return !vis[p.k]; }), p0 = L[0]; return '<button type="button" class="mur-b" data-murver="' + es(u) + '" aria-label="Ver ' + es(NS()) + ' de ' + es(p0.nick) + '"><span class="mur-c" style="' + (p0.img ? 'background-image:url(' + p0.img + ');background-size:cover;background-position:center;' : 'background:' + es(p0.bg || cor()) + ';') + 'box-shadow:0 0 0 3px ' + (nv ? cor() : '#cbd5e1') + '">' + (p0.img ? '' : es(String(p0.nick).slice(0, 1).toUpperCase())) + '</span><span class="mur-n">' + es(u === UID ? 'Você' : p0.nick) + '</span></button>'; }).join('') };
   }
   function novidades() {
     var vis = vistos(), n = 0, ult = 0; try { ult = +localStorage.getItem('mur_ultf') || 0; } catch (_) {}
@@ -59,11 +59,16 @@
     var L = [].slice.call(document.querySelectorAll('button,a,[role=button]')).filter(function (e) { var r = e.getBoundingClientRect(); return /conta|perfil|entrar/i.test(e.getAttribute('aria-label') || '') && r.width && r.top < 140 && r.top > -5; });
     return L[0] || null;
   }
+  function NAF() { return C.naF || ('na ' + C.nome); }
+  function NOS() { return C.noS || ('no ' + NS()); }
+  function NS() { return C.nomeS || 'Momentos'; }
+  function ICS() { return C.icS || '⏱️'; }
+  function novS() { var vis = vistos(), n = 0; posts('s').forEach(function (p) { if (p.au !== UID && !vis[p.k]) n++; }); return n; }
   function botaoTopo() {
-    var n = novidades(), b = document.getElementById('murtop'), a = ancoraTopo();
-    var h = '<span class="mur-ti" style="box-shadow:0 0 0 ' + (n ? '3px ' + cor() : '1px #cbd5e1') + '">' + es(C.ic) + '</span>' + (n ? '<span class="mur-bd">' + (n > 9 ? '9+' : n) + '</span>' : '');
-    if (!b) { b = document.createElement('button'); b.id = 'murtop'; b.type = 'button'; b.className = 'mur-tb'; b.setAttribute('data-murfeed', '1'); }
-    if (b.__h !== h) { b.innerHTML = h; b.__h = h; b.setAttribute('aria-label', C.nome + (n ? ': ' + n + ' novidade' + (n > 1 ? 's' : '') : '')); }
+    var n = novS(), b = document.getElementById('murtop'), a = ancoraTopo();
+    var h = '<span class="mur-ti" style="box-shadow:0 0 0 ' + (n ? '3px ' + cor() : '1px #cbd5e1') + '">' + es(ICS()) + '</span>' + (n ? '<span class="mur-bd">' + (n > 9 ? '9+' : n) + '</span>' : '');
+    if (!b) { b = document.createElement('button'); b.id = 'murtop'; b.type = 'button'; b.className = 'mur-tb'; b.setAttribute('data-murss', '1'); }
+    if (b.__h !== h) { b.innerHTML = h; b.__h = h; b.setAttribute('aria-label', NS() + ' (24 horas)' + (n ? ': ' + n + ' novidade' + (n > 1 ? 's' : '') : '')); }
     if (a && a.parentNode) { b.classList.remove('mur-solto'); if (a.previousSibling !== b) a.parentNode.insertBefore(b, a); }
     else { b.classList.add('mur-solto'); if (b.parentNode !== document.body) document.body.appendChild(b); }
   }
@@ -93,7 +98,7 @@
       if (C.feedInicio) { var bl = document.getElementById('murbl'); if (bl) bl.remove(); feedInicio(); return; }
       var a = C.ancora && C.ancora(), el = document.getElementById('murbl'), B = bolinhas(false);
       if (!a || !a.el || !B.n) { if (el) el.remove(); return; }
-      var h = '<div class="mur-row" role="list" aria-label="Stories de ' + es(C.nome) + '">' + B.h + '<button type="button" class="mur-b" data-murfeed="1" aria-label="Abrir ' + es(C.nome) + '"><span class="mur-c" style="background:#fff;color:' + cor() + ';border:2px solid ' + cor() + ';font-size:24px">' + es(C.ic) + '</span><span class="mur-n">Ver tudo</span></button></div>';
+      var h = '<div class="mur-row" role="list" aria-label="' + es(NS()) + '">' + B.h + '<button type="button" class="mur-b" data-murfeed="1" aria-label="Abrir ' + es(C.nome) + '"><span class="mur-c" style="background:#fff;color:' + cor() + ';border:2px solid ' + cor() + ';font-size:24px">' + es(C.ic) + '</span><span class="mur-n">Ver tudo</span></button></div>';
       if (!el) { el = document.createElement('section'); el.id = 'murbl'; el.className = 'mur-bl'; el.setAttribute('aria-label', C.nome); }
       if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
       if (a.modo === 'dentro') { if (a.el.firstChild !== el) a.el.insertBefore(el, a.el.firstChild); }
@@ -128,13 +133,23 @@
     var cx = o.querySelector('.mur-f'), y = cx ? cx.scrollTop : 0;
     var h = '<div class="mur-top"><b style="font-size:19px">' + es(C.ic + ' ' + C.nome) + '</b><button type="button" class="mur-x" data-murfx="murfd">Fechar</button></div>'
       + (C.nota ? '<div class="mur-nota" style="font-size:13px;color:#64748b;line-height:1.3">' + es(C.nota) + '</div>' : '')
-      + '<div class="mur-row" role="list" aria-label="Stories">' + bolinhas(true).h + '</div>'
-      + '<div style="display:flex;gap:8px"><button type="button" class="mur-p" data-murnovo="f" style="min-height:46px;flex:1">＋ Publicar no feed</button><button type="button" class="mur-l" data-murnovo="s" style="min-height:46px">⏱️ Story</button></div>'
+      + '<button type="button" class="mur-p" data-murnovo="f" style="min-height:46px">＋ Publicar ' + es(NAF()) + '</button>'
       + '<div id="murls" style="display:grid;gap:10px">' + (L.slice(PG * PP, PG * PP + PP).map(cartao).join('') || '<span class="mur-vz">Nada publicado ainda.</span>') + '</div>'
       + (np > 1 ? '<div style="display:flex;justify-content:center;align-items:center;gap:10px"><button type="button" class="mur-ch" data-murpg="-1"' + (PG ? '' : ' disabled') + ' aria-label="Página anterior">‹</button><span style="font-size:14px">Página ' + (PG + 1) + ' de ' + np + '</span><button type="button" class="mur-ch" data-murpg="1"' + (PG < np - 1 ? '' : ' disabled') + ' aria-label="Próxima página">›</button></div><span style="text-align:center;color:#64748b;font-size:13px">Arraste para o lado ou use as setas</span>' : '');
     if (!cx) { o.innerHTML = folha(h); cx = o.querySelector('.mur-f'); } else cx.innerHTML = h;
     o.__pg = PG; cx.scrollTop = y;
   }
+  /* os de 24 horas: tela própria, aberta pelo botão do topo; não mistura com a de publicações que ficam */
+  function desenhaSS() {
+    var o = document.getElementById('murss'); if (!o) return; var B = bolinhas(false);
+    var h = '<div class="mur-top"><b style="font-size:19px">' + es(ICS() + ' ' + NS()) + '</b><button type="button" class="mur-x" data-murfx="murss">Fechar</button></div>'
+      + '<span style="color:#475569;font-size:14px">O que está acontecendo agora. Tudo aqui some sozinho em 24 horas.</span>'
+      + '<button type="button" class="mur-p" data-murnovo="s" style="min-height:48px">＋ Pôr ' + es(NOS()) + '</button>'
+      + (B.n ? '<div class="mur-row" role="list" aria-label="' + es(NS()) + '" style="flex-wrap:wrap;overflow:visible">' + B.h + '</div>' : '<span class="mur-vz">Nada nas últimas 24 horas. Seja o primeiro!</span>')
+      + '<button type="button" class="mur-l" data-murfeed="1" style="min-height:44px">' + es(C.ic + ' Ver ' + C.nome) + ' ›</button>';
+    var cx = o.querySelector('.mur-f'); if (!cx) { o.innerHTML = folha(h); } else cx.innerHTML = h;
+  }
+  function abreSS() { ov('murss', ''); desenhaSS(); }
   function abreFeed() { PG = 0; try { localStorage.setItem('mur_ultf', String(Date.now())); } catch (_) {} ov('murfd', ''); desenhaFeed(); }
 
   /* publicação em tela cheia: desliza para o lado ou para cima e vê as dos outros, com coisas do app no meio */
@@ -203,9 +218,9 @@
     o.innerHTML = '<div style="position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto 1fr auto;background:' + (p.img ? '#000' : es(p.bg || cor())) + ';color:#fff">'
       + '<div style="padding:10px 12px calc(6px);display:grid;gap:8px;z-index:2"><div style="display:flex;gap:4px">' + L.map(function (_, i) { return '<span style="flex:1;height:3px;border-radius:2px;overflow:hidden;background:' + (i < SV.i ? '#fff' : 'rgba(255,255,255,.35)') + '">' + (i === SV.i ? '<i id="murpb" style="display:block;height:100%;width:0;background:#fff"></i>' : '') + '</span>'; }).join('') + '</div>'
       + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">' + es(meu ? 'Você' : p.nick) + ' <span style="font-weight:400;opacity:.8">· ' + ago(p.at) + '</span></b><button type="button" class="mur-x" id="murpp" data-murpp="1" aria-label="Pausar" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5);min-width:48px">⏸</button><button type="button" class="mur-x" data-murfx="murst" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5)">Fechar</button></div></div>'
-      + '<div id="murmid" style="position:relative;display:grid;place-items:center;padding:14px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><span id="murpz" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 12px;font:700 14px system-ui;z-index:3">⏸ Pausado</span>' + (p.img ? '<img src="' + p.img + '" alt="Story de ' + es(p.nick) + '" style="max-width:100%;max-height:70vh;border-radius:10px">' : '')
+      + '<div id="murmid" style="position:relative;display:grid;place-items:center;padding:14px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><span id="murpz" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 12px;font:700 14px system-ui;z-index:3">⏸ Pausado</span>' + (p.img ? '<img src="' + p.img + '" alt="' + es(NS()) + ' de ' + es(p.nick) + '" style="max-width:100%;max-height:70vh;border-radius:10px">' : '')
       + (p.x ? '<p style="margin:' + (p.img ? '10px 0 0' : '0') + ';font:800 ' + (p.img ? '18px' : (p.x.length > 120 ? '20px' : '26px')) + '/1.35 system-ui;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.4)">' + es(p.x) + '</p>' : '')
-      + '<button type="button" data-mursv="-1" aria-label="Story anterior" style="position:absolute;left:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button><button type="button" data-mursv="1" aria-label="Próximo story" style="position:absolute;right:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button></div>'
+      + '<button type="button" data-mursv="-1" aria-label="Anterior" style="position:absolute;left:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button><button type="button" data-mursv="1" aria-label="Próximo" style="position:absolute;right:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button></div>'
       + '<div style="padding:10px 12px calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:2">' + (p.u ? '<a href="' + es(p.u) + '" target="_blank" rel="noopener noreferrer" class="mur-ch" style="background:#fff;color:#111">🔗 ' + es(dom(p.u) || 'Abrir link') + '</a>' : '')
       + '<button type="button" class="mur-ch" data-murpa="' + es(p.k) + '" aria-pressed="' + pa.eu + '" style="background:#fff;color:#111">👏 ' + (pa.n || '') + '</button>'
       + (meu || adm() ? '<button type="button" class="mur-ch" data-murdel="' + es(p.k) + '" style="background:#fff;color:#111">🗑 Apagar</button>' : '<button type="button" class="mur-ch" data-murden="' + es(p.k) + '" style="background:#fff;color:#111">🚩</button>') + '</div></div>';
@@ -235,7 +250,7 @@
   function desenhaForm() {
     var ch = function (v, t) { return '<button type="button" class="mur-ch" data-murtp="' + v + '" aria-pressed="' + (F.tp === v) + '">' + t + '</button>'; };
     var o = ov('murfm', folha('<div class="mur-top"><b style="font-size:19px">Publicar em ' + es(C.nome) + '</b><button type="button" class="mur-x" data-murfx="murfm">Fechar</button></div>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + ch('s', '⏱️ Story (some em 24 h)') + ch('f', '📌 Feed (fica)') + '</div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + ch('f', es(C.ic) + ' ' + es(C.nome) + ' (fica)') + ch('s', es(ICS()) + ' ' + es(NS()) + ' (some em 24 h)') + '</div>'
       + (C.dica ? '<span style="background:#F1F5F9;border-radius:12px;padding:8px 12px;font-size:14px;color:#334155">' + es(C.dica) + '</span>' : '')
       + '<label style="display:grid;gap:4px;font-weight:700">O que você quer contar?<textarea id="murx" rows="4" maxlength="500" placeholder="Escreva aqui…" style="font:inherit;border-radius:12px;border:1px solid #cbd5e1;padding:10px">' + es(F.x) + '</textarea></label>'
       + '<label style="display:grid;gap:4px;font-weight:700">Link (opcional)<input id="muru" type="url" inputmode="url" value="' + es(F.u) + '" placeholder="https://" style="min-height:44px;border-radius:12px;border:1px solid #cbd5e1;padding:0 10px;font:inherit"></label>'
@@ -262,20 +277,21 @@
       var tam = function () { return JSON.stringify(L).length; }; for (var i = 0; i < L.length - 1 && tam() > 850000; i++) { if (L[i].img) { delete L[i].img; L[i].x = (L[i].x || '') + (L[i].x ? ' ' : '') + '(foto antiga removida)'; } }
       o = { nick: nick(), items: L }; await ref.set(o); MU[UID] = o;
     } catch (e) { return tst('Não consegui publicar agora. Confira a internet e tente de novo.'); }
-    var fm = document.getElementById('murfm'); if (fm) fm.remove(); tst(F.tp === 's' ? '⏱️ Story publicado! Some em 24 horas.' : '📌 Publicado no feed de ' + C.nome + '.'); F = null; mostra(); if (document.getElementById('murfd')) desenhaFeed();
+    var fm = document.getElementById('murfm'); if (fm) fm.remove(); tst(F.tp === 's' ? ICS() + ' Publicado ' + NOS() + '! Some em 24 horas.' : C.ic + ' Publicado ' + NAF() + '.'); F = null; mostra(); if (document.getElementById('murfd')) desenhaFeed(); if (document.getElementById('murss')) desenhaSS();
   }
   async function meuDoc(col, mud) { if (!DB || !UID) { ON = 0; await liga(); } if (!DB || !UID) { tst('Entre na sua conta pelo 👤 no topo.'); return false; } try { var ref = DB.collection(col).doc(UID), g = await ref.get(), o = (g.exists && g.data()) || {}; o.items = mud(o.items || []).slice(-300); o.nick = nick(); await ref.set(o); return o; } catch (_) { tst('Não consegui agora. Tente de novo.'); return false; } }
-  async function aplaude(k) { var o = await meuDoc('murp', function (L) { return L.some(function (i) { return i.k === k; }) ? L.filter(function (i) { return i.k !== k; }) : L.concat([{ k: k, at: Date.now() }]); }); if (o) MP[UID] = o; mostra(); if (document.getElementById('murfd')) desenhaFeed(); if (document.getElementById('murst')) desenhaStory(); if (document.getElementById('murpvw')) desenhaPV(); }
+  async function aplaude(k) { var o = await meuDoc('murp', function (L) { return L.some(function (i) { return i.k === k; }) ? L.filter(function (i) { return i.k !== k; }) : L.concat([{ k: k, at: Date.now() }]); }); if (o) MP[UID] = o; mostra(); if (document.getElementById('murfd')) desenhaFeed(); if (document.getElementById('murst')) desenhaStory(); if (document.getElementById('murpvw')) desenhaPV(); if (document.getElementById('murss')) desenhaSS(); }
   async function denuncia(k) { if (!confirm('Denunciar esta publicação como ofensiva ou falsa? Ela some para você na hora e, com mais denúncias, some para todos.')) return; var a = adm(); var o = await meuDoc('murd', function (L) { return L.filter(function (i) { return i.k !== k; }).concat([Object.assign({ k: k, at: Date.now() }, a ? { a: 1 } : {})]); }); if (o) { MD[UID] = o; tst('Obrigado. A publicação foi denunciada.'); } var s = document.getElementById('murst'); if (s) { s.remove(); SV = null; } mostra(); if (document.getElementById('murfd')) desenhaFeed(); }
   async function apaga(k) { var pr = k.split('|'); if (pr[0] !== UID) { if (adm()) return denuncia(k); return; } if (!confirm('Apagar esta publicação?')) return; try { var ref = DB.collection('mur').doc(UID), g = await ref.get(), o = (g.exists && g.data()) || {}; o.items = (o.items || []).filter(function (i) { return i.id !== pr[1]; }); await ref.set(o); MU[UID] = o; tst('Apagada.'); } catch (_) { return tst('Não consegui apagar agora.'); } var s = document.getElementById('murst'); if (s) { s.remove(); SV = null; } mostra(); if (document.getElementById('murfd')) desenhaFeed(); }
   async function compartilha(k) { var pr = k.split('|'), p = ((MU[pr[0]] || {}).items || []).filter(function (i) { return i.id === pr[1]; })[0]; if (!p) return; var tx = (MU[pr[0]].nick || 'Alguém') + ' em ' + C.nome + ': ' + (p.x || '') + (p.u ? '\n' + p.u : '') + '\nVeja no app: ' + location.origin + location.pathname; try { if (navigator.share) { await navigator.share({ text: tx }); return; } } catch (_) { return; } location.href = 'https://wa.me/?text=' + encodeURIComponent(tx); }
 
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-murnovo],[data-murfeed],[data-murver],[data-murfx],[data-murtp],[data-murbg],[data-murfoto],[data-murfotox],[data-murok],[data-murpa],[data-murden],[data-murdel],[data-murpg],[data-mursv],[data-mursh],[data-murpp],[data-murpo],[data-murpv],[data-murpvn],[data-murmx]');
+    var b = e.target.closest && e.target.closest('[data-murnovo],[data-murfeed],[data-murss],[data-murver],[data-murfx],[data-murtp],[data-murbg],[data-murfoto],[data-murfotox],[data-murok],[data-murpa],[data-murden],[data-murdel],[data-murpg],[data-mursv],[data-mursh],[data-murpp],[data-murpo],[data-murpv],[data-murpvn],[data-murmx]');
     if (!b) return; e.preventDefault(); e.stopPropagation(); var d = b.dataset;
     if ((d.murnovo || d.murfeed || d.murpo) && document.getElementById('murpvw')) { document.getElementById('murpvw').remove(); PV = null; }
     if (d.murnovo) return form({ tp: d.murnovo });
-    if (d.murfeed) return abreFeed();
+    if (d.murss) return abreSS();
+    if (d.murfeed) { var ss = document.getElementById('murss'); if (ss) ss.remove(); return abreFeed(); }
     if (d.murver) return abreStory(d.murver);
     if (d.murfx) { var x = document.getElementById(d.murfx); if (x) x.remove(); if (d.murfx === 'murst' && SV) { clearTimeout(SV.t); SV = null; } if (d.murfx === 'murpvw') PV = null; mostra(); return; }
     if (d.murtp) { F.tp = d.murtp; return desenhaForm(); }
