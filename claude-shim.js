@@ -74,7 +74,9 @@
   function uid() { var u = ls('g', KI); if (!u) { u = 'l' + Math.random().toString(36).slice(2, 10); ls('s', KI, u); } return u; }
   /* ---- conta deste aparelho (versão de teste; o login de verdade vem no lançamento) ---- */
   /* conta só vale se for de verdade (Google ou e-mail e senha); a antiga conta "só neste aparelho" não entra mais */
-  function logado() { if (window.IA_LOGIN_PROPRIO) return true; return ls('g', 'ia_conta') === '1' && ls('g', 'ia_google') === '1'; }
+  /* apps com banco próprio (outro projeto do Firebase): a conta de cada banco é separada, então o login também vale só para ele */
+  var PROJ = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.projectId) || '', PSEP = !!PROJ && PROJ !== (window.FIREBASE_PRINCIPAL || 'mus-apps'), KPJ = 'ia_g_' + PROJ;
+  function logado() { if (window.IA_LOGIN_PROPRIO) return true; return ls('g', 'ia_conta') === '1' && ls('g', 'ia_google') === '1' && (!PSEP || ls('g', KPJ) === '1'); }
   function hoje() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function gastaVisita() { var v = (ls('g', 'ia_gq') || '').split('|'), n = v[0] === hoje() ? +v[1] || 0 : 0; if (n >= 3) return false; ls('s', 'ia_gq', hoje() + '|' + (n + 1)); return true; }
   function entrar(msg) {
@@ -128,8 +130,8 @@
       ls('s', 'ia_nome', a); ls('s', 'ia_email', m); ls('s', 'ia_conta', '1'); uid(); location.reload();
     };
   }
-  function sair() { ls('s', 'ia_conta', '0'); ls('r', 'ia_foto'); if (ls('g', 'ia_google') === '1') { ls('r', 'ia_google'); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} } location.reload(); }
-  function gOk(u) { if (!u) return; var nm = String(u.displayName || '').trim().split(/\s+/)[0] || String(u.email || '').split('@')[0].replace(/[^A-Za-zÀ-ÿ]/g, '') || ''; if (!ls('g', 'ia_nome') && nm) ls('s', 'ia_nome', nm.slice(0, 20)); if (u.email) ls('s', 'ia_email', u.email); ls('s', 'ia_conta', '1'); ls('s', 'ia_google', '1'); }
+  function sair() { if (PSEP) { ls('r', KPJ); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} return location.reload(); } ls('s', 'ia_conta', '0'); ls('r', 'ia_foto'); if (ls('g', 'ia_google') === '1') { ls('r', 'ia_google'); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} } location.reload(); }
+  function gOk(u) { if (!u) return; var nm = String(u.displayName || '').trim().split(/\s+/)[0] || String(u.email || '').split('@')[0].replace(/[^A-Za-zÀ-ÿ]/g, '') || ''; if (!ls('g', 'ia_nome') && nm) ls('s', 'ia_nome', nm.slice(0, 20)); if (u.email) ls('s', 'ia_email', u.email); ls('s', 'ia_conta', '1'); ls('s', 'ia_google', '1'); if (PSEP) ls('s', KPJ, '1'); }
   function google() {
     return fbIni().then(function () {
       if (!window.firebase || !firebase.auth) throw { code: 'sem-firebase' };
@@ -321,7 +323,7 @@
       return (au.setPersistence ? au.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {}) : Promise.resolve()).then(function () { return new Promise(function (ok) { var first = true, off = au.onAuthStateChanged(function (u) { if (u) { off(); ok(u); return; } if (first) { first = false; au.signInAnonymously().catch(function () { off(); ok(null); }); } }); }); });
     }).then(function (u) {
       if (!u) { window.IA_SEM_NUVEM = true; return null; }
-      FBU = u.uid; window.IA_NUVEM_UID = u.uid; if (!u.isAnonymous && !ls('g', 'ia_nome')) { var nn = String(u.displayName || '').trim().split(/\s+/)[0] || String(u.email || '').split('@')[0].replace(/[^A-Za-zÀ-ÿ]/g, ''); if (nn) ls('s', 'ia_nome', nn.slice(0, 20)); }
+      FBU = u.uid; window.IA_NUVEM_UID = u.uid; if (PSEP && u.isAnonymous && ls('g', KPJ) === '1') ls('r', KPJ); if (PSEP && !u.isAnonymous && ls('g', 'ia_google') === '1' && ls('g', KPJ) !== '1') ls('s', KPJ, '1');if (!u.isAnonymous && !ls('g', 'ia_nome')) { var nn = String(u.displayName || '').trim().split(/\s+/)[0] || String(u.email || '').split('@')[0].replace(/[^A-Za-zÀ-ÿ]/g, ''); if (nn) ls('s', 'ia_nome', nn.slice(0, 20)); }
       var fs = firebase.firestore(), pre = 'apps/' + appNome() + '/';
       return { collection: function (p) { return fs.collection(pre + p); }, doc: function (p) { return fs.doc(pre + p); } };
     }).catch(function () { window.IA_SEM_NUVEM = true; return null; });

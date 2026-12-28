@@ -4,7 +4,9 @@ window.IA_URL = 'https://meus-apps-ia.prumo91.workers.dev';
 // Banco de dados na nuvem (Firebase). Enquanto estiver null, compartilhar metas,
 // Comunidade, bate-papo e pontos funcionam só dentro do Claude.
 // Para ligar, troque null pelos dados do app da Web do seu projeto Firebase.
-window.FIREBASE_CONFIG = {
+/* Banco principal: todos os apps que ainda não têm banco próprio. */
+window.FIREBASE_PRINCIPAL = 'mus-apps';
+var FB_PRINCIPAL = {
   apiKey: "AIzaSyCikeuKS7jEfD7i5gHxGGja9_nz1ZZnY0U",
   authDomain: "mus-apps.firebaseapp.com",
   projectId: "mus-apps",
@@ -12,3 +14,20 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "933347807137",
   appId: "1:933347807137:web:9c7bdba693e9452748c5e0"
 };
+/* Apps com banco próprio (cada um com a sua cota grátis). O nome é a pasta do app no endereço (prumo91.com.br/arena/ → arena). */
+var FB_POR_APP = {
+  arena: {
+    apiKey: "AIzaSyCdMM7e1iczf77fYkpNTIkyrcRHvYnYIKI",
+    authDomain: "arena-prumo91.firebaseapp.com",
+    projectId: "arena-prumo91",
+    storageBucket: "arena-prumo91.firebasestorage.app",
+    messagingSenderId: "45023250575",
+    appId: "1:45023250575:web:b8e9f4b90b741bc6ec48fa"
+  }
+};
+(function () {
+  var s = location.pathname.split('/').filter(Boolean); if (s.length && s[s.length - 1].indexOf('.') >= 0) s.pop();
+  var app = (s.pop() || 'app').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  window.FIREBASE_APP = app;
+  window.FIREBASE_CONFIG = FB_POR_APP[app] || FB_PRINCIPAL;
+})();

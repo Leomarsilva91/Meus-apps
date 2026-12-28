@@ -3,7 +3,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function entrou() { return request.auth != null; }
-    function adm() { return entrou() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function adm() { return entrou() && (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || emAdm()); }
+    function tkAdm() { return adm(); }
 
     // Administradores: o aparelho se cadastra sozinho digitando a chave guardada em admkey/main (campo k).
     // A coleção admkey não pode ser lida por ninguém pelo app.
@@ -64,7 +65,7 @@ service cloud.firestore {
     }
     // Tasko: cada registro guarda o dono (o), quem participa (p) e se é público (pub).
     // Lê: público, quem participa ou o administrador. Muda: só quem participa, sem trocar o dono.
-    function tkAdm() { return entrou() && (adm() || (request.auth.token.email in ['leomargoncalvesdasilva@gmail.com', 'leomargoncalves@mpf.mp.br'] && request.auth.token.email_verified == true)); }
+    function emAdm() { return entrou() && (false || (request.auth.token.email in ['leomargoncalvesdasilva@gmail.com', 'leomargoncalves@mpf.mp.br'] && request.auth.token.email_verified == true)); }
     function tkPub(col) { return col in ['sync_ms_users', 'sync_ms_requests', 'sync_ms_posts', 'sync_ms_rates', 'sync_ms_plans', 'sync_ms_certs', 'sync_ms_cfg', 'sync_ms_calc', 'sync_ms_adq']; }
     function tkLivre(col, id) {
       return !(col in ['sync_ms_cfg', 'sync_ms_calc'])
