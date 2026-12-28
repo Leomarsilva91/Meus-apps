@@ -2429,7 +2429,7 @@ function dist(P){var d=0;for(var i=1;i<P.length;i++)d+=km(P[i-1],P[i]);return d}
 function simpl(P,n){if(P.length<=n)return P.map(function(p){return [+p[0].toFixed(5),+p[1].toFixed(5)]});var R=[],st=(P.length-1)/(n-1);for(var i=0;i<n;i++){var p=P[Math.round(i*st)];R.push([+p[0].toFixed(5),+p[1].toFixed(5)])}return R}
 function tempo(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 function ritmo(kmv,seg,esp){if(!kmv||!seg)return '–';if(esp==='ciclismo'||esp==='pedal')return (kmv/(seg/3600)).toFixed(1)+' km/h';var p=seg/60/kmv;return Math.floor(p)+':'+String(Math.round((p%1)*60)).padStart(2,'0')+' /km'}
-var ESPS=[['corrida','🏃','Corrida'],['caminhada','🚶','Caminhada'],['ciclismo','🚴','Pedal / bike'],['trilha','🥾','Trilha'],['natacao','🏊','Natação (águas abertas)'],['outro','🏅','Outro']];
+var ESPS=[['corrida','🏃','Corrida'],['caminhada','🚶','Caminhada'],['ciclismo','🚴','Pedal / bike'],['trilha','🥾','Trilha'],['natacao','🏊','Natação (águas abertas)'],['academia','🏋️','Academia (sem mapa)'],['outro','🏅','Outro']];
 function emo(k){var e=ESPS.filter(function(x){return x[0]===k})[0];return e?e[1]:((ME()&&ME().EM[k])||'🏅')}
 function espSel(id,v){return '<select id="'+id+'" style="min-height:44px">'+ESPS.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===v?' selected':'')+'>'+e[1]+' '+e[2]+'</option>'}).join('')+'</select>'}
 /* ---------- guarda do percurso completo no celular ---------- */
@@ -2817,4 +2817,76 @@ setInterval(function(){if(!DB&&lg()&&ON){ON=0}liga();mostra()},4000);setTimeout(
 <script src="../receber.js?v=3"></script>
 <script>window.MURAL_CFG={ponte:1,dica:'Aqui é a resenha do esporte: jogos, peladas, treinos, resultados e eventos. Assunto de esporte fica aqui; o que virar jogo ou evento, crie com um toque.',nome:'Resenha',ic:'🏟️',cor:'#0F7B4F',ancora:function(){var c=document.querySelector('#app main .atalhos');return c?{el:c,modo:'antes'}:null},adm:function(){try{return !!(window.AR_SOUADM&&AR_SOUADM())}catch(_){return false}}};</script>
 <script src="../mural.js?v=4" defer></script>
+<script>
+/* ===== Arena · Treino de academia: sem mapa e sem GPS. Cronômetro do tempo total, aparelhos de cardio em minutos e de musculação em séries × repetições × carga. Salva no Meu esporte. ===== */
+(function(){if(window.__acad)return;window.__acad=1;
+var es=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function toast(t){var e=document.getElementById('toast');if(!e)return alert(t);e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true},3800)}
+function ME(){return window.AR_ME}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function tempo(s){s=Math.max(0,Math.round(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+var K='ar_acad',A=null,TK=null;
+function ler(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(_){return null}}
+function gr(){try{if(A)localStorage.setItem(K,JSON.stringify(A));else localStorage.removeItem(K)}catch(_){}}
+function seg(){if(!A)return 0;return (A.acc||0)+(A.pa?0:(Date.now()-A.t1)/1000)}
+var CARD=[['Esteira','🏃'],['Bicicleta','🚴'],['Elíptico','⛰️'],['Escada','🪜'],['Remo','🚣'],['Corda','🪢']];
+var FORCA=[['Supino','💪'],['Agachamento','🦵'],['Leg press','🦵'],['Cadeira extensora','🦵'],['Mesa flexora','🦵'],['Puxada','💪'],['Remada','💪'],['Rosca bíceps','💪'],['Tríceps','💪'],['Desenvolvimento (ombro)','💪'],['Elevação lateral','💪'],['Stiff','🦵'],['Panturrilha','🦵'],['Abdominal','🔥'],['Prancha','🔥']];
+function ehCardio(n){return CARD.some(function(c){return c[0]===n})||/prancha/i.test(n)}
+function ultimo(){var L=(ME()?ME().man():[]).filter(function(x){return x.esp==='academia'&&x.ex&&x.ex.length}).sort(function(a,b){return (b.at||0)-(a.at||0)});return L[0]||null}
+function novo(){A=ler()||{t0:Date.now(),t1:Date.now(),acc:0,pa:1,ex:[]};gr();tela()}
+function addEx(n){if(!A)return;n=String(n||'').trim().slice(0,40);if(!n)return toast('Escreva o nome do exercício.');var c=ehCardio(n);A.ex.push(c?{id:'e'+Date.now().toString(36),n:n,tp:'m',min:'',km:''}:{id:'e'+Date.now().toString(36),n:n,tp:'r',s:'3',r:'12',kg:''});gr();tela();setTimeout(function(){var el=document.querySelector('#acv [data-acrow]:last-of-type input');if(el)el.focus()},60)}
+function num(v){var x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)?x:0}
+function resumo(ex){var S=0,R=0,V=0,M=0,KM=0;(ex||[]).forEach(function(e){if(e.tp==='m'){M+=num(e.min);KM+=num(e.km)}else{var s=num(e.s),r=num(e.r),k=num(e.kg);S+=s;R+=s*r;V+=s*r*k}});return {S:S,R:R,V:V,M:M,KM:KM}}
+function exTx(e){return e.tp==='m'?es(e.n)+' '+(num(e.min)?num(e.min)+' min':'')+(num(e.km)?' · '+String(num(e.km)).replace('.',',')+' km':''):es(e.n)+' '+(num(e.s)||'?')+'×'+(num(e.r)||'?')+(num(e.kg)?' · '+String(num(e.kg)).replace('.',',')+' kg':'')}
+function rowH(e,i){var inp=function(k,ph,w,lab){return '<label style="display:grid;gap:2px;font-size:12px;font-weight:700;color:#555">'+lab+'<input inputmode="decimal" data-acf="'+i+':'+k+'" value="'+es(e[k]||'')+'" placeholder="'+ph+'" style="min-height:44px;width:100%;text-align:center;font-size:17px"></label>'};
+ return '<div class="card" data-acrow="'+i+'" style="gap:8px;'+(e.ok?'background:#E7F6EE;border-color:#0F7B4F':'')+'"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="chip" data-acok="'+i+'" aria-pressed="'+(!!e.ok)+'" aria-label="Marcar '+es(e.n)+' como feito" style="min-width:44px">'+(e.ok?'✅':'⬜')+'</button><b style="flex:1;min-width:0;overflow-wrap:anywhere">'+es(e.n)+'</b><button type="button" class="chip" data-acdel="'+i+'" aria-label="Tirar '+es(e.n)+'">✕</button></div>'
+ +(e.tp==='m'?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+inp('min','20','','⏱️ Minutos')+inp('km','opcional','','📏 Km')+'</div>':'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+inp('s','3','','Séries')+inp('r','12','','Repetições')+inp('kg','opcional','','Carga (kg)')+'</div>')+'</div>'}
+function tela(){if(!A)return;var o=document.getElementById('acv');if(!o){o=document.createElement('div');o.id='acv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:9300;background:var(--bg,#F4F7F5);overflow:auto;overflow-x:hidden;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 90px);display:grid;gap:10px;align-content:start;grid-template-columns:minmax(0,1fr)';document.body.appendChild(o);try{window.AR_FRENTE&&AR_FRENTE(o)}catch(_){}}
+ var y=o.scrollTop,u=ultimo(),r=resumo(A.ex);
+ o.innerHTML='<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg,#F4F7F5);padding:6px 0;z-index:5"><button class="btn ghost" data-acx="1" style="flex:none">← Voltar</button><b style="font-size:16px;flex:1;text-align:center">🏋️ Treino de academia</b><button class="btn ghost" data-acx="1" style="flex:none">Fechar</button></div>'
+ +'<div class="card" style="gap:8px;text-align:center"><span class="muted sm">Tempo total do treino</span><b id="actm" style="font-size:44px;letter-spacing:1px">'+tempo(seg())+'</b><button class="btn" data-acgo="1" style="min-height:54px;font-size:18px;background:'+(A.pa?'#0F7B4F':'#555')+';color:#fff">'+(A.pa?(seg()>0?'▶️ Continuar':'▶️ Começar'):'⏸️ Pausar')+'</button>'
+ +'<span class="muted sm">Sem mapa e sem GPS. Pode sair do app: o tempo continua contando até você pausar.</span></div>'
+ +(!A.ex.length&&u?'<button class="btn ghost" data-acrep="1" style="min-height:48px">🔁 Repetir o último treino ('+u.ex.length+' exercícios de '+new Date(u.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})+')</button>':'')
+ +(A.ex.length?'<b>📋 Exercícios ('+A.ex.filter(function(e){return e.ok}).length+' de '+A.ex.length+' feitos)</b>':'')+A.ex.map(rowH).join('')
+ +'<div class="card" style="gap:8px"><b>＋ Pôr exercício</b><span class="muted sm">🏃 Aparelhos de cardio (em minutos)</span><div style="display:flex;flex-wrap:wrap;gap:6px">'+CARD.map(function(c){return '<button type="button" class="chip" data-acadd="'+es(c[0])+'">'+c[1]+' '+es(c[0])+'</button>'}).join('')+'</div>'
+ +'<span class="muted sm">💪 Musculação (séries × repetições × carga)</span><div style="display:flex;flex-wrap:wrap;gap:6px">'+FORCA.map(function(c){return '<button type="button" class="chip" data-acadd="'+es(c[0])+'">'+c[1]+' '+es(c[0])+'</button>'}).join('')+'</div>'
+ +'<div style="display:flex;gap:8px"><input id="acout" placeholder="Outro aparelho ou exercício" maxlength="40" style="flex:1;min-height:44px"><button type="button" class="btn" data-acadd="?" style="flex:none;width:auto">＋</button></div></div>'
+ +(A.ex.length?'<div class="card" style="gap:4px"><b>📊 Resumo</b><span class="sm">'+[r.M?'⏱️ '+r.M+' min de cardio'+(r.KM?' ('+String(+r.KM.toFixed(2)).replace('.',',')+' km)':''):'',r.S?'💪 '+r.S+' séries · '+r.R+' repetições':'',r.V?'🏋️ '+Math.round(r.V).toLocaleString('pt-BR')+' kg levantados no total':''].filter(Boolean).join('<br>')+'</span></div>':'')
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-acfim="1" style="min-height:50px;background:#E8590C;color:#fff">■ Encerrar e salvar</button><button class="btn ghost" data-acdesc="1" style="min-height:50px">🗑️ Descartar</button></div>';
+ o.scrollTop=y;clearInterval(TK);TK=setInterval(function(){var t=document.getElementById('actm');if(!t||!A){clearInterval(TK);return}t.textContent=tempo(seg())},1000)}
+function lerCampos(){if(!A)return;document.querySelectorAll('#acv [data-acf]').forEach(function(i){var p=i.dataset.acf.split(':'),e=A.ex[+p[0]];if(e)e[p[1]]=String(i.value).replace(/[^0-9.,]/g,'').slice(0,6)});gr()}
+function fecha(){lerCampos();var o=document.getElementById('acv');if(o)o.remove();clearInterval(TK);try{ME()&&ME().redesenha()}catch(_){}}
+async function salvar(){lerCampos();var s=seg(),r=resumo(A.ex),min=Math.round(s/60);if(min<1)min=Math.round(r.M);
+ if(min<1){var v=prompt('Quanto tempo durou o treino? (em minutos)','');if(v===null)return;min=parseInt(v)||0;if(min<1)return toast('Diga quantos minutos durou o treino.')}
+ if(!A.ex.length&&!confirm('Salvar o treino sem nenhum exercício anotado?'))return;
+ var ex=A.ex.map(function(e){return e.tp==='m'?{n:e.n,tp:'m',min:num(e.min),km:num(e.km)}:{n:e.n,tp:'r',s:num(e.s),r:num(e.r),kg:num(e.kg)}});
+ var it={id:'m'+Date.now().toString(36),data:new Date(A.t0).toISOString().slice(0,10),esp:'academia',min:min,km:+(r.KM||0).toFixed(2),no:'',ex:ex,at:Date.now()};
+ try{ME().add(it)}catch(_){return toast('Não consegui salvar agora. Tente de novo.')}
+ A=null;gr();var o=document.getElementById('acv');if(o)o.remove();clearInterval(TK);toast('✅ Treino salvo: '+min+' min'+(ex.length?' · '+ex.length+' exercícios':'')+'.');try{ME().redesenha()}catch(_){}}
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.acf){var p=t.dataset.acf.split(':'),x=A&&A.ex[+p[0]];if(x){x[p[1]]=String(t.value).replace(/[^0-9.,]/g,'').slice(0,6);gr()}}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='acout'){e.preventDefault();addEx(e.target.value)}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-acnovo],[data-acx],[data-acgo],[data-acadd],[data-acdel],[data-acok],[data-acrep],[data-acfim],[data-acdesc]');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.dataset;
+ if(d.acnovo)return novo();if(!A)A=ler();if(!A)return;
+ if(d.acx)return fecha();
+ if(d.acgo){lerCampos();if(A.pa){A.pa=0;A.t1=Date.now()}else{A.acc=seg();A.pa=1}gr();return tela()}
+ if(d.acadd){lerCampos();var n=d.acadd==='?'?(document.getElementById('acout')||{}).value:d.acadd;return addEx(n)}
+ if(d.acdel){lerCampos();var e1=A.ex[+d.acdel];if(e1&&(num(e1.min)||num(e1.kg))&&!confirm('Tirar '+e1.n+'?'))return;A.ex.splice(+d.acdel,1);gr();return tela()}
+ if(d.acok){lerCampos();var e2=A.ex[+d.acok];if(e2)e2.ok=!e2.ok;gr();return tela()}
+ if(d.acrep){var u=ultimo();if(u){A.ex=u.ex.map(function(x,i){return x.tp==='m'?{id:'e'+i,n:x.n,tp:'m',min:x.min?String(x.min):'',km:x.km?String(x.km).replace('.',','):''}:{id:'e'+i,n:x.n,tp:'r',s:String(x.s||''),r:String(x.r||''),kg:x.kg?String(x.kg).replace('.',','):''}});gr();toast('🔁 Mesmos exercícios e cargas do último treino. Ajuste o que mudou.')}return tela()}
+ if(d.acfim)return salvar();
+ if(d.acdesc){if(!confirm('Descartar este treino? Nada será salvo.'))return;A=null;gr();var o=document.getElementById('acv');if(o)o.remove();clearInterval(TK);return toast('Treino descartado.')}
+},true);
+/* No Meu esporte: botão do treino de academia e a lista de exercícios em cada treino salvo */
+function enfeitaAc(){var v=document.getElementById('mev');if(!v||!ME())return;var row=v.querySelector('.pc-acts');
+ if(row&&!row.querySelector('[data-acnovo]')){var b=document.createElement('button');b.className='btn';b.setAttribute('data-acnovo','1');b.style.cssText='background:#3A3B9C;color:#fff;min-height:48px';b.textContent=ler()?'🔴 Treino de academia em andamento: abrir':'🏋️ Treino de academia (sem mapa)';row.insertBefore(b,row.firstChild)}
+ var M=ME().man();v.querySelectorAll('.card.at [data-medel]').forEach(function(bt){var id=bt.getAttribute('data-medel'),it=M.filter(function(x){return x.id===id})[0],card=bt.closest('.card.at');if(!it||!it.ex||!it.ex.length||!card||card.querySelector('.ac-ex'))return;var r=resumo(it.ex),dt=document.createElement('details');dt.className='ac-ex';dt.style.cssText='grid-column:1/-1';
+  dt.innerHTML='<summary style="cursor:pointer;font-weight:700;list-style:none;min-height:40px;display:flex;align-items:center">➕ Ver os '+it.ex.length+' exercícios'+(r.V?' · '+Math.round(r.V).toLocaleString('pt-BR')+' kg':'')+'</summary><div style="display:grid;gap:4px;padding:4px 0">'+it.ex.map(function(e){return '<span class="sm">'+(e.tp==='m'?'🏃 ':'💪 ')+exTx(e)+'</span>'}).join('')+'</div>';
+  dt.addEventListener('toggle',function(){var s=dt.querySelector('summary');s.textContent=(dt.open?'➖ ':'➕ ')+'Ver os '+it.ex.length+' exercícios'+(r.V?' · '+Math.round(r.V).toLocaleString('pt-BR')+' kg':'')});card.appendChild(dt)})}
+new MutationObserver(function(){if(document.getElementById('mev'))enfeitaAc()}).observe(document.body,{childList:true,subtree:true});
+/* Se escolher Academia na tela do GPS, troca para o treino sem mapa */
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='gresp'&&t.value==='academia'){e.stopImmediatePropagation();var g=null;try{g=JSON.parse(localStorage.getItem('ar_grav')||'null')}catch(_){}if(g&&g.pts&&g.pts.length>1){t.value=g.esp||'corrida';return toast('Já tem um percurso sendo gravado. Encerre ele antes de começar o treino de academia.')}try{localStorage.removeItem('ar_grav')}catch(_){}var o=document.getElementById('grv');if(o){var x=o.querySelector('[data-grdesc]');o.remove()}novo();toast('🏋️ Treino de academia: sem mapa. Ponha os aparelhos e comece o tempo.')}},true);
+window.AR_ACAD={abrir:novo};
+if(ler())setTimeout(function(){toast('🏋️ Seu treino de academia continua contando. Abra no Meu esporte.')},4000);
+})();
+</script>
 </body></html>
