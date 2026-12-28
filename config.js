@@ -31,6 +31,14 @@ var FB_POR_APP = {
     storageBucket: "respiro-prumo91.firebasestorage.app",
     messagingSenderId: "1027013902110",
     appId: "1:1027013902110:web:ee1a46d9db840fc669530f"
+  },
+  tasko: {
+    apiKey: "AIzaSyCcgjDS30j6YQLQnJTU8zO6uPaoVhk-zG8",
+    authDomain: "tasko-prumo91.firebaseapp.com",
+    projectId: "tasko-prumo91",
+    storageBucket: "tasko-prumo91.firebasestorage.app",
+    messagingSenderId: "649537855814",
+    appId: "1:649537855814:web:05ef6abf5fc59770468547"
   }
 };
 window.FB_CFG_PRINCIPAL = FB_PRINCIPAL;

@@ -16,12 +16,26 @@
   function wa(x) { var n = String(x || '').replace(/\D/g, ''); if (n.length < 10) return ''; return (n.length <= 11 ? '55' + n : n).slice(0, 15); }
   function ln(x) { x = String(x || '').trim(); return /^https:\/\/[^\s<>"]+\.[^\s<>"]+$/i.test(x) ? x.slice(0, 200) : ''; }
   /* apps com banco próprio leem os anúncios no banco principal (onde todos os apps os publicam) por uma segunda ligação */
-  var FSP = null;
+  var FSP = null, APPP = null, AVISO = 0;
+  /* administrador num app com banco próprio: para publicar anúncios nos outros apps, a conta dele precisa estar ligada também ao banco principal (uma vez só) */
+  function admLigado() { try { var u = APPP && APPP.auth().currentUser; return !!(u && !u.isAnonymous); } catch (_) { return false; } }
+  function pedeLigar() {
+    if (AVISO || document.getElementById('xad-lig')) return; AVISO = 1;
+    var d = document.createElement('div'); d.id = 'xad-lig'; d.setAttribute('role', 'dialog');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:2147482500;background:#fff;color:#111;border-radius:16px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);display:grid;gap:8px;font:15px system-ui,sans-serif;max-width:520px;margin:0 auto';
+    d.innerHTML = '<b>📢 Anúncios nos outros apps</b><span style="font-size:14px">Este app agora tem banco próprio. Para os anúncios aprovados aqui aparecerem também nos outros apps, ligue a sua conta de administrador ao banco principal. É só uma vez.</span><div style="display:flex;gap:8px"><button type="button" data-xl="1" style="flex:1;min-height:46px;border:0;border-radius:12px;background:#0B6B4C;color:#fff;font:inherit;font-weight:700">Ligar com o Google</button><button type="button" data-xl="0" style="flex:1;min-height:46px;border:1.5px solid #bbb;border-radius:12px;background:#fff;color:#111;font:inherit;font-weight:700">Agora não</button></div>';
+    d.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-xl]'); if (!b) return; if (b.getAttribute('data-xl') === '0') { d.remove(); return; }
+      b.disabled = true; b.textContent = 'Abrindo o Google…';
+      var pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' });
+      APPP.auth().signInWithPopup(pv).then(function () { d.remove(); AVISO = 0; got = 0; on = 0; FSP = null; start(); }).catch(function (er) { b.disabled = false; b.textContent = 'Ligar com o Google'; var c = String(er && er.code || ''); if (!/cancel|closed/.test(c)) alert('Não consegui ligar agora (' + (c || 'erro') + ').'); });
+    });
+    document.body.appendChild(d);
+  }
   function sep() { var c = window.FB_CFG_PRINCIPAL; return !!(c && window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.projectId !== c.projectId); }
   function fsx() {
     if (!sep()) return Promise.resolve(firebase.firestore());
     if (FSP) return FSP;
-    var a; try { a = firebase.app('principal'); } catch (_) { a = firebase.initializeApp(window.FB_CFG_PRINCIPAL, 'principal'); }
+    var a; try { a = firebase.app('principal'); } catch (_) { a = firebase.initializeApp(window.FB_CFG_PRINCIPAL, 'principal'); } APPP = a;
     FSP = new Promise(function (ok) { var au = a.auth(), off = au.onAuthStateChanged(function (u) { if (u) { off(); ok(a.firestore()); return; } au.signInAnonymously().catch(function () { off(); ok(a.firestore()); }); }); });
     return FSP;
   }
@@ -116,6 +130,7 @@
     /* só o administrador grava: publica os anúncios aprovados deste app que escolheram outros apps e apaga os que saíram do ar */
     sync: function (app, items) {
       if (!got || busy || !window.firebase) return;
+      if (sep() && !admLigado()) { var t0 = hj(), tem = (items || []).some(function (a) { var x = norm(app, a); return x.sid && x.tt && x.to >= t0 && x.xa.length; }); if (tem) pedeLigar(); return; }
       var t = hj(), want = {}, cur = {}, ops = [];
       (items || []).forEach(function (a) { var x = norm(app, a); if (x.sid && x.tt && x.to >= t && x.xa.length && (x.wa || x.ln || x.tel.length >= 8)) want[app + '_' + x.sid.replace(/[^\w-]/g, '')] = x; });
       L.forEach(function (a) { if (a.k === app) cur[a.id] = a; });
