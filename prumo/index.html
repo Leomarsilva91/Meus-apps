@@ -462,6 +462,9 @@ async function cloudFlush(){if(!SYNC.ref||S.demo)return;let j;try{j=JSON.stringi
   if(new Blob([j]).size>900000){SYNC.st='local';paintWho();if(!SYNC.warn){SYNC.warn=true;toast('Seus dados ficaram grandes demais para a conta; continuam salvos só neste aparelho.')}return}
   try{await SYNC.ref.set({t:S.t||Date.now(),json:j});SYNC.st='cloud';SYNC.erro=false}catch(e){SYNC.st='local';if(!SYNC.erro){SYNC.erro=true;toast('Não consegui salvar na sua conta agora. Seus dados continuam salvos neste aparelho e vou tentar de novo.')}}paintWho()}
 function paintWho(){const w=$('#who');if(w&&!S.demo)w.textContent=SYNC.label()}
+/* cópia de segurança de uma versão inteira antes de ela ser trocada (celular ↔ conta); fica no mesmo cofre das cópias automáticas */
+function bkPre(o,mot){return new Promise(ok=>{try{if(!o||o.demo)return ok();const j=JSON.stringify(o);let n=0;try{const m=o.mei||{};n=(m.rev||[]).length+(m.exp||[]).length+(o.debts||[]).length+(o.goals||[]).length+((o.orc&&o.orc.gastos)||[]).length+((o.casa&&o.casa.gastos)||[]).length}catch(_){}if(!n)return ok();
+ const r=indexedDB.open('prumo_bkp',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onerror=()=>ok();r.onsuccess=()=>{try{const t=r.result.transaction('b','readwrite');t.objectStore('b').put({at:Date.now(),n,json:j,mot},'pre:'+Date.now()+':'+mot);t.oncomplete=()=>{window.__bkv=(window.__bkv||0)+1;ok()};t.onerror=()=>ok()}catch(_){ok()}}}catch(_){ok()}})}
 async function cloudInit(){try{
   const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
   const id=await user.id();if(!id)return;SYNC.ref=db.collection('data/users/'+id).doc('prumo');
@@ -469,11 +472,11 @@ async function cloudInit(){try{
   if(snap.exists){try{const d=snap.data();const o=JSON.parse(d.json);if(o&&o.mei&&o.debts){o.t=o.t||d.t||0;r=semExemplo(o)}}catch(e){}}
   const nIt=o=>{try{const m=o.mei||{};return (m.rev||[]).length+(m.exp||[]).length+(o.debts||[]).length+(o.goals||[]).length+((o.orc&&o.orc.gastos)||[]).length+((o.casa&&o.casa.gastos)||[]).length}catch(_){return 0}};
   let own='';try{own=localStorage.getItem('prumo_owner')||''}catch(_){}
-  if(own&&own!==id){S=r||empty();if(!r)S.t=Date.now();try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem('prumo_owner',id)}catch(e){}
+  if(own&&own!==id){try{await bkPre(S,'celular')}catch(_){}S=r||empty();if(!r)S.t=Date.now();try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem('prumo_owner',id)}catch(e){}
     SYNC.st='cloud';render(true);if(r)toast('Seus dados foram carregados da sua conta.');else{toast('Conta nova: você começa do zero.');await cloudFlush()}return}
   try{localStorage.setItem('prumo_owner',id)}catch(_){}
-  if(r&&(S.demo||(r.t||0)>(S.t||0)||(nIt(S)===0&&nIt(r)>0))){S=r;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}SYNC.st='cloud';render(true);toast('Seus dados foram carregados da sua conta.');return}
-  if(!S.demo){S.t=S.t||Date.now();await cloudFlush()}else{SYNC.st='cloud';paintWho()}
+  if(r&&(S.demo||(r.t||0)>(S.t||0)||(nIt(S)===0&&nIt(r)>0))){try{if(JSON.stringify(S)!==JSON.stringify(r))await bkPre(S,'celular')}catch(_){}S=r;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}SYNC.st='cloud';render(true);toast('Seus dados foram carregados da sua conta.');return}
+  if(!S.demo){try{if(r&&JSON.stringify(S)!==JSON.stringify(r))await bkPre(r,'nuvem')}catch(_){}S.t=S.t||Date.now();await cloudFlush()}else{SYNC.st='cloud';paintWho()}
 }catch(e){}finally{SYNC.ready=true;paintWho()}}
 addEventListener('visibilitychange',()=>{if(document.hidden&&SYNC.st==='busy')cloudPush(true)});
 /* Mais de uma aba/janela do Prumo aberta: a que estava parada não pode apagar o que a outra salvou */
@@ -6673,7 +6676,7 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
   function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function fmt(t){var d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
   function ok(){try{return !GUEST&&!S.demo}catch(_){return false}}
-  function limpa(){return keys().then(function(ks){ks=ks||[];var d=ks.filter(function(k){return /^d:/.test(k)}).sort().reverse().slice(MAXD),p=ks.filter(function(k){return /^pre:/.test(k)}).sort().reverse().slice(MAXP);return Promise.all(d.concat(p).map(del))}).catch(function(){})}
+  function limpa(){return keys().then(function(ks){ks=ks||[];var d=ks.filter(function(k){return /^d:/.test(k)}).sort().reverse().slice(MAXD),p=ks.filter(function(k){return /^pre:/.test(k)}).sort().reverse().slice(MAXP*2);return Promise.all(d.concat(p).map(del))}).catch(function(){})}
   /* tag: 'dia' (automática, 1 por dia) ou 'pre' (guarda antes de apagar/restaurar) */
   function snap(tag){
     if(!ok())return Promise.resolve();var n=nIt(S);if(!n)return Promise.resolve();
@@ -6683,6 +6686,8 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
     var k='d:'+hoje();
     return get(k).then(function(o){if(o&&o.n&&n<o.n*0.5)return;/* não troca uma cópia boa por uma muito menor */return put(k,rec).then(limpa)}).catch(function(){});
   }
+  /* guarda uma versão qualquer (a do celular ou a da nuvem) antes de ela ser trocada pela outra */
+  window.PRUMO_BKP_PRE=function(o,mot){try{var n=nIt(o);if(!o||!n)return Promise.resolve();var j=JSON.stringify(o);return put('pre:'+String(Date.now())+':'+(mot||''),{at:Date.now(),n:n,json:j,mot:mot||''}).then(limpa).then(function(){window.__bkv=(window.__bkv||0)+1}).catch(function(){})}catch(_){return Promise.resolve()}};
   var ult=0;
   function tick(){try{if(!ok()||S.t===ult)return;ult=S.t;snap('dia')}catch(_){}}
   setTimeout(tick,6000);setInterval(tick,120000);
@@ -6721,7 +6726,7 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
     keys().then(function(ks){ks=(ks||[]).filter(function(k){return /^(d|pre):/.test(k)}).sort().reverse();return Promise.all(ks.map(function(k){return get(k).then(function(v){return [k,v]})}))}).then(function(a){
       a=a.filter(function(x){return x[1]&&x[1].json});var inf=document.getElementById('bk-info');
       if(inf)inf.textContent=a.length?'Última cópia automática: '+fmt(a.filter(function(x){return /^d:/.test(x[0])}).map(function(x){return x[1].at}).sort().pop()||a[0][1].at)+'.':'Ainda não há cópia automática (ela é feita logo depois dos primeiros lançamentos).';
-      L.innerHTML=a.map(function(x){var k=x[0],v=x[1];return '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px"><span class="small"><b>'+(/^pre:/.test(k)?'Antes de uma troca':'Cópia do dia')+'</b><br>'+fmt(v.at)+' · '+v.n+' lançamentos</span><button type="button" class="btn ghost sm" data-bkr="'+k+'">Restaurar</button></div>'}).join('');
+      L.innerHTML=a.map(function(x){var k=x[0],v=x[1];return '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px"><span class="small"><b>'+(/^pre:/.test(k)?(v.mot==='nuvem'?'Versão da conta (antes de ser trocada pela deste celular)':v.mot==='celular'?'Versão deste celular (antes de vir a da conta)':'Antes de uma troca'):'Cópia do dia')+'</b><br>'+fmt(v.at)+' · '+v.n+' lançamentos</span><button type="button" class="btn ghost sm" data-bkr="'+k+'">Restaurar</button></div>'}).join('');
     }).catch(function(){});
   }
   setInterval(preenche,600);
