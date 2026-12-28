@@ -176,6 +176,8 @@ const SALAS=[
  {id:'sociedade',c:'#E8604A',e:'🧭',n:'Sociedade e cultura',d:'Educação, costumes, trabalho, religião e cultura.'},
  {id:'livre',c:'#5F6B85',e:'💬',n:'Conversa livre',d:'Qualquer assunto, respeitando as regras.'}];
 const COLS=['agsl','agpo','agrx','agdn','agjv','agpg'];
+/* a lembrança do banco no aparelho é separada por projeto: depois da mudança para o banco próprio do Ágora, nada do banco antigo aparece misturado */
+window.agCk=function(c){var pj='';try{pj=(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId)||''}catch(_){}return 'ag_cc_'+c+(pj&&pj!=='mus-apps'?'_'+pj:'')};
 let DB=null,UID=null,ISADM=false,MOD=[],M={},ALL={},S={v:'home',sala:'',post:'',q:'',ord:'novo',pf:'all',pos:'n'},PEND=null,HIST=[];
 COLS.forEach(c=>{M[c]=lsg('ag_'+c,[]);ALL[c]=M[c].slice()});
 const apelido=()=>lsg('ag_ap','')||'';
@@ -194,7 +196,7 @@ const uid=()=>UID||lsg('ag_uid','')||(lss('ag_uid','l'+Date.now().toString(36)+M
 /* ---- nuvem ---- */
 async function nuvem(){
  try{if(window.claude&&claude.use)DB=await claude.use('dbany')}catch(e){DB=null}
- UID=window.IA_NUVEM_UID||null;await carregar()}
+ UID=window.IA_NUVEM_UID||null;await carregar();agSobeUmaVez()}
 /* ---- avisos: alguém respondeu ao seu tópico ou à sua resposta ---- */
 function ntTodas(){const me=uid(),mine=new Set(M.agpo.map(x=>x.id)),tops=new Set(M.agpo.filter(x=>!x.re).map(x=>x.id));
  return ALL.agpo.filter(x=>x&&x.re&&(x.ow||'')!==me&&!mine.has(x.id)&&!removido(x)&&(x.pa?mine.has(x.pa):x.rp?mine.has(x.rp):tops.has(x.re))).sort((a,b)=>b.at-a.at)}
@@ -215,7 +217,7 @@ async function carregar(){
  for(const c of COLS){let L=[];
   if(DB){try{
    /* economia de leituras: guarda no aparelho o que já veio e, depois, só pede ao servidor o que mudou desde a última vez */
-   const ck='ag_cc_'+c;let C=lsg(ck,null);const ts=window.firebase&&firebase.firestore&&firebase.firestore.Timestamp;
+   const ck=agCk(c);let C=lsg(ck,null);const ts=window.firebase&&firebase.firestore&&firebase.firestore.Timestamp;
    const cheio=!C||!C.d||!C.m||!ts||Date.now()-(C.f||0)>7*864e5;
    if(cheio){const sn=await DB.collection(c).get();C={d:{},m:0,f:Date.now()};sn.forEach(d=>{const o=d.data()||{},u=o.u&&o.u.toMillis?o.u.toMillis():0;C.d[d.id]=o.itens||[];if(u>C.m)C.m=u})}
    else{const sn=await DB.collection(c).where('u','>',ts.fromMillis(C.m)).get();sn.forEach(d=>{const o=d.data()||{},u=o.u&&o.u.toMillis?o.u.toMillis():0;C.d[d.id]=o.itens||[];if(u>C.m)C.m=u})}
@@ -236,6 +238,8 @@ function salvarMod(){if(DB&&ISADM){try{DB.collection('config').doc('mod').set({i
 function salvar(c){lss('ag_'+c,M[c]);
  if(DB&&UID){try{DB.collection(c).doc(UID).set(Object.assign({itens:M[c].slice(-400)},window.firebase&&firebase.firestore&&firebase.firestore.FieldValue?{u:firebase.firestore.FieldValue.serverTimestamp()}:{})).catch(()=>{})}catch(e){}}
  const o=uid();ALL[c]=ALL[c].filter(x=>(x.ow||'')!==o).concat(M[c].map(m=>Object.assign({},m,{ow:o})))}
+/* banco novo do Ágora: na primeira vez neste banco, envia o que a pessoa já tinha no aparelho (gabinete, debates, pedidos), para nada ficar só no celular */
+function agSobeUmaVez(){try{if(!DB||!UID)return;const k='ag_up_'+window.agCk('x')+'_'+UID;if(lsg(k,0))return;COLS.forEach(c=>{if((M[c]||[]).length)salvar(c)});lss(k,1)}catch(_){}}
 /* a conta pode terminar de entrar depois que o Ágora abriu: quando chegar, recarrega e envia o que ficou só no aparelho */
 setInterval(()=>{const u=window.IA_NUVEM_UID||null;if(u&&u!==UID&&DB){const velho=uid();UID=u;COLS.forEach(c=>{ALL[c]=ALL[c].filter(x=>(x.ow||'')!==velho)});carregar().then(()=>COLS.forEach(c=>{if(M[c].length)salvar(c)})).catch(()=>{})}},2000);
 /* entrou ou saiu da conta: troca a tela (portão de login ou debates) */
@@ -595,7 +599,7 @@ KEEP.push('pgx','pgn','pgp','pgd','pga','pgb');
 const PG=()=>ALL.agpg||[],pgOk=x=>x&&!removido(x);
 const POLRX=/\b(vereador|vereadora|prefeit[oa]|vice-prefeit|deputad[oa]|senador|senadora|governador|governadora|candidat[oa]|presidente da republica|ministr[oa]|secretari[oa] (de estado|municipal))/;
 const pgPerfis=()=>PG().filter(x=>x.k==='pf'&&pgOk(x)).map(x=>x.t!=='pol'&&POLRX.test(String(x.pa||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())?Object.assign({},x,{t:'pol'}):x);
-const pgPerfil=id=>pgPerfis().find(x=>x.id===id);
+const pgPerfil=id=>{const L=pgPerfis().filter(x=>x.id===id),me=uid();return L.find(x=>me&&(x.ow||'')===me)||L[0]};
 const pgVf=p=>modv(p.id)==='vf';
 const pgTipo={pol:'🏛️ Político ou candidato',esp:'🎓 Especialista',out:'🙋 Outro'};
 const pgVotos=q=>PG().filter(x=>x.k==='v'&&x.q===q).length;
@@ -1830,7 +1834,7 @@ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.clo
 document.addEventListener('change',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-agvup'))sobeVideo(e.target)},true);
 /* ===== organizacao da tela ===== */
 var IDX=null,IDXT=0;
-function dono(id){if(!IDX||Date.now()-IDXT>20000){IDX={};IDXT=Date.now();var C=lg('ag_cc_agpo',null);if(C&&C.d)Object.keys(C.d).forEach(function(u){(C.d[u]||[]).forEach(function(x){if(x&&x.id)IDX[x.id]=u})})}return IDX[id]||''}
+function dono(id){if(!IDX||Date.now()-IDXT>20000){IDX={};IDXT=Date.now();var C=lg(agCk('agpo'),null);if(C&&C.d)Object.keys(C.d).forEach(function(u){(C.d[u]||[]).forEach(function(x){if(x&&x.id)IDX[x.id]=u})})}return IDX[id]||''}
 function aplica(){
  try{var t=$('#ttl');t=t?t.textContent:'';var m=$('main');
  if(!$('#agc-btn')){var cta=$('#cta');if(cta){var b=document.createElement('button');b.className='ib';b.id='agc-btn';b.setAttribute('aria-label','Conversas particulares');b.innerHTML='💬<span class="agc-b" style="display:none"></span>';cta.parentNode.insertBefore(b,cta)}}
