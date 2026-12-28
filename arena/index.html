@@ -1926,7 +1926,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Lista de quem vai em eventos de outras pessoas (compartilhada) + entrar rapidinho pelo convite */
-(function(){var DB=null,UID=null,PA={},ON=0,AV={};
+(function(){var DB=null,UID=null,PA={},ON=0,AV={},SUS={},DENA=null;
 function lg(){try{return !!(window.IA_AUTH&&IA_AUTH.logado&&IA_AUTH.logado())}catch(_){return false}}
 function gnome(){try{return JSON.parse(localStorage.getItem('ar_gnome')||'""')||''}catch(_){return ''}}
 function nome(){try{return (lg()&&String((window.IA_AUTH&&IA_AUTH.nome&&IA_AUTH.nome())||'').trim().split(' ')[0])||String(gnome()).trim().split(' ')[0]||'Você'}catch(_){return 'Você'}}
@@ -1941,6 +1941,7 @@ async function liga(){if(ON)return;var cl=null;try{cl=window.claude}catch(_){}if
  try{DB=lg()?await cl.use('db'):null}catch(_){DB=null}
  var R=DB;if(!R){try{R=await cl.use('dbany')}catch(_){R=null}}if(!R)return;if(liga.ok&&!DB)return;liga.ok=1;
  try{R.collection('arpa').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});PA=o;re()},function(){})}catch(_){}
+ try{R.collection('arsusp').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});SUS=o;re()},function(){})}catch(_){}
  try{R.collection('araval').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});AV=o;var f=document.getElementById('arpf');if(f&&f.__u&&!f.__ed)perfil(f.__u,f.__n,f.__e)},function(){})}catch(_){}
  pendente()}
 async function grava(id,on){var ref=DB.collection('arpa').doc(UID),o={};try{var g=await ref.get();o=(g.exists&&g.data())||{}}catch(_){}
@@ -1976,6 +1977,38 @@ window.AR_QUEMVAI=function(e,pl,man){var L=quem(e,pl,man);if(!L.length)return '<
   var del=(e.meu&&x.man!=null&&!x.eu)?'<button type="button" data-pdel="'+esc2(e.id)+':'+x.man+'" aria-label="Tirar '+esc2(x.n)+' da lista" style="border:0;background:none;font-weight:800;cursor:pointer;color:var(--bad);font-size:18px">✕</button>':'';
   return '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card)"><span style="display:grid"><b>'+(x.conta?'✅ ':'')+esc2(x.nc)+'</b><span class="muted" style="font-size:12px">'+(x.conta?'Tem conta no app':'Sem conta no app')+'</span>'+(x.conta&&x.uid?avSelo(x.uid):'')+'</span><span style="display:flex;align-items:center;gap:4px">'+acao+del+'</span></div>'}).join('')+'</div>'};
 window.AR_PANICK=function(u){return (PA[u]&&PA[u].nick)||''};
+/* ---- denúncia confidencial de pessoa, ocorrência grave e suspensão para análise ---- */
+var DMOT=[['viol','🚨 Violência ou agressão',1],['ass','🚨 Assédio ou importunação',1],['furto','🚨 Furto ou roubo',1],['ame','🚨 Ameaça',1],['conf','Briga ou confusão no jogo',0],['xing','Xingamentos ou desrespeito',0],['golpe','Golpe ou cobrança indevida',0],['falso','Perfil falso',0],['outro','Outro motivo',0]];
+function susp(u){return !!(SUS[u]&&SUS[u].s)}
+function souAdm(){try{return !!(window.AR_SOUADM&&AR_SOUADM())}catch(_){return false}}
+function denH(uid,nm,eu){if(eu)return '';var o=document.getElementById('arpf'),f=o&&o.__den,h='';
+ if(souAdm()){var L=(DENA||[]).filter(function(x){return x.u===uid}),g=L.filter(function(x){return x.g}).length;
+  h+='<details class="fold" style="border:2px solid #B91C1C;border-radius:14px;padding:8px 12px"><summary><b>🛡️ Só para o administrador: '+(DENA?L.length+' denúncia'+(L.length===1?'':'s')+(g?' ('+g+' grave'+(g>1?'s':'')+')':''):'carregando…')+'</b></summary><div style="display:grid;gap:6px;margin-top:6px">'
+   +L.slice(-20).reverse().map(function(x){return '<span class="sm">'+(x.g?'🚨 ':'')+esc2((DMOT.filter(function(m){return m[0]===x.mot})[0]||['','Outro'])[1].replace('🚨 ',''))+(x.txt?': “'+esc2(x.txt)+'”':'')+' <span class="muted">· '+new Date(x.at).toLocaleDateString('pt-BR')+'</span></span>'}).join('')
+   +'<button type="button" class="btn ghost" data-dsus="'+esc2(uid)+'" style="border-color:#B91C1C;color:#B91C1C">'+(susp(uid)?'✅ Reativar a conta':'⛔ Suspender para análise')+'</button></div></details>'}
+ if(!lg())return h;
+ if(!f)return h+'<button type="button" class="btn ghost" data-dabre="1" style="border-color:#CBD5E1">🚩 Denunciar '+esc2(nm)+' (confidencial)</button>';
+ return h+'<div style="display:grid;gap:8px;border:2px solid #B91C1C;border-radius:14px;padding:10px 12px"><b>🚩 Denunciar '+esc2(nm)+'</b><span class="muted sm">🤫 Confidencial: '+esc2(nm)+' não fica sabendo quem denunciou. Só a equipe do app lê.</span>'
+  +'<b class="sm">Grave (a equipe analisa na hora, qualquer que seja a nota da pessoa)</b><div class="chips">'+DMOT.filter(function(m){return m[2]}).map(function(m){return '<button type="button" class="chip" data-dmot="'+m[0]+'" aria-pressed="'+(f.mot===m[0])+'"'+(f.mot===m[0]?' style="background:#FEE2E2;border-color:#B91C1C"':'')+'>'+m[1]+'</button>'}).join('')+'</div>'
+  +'<b class="sm">Outros</b><div class="chips">'+DMOT.filter(function(m){return !m[2]}).map(function(m){return '<button type="button" class="chip" data-dmot="'+m[0]+'" aria-pressed="'+(f.mot===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>'
+  +'<textarea id="dtx" maxlength="300" rows="2" placeholder="O que aconteceu? (opcional)" style="border-radius:10px;border:1px solid var(--line,#ccc);padding:8px;font:inherit">'+esc2(f.txt||'')+'</textarea>'
+  +'<div class="row" style="gap:6px"><button type="button" class="btn" data-dok="1" style="background:#B91C1C;color:#fff">Enviar denúncia</button><button type="button" class="btn ghost" data-dfx="1">Cancelar</button></div></div>'}
+async function carregaDen(){if(!souAdm()||!DB)return;try{var sn=await DB.collection('arden').get(),L=[];sn.docs.forEach(function(d){((d.data()||{}).items||[]).forEach(function(x){if(x&&x.u)L.push(Object.assign({por:d.id},x))})});DENA=L;var o=document.getElementById('arpf');if(o&&o.__u&&!o.__ed)perfil(o.__u,o.__n,o.__e);avisoAdm()}catch(_){DENA=DENA||[]}}
+function avisoAdm(){try{if(!souAdm()||!DENA)return;var vis={};try{vis=JSON.parse(localStorage.getItem('ar_denv')||'{}')}catch(_){}var G=DENA.filter(function(x){return x.g&&!vis[x.por+'|'+x.at]}),mn=document.querySelector('#app main'),el=document.getElementById('dnadm');if(!G.length||!mn){if(el)el.remove();return}if(el&&mn.contains(el))return;if(el)el.remove();
+ el=document.createElement('div');el.id='dnadm';el.className='card';el.setAttribute('role','alert');el.style.cssText='gap:8px;border:2px solid #B91C1C;background:#FEF2F2';var x=G[G.length-1],n=(PA[x.u]&&PA[x.u].nick)||(AV[x.u]&&AV[x.u].nick)||'atleta';
+ el.innerHTML='<b>🛡️ '+G.length+' denúncia'+(G.length>1?'s graves':' grave')+' no Arena</b><span class="sm">Última: '+esc2((DMOT.filter(function(m){return m[0]===x.mot})[0]||['','Grave'])[1])+' contra '+esc2(n)+'</span><div class="row" style="gap:6px"><button type="button" class="btn" data-v="1">Ver o perfil</button><button type="button" class="chip" data-x="1">✕</button></div>';
+ var marca=function(){G.forEach(function(y){vis[y.por+'|'+y.at]=1});try{localStorage.setItem('ar_denv',JSON.stringify(vis))}catch(_){}el.remove()};
+ el.querySelector('[data-x]').onclick=function(e){e.preventDefault();e.stopPropagation();marca()};el.querySelector('[data-v]').onclick=function(e){e.preventDefault();e.stopPropagation();marca();perfil(x.u,n,'')};mn.insertBefore(el,mn.firstChild)}catch(_){}}
+setInterval(function(){if(souAdm()&&DB&&DENA===null)carregaDen();avisoAdm()},5000);
+document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='dtx'){var o=document.getElementById('arpf');if(o&&o.__den)o.__den.txt=ev.target.value}});
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('#arpf [data-dabre],#arpf [data-dmot],#arpf [data-dok],#arpf [data-dfx],#arpf [data-dsus]');if(!b)return;ev.preventDefault();ev.stopPropagation();var o=document.getElementById('arpf');if(!o)return;var d=b.dataset;
+ if(d.dabre){o.__den={mot:'',txt:''};o.__ed=1;return perfil(o.__u,o.__n,o.__e)}
+ if(d.dfx){o.__den=null;o.__ed=0;return perfil(o.__u,o.__n,o.__e)}
+ if(d.dmot){o.__den.mot=d.dmot;return perfil(o.__u,o.__n,o.__e)}
+ if(d.dok){var f=o.__den;if(!f||!f.mot)return toast('Escolha o motivo.');if(!DB||!UID)return toast('Entre na sua conta para denunciar.');var m=DMOT.filter(function(x){return x[0]===f.mot})[0]||['outro','',0];
+  try{var ref=DB.collection('arden').doc(UID),g=await ref.get(),x=(g.exists&&g.data())||{};x.items=(x.items||[]).concat([{u:o.__u,mot:f.mot,g:m[2]?1:0,txt:String(f.txt||'').slice(0,300),at:Date.now(),ev:o.__e||''}]).slice(-100);await ref.set(x)}catch(_){return toast('Não consegui enviar agora. Tente de novo.')}
+  o.__den=null;o.__ed=0;perfil(o.__u,o.__n,o.__e);if(m[2])alert('Denúncia grave enviada. A equipe analisa com prioridade.\n\nSe você corre perigo agora, ligue 190 (Polícia), 192 (SAMU) ou 180 (Central da Mulher). Saia do local se puder.');else toast('Denúncia enviada, de forma confidencial. Obrigado por avisar.');return}
+ if(d.dsus){if(!souAdm())return;var u=d.dsus,on=!susp(u);if(!confirm(on?'Suspender esta conta para análise? Aparece um aviso no perfil e na lista dos eventos.':'Reativar esta conta?'))return;try{await DB.collection('arsusp').doc(u).set({s:on?1:0,at:Date.now(),por:UID});SUS[u]={s:on?1:0}}catch(_){return toast('Não consegui agora.')}toast(on?'Conta suspensa para análise.':'Conta reativada.');return perfil(o.__u,o.__n,o.__e)}},true);
 /* ---- perfil com avaliações de quem jogou junto ---- */
 var AVPOS=[['pont','⏰ Pontual'],['resp','🤝 Respeitoso'],['equi','🧑‍🤝‍🧑 Joga em equipe'],['bom','⚽ Joga bem'],['gb','😄 Gente boa']],AVNEG=[['conf','😠 Arruma confusão'],['xing','🗣️ Xinga ou desrespeita'],['viol','⚠️ Jogo violento'],['falt','🚫 Falta sem avisar']];
 window.AR_GENTE=function(){var o={};for(var u in PA){if(PA[u]&&PA[u].nick)o[u]=PA[u].nick}for(var r in AV){if(AV[r]&&AV[r].nick&&!o[r])o[r]=AV[r].nick}return o};
@@ -1985,7 +2018,7 @@ function juntos(u){if(!lg()||!UID||u===UID)return [];var L=[];try{L=AR_EVS()}cat
  var meus={};((PA[UID]||{}).items||[]).forEach(function(i){meus[i.ev]=1});var hj=hjI(),R=[];
  ((PA[u]||{}).items||[]).forEach(function(i){if(!(meus[i.ev]||D0[i.ev]))return;var x=L.filter(function(y){return y.id===i.ev})[0];var d=x?(x.data0||x.ini||x.data):'';if(x&&!(x.rec&&x.rec.f)&&d>hj)return;if(R.indexOf(i.ev)<0)R.push(i.ev)});return R}
 /* selinho na lista de quem vai: só com 4 avaliações ou mais */
-function avSelo(u){try{var L=avDe(u),n=L.length;if(n<4)return n?'<span class="muted" style="font-size:12px">⭐ '+n+' de 4 avaliações</span>':'';var m=L.reduce(function(a,x){return a+x.s},0)/n,C={};L.forEach(function(x){(x.tg||[]).forEach(function(t){C[t]=(C[t]||0)+1})});
+function avSelo(u){try{if(susp(u))return '<span style="display:inline-block;margin-top:3px;font-size:12px;font-weight:800;background:#FEE2E2;color:#9A3412;border-radius:999px;padding:1px 8px">⚠️ Conta em análise</span>';var L=avDe(u),n=L.length;if(n<4)return n?'<span class="muted" style="font-size:12px">⭐ '+n+' de 4 avaliações</span>':'';var m=L.reduce(function(a,x){return a+x.s},0)/n,C={};L.forEach(function(x){(x.tg||[]).forEach(function(t){C[t]=(C[t]||0)+1})});
  var p=AVPOS.filter(function(t){return C[t[0]]>=2}).sort(function(a,b){return C[b[0]]-C[a[0]]})[0],ng=AVNEG.filter(function(t){return (C[t[0]]||0)>=3}).sort(function(a,b){return C[b[0]]-C[a[0]]})[0];
  return '<span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px"><span style="font-size:12px;font-weight:800;background:#FFF4D6;color:#92400E;border-radius:999px;padding:1px 8px">⭐ '+m.toFixed(1).replace('.',',')+' ('+n+')</span>'+(p?'<span style="font-size:12px;font-weight:700;background:#E8F5EE;color:#0F5C3A;border-radius:999px;padding:1px 8px">'+p[1]+'</span>':'')+(ng?'<span style="font-size:12px;font-weight:800;background:#FEE2E2;color:#9A3412;border-radius:999px;padding:1px 8px">'+ng[1]+'</span>':'')+'</span>'}catch(_){return ''}}
 function avBox(u,nm){var L=avDe(u),n=L.length,cx='display:grid;gap:6px;background:#F6F8F6;border-radius:14px;padding:10px 12px';if(!n)return '<div style="'+cx+'"><b>⭐ Avaliações</b><span class="muted sm">Ainda ninguém avaliou. Quem joga junto pode avaliar depois da partida.</span></div>';
@@ -2012,13 +2045,13 @@ function perfil(uid,nm,evId){var ev=[];var L=[];try{L=AR_EVS()}catch(_){}((PA[ui
  if(o.__u!==uid){o.__av=null;o.__ed=0}o.__u=uid;o.__n=nm;o.__e=evId;var eu=uid===UID;
  var V=[];try{V=((window.AR_VITU?AR_VITU():{})[uid]||{}).items||[]}catch(_){}V=V.slice().sort(function(a,b){return (b.at||0)-(a.at||0)});
  var nj=((PA[uid]||{}).items||[]).length,J=juntos(uid),sc=o.firstChild?o.firstChild.scrollTop:0;
- o.innerHTML='<div style="background:var(--card,#fff);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px;display:grid;gap:10px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">👤 '+esc2(nm)+(eu?' (você)':'')+'</b><button type="button" class="btn ghost" data-pfx="1">Fechar</button></div><span class="tag" style="justify-self:start">✅ Tem conta no Arena & Arquibancada</span>'
+ o.innerHTML='<div style="background:var(--card,#fff);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px;display:grid;gap:10px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">👤 '+esc2(nm)+(eu?' (você)':'')+'</b><button type="button" class="btn ghost" data-pfx="1">Fechar</button></div><span class="tag" style="justify-self:start">✅ Tem conta no Arena & Arquibancada</span>'+(susp(uid)?'<span role="alert" style="background:#FEE2E2;color:#7F1D1D;border:2px solid #B91C1C;border-radius:12px;padding:8px 10px;font-weight:700">⚠️ Conta em análise pela equipe por causa de uma denúncia. Tenha cuidado ao combinar algo com esta pessoa.</span>':'')
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="background:#F6F8F6;border-radius:14px;padding:10px;text-align:center"><b style="font-size:20px">'+nj+'</b><br><span class="muted sm">evento'+(nj===1?'':'s')+' na lista (4 meses)</span></div><div style="background:#FFF7E6;border-radius:14px;padding:10px;text-align:center"><b style="font-size:20px">'+V.length+'</b><br><span class="muted sm">vitória'+(V.length===1?'':'s')+' publicada'+(V.length===1?'':'s')+'</span></div></div>'
   +avBox(uid,nm)
   +(J.length?avForm(uid,nm,J):(!eu&&lg()?'<span class="muted sm">⭐ Depois que vocês jogarem juntos (os dois na lista do mesmo evento), dá para avaliar.</span>':''))
   +(V.length?'<details class="fold"><summary><b>🏆 Vitórias ('+V.length+')</b></summary><div style="display:grid;gap:4px">'+V.slice(0,10).map(function(x){return '<span class="sm">🏆 '+esc2(x.t)+'</span>'}).join('')+'</div></details>':'')
   +'<details class="fold"><summary><b>Eventos em que está na lista ('+ev.length+')</b></summary><div style="display:grid;gap:6px">'+(ev.map(function(x){return '<button type="button" class="btn ghost" style="justify-content:flex-start;text-align:left" data-pfev="'+esc2(x.id)+'">'+esc2(x.t)+'</button>'}).join('')||'<span class="muted sm">Nenhum outro por enquanto.</span>')+'</div></details>'
-  +(eu?'':(lg()?'<button type="button" class="btn" data-mdm="'+esc2(uid)+'" data-pfx="1">💬 Chamar no privado</button>':'<span class="muted sm">Entre com seu e-mail para conversar no privado.</span>'))+'</div>';
+  +denH(uid,nm,eu)+(eu?'':(lg()?'<button type="button" class="btn" data-mdm="'+esc2(uid)+'" data-pfx="1">💬 Chamar no privado</button>':'<span class="muted sm">Entre com seu e-mail para conversar no privado.</span>'))+'</div>';
  if(sc)o.firstChild.scrollTop=sc}
 document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='avcm'){var o=document.getElementById('arpf');if(o){o.__av=o.__av||{s:0,tg:[]};o.__av.cm=ev.target.value;o.__ed=1}}});
 document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('#arpf [data-avs],#arpf [data-avt],#arpf [data-avok],#arpf summary');if(!b)return;var o=document.getElementById('arpf');if(!o)return;

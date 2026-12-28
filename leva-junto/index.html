@@ -197,13 +197,13 @@ async function carregar(){
   if(DB){try{const sn=await DB.collection('vg').get();sn.forEach(d=>{const x=d.data()||{};(x.itens||[]).forEach(it=>{if(it&&it.id)L.push(Object.assign({},it,{dono:d.id}))})})}catch(e){}}
   const ids=new Set(L.map(x=>x.id));MEUS.forEach(m=>{if(!ids.has(m.id))L.push(m)});
   await repLoad();await verLoad();
-  DENC={};if(DB){try{const sd=await DB.collection('denlj').get();sd.forEach(d=>{((d.data()||{}).itens||[]).forEach(x=>{if(x&&x.id)DENC[x.id]=(DENC[x.id]||0)+1})})}catch(e){}}
+  DENC={};if(DB){try{const sd=await DB.collection('denlj').get();sd.forEach(d=>{((d.data()||{}).itens||[]).forEach(x=>{if(x&&x.id)DENC[x.id]=(DENC[x.id]||0)+(x.g?3:1)})})}catch(e){}}
   ALL=L.filter(valido).filter(x=>!DEN.includes(x.id)&&(DENC[x.id]||0)<3&&!proibido(x)&&!repBloq(x.dono)).sort((a,b)=>(b.at||0)-(a.at||0));
   CARREGOU=true;render();
 }
 let DEN=lsg('lj_den',[]),DENC={};
-async function denunciar(id,mot){if(!DEN.includes(id)){DEN.push(id);lss('lj_den',DEN)}ALL=ALL.filter(x=>x.id!==id);
-  try{const db=DB&&logado()?await claude.use('db'):null,uid=window.IA_NUVEM_UID;if(db&&uid){const ref=db.collection('denlj').doc(uid);let L=[];try{const d=await ref.get();L=(d.exists&&d.data().itens)||[]}catch(_){}L=L.filter(x=>x.id!==id).concat([{id,mot:String(mot||'').slice(0,120),at:Date.now()}]).slice(-50);await ref.set({itens:L,at:Date.now()})}}catch(e){}}
+async function denunciar(id,mot,g){if(!DEN.includes(id)){DEN.push(id);lss('lj_den',DEN)}ALL=ALL.filter(x=>x.id!==id);
+  try{const db=DB&&logado()?await claude.use('db'):null,uid=window.IA_NUVEM_UID;if(db&&uid){const ref=db.collection('denlj').doc(uid);let L=[];try{const d=await ref.get();L=(d.exists&&d.data().itens)||[]}catch(_){}L=L.filter(x=>x.id!==id).concat([Object.assign({id,mot:String(mot||'').slice(0,120),at:Date.now()},g?{g:1}:{})]).slice(-50);await ref.set({itens:L,at:Date.now()})}}catch(e){}}
 async function salvarMeus(){
   lss('lj_meus',MEUS);
   if(!DB||!logado())return;
@@ -607,7 +607,7 @@ document.addEventListener('click',e=>{
   if(d.chat){chGo(d.chat,d.chtt||'');return}
   if(d.trk){const it=MEUS.find(x=>x.id===d.trk);if(it)trkStart(it);return}
   if(d.dia!=null){lerPub();let L=(S.pub.dias||[]).slice();if(d.dia==='u'){L=[1,2,3,4,5]}else{const i=+d.dia;L=L.includes(i)?L.filter(x=>x!==i):L.concat([i])}S.pub.dias=L;if(L.length)S.pub.data='';render();return}
-  if(d.den){const m=prompt('Por que você está denunciando? (ex.: produto proibido, golpe, perfil falso)');if(m===null)return;denunciar(d.den,m);S.sh=null;render();toast('Denúncia enviada. A publicação foi escondida para você.');return}
+  if(d.den){ljDen(d.den);return}
   if(d.frete!=null){S.sh=null;S.q={de:d.frete||'',para:lsg('lj_cid','')===d.frete?'':lsg('lj_cid',''),tipo:'viagem',txt:''};go('lista');return}
   if(d.rmc!=null){lerPub();S.pub.cids.splice(+d.rmc,1);render();return}
   if(d.th){document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b===el));return}
@@ -855,6 +855,26 @@ function lab(){try{Object.keys(LAB).forEach(function(s){var e=$(s);if(e&&e.textC
 var q=null;function tick(){if(q)return;q=setTimeout(function(){q=null;poe();lab()},200)}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 setInterval(function(){poe();lab()},2000);tick();
+})();
+</script>
+<script>
+/* ===== Leva Junto: denúncia com motivos graves e segurança na conversa ===== */
+(()=>{if(window.__ljseg)return;window.__ljseg=1;
+const MOT=[['🚨 Ameaça, violência ou assédio',1],['🚨 Produto proibido (drogas, armas, animais)',1],['🚨 Golpe ou roubo',1],['Perfil falso',0],['Preço ou informação enganosa',0],['Outro motivo',0]];
+const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.ljDen=id=>{const o=document.createElement('div');o.id='ljden';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:2147480000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center';let sel=-1;
+ const des=()=>{o.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px;display:grid;gap:10px;max-height:88vh;overflow:auto;font:16px/1.45 system-ui"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">🚩 Denunciar esta publicação</b><button type="button" data-x="1" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #ccc;background:#fff;font-weight:700">Fechar</button></div><span style="font-size:14px;color:#555">🤫 O app não mostra a ninguém quem denunciou. Motivos com 🚨 tiram a publicação do ar na hora para análise da equipe.</span>'
+  +MOT.map((m,i)=>'<button type="button" data-m="'+i+'" style="min-height:48px;text-align:left;padding:0 12px;border-radius:12px;border:2px solid '+(sel===i?(m[1]?'#B91C1C':'#0F766E'):'#E5E7EB')+';background:'+(sel===i?(m[1]?'#FEE2E2':'#F0FDFA'):'#fff')+';font:600 15px system-ui">'+E(m[0])+'</button>').join('')
+  +'<textarea id="ljdtx" maxlength="120" rows="2" placeholder="O que aconteceu? (opcional)" style="border:1px solid #ccc;border-radius:12px;padding:8px;font:inherit"></textarea><button type="button" data-ok="1" style="min-height:50px;border:0;border-radius:14px;background:#B91C1C;color:#fff;font:800 16px system-ui">Enviar denúncia</button></div>'};
+ des();o.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===o||(b&&b.dataset.x)){o.remove();return}if(!b)return;if(b.dataset.m!=null){const t=(o.querySelector('#ljdtx')||{}).value||'';sel=+b.dataset.m;des();o.querySelector('#ljdtx').value=t;return}
+  if(b.dataset.ok){if(sel<0){toast('Escolha o motivo.');return}const m=MOT[sel],t=String((o.querySelector('#ljdtx')||{}).value||'').trim();await denunciar(id,m[0]+(t?': '+t:''),m[1]);o.remove();S.sh=null;render();if(m[1])alert('Denúncia grave enviada. A publicação saiu do ar para análise.\n\nSe você corre perigo agora, ligue 190 (Polícia). Não entregue nem receba o volume.');else toast('Denúncia enviada. A publicação foi escondida para você.')}});document.body.appendChild(o)};
+/* segurança dentro da conversa */
+function poe(){try{const on=typeof S!=='undefined'&&S.v==='chat',m=document.querySelector('main'),el=document.getElementById('ljsg');if(!on||!m){if(el)el.remove();return}if(el&&m.contains(el))return;if(el)el.remove();
+ const d=document.createElement('details');d.id='ljsg';d.style.cssText='border:2px solid #0F766E;border-radius:14px;padding:8px 12px;margin:0 0 10px;background:#fff';
+ d.innerHTML='<summary style="cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center">🛡️ Segurança da entrega</summary><div style="display:grid;gap:8px;margin-top:6px;font-size:15px"><span>• Combine tudo por esta conversa e marque um ponto movimentado para entregar ou receber.</span><span>• Quem leva tem o direito de <b>abrir e conferir o volume</b> antes de aceitar. Na dúvida, recuse.</span><span>• Avise alguém de confiança: no WhatsApp, 📎 → Localização → <b>Localização em tempo real</b>.</span><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="tel:190" style="min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1px solid #ccc;text-decoration:none;color:#111;font-weight:700">🚓 Polícia 190</a><a href="tel:192" style="min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1px solid #ccc;text-decoration:none;color:#111;font-weight:700">🚑 SAMU 192</a><button type="button" data-ljloc="1" style="min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #ccc;background:#fff;font-weight:700">📍 Mandar minha localização</button></div></div>';
+ m.insertBefore(d,m.firstChild)}catch(_){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ljloc]');if(!b)return;e.preventDefault();e.stopPropagation();if(!navigator.geolocation)return toast('Este aparelho não oferece localização.');toast('Pegando sua localização…');navigator.geolocation.getCurrentPosition(async p=>{const t='Estou aqui: https://www.google.com/maps/search/?api=1&query='+p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5);try{if(navigator.share){await navigator.share({text:t});return}}catch(_){return}location.href='https://wa.me/?text='+encodeURIComponent(t)},()=>toast('Não consegui pegar a localização.'),{enableHighAccuracy:true,timeout:9000})},true);
+let q=0;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;poe()},250)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
