@@ -23,8 +23,17 @@ var FB_POR_APP = {
     storageBucket: "arena-prumo91.firebasestorage.app",
     messagingSenderId: "45023250575",
     appId: "1:45023250575:web:b8e9f4b90b741bc6ec48fa"
+  },
+  respiro: {
+    apiKey: "AIzaSyCNo2sdSGfaXfNEqnGxSN04Tv6Wm_-J5I4",
+    authDomain: "respiro-prumo91.firebaseapp.com",
+    projectId: "respiro-prumo91",
+    storageBucket: "respiro-prumo91.firebasestorage.app",
+    messagingSenderId: "1027013902110",
+    appId: "1:1027013902110:web:ee1a46d9db840fc669530f"
   }
 };
+window.FB_CFG_PRINCIPAL = FB_PRINCIPAL;
 (function () {
   var s = location.pathname.split('/').filter(Boolean); if (s.length && s[s.length - 1].indexOf('.') >= 0) s.pop();
   var app = (s.pop() || 'app').toLowerCase().replace(/[^a-z0-9-]/g, '');

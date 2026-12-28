@@ -15,13 +15,24 @@
   function dt(x) { return /^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? String(x) : ''; }
   function wa(x) { var n = String(x || '').replace(/\D/g, ''); if (n.length < 10) return ''; return (n.length <= 11 ? '55' + n : n).slice(0, 15); }
   function ln(x) { x = String(x || '').trim(); return /^https:\/\/[^\s<>"]+\.[^\s<>"]+$/i.test(x) ? x.slice(0, 200) : ''; }
-  function col() { return firebase.firestore().collection('apps/geral/ads'); }
+  /* apps com banco próprio leem os anúncios no banco principal (onde todos os apps os publicam) por uma segunda ligação */
+  var FSP = null;
+  function sep() { var c = window.FB_CFG_PRINCIPAL; return !!(c && window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.projectId !== c.projectId); }
+  function fsx() {
+    if (!sep()) return Promise.resolve(firebase.firestore());
+    if (FSP) return FSP;
+    var a; try { a = firebase.app('principal'); } catch (_) { a = firebase.initializeApp(window.FB_CFG_PRINCIPAL, 'principal'); }
+    FSP = new Promise(function (ok) { var au = a.auth(), off = au.onAuthStateChanged(function (u) { if (u) { off(); ok(a.firestore()); return; } au.signInAnonymously().catch(function () { off(); ok(a.firestore()); }); }); });
+    return FSP;
+  }
+  var COL = null;
+  function col() { return COL || firebase.firestore().collection('apps/geral/ads'); }
   function start() {
     if (on || !window.firebase || !firebase.firestore || !window.IA_NUVEM_UID) return;
     on = 1;
     try {
-      col().onSnapshot(function (sn) { L = sn.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); got = 1; },
-        function () { setTimeout(function () { on = 0; }, 60000); });
+      fsx().then(function (fs) { COL = fs.collection('apps/geral/ads'); col().onSnapshot(function (sn) { L = sn.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); got = 1; },
+        function () { setTimeout(function () { on = 0; }, 60000); }); }).catch(function () { setTimeout(function () { on = 0; }, 60000); });
     } catch (_) { setTimeout(function () { on = 0; }, 60000); }
   }
   setInterval(start, 1500);
