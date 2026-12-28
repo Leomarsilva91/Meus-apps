@@ -79,6 +79,7 @@
         + (p.img ? '<img src="' + p.img + '" alt="" style="width:100%;height:118px;object-fit:cover;border-radius:10px">' : '')
         + (p.x ? '<span class="mur-fht" style="-webkit-line-clamp:' + (p.img ? 2 : 5) + '">' + es(p.x) + '</span>' : '') + '</button>'; }).join('');
     var h = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">' + es(C.ic) + ' ' + es(C.nome) + '</b><button type="button" class="mur-ch" data-murnovo="f" style="min-height:40px">＋ Publicar</button><button type="button" class="mur-ch" data-murfeed="1" style="min-height:40px;font-weight:700">Ver tudo ›</button></div>'
+      + (C.nota ? '<div class="mur-nota" style="font-size:12.5px;color:#64748b;line-height:1.3">' + es(C.nota) + '</div>' : '')
       + (L.length ? '<div class="mur-fhl" role="list">' + cards + '</div>' : '<button type="button" class="mur-fhc" data-murnovo="f" style="width:100%;flex:none;text-align:center;color:#475569">Ainda não tem publicação. Seja o primeiro a postar na ' + es(C.nome) + '! ＋</button>');
     if (!el) { el = document.createElement('section'); el.id = 'murfh'; el.setAttribute('aria-label', C.nome); }
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
@@ -126,6 +127,7 @@
     var L = posts('f'), np = Math.max(1, Math.ceil(L.length / PP)); if (PG >= np) PG = np - 1;
     var cx = o.querySelector('.mur-f'), y = cx ? cx.scrollTop : 0;
     var h = '<div class="mur-top"><b style="font-size:19px">' + es(C.ic + ' ' + C.nome) + '</b><button type="button" class="mur-x" data-murfx="murfd">Fechar</button></div>'
+      + (C.nota ? '<div class="mur-nota" style="font-size:13px;color:#64748b;line-height:1.3">' + es(C.nota) + '</div>' : '')
       + '<div class="mur-row" role="list" aria-label="Stories">' + bolinhas(true).h + '</div>'
       + '<div style="display:flex;gap:8px"><button type="button" class="mur-p" data-murnovo="f" style="min-height:46px;flex:1">＋ Publicar no feed</button><button type="button" class="mur-l" data-murnovo="s" style="min-height:46px">⏱️ Story</button></div>'
       + '<div id="murls" style="display:grid;gap:10px">' + (L.slice(PG * PP, PG * PP + PP).map(cartao).join('') || '<span class="mur-vz">Nada publicado ainda.</span>') + '</div>'
