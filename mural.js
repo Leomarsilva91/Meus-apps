@@ -72,7 +72,7 @@
     var el = document.getElementById('murfh'), ref = null, an = null;
     if (typeof C.feedInicio === 'function') ref = C.feedInicio(); else { an = C.ancora && C.ancora(); if (!an || !an.el || !an.el.parentNode) an = null; }
     if ((!ref || !ref.parentNode) && !an) { if (el) el.remove(); return; }
-    var L = posts('f').slice(0, 8), c = cor();
+    var lim = Date.now() - 7 * 86400000, L = posts('f').filter(function (p) { return (p.at || 0) >= lim; }).slice(0, 8), c = cor();
     var cards = L.map(function (p) { var meu = p.au === UID;
       return '<button type="button" class="mur-fhc" data-murpv="' + es(p.k) + '" aria-label="Publicação de ' + es(meu ? 'você' : p.nick) + '">'
         + '<span style="display:flex;gap:6px;align-items:center;min-width:0"><span class="mur-c" style="width:26px;height:26px;font-size:12px;background:' + c + ';flex:none">' + es(String(p.nick).slice(0, 1).toUpperCase()) + '</span><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px">' + es(meu ? 'Você' : p.nick) + '</b><span style="color:#64748b;font-size:12px;flex:none">' + ago(p.at) + '</span></span>'
