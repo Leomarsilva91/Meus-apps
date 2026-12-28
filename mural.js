@@ -130,17 +130,28 @@
     var vis = vistos(); vis[p.k] = 1; try { localStorage.setItem('mur_vis', JSON.stringify(vis)); } catch (_) {}
     var pa = palmas(p.k), meu = p.au === UID;
     o.innerHTML = '<div style="position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto 1fr auto;background:' + (p.img ? '#000' : es(p.bg || cor())) + ';color:#fff">'
-      + '<div style="padding:10px 12px calc(6px);display:grid;gap:8px;z-index:2"><div style="display:flex;gap:4px">' + L.map(function (_, i) { return '<span style="flex:1;height:3px;border-radius:2px;background:' + (i <= SV.i ? '#fff' : 'rgba(255,255,255,.35)') + '"></span>'; }).join('') + '</div>'
-      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">' + es(meu ? 'Você' : p.nick) + ' <span style="font-weight:400;opacity:.8">· ' + ago(p.at) + '</span></b><button type="button" class="mur-x" data-murfx="murst" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5)">Fechar</button></div></div>'
-      + '<div style="position:relative;display:grid;place-items:center;padding:14px;overflow:hidden">' + (p.img ? '<img src="' + p.img + '" alt="Story de ' + es(p.nick) + '" style="max-width:100%;max-height:70vh;border-radius:10px">' : '')
+      + '<div style="padding:10px 12px calc(6px);display:grid;gap:8px;z-index:2"><div style="display:flex;gap:4px">' + L.map(function (_, i) { return '<span style="flex:1;height:3px;border-radius:2px;overflow:hidden;background:' + (i < SV.i ? '#fff' : 'rgba(255,255,255,.35)') + '">' + (i === SV.i ? '<i id="murpb" style="display:block;height:100%;width:0;background:#fff"></i>' : '') + '</span>'; }).join('') + '</div>'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">' + es(meu ? 'Você' : p.nick) + ' <span style="font-weight:400;opacity:.8">· ' + ago(p.at) + '</span></b><button type="button" class="mur-x" id="murpp" data-murpp="1" aria-label="Pausar" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5);min-width:48px">⏸</button><button type="button" class="mur-x" data-murfx="murst" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5)">Fechar</button></div></div>'
+      + '<div id="murmid" style="position:relative;display:grid;place-items:center;padding:14px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><span id="murpz" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 12px;font:700 14px system-ui;z-index:3">⏸ Pausado</span>' + (p.img ? '<img src="' + p.img + '" alt="Story de ' + es(p.nick) + '" style="max-width:100%;max-height:70vh;border-radius:10px">' : '')
       + (p.x ? '<p style="margin:' + (p.img ? '10px 0 0' : '0') + ';font:800 ' + (p.img ? '18px' : (p.x.length > 120 ? '20px' : '26px')) + '/1.35 system-ui;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.4)">' + es(p.x) + '</p>' : '')
       + '<button type="button" data-mursv="-1" aria-label="Story anterior" style="position:absolute;left:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button><button type="button" data-mursv="1" aria-label="Próximo story" style="position:absolute;right:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button></div>'
       + '<div style="padding:10px 12px calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:2">' + (p.u ? '<a href="' + es(p.u) + '" target="_blank" rel="noopener noreferrer" class="mur-ch" style="background:#fff;color:#111">🔗 ' + es(dom(p.u) || 'Abrir link') + '</a>' : '')
       + '<button type="button" class="mur-ch" data-murpa="' + es(p.k) + '" aria-pressed="' + pa.eu + '" style="background:#fff;color:#111">👏 ' + (pa.n || '') + '</button>'
       + (meu || adm() ? '<button type="button" class="mur-ch" data-murdel="' + es(p.k) + '" style="background:#fff;color:#111">🗑 Apagar</button>' : '<button type="button" class="mur-ch" data-murden="' + es(p.k) + '" style="background:#fff;color:#111">🚩</button>') + '</div></div>';
-    SV.t = setTimeout(function () { passa(1); }, p.img ? 7000 : Math.min(12000, 5000 + String(p.x || '').length * 40));
+    var n = String(p.x || '').length; SV.rest = SV.dur = p.img ? Math.min(18000, 7000 + n * 55) : Math.min(22000, 6000 + n * 70); SV.pz = false; SV.seg = false; corre();
   }
-  function passa(d) { if (!SV) return; var L = SV.por[SV.ord[SV.a]] || []; SV.i += d;
+  /* tempo do story: pausa segurando o dedo ou no botão ⏸ */
+  function corre() { if (!SV || SV.pz || SV.seg) return pinta(); clearTimeout(SV.t); SV.t0 = Date.now(); SV.t = setTimeout(function () { passa(1); }, SV.rest);
+    var b = document.getElementById('murpb'); if (b) { b.style.transition = 'none'; b.style.width = ((1 - SV.rest / SV.dur) * 100) + '%'; void b.offsetWidth; b.style.transition = 'width ' + SV.rest + 'ms linear'; b.style.width = '100%'; } pinta(); }
+  function para() { if (!SV) return; if (SV.t0) { SV.rest = Math.max(300, SV.rest - (Date.now() - SV.t0)); SV.t0 = 0; } clearTimeout(SV.t);
+    var b = document.getElementById('murpb'); if (b) { b.style.transition = 'none'; b.style.width = ((1 - SV.rest / SV.dur) * 100) + '%'; } pinta(); }
+  function pinta() { var bt = document.getElementById('murpp'), z = document.getElementById('murpz'); if (!SV) return; if (bt) { bt.textContent = SV.pz ? '▶' : '⏸'; bt.setAttribute('aria-label', SV.pz ? 'Continuar' : 'Pausar'); } if (z) z.hidden = !SV.pz; }
+  var HD = null, LONGO = false;
+  document.addEventListener('pointerdown', function (e) { if (!SV || !e.target.closest || !e.target.closest('#murmid') || e.target.closest('a')) return; LONGO = false; clearTimeout(HD); HD = setTimeout(function () { LONGO = true; }, 250); SV.seg = true; para(); });
+  var solta = function () { clearTimeout(HD); if (!SV || !SV.seg) return; SV.seg = false; corre(); };
+  document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('#murst')) e.preventDefault(); });
+  function passa(d) { if (!SV) return; clearTimeout(SV.t); SV.t0 = 0; var L = SV.por[SV.ord[SV.a]] || []; SV.i += d;
     if (SV.i >= L.length) { SV.a++; SV.i = 0; } else if (SV.i < 0) { SV.a--; SV.i = 0; if (SV.a < 0) { SV.a = 0; } }
     if (SV.a >= SV.ord.length) { clearTimeout(SV.t); var o = document.getElementById('murst'); if (o) o.remove(); SV = null; mostra(); return; }
     desenhaStory(); }
@@ -188,7 +199,7 @@
   async function compartilha(k) { var pr = k.split('|'), p = ((MU[pr[0]] || {}).items || []).filter(function (i) { return i.id === pr[1]; })[0]; if (!p) return; var tx = (MU[pr[0]].nick || 'Alguém') + ' em ' + C.nome + ': ' + (p.x || '') + (p.u ? '\n' + p.u : '') + '\nVeja no app: ' + location.origin + location.pathname; try { if (navigator.share) { await navigator.share({ text: tx }); return; } } catch (_) { return; } location.href = 'https://wa.me/?text=' + encodeURIComponent(tx); }
 
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-murnovo],[data-murfeed],[data-murver],[data-murfx],[data-murtp],[data-murbg],[data-murfoto],[data-murfotox],[data-murok],[data-murpa],[data-murden],[data-murdel],[data-murpg],[data-mursv],[data-mursh]');
+    var b = e.target.closest && e.target.closest('[data-murnovo],[data-murfeed],[data-murver],[data-murfx],[data-murtp],[data-murbg],[data-murfoto],[data-murfotox],[data-murok],[data-murpa],[data-murden],[data-murdel],[data-murpg],[data-mursv],[data-mursh],[data-murpp]');
     if (!b) return; e.preventDefault(); e.stopPropagation(); var d = b.dataset;
     if (d.murnovo) return form({ tp: d.murnovo });
     if (d.murfeed) return abreFeed();
@@ -204,7 +215,8 @@
     if (d.murdel) return apaga(d.murdel);
     if (d.mursh) return compartilha(d.mursh);
     if (d.murpg) { PG = Math.max(0, PG + (+d.murpg)); desenhaFeed(); var c = document.querySelector('#murfd .mur-f'); if (c) c.scrollTop = 0; return; }
-    if (d.mursv) return passa(+d.mursv);
+    if (d.murpp) { if (!SV) return; SV.pz = !SV.pz; if (SV.pz) para(); else corre(); return; }
+    if (d.mursv) { if (LONGO) { LONGO = false; return; } return passa(+d.mursv); }
   }, true);
   /* arrastar para o lado: páginas do feed e stories */
   var sx = null, sy = 0;
