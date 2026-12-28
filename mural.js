@@ -69,8 +69,9 @@
   }
   /* feed no início do app (logo abaixo da marca): as últimas publicações lado a lado; os stories ficam só no botão do topo */
   function feedInicio() {
-    var ref = C.feedInicio && C.feedInicio(), el = document.getElementById('murfh');
-    if (!ref || !ref.parentNode) { if (el) el.remove(); return; }
+    var el = document.getElementById('murfh'), ref = null, an = null;
+    if (typeof C.feedInicio === 'function') ref = C.feedInicio(); else { an = C.ancora && C.ancora(); if (!an || !an.el || !an.el.parentNode) an = null; }
+    if ((!ref || !ref.parentNode) && !an) { if (el) el.remove(); return; }
     var L = posts('f').slice(0, 8), c = cor();
     var cards = L.map(function (p) { var meu = p.au === UID;
       return '<button type="button" class="mur-fhc" data-murpv="' + es(p.k) + '" aria-label="Publicação de ' + es(meu ? 'você' : p.nick) + '">'
@@ -81,7 +82,9 @@
       + (L.length ? '<div class="mur-fhl" role="list">' + cards + '</div>' : '<button type="button" class="mur-fhc" data-murnovo="f" style="width:100%;flex:none;text-align:center;color:#475569">Ainda não tem publicação. Seja o primeiro a postar na ' + es(C.nome) + '! ＋</button>');
     if (!el) { el = document.createElement('section'); el.id = 'murfh'; el.setAttribute('aria-label', C.nome); }
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
-    if (ref.nextSibling !== el) ref.parentNode.insertBefore(el, ref.nextSibling);
+    if (ref) { if (ref.nextSibling !== el) ref.parentNode.insertBefore(el, ref.nextSibling); }
+    else if (an.modo === 'dentro') { if (an.el.firstChild !== el) an.el.insertBefore(el, an.el.firstChild); }
+    else if (an.el.previousSibling !== el) an.el.parentNode.insertBefore(el, an.el);
   }
   function mostra() {
     try {

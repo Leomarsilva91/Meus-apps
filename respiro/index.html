@@ -2685,7 +2685,7 @@ window.PPCASA=function(P,outros,kmf){var near=function(a,b){return kmf(a,b)<.2},
 <script>window.RECEBER_OPCOES=[
 {t:'📍 Indicar este lugar no Respiro',f:function(R){if(!window.RS_INDICAR)return RECEBER.aviso('Abra a tela inicial e tente de novo.');RS_INDICAR();RECEBER.espera('#ind_n',function(n){RECEBER.poe(n,(R.t||'').slice(0,60));if(R.u){if(RECEBER.ehMapa(R.u))RECEBER.poe(document.getElementById('ind_lk'),R.u);else RECEBER.poe(document.getElementById('ind_s'),R.u.slice(0,120))}RECEBER.aviso('Confira o nome, marque onde fica e conte o que tem lá.')})}},{arq:1,t:'📣 Publicar em Rolê da galera',f:function(R){if(window.MURAL)MURAL.publicar({tp:'f',x:((R.t||'')+(R.x?'\n'+R.x:'')).trim().slice(0,500),u:R.u||'',img:R.img||''})}}];</script>
 <script src="../receber.js?v=3"></script>
-<script>window.MURAL_CFG={ponte:1,dica:'Aqui é o rolê da galera: passeios, trilhas, parques, cachoeiras e lugares para descansar. Gostou de um lugar? Indique no mapa do Respiro.',nome:'Rolê da galera',ic:'🌿',cor:'#2D6A4F',ancora:function(){var c=document.querySelector('main button.card[data-segopen]')||document.querySelector('button.card[data-segopen]');return c?{el:c,modo:'antes'}:null},adm:function(){try{return typeof ADM!=='undefined'&&!!ADM}catch(_){return false}}};</script>
-<script src="../mural.js?v=5" defer></script>
+<script>window.MURAL_CFG={feedInicio:1,ponte:1,dica:'Aqui é o rolê da galera: passeios, trilhas, parques, cachoeiras e lugares para descansar. Gostou de um lugar? Indique no mapa do Respiro.',nome:'Rolê da galera',ic:'🌿',cor:'#2D6A4F',ancora:function(){var c=document.querySelector('main button.card[data-segopen]')||document.querySelector('button.card[data-segopen]');return c?{el:c,modo:'antes'}:null},adm:function(){try{return typeof ADM!=='undefined'&&!!ADM}catch(_){return false}}};</script>
+<script src="../mural.js?v=6" defer></script>
 </body>
 </html>
