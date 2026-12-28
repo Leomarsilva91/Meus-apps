@@ -59,6 +59,17 @@
     function fim(e) { if (!st) return; var foi = mv; st = null; mv = false; if (!foi) return; b.__arr = 1; setTimeout(function () { b.__arr = 0; }, 400); b.style.opacity = ''; b.style.transition = 'left .2s, right .2s'; var r = b.getBoundingClientRect(), w = window.innerWidth, l = r.left + r.width / 2 < w / 2; try { localStorage.setItem('voz_pos', JSON.stringify({ l: l ? 1 : 0, y: r.top / window.innerHeight })); } catch (_) {} posMic(); try { if (!localStorage.getItem('voz_dica')) localStorage.setItem('voz_dica', '1'); } catch (_) {} }
     window.addEventListener('pointerup', fim); window.addEventListener('pointercancel', fim);
     window.addEventListener('resize', posMic);
+    /* sai sozinho de cima de botões de caixinhas e barras que ficam paradas na tela (ex.: Fechar, Voltar de uma janela) */
+    var desv = 0, anc = null;
+    function clicavelFixo(x, y) { try { var L = document.elementsFromPoint(x, y); for (var i = 0; i < L.length; i++) { var el = L[i]; if (el === b || b.contains(el) || (el.closest && el.closest('#vozp,#vozf'))) continue; var c = el.closest && el.closest('button,a[href],input,select,textarea,summary,[role=button]'); if (!c) continue; for (var n = c; n && n !== document.body; n = n.parentElement) { var ps = getComputedStyle(n).position; if (ps === 'fixed' || ps === 'sticky') return true; } } } catch (_) {} return false; }
+    function livre(top, r) { var cx = r.left + r.width / 2; return !clicavelFixo(cx, top + r.height / 2) && !clicavelFixo(cx, top + 8) && !clicavelFixo(cx, top + r.height - 8) && !clicavelFixo(r.left + 8, top + r.height / 2) && !clicavelFixo(r.right - 8, top + r.height / 2); }
+    function desvia() { try { if (st || !b.isConnected || b.classList.contains('on') || document.getElementById('vozp') || document.body.classList.contains('voz-dit')) return; var r = b.getBoundingClientRect(); if (!r.width) return; var h = window.innerHeight;
+      if (desv === 0) anc = r.top; if (anc == null) return;
+      var op = [0, -75, -150, 75, -225, 150, -300, -375, 225, -450];
+      for (var i = 0; i < op.length; i++) { var t = anc + op[i]; if (op[i] && (t < 64 || t > h - r.height - 8)) continue; if (livre(t, r)) { if (op[i] === desv) return; if (op[i] === 0) { desv = 0; b.style.top = desvia.o ? desvia.o[0] : ''; b.style.bottom = desvia.o ? desvia.o[1] : ''; desvia.o = null; return; } if (!desv) desvia.o = [b.style.top, b.style.bottom]; desv = op[i]; b.style.transition = 'top .25s'; b.style.bottom = 'auto'; b.style.top = t + 'px'; return; } }
+    } catch (_) {} }
+    setInterval(desvia, 700); window.addEventListener('scroll', function () { clearTimeout(desvia.t); desvia.t = setTimeout(desvia, 200); }, { passive: true });
+    window.addEventListener('pointerup', function () { if (b.__arr) { desv = 0; anc = null; desvia.o = null; } });
     /* dica uma vez só */
     setTimeout(function () { try { if (localStorage.getItem('voz_dica') || !document.getElementById('vozb')) return; localStorage.setItem('voz_dica', '1'); var t = document.createElement('div'); t.textContent = 'Dica: segure e arraste o 🎤 para onde ficar melhor.'; t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + env(safe-area-inset-bottom));z-index:61;background:rgba(20,30,25,.92);color:#fff;padding:10px 14px;border-radius:12px;font:600 14px system-ui,sans-serif;max-width:86vw;text-align:center'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 5000); } catch (_) {} }, 4000);
   })();
