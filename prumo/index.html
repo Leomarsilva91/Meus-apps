@@ -1238,7 +1238,7 @@ function gResumo(g,tot,T,it,meses,need,falta,av){
   const segs=top.map((x,i)=>({n:x.n,v:+x.v,c:cols[i]}));if(rest>0)segs.push({n:fill.length>4?'Outros e margem':'Margem para imprevistos',v:rest,c:cols[4]});
   const miss=it.length-T.n,sv=Math.max(10,Math.round((need>0?need:Math.max(50,falta/12))/10)*10),mx=Math.max(100,Math.ceil(sv*2.5/50)*50);
   const cta=done?'':!(tot>0)||miss>0?`<button class="btn ${tot>0?'ghost':'meta'} sm" data-gr="custos">${!(T.total>0)?'Detalhar os custos':miss>0?'Preencher '+miss+(miss===1?' custo':' custos'):'Preencher os custos'}</button>`:'';
-  return `<div class="card grs" style="--gc:${t.c}">
+  return `<div class="card grs" style="--gc:${(window.PCOR&&PCOR.get('m:'+g.id))||t.c}${window.PCOR&&PCOR.get('m:'+g.id)?';--meta:'+PCOR.forte(PCOR.get('m:'+g.id))+';border-color:'+PCOR.get('m:'+g.id)+';'+PCOR.fundo(PCOR.get('m:'+g.id)):''}">
    <div class="grs-h"><span class="sticker">${esc(t.n)}</span><span class="small grs-d">${dias>=0?(dias===0?'É hoje!':'⏳ '+dias+(dias===1?' dia':' dias')):'Prazo passou'} · ${fd(g.prazo)}</span></div>
    <h2 style="margin:0;overflow-wrap:anywhere">${esc(g.nome)}</h2>
    <div class="grs-top">
@@ -4924,7 +4924,7 @@ const st=document.createElement('style');st.id='mc-css';st.textContent=`
 function mini(g){const t=GT[g.tipo]||GT.outro,c=gcalc(g),sh=!!g._sh;
  const falta=c.pend?'valor a calcular':c.done?'Meta alcançada 🎉':'faltam '+brl0(c.falta);
  const alvo=c.pend?'':(g.tipo==='viagem'&&g.rota&&g.rota.escopo==='minha'?'da sua parte':'de '+brl0(g.alvo));
- return `<button type="button" class="mc-card" style="--gc:${t.c}" data-plan="${g.id}" aria-label="Abrir a meta ${esc(g.nome)}">
+ return `<button type="button" class="mc-card" style="--gc:${(window.PCOR&&PCOR.get('m:'+g.id))||t.c}${window.PCOR&&PCOR.get('m:'+g.id)?';'+PCOR.fundo(PCOR.get('m:'+g.id)):''}" data-plan="${g.id}" aria-label="Abrir a meta ${esc(g.nome)}">
   <span class="mc-top"><b class="nm">${esc(g.nome)}</b>${sh?'<span class="mc-tag">👥 compartilhada</span>':''}<span class="pc num">${Math.round(c.pct)}%</span><span class="ch" aria-hidden="true">›</span></span>
   <span class="mc-bar" role="img" aria-label="${Math.round(c.pct)} por cento"><i style="width:${Math.max(2,Math.min(100,c.pct))}%"></i></span>
   <span class="mc-sub"><span><b class="num">${brl0(g.guardado)}</b> ${alvo}</span><span>${falta}</span></span>
@@ -7192,7 +7192,7 @@ setTimeout(ajusta,500);
 /* __m2: dentro da meta, "Reservas e ofertas" vira parte de "No destino"; Carro ou aviao vai para Transporte; Compartilhar vira botao no alto, junto de Editar e Apagar */
 (()=>{
 if(window.__m2)return;window.__m2=1;
-const st=document.createElement('style');st.id='m2-css';st.textContent='.mg-grid,.mg-bar{display:none!important}.m2-bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:0 0 8px}.m2-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 12px}.m2-b{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:2px 8px;text-align:left;min-height:64px;padding:10px;border:1px solid var(--line,#e3e3e8);border-radius:16px;background:var(--card,#fff);color:var(--ink,inherit);cursor:pointer;font:inherit}.m2-b span.i{font-size:26px;grid-row:1/3;text-align:center}.m2-b b{font:700 14px/1.15 var(--f-body,inherit)}.m2-b small{font:400 11.5px/1.2 var(--f-body,inherit);color:var(--muted,#667)}.m2-b[aria-pressed="true"]{background:var(--meta,#5b3fd0);color:#fff;border-color:transparent}.m2-b[aria-pressed="true"] small{color:#fff;opacity:.9}.m2-x{display:none!important}';document.head.appendChild(st);
+const st=document.createElement('style');st.id='m2-css';st.textContent='.mg-grid,.mg-bar{display:none!important}.m2-bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:0 0 8px}.m2-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 12px}.m2-b{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:2px 8px;text-align:left;min-height:64px;padding:10px;border:1px solid var(--line,#e3e3e8);border-radius:16px;background:var(--card,#fff);color:var(--ink,inherit);cursor:pointer;font:inherit}.m2-b span.i{font-size:26px;grid-row:1/3;text-align:center}.m2-b b{font:700 14px/1.15 var(--f-body,inherit)}.m2-b small{font:400 11.5px/1.2 var(--f-body,inherit);color:var(--muted,#667)}.m2-b[aria-pressed="true"]{background:var(--meta,#5b3fd0);color:#fff;border-color:transparent}.m2-b[aria-pressed="true"] small{color:#fff;opacity:.9}.m2-grid[data-mc] .m2-b{border-left:6px solid var(--mc)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--mc) 22%,var(--card,#fff)),var(--card,#fff) 70%)!important}.m2-grid[data-mc] .m2-b[aria-pressed="true"]{background:var(--mc)!important;color:var(--mct)!important;border-color:var(--mc)!important}.m2-grid[data-mc] .m2-b[aria-pressed="true"] small{color:var(--mct)!important}.m2-x{display:none!important}';document.head.appendChild(st);
 const GR=[
  {k:'res',i:'📊',t:'Resumo',d:'Quanto falta e se dá para chegar',m:['Resumo','Viabilidade','Projeção']},
  {k:'din',i:'💰',t:'Dinheiro juntado',d:'Lançar o que você já guardou',m:['Dinheiro']},
@@ -7225,7 +7225,7 @@ function build(){try{
  const sel=UI.m2&&ks.includes(UI.m2)?UI.m2:null;UI.m2=sel;
  const bar=g._sh?'':`<div class="m2-bar"><button type="button" class="btn ghost sm" data-gr="edit" data-g="${g.id}">✏️ Editar meta</button><button type="button" class="btn meta sm" data-m2share="1" aria-pressed="${sel==='shr'}">👥 Compartilhar meta</button><button type="button" class="btn danger sm" data-del="goal:${g.id}" data-mcdel="1">🗑 Apagar meta</button></div>`;
  const w=document.createElement('div');
- w.innerHTML=bar+`<div class="m2-grid" role="group" aria-label="Partes da meta">`+pres.map(x=>`<button type="button" class="m2-b" data-m2="${x.k}" aria-pressed="${sel===x.k}"><span class="i">${x.i}</span><b>${GRT(x,g).t}</b><small>${GRT(x,g).d}</small></button>`).join('')+'</div>';
+ const mc=window.PCOR?PCOR.get('m:'+g.id):'';w.innerHTML=bar+`<div class="m2-grid" role="group" aria-label="Partes da meta"${mc?` data-mc="1" style="--mc:${mc};--mct:${PCOR.tx(mc)}"`:''}>`+pres.map(x=>`<button type="button" class="m2-b" data-m2="${x.k}" aria-pressed="${sel===x.k}"><span class="i">${x.i}</span><b>${GRT(x,g).t}</b><small>${GRT(x,g).d}</small></button>`).join('')+'</div>';
  top.insertAdjacentElement('beforebegin',w);while(w.firstChild)w.parentNode.insertBefore(w.firstChild,w);w.remove();
  L.forEach(x=>{const k=grpDe(x.tx),on=!!sel&&k===sel;x.el.classList.toggle('mt-hide',!on);if(on&&x.el.tagName==='DETAILS')x.el.open=true});
  v._m2L=L}catch(e){}}
@@ -8822,7 +8822,9 @@ const html=(k,txt)=>{const cur=get(k);let ab='';try{ab=UI['pcor_'+k]?' open':''}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pcor]');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.pcor,i=v.lastIndexOf('|'),k=v.slice(0,i),h=v.slice(i+1);try{UI['pcor_'+k]=1}catch(_){}set(k,h);try{toast(h?'🎨 Cor '+nome(h)+' escolhida.':'Cor tirada.')}catch(_){}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.psig||!t.value)return;try{UI['pcor_'+t.dataset.psig]=1}catch(_){}set(t.dataset.psig,t.value);try{toast('🎨 Cor do signo escolhida: '+nome(t.value)+'.')}catch(_){}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pcorf!=null){try{UI['pcor_'+d.dataset.pcorf]=d.open?1:0}catch(_){}}},true);
-window.PCOR={get,set,html,fundo};
+const tx=h=>{const n=parseInt(String(h).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>165?'#1f2937':'#fff'};
+const FORTE={'#F8FAFC':'#475569','#FACC15':'#A16207','#D4A017':'#A67C00','#94A3B8':'#475569','#A78BFA':'#7C3AED'};const forte=h=>FORTE[h]||h;
+window.PCOR={get,set,html,fundo,tx,forte};
 })();
 /* ===== 💌 Cápsula do tempo (Metas): carta lacrada que só abre na data; pessoal ou em família/grupo ===== */
 (()=>{if(window.__prcap)return;window.__prcap=1;
