@@ -40,23 +40,39 @@
   function palmas(k) { var n = 0, eu = false; Object.keys(MP).forEach(function (u) { if ((MP[u].items || []).some(function (i) { return i.k === k; })) { n++; if (u === UID) eu = true; } }); return { n: n, eu: eu }; }
   function vistos() { try { return JSON.parse(localStorage.getItem('mur_vis') || '{}'); } catch (_) { return {}; } }
 
-  /* ---------- bloco na tela inicial ---------- */
-  function bloco() {
-    var S = posts('s'), F2 = posts('f'), vis = vistos(), por = {};
+  /* ---------- bolinhas de stories, botão no topo e faixa fina na tela inicial ---------- */
+  function bolinhas(comNovo) {
+    var S = posts('s'), vis = vistos(), por = {};
     S.forEach(function (p) { (por[p.au] = por[p.au] || []).push(p); });
     var autores = Object.keys(por).sort(function (a, b) { var na = por[a].some(function (p) { return !vis[p.k]; }), nb = por[b].some(function (p) { return !vis[p.k]; }); return (a === UID ? -1 : b === UID ? 1 : 0) || (nb - na) || (por[b][0].at - por[a][0].at); });
-    var bol = '<button type="button" class="mur-b" data-murnovo="s" aria-label="Publicar um story"><span class="mur-c" style="background:#fff;color:' + cor() + ';border:2px dashed ' + cor() + '">＋</span><span class="mur-n">Seu story</span></button>'
-      + autores.map(function (u) { var L = por[u], nv = L.some(function (p) { return !vis[p.k]; }), p0 = L[0]; return '<button type="button" class="mur-b" data-murver="' + es(u) + '" aria-label="Ver stories de ' + es(p0.nick) + '"><span class="mur-c" style="' + (p0.img ? 'background-image:url(' + p0.img + ');background-size:cover;background-position:center;' : 'background:' + es(p0.bg || cor()) + ';') + 'box-shadow:0 0 0 3px ' + (nv ? cor() : '#cbd5e1') + '">' + (p0.img ? '' : es(String(p0.nick).slice(0, 1).toUpperCase())) + '</span><span class="mur-n">' + es(u === UID ? 'Você' : p0.nick) + '</span></button>'; }).join('');
-    var ult = F2[0];
-    return '<div class="mur-h"><b>' + es(C.ic + ' ' + C.nome) + '</b><span style="display:flex;gap:6px"><button type="button" class="mur-l" data-murfeed="1">Ver tudo ›</button><button type="button" class="mur-p" data-murnovo="f">＋ Publicar</button></span></div>'
-      + '<div class="mur-row" role="list">' + bol + '</div>'
-      + (ult ? '<button type="button" class="mur-ult" data-murfeed="1"><b>' + es(ult.nick) + ':</b> ' + es(String(ult.x || (ult.u ? dom(ult.u) : 'foto')).slice(0, 90)) + ' <span style="color:#64748b">· ' + ago(ult.at) + (F2.length > 1 ? ' · +' + (F2.length - 1) + ' no feed' : '') + '</span></button>' : '<span class="mur-vz">Ninguém publicou ainda. Seja o primeiro: conte uma novidade, mande uma foto ou um link.</span>');
+    return { n: autores.length, h: (comNovo ? '<button type="button" class="mur-b" data-murnovo="s" aria-label="Publicar um story"><span class="mur-c" style="background:#fff;color:' + cor() + ';border:2px dashed ' + cor() + '">＋</span><span class="mur-n">Seu story</span></button>' : '')
+      + autores.map(function (u) { var L = por[u], nv = L.some(function (p) { return !vis[p.k]; }), p0 = L[0]; return '<button type="button" class="mur-b" data-murver="' + es(u) + '" aria-label="Ver stories de ' + es(p0.nick) + '"><span class="mur-c" style="' + (p0.img ? 'background-image:url(' + p0.img + ');background-size:cover;background-position:center;' : 'background:' + es(p0.bg || cor()) + ';') + 'box-shadow:0 0 0 3px ' + (nv ? cor() : '#cbd5e1') + '">' + (p0.img ? '' : es(String(p0.nick).slice(0, 1).toUpperCase())) + '</span><span class="mur-n">' + es(u === UID ? 'Você' : p0.nick) + '</span></button>'; }).join('') };
+  }
+  function novidades() {
+    var vis = vistos(), n = 0, ult = 0; try { ult = +localStorage.getItem('mur_ultf') || 0; } catch (_) {}
+    posts('s').forEach(function (p) { if (p.au !== UID && !vis[p.k]) n++; });
+    posts('f').forEach(function (p) { if (p.au !== UID && p.at > ult) n++; });
+    return n;
+  }
+  function ancoraTopo() {
+    try { if (C.topo) { var t = C.topo(); if (t) return t; } } catch (_) {}
+    var L = [].slice.call(document.querySelectorAll('button,a,[role=button]')).filter(function (e) { var r = e.getBoundingClientRect(); return /conta|perfil|entrar/i.test(e.getAttribute('aria-label') || '') && r.width && r.top < 140 && r.top > -5; });
+    return L[0] || null;
+  }
+  function botaoTopo() {
+    var n = novidades(), b = document.getElementById('murtop'), a = ancoraTopo();
+    var h = '<span class="mur-ti" style="box-shadow:0 0 0 ' + (n ? '3px ' + cor() : '1px #cbd5e1') + '">' + es(C.ic) + '</span>' + (n ? '<span class="mur-bd">' + (n > 9 ? '9+' : n) + '</span>' : '');
+    if (!b) { b = document.createElement('button'); b.id = 'murtop'; b.type = 'button'; b.className = 'mur-tb'; b.setAttribute('data-murfeed', '1'); }
+    if (b.__h !== h) { b.innerHTML = h; b.__h = h; b.setAttribute('aria-label', C.nome + (n ? ': ' + n + ' novidade' + (n > 1 ? 's' : '') : '')); }
+    if (a && a.parentNode) { b.classList.remove('mur-solto'); if (a.previousSibling !== b) a.parentNode.insertBefore(b, a); }
+    else { b.classList.add('mur-solto'); if (b.parentNode !== document.body) document.body.appendChild(b); }
   }
   function mostra() {
     try {
-      var a = C.ancora && C.ancora(), el = document.getElementById('murbl');
-      if (!a || !a.el) { if (el) el.remove(); return; }
-      var h = bloco();
+      botaoTopo();
+      var a = C.ancora && C.ancora(), el = document.getElementById('murbl'), B = bolinhas(false);
+      if (!a || !a.el || !B.n) { if (el) el.remove(); return; }
+      var h = '<div class="mur-row" role="list" aria-label="Stories de ' + es(C.nome) + '">' + B.h + '<button type="button" class="mur-b" data-murfeed="1" aria-label="Abrir ' + es(C.nome) + '"><span class="mur-c" style="background:#fff;color:' + cor() + ';border:2px solid ' + cor() + ';font-size:24px">' + es(C.ic) + '</span><span class="mur-n">Ver tudo</span></button></div>';
       if (!el) { el = document.createElement('section'); el.id = 'murbl'; el.className = 'mur-bl'; el.setAttribute('aria-label', C.nome); }
       if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
       if (a.modo === 'dentro') { if (a.el.firstChild !== el) a.el.insertBefore(el, a.el.firstChild); }
@@ -89,13 +105,14 @@
     var L = posts('f'), np = Math.max(1, Math.ceil(L.length / PP)); if (PG >= np) PG = np - 1;
     var cx = o.querySelector('.mur-f'), y = cx ? cx.scrollTop : 0;
     var h = '<div class="mur-top"><b style="font-size:19px">' + es(C.ic + ' ' + C.nome) + '</b><button type="button" class="mur-x" data-murfx="murfd">Fechar</button></div>'
-      + '<button type="button" class="mur-p" data-murnovo="f" style="min-height:48px">＋ Publicar no feed</button>'
+      + '<div class="mur-row" role="list" aria-label="Stories">' + bolinhas(true).h + '</div>'
+      + '<div style="display:flex;gap:8px"><button type="button" class="mur-p" data-murnovo="f" style="min-height:46px;flex:1">＋ Publicar no feed</button><button type="button" class="mur-l" data-murnovo="s" style="min-height:46px">⏱️ Story</button></div>'
       + '<div id="murls" style="display:grid;gap:10px">' + (L.slice(PG * PP, PG * PP + PP).map(cartao).join('') || '<span class="mur-vz">Nada publicado ainda.</span>') + '</div>'
       + (np > 1 ? '<div style="display:flex;justify-content:center;align-items:center;gap:10px"><button type="button" class="mur-ch" data-murpg="-1"' + (PG ? '' : ' disabled') + ' aria-label="Página anterior">‹</button><span style="font-size:14px">Página ' + (PG + 1) + ' de ' + np + '</span><button type="button" class="mur-ch" data-murpg="1"' + (PG < np - 1 ? '' : ' disabled') + ' aria-label="Próxima página">›</button></div><span style="text-align:center;color:#64748b;font-size:13px">Arraste para o lado ou use as setas</span>' : '');
     if (!cx) { o.innerHTML = folha(h); cx = o.querySelector('.mur-f'); } else cx.innerHTML = h;
     o.__pg = PG; cx.scrollTop = y;
   }
-  function abreFeed() { PG = 0; ov('murfd', ''); desenhaFeed(); }
+  function abreFeed() { PG = 0; try { localStorage.setItem('mur_ultf', String(Date.now())); } catch (_) {} ov('murfd', ''); desenhaFeed(); }
 
   /* stories: tela cheia */
   var SV = null;
@@ -198,7 +215,9 @@
 
   window.MURAL = { publicar: function (pre) { form(pre); }, abrir: abreFeed };
   var css = document.createElement('style');
-  css.textContent = '.mur-bl{display:grid;gap:8px;background:var(--card,#fff);border-radius:18px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 22px rgba(0,0,0,.07);margin:0 0 12px}'
+  css.textContent = '.mur-bl{display:block;background:var(--card,#fff);border-radius:18px;padding:8px 10px 4px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.06);margin:0 0 12px}'
+    + '.mur-tb{position:relative;width:44px;height:44px;min-width:44px;border-radius:50%;border:0;background:#fff;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}.mur-tb.mur-solto{position:fixed;top:calc(env(safe-area-inset-top) + 70px);right:12px;z-index:2147480300}'
+    + '.mur-ti{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:#fff}.mur-bd{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#DC2626;color:#fff;font:800 12px/20px system-ui;text-align:center;box-shadow:0 0 0 2px #fff}'
     + '.mur-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.mur-h b{font-size:17px}'
     + '.mur-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}.mur-row::-webkit-scrollbar{display:none}'
     + '.mur-b{display:grid;justify-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;flex:none;width:68px;color:inherit;font:inherit}'
