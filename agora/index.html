@@ -2319,8 +2319,10 @@ document.addEventListener('click',e=>{try{
   const volta=document.querySelector('header [data-act="voltar"],[data-act="voltar"]');
   if(k==='fechar'){if(volta)volta.click();return}
   if(!to){return}
+  const y0=window.scrollY||0,se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';
+  const fixa=()=>{try{const mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo(0,Math.min(y0,mx))}catch(_){}};
   if(volta)volta.click();
-  espera('[data-top="'+to.replace(/"/g,'')+'"]',1800,x=>{x.click();setTimeout(()=>{try{window.scrollTo(0,0)}catch(_){}},60)});
+  espera('[data-top="'+to.replace(/"/g,'')+'"]',1800,x=>{x.click();fixa();[30,90,200,400,700].forEach(ms=>setTimeout(fixa,ms));setTimeout(()=>{document.documentElement.style.scrollBehavior=se},750)});
 }catch(_){}},true);
 let q=0;function roda(){guarda();poe();editado()}
 try{new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;roda()},150)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
