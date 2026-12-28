@@ -1974,13 +1974,14 @@ function juntos(u){if(!lg()||!UID||u===UID)return [];var L=[];try{L=AR_EVS()}cat
  var meus={};((PA[UID]||{}).items||[]).forEach(function(i){meus[i.ev]=1});var hj=hjI(),R=[];
  ((PA[u]||{}).items||[]).forEach(function(i){if(!(meus[i.ev]||D0[i.ev]))return;var x=L.filter(function(y){return y.id===i.ev})[0];var d=x?(x.data0||x.ini||x.data):'';if(x&&!(x.rec&&x.rec.f)&&d>hj)return;if(R.indexOf(i.ev)<0)R.push(i.ev)});return R}
 function avBox(u,nm){var L=avDe(u),n=L.length;if(!n)return '<div style="display:grid;gap:4px;background:#F6F8F6;border-radius:14px;padding:10px 12px"><b>⭐ Avaliações</b><span class="muted sm">Ainda ninguém avaliou. Quem joga junto pode avaliar depois da partida.</span></div>';
+ if(n<4)return '<div style="display:grid;gap:4px;background:#F6F8F6;border-radius:14px;padding:10px 12px"><b>⭐ Avaliações</b><span class="sm">'+n+' de 4 avaliações recebidas.</span><span class="muted sm">A nota aparece quando 4 pessoas diferentes que jogaram junto tiverem avaliado. Assim fica mais justo.</span></div>';
  var m=L.reduce(function(a,x){return a+x.s},0)/n,C={};L.forEach(function(x){(x.tg||[]).forEach(function(t){C[t]=(C[t]||0)+1})});
- var pos=AVPOS.filter(function(t){return C[t[0]]}).sort(function(a,b){return C[b[0]]-C[a[0]]}),neg=AVNEG.filter(function(t){return (C[t[0]]||0)>=2}).sort(function(a,b){return C[b[0]]-C[a[0]]});
+ var pos=AVPOS.filter(function(t){return C[t[0]]}).sort(function(a,b){return C[b[0]]-C[a[0]]}),neg=AVNEG.filter(function(t){return (C[t[0]]||0)>=3}).sort(function(a,b){return C[b[0]]-C[a[0]]});
  var est='';for(var k=1;k<=5;k++)est+=k<=Math.round(m)?'★':'☆';
  return '<div style="display:grid;gap:6px;background:#F6F8F6;border-radius:14px;padding:10px 12px"><b>⭐ Avaliações</b><span style="font-size:18px"><b style="color:#B45309;letter-spacing:1px">'+est+'</b> <b>'+m.toFixed(1).replace('.',',')+'</b> <span class="muted sm">· '+n+' avaliaç'+(n>1?'ões':'ão')+' de quem jogou junto</span></span>'
   +(pos.length?'<span class="sm"><b>👍 O que mais falam:</b> '+pos.map(function(t){return t[1]+' ('+C[t[0]]+')'}).join(' · ')+'</span>':'')
   +(neg.length?'<span class="sm" style="color:#9A3412"><b>⚠️ Atenção:</b> '+neg.map(function(t){return t[1]+' ('+C[t[0]]+')'}).join(' · ')+'</span>':'')
-  +(n<3?'<span class="muted sm">Poucas avaliações ainda: vale conhecer melhor.</span>':'')+'<span class="muted sm">Sem nomes de quem avaliou. Um ponto de atenção só aparece quando 2 pessoas ou mais marcam.</span></div>'}
+  +'<span class="muted sm">Sem nomes de quem avaliou. A nota aparece a partir de 4 avaliações, e um ponto de atenção só quando 3 pessoas ou mais marcam.</span></div>'}
 function avForm(u,nm,evs){var me=((AV[UID]||{}).items||[]).filter(function(i){return i.u===u}).sort(function(a,b){return (a.at||0)-(b.at||0)}).pop()||{},f=document.getElementById('arpf'),st=(f&&f.__av)||{s:me.s||0,tg:(me.tg||[]).slice()};if(f)f.__av=st;
  var stars='';for(var k=1;k<=5;k++)stars+='<button type="button" data-avs="'+k+'" aria-label="'+k+' estrela'+(k>1?'s':'')+'" style="border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:'+(k<=st.s?'#F59E0B':'#CBD5E1')+'">★</button>';
  var tg=function(t,neg){var on=st.tg.indexOf(t[0])>=0;return '<button type="button" class="chip" data-avt="'+t[0]+'" aria-pressed="'+on+'"'+(neg&&on?' style="background:#FEE2E2;border-color:#F87171"':'')+'>'+t[1]+'</button>'};
