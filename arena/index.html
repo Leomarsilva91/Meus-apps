@@ -2850,8 +2850,8 @@ setInterval(function(){if(!DB&&lg()&&ON){ON=0}liga();mostra()},4000);setTimeout(
 {t:'📅 Criar um evento com isto',f:function(R){var b=document.querySelector('[data-act="novo"]');if(b)b.click();RECEBER.espera('[data-novo="ev"]',function(x){x.click();RECEBER.espera('#nt',function(n){RECEBER.poe(n,(R.t||'').slice(0,80));if(R.u)RECEBER.poe(document.getElementById('nk'),R.u);if(R.x)RECEBER.poe(document.getElementById('nx'),R.x.slice(0,500));RECEBER.aviso('Confira o esporte, a data e o local, e salve.')})})}},
 {t:'📣 Avisar a galera que vou',f:function(R){var b=document.createElement('button');b.dataset.boranovo='evento';document.body.appendChild(b);b.click();b.remove();RECEBER.espera('#borax',function(n){RECEBER.poe(n,(R.t||'').slice(0,80))})}},{arq:1,t:'📣 Publicar em Resenha',f:function(R){if(window.MURAL)MURAL.publicar({tp:'f',x:((R.t||'')+(R.x?'\n'+R.x:'')).trim().slice(0,500),u:R.u||'',img:R.img||''})}}];</script>
 <script src="../receber.js?v=3"></script>
-<script>window.MURAL_CFG={ponte:1,dica:'Aqui é a resenha do esporte: jogos, peladas, treinos, resultados e eventos. Assunto de esporte fica aqui; o que virar jogo ou evento, crie com um toque.',nome:'Resenha',ic:'🏟️',cor:'#0F7B4F',ancora:function(){var c=document.querySelector('#app main .atalhos');return c?{el:c,modo:'antes'}:null},adm:function(){try{return !!(window.AR_SOUADM&&AR_SOUADM())}catch(_){return false}}};</script>
-<script src="../mural.js?v=4" defer></script>
+<script>window.MURAL_CFG={feedInicio:function(){var b=document.getElementById('mk-brand');if(!b)return null;var d=b.nextElementSibling;return d&&d.classList&&d.classList.contains('mk-oq')?d:b},ponte:1,dica:'Aqui é a resenha do esporte: jogos, peladas, treinos, resultados e eventos. Assunto de esporte fica aqui; o que virar jogo ou evento, crie com um toque.',nome:'Resenha',ic:'🏟️',cor:'#0F7B4F',ancora:function(){var c=document.querySelector('#app main .atalhos');return c?{el:c,modo:'antes'}:null},adm:function(){try{return !!(window.AR_SOUADM&&AR_SOUADM())}catch(_){return false}}};</script>
+<script src="../mural.js?v=5" defer></script>
 <script>
 /* ===== Arena · Treino de academia: sem mapa e sem GPS. Cronômetro do tempo total, aparelhos de cardio em minutos e de musculação em séries × repetições × carga. Salva no Meu esporte. ===== */
 (function(){if(window.__acad)return;window.__acad=1;
@@ -2953,5 +2953,13 @@ document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='gres
 window.AR_ACAD={abrir:novo};
 if(ler())setTimeout(function(){toast('🏋️ Seu treino de academia continua contando. Abra no Meu esporte.')},4000);
 })();
+</script>
+<script>/* Arena: o "O que é o Arena & Arquibancada" fica dentro da faixa da marca, recolhido num + */
+(function(){var st=document.createElement('style');st.textContent='details.mk-oq>summary{display:none}details.mk-oq:not([open]){display:none}details.mk-oq[open]{margin:-10px 0 14px;padding:16px 14px 12px;border-radius:0 0 18px 18px;background:#fff}#mk-brand .mkmais{position:relative;margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.15);color:#fff;font:900 24px/1 system-ui,sans-serif;cursor:pointer}';document.head.appendChild(st);
+function poe(){try{var b=document.getElementById('mk-brand');if(!b)return;var m=b.parentNode,d=null;Array.prototype.some.call(m.querySelectorAll(':scope > details.fold'),function(x){var su=x.querySelector('summary');if(su&&/O que é o Arena/.test(su.textContent)){d=x;return true}});if(!d)return;
+ if(!d.classList.contains('mk-oq')){d.classList.add('mk-oq')}if(b.nextElementSibling!==d)b.parentNode.insertBefore(d,b.nextSibling);
+ var bt=b.querySelector('.mkmais');if(!bt){bt=document.createElement('button');bt.type='button';bt.className='mkmais';b.appendChild(bt);bt.addEventListener('click',function(e){e.stopPropagation();var dd=document.querySelector('details.mk-oq');if(!dd)return;dd.open=!dd.open;pinta()})}pinta()}catch(_){}}
+function pinta(){var bt=document.querySelector('#mk-brand .mkmais'),d=document.querySelector('details.mk-oq');if(!bt||!d)return;var t=d.open?'−':'+';if(bt.textContent!==t)bt.textContent=t;bt.setAttribute('aria-label',(d.open?'Fechar':'Ver')+' o que é o Arena & Arquibancada');bt.setAttribute('aria-expanded',d.open?'true':'false')}
+var q=null;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=null;poe()},120)}).observe(document.body,{childList:true,subtree:true});setInterval(poe,2000);poe()})();
 </script>
 </body></html>
