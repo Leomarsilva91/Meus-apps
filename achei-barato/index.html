@@ -7296,6 +7296,8 @@ window.__abParece=parece;
 })();
 </script>
 <script>window.RECEBER_OPCOES=[
-{t:'🔎 Procurar este produto nas promoções',f:function(R){var b=document.querySelector('[data-tab="promo"]');if(b)b.click();RECEBER.espera('#q',function(n){var t=String(R.t||R.x||'').split(/[|–—]/)[0].trim().split(/\s+/).slice(0,5).join(' ');RECEBER.poe(n,t);RECEBER.aviso('Procurando “'+t+'”. Se não achar, tente com menos palavras.')})}}];</script>
+{t:'🔎 Procurar este produto nas promoções',f:function(R){var b=document.querySelector('[data-tab="promo"]');if(b)b.click();RECEBER.espera('#q',function(n){var t=String(R.t||R.x||'').split(/[|–—]/)[0].trim().split(/\s+/).slice(0,5).join(' ');RECEBER.poe(n,t);RECEBER.aviso('Procurando “'+t+'”. Se não achar, tente com menos palavras.')})}},{t:'📣 Publicar em Achados',f:function(R){if(window.MURAL)MURAL.publicar({tp:'f',x:((R.t||'')+(R.x?'\n'+R.x:'')).trim().slice(0,500),u:R.u||''})}}];</script>
 <script src="../receber.js?v=1"></script>
+<script>window.MURAL_CFG={nome:'Achados',ic:'🏷️',cor:'#C2410C',ancora:function(){var p=document.getElementById('pfb'),v=document.getElementById('v');return p&&v&&p.innerHTML.trim()?{el:v,modo:'dentro'}:null}};</script>
+<script src="../mural.js?v=1" defer></script>
 </body></html>

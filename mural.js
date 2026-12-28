@@ -1,0 +1,218 @@
+/* mural.js: stories (somem em 24 h) e feed (fica) em cada app, com nome próprio.
+   Cada app define antes deste arquivo:
+   window.MURAL_CFG = { nome:'Resenha', ic:'🏟️', cor:'#0F7B4F', ancora:function(){ return {el:..., modo:'antes'|'dentro'} ou null }, nick:function(){...}, adm:function(){...} }
+   Dados (cada pessoa escreve só no próprio documento):
+   mur/{uid} = {nick, items:[{id,tp:'s'|'f',x,u,img,bg,at,exp}]}   murp/{uid} = aplausos   murd/{uid} = denúncias */
+(function () {
+  if (window.__murgal) return; window.__murgal = 1;
+  var C = window.MURAL_CFG; if (!C) return;
+  var DB = null, R = null, UID = null, ON = 0, MU = {}, MP = {}, MD = {}, PG = 0, PP = 8, F = null;
+  var CORES = ['#0F7B4F', '#3A3B9C', '#B45309', '#BE185D', '#0E7490', '#1F2937'];
+  function lg() { try { return !!(window.IA_AUTH && IA_AUTH.logado && IA_AUTH.logado()); } catch (_) { return false; } }
+  function nick() { try { var n = C.nick && C.nick(); if (n) return String(n).slice(0, 30); } catch (_) {} if (C.soApelido) return 'Alguém'; try { var m = IA_AUTH.nome(); if (m) return String(m).trim().split(' ')[0].slice(0, 20); } catch (_) {} return 'Alguém'; }
+  function adm() { try { return !!(C.adm && C.adm()); } catch (_) { return false; } }
+  function es(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tst(m) { try { (window.toast || function (t) { alert(t); })(m); } catch (_) {} }
+  function dom(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; } }
+  function linkOk(u) { u = String(u || '').trim(); return /^https?:\/\/[^\s]+$/i.test(u) ? u.slice(0, 500) : ''; }
+  function ago(t) { var s = Math.max(1, Math.round((Date.now() - t) / 1000)); if (s < 60) return 'agora'; var m = Math.round(s / 60); if (m < 60) return 'há ' + m + ' min'; var h = Math.round(m / 60); if (h < 24) return 'há ' + h + ' h'; var d = Math.round(h / 24); return 'há ' + d + ' d'; }
+  function cor() { return C.cor || '#0F7B4F'; }
+
+  async function liga() {
+    if (ON) return; var cl = window.claude; if (!cl || !cl.use) return; ON = 1;
+    try { var u = await cl.use('user'); if (u) UID = await u.id(); } catch (_) {}
+    try { DB = lg() ? await cl.use('db') : null; } catch (_) { DB = null; }
+    R = DB; if (!R) { try { R = await cl.use('dbany'); } catch (_) { R = null; } }
+    if (!R) { ON = 0; return; }
+    var lis = function (c, f) { try { R.collection(c).onSnapshot(function (sn) { var o = {}; sn.docs.forEach(function (d) { o[d.id] = d.data() || {}; }); f(o); mostra(); if (document.getElementById('murfd')) desenhaFeed(); }, function () {}); } catch (_) {} };
+    lis('mur', function (o) { MU = o; }); lis('murp', function (o) { MP = o; }); lis('murd', function (o) { MD = o; });
+  }
+  function denuncias(k) { var n = 0, eu = 0; Object.keys(MD).forEach(function (u) { (MD[u].items || []).forEach(function (i) { if (i.k === k) { n += i.a ? 3 : 1; if (u === UID) eu = 1; } }); }); return { n: n, eu: eu }; }
+  function posts(tp) {
+    var L = [], now = Date.now();
+    Object.keys(MU).forEach(function (u) { (MU[u].items || []).forEach(function (p) {
+      if (!p || !p.id || p.tp !== tp) return; if (tp === 's' && (p.exp || 0) <= now) return;
+      var k = u + '|' + p.id, d = denuncias(k); if ((d.n >= 3 || d.eu) && u !== UID && !adm()) return;
+      L.push(Object.assign({}, p, { au: u, nick: MU[u].nick || 'Alguém', k: k, den: d.n }));
+    }); });
+    return L.sort(function (a, b) { return b.at - a.at; });
+  }
+  function palmas(k) { var n = 0, eu = false; Object.keys(MP).forEach(function (u) { if ((MP[u].items || []).some(function (i) { return i.k === k; })) { n++; if (u === UID) eu = true; } }); return { n: n, eu: eu }; }
+  function vistos() { try { return JSON.parse(localStorage.getItem('mur_vis') || '{}'); } catch (_) { return {}; } }
+
+  /* ---------- bloco na tela inicial ---------- */
+  function bloco() {
+    var S = posts('s'), F2 = posts('f'), vis = vistos(), por = {};
+    S.forEach(function (p) { (por[p.au] = por[p.au] || []).push(p); });
+    var autores = Object.keys(por).sort(function (a, b) { var na = por[a].some(function (p) { return !vis[p.k]; }), nb = por[b].some(function (p) { return !vis[p.k]; }); return (a === UID ? -1 : b === UID ? 1 : 0) || (nb - na) || (por[b][0].at - por[a][0].at); });
+    var bol = '<button type="button" class="mur-b" data-murnovo="s" aria-label="Publicar um story"><span class="mur-c" style="background:#fff;color:' + cor() + ';border:2px dashed ' + cor() + '">＋</span><span class="mur-n">Seu story</span></button>'
+      + autores.map(function (u) { var L = por[u], nv = L.some(function (p) { return !vis[p.k]; }), p0 = L[0]; return '<button type="button" class="mur-b" data-murver="' + es(u) + '" aria-label="Ver stories de ' + es(p0.nick) + '"><span class="mur-c" style="' + (p0.img ? 'background-image:url(' + p0.img + ');background-size:cover;background-position:center;' : 'background:' + es(p0.bg || cor()) + ';') + 'box-shadow:0 0 0 3px ' + (nv ? cor() : '#cbd5e1') + '">' + (p0.img ? '' : es(String(p0.nick).slice(0, 1).toUpperCase())) + '</span><span class="mur-n">' + es(u === UID ? 'Você' : p0.nick) + '</span></button>'; }).join('');
+    var ult = F2[0];
+    return '<div class="mur-h"><b>' + es(C.ic + ' ' + C.nome) + '</b><span style="display:flex;gap:6px"><button type="button" class="mur-l" data-murfeed="1">Ver tudo ›</button><button type="button" class="mur-p" data-murnovo="f">＋ Publicar</button></span></div>'
+      + '<div class="mur-row" role="list">' + bol + '</div>'
+      + (ult ? '<button type="button" class="mur-ult" data-murfeed="1"><b>' + es(ult.nick) + ':</b> ' + es(String(ult.x || (ult.u ? dom(ult.u) : 'foto')).slice(0, 90)) + ' <span style="color:#64748b">· ' + ago(ult.at) + (F2.length > 1 ? ' · +' + (F2.length - 1) + ' no feed' : '') + '</span></button>' : '<span class="mur-vz">Ninguém publicou ainda. Seja o primeiro: conte uma novidade, mande uma foto ou um link.</span>');
+  }
+  function mostra() {
+    try {
+      var a = C.ancora && C.ancora(), el = document.getElementById('murbl');
+      if (!a || !a.el) { if (el) el.remove(); return; }
+      var h = bloco();
+      if (!el) { el = document.createElement('section'); el.id = 'murbl'; el.className = 'mur-bl'; el.setAttribute('aria-label', C.nome); }
+      if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+      if (a.modo === 'dentro') { if (a.el.firstChild !== el) a.el.insertBefore(el, a.el.firstChild); }
+      else if (a.el.previousSibling !== el) a.el.parentNode.insertBefore(el, a.el);
+    } catch (_) {}
+  }
+
+  /* ---------- telas sobrepostas ---------- */
+  function ov(id, h, cheio) {
+    var o = document.getElementById(id); if (o) o.remove();
+    o = document.createElement('div'); o.id = id; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147480400;background:' + (cheio ? '#000' : 'rgba(10,12,20,.55)') + ';display:flex;align-items:' + (cheio ? 'stretch' : 'flex-end') + ';justify-content:center';
+    o.innerHTML = h; o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
+    document.body.appendChild(o); return o;
+  }
+  function folha(h) { return '<div class="mur-f">' + h + '</div>'; }
+
+  function cartao(p) {
+    var pa = palmas(p.k), meu = p.au === UID;
+    return '<article class="mur-card"><div style="display:flex;gap:8px;align-items:center"><span class="mur-c" style="width:38px;height:38px;font-size:16px;background:' + cor() + '">' + es(String(p.nick).slice(0, 1).toUpperCase()) + '</span><span style="flex:1;min-width:0"><b>' + es(meu ? 'Você' : p.nick) + '</b><br><span style="color:#64748b;font-size:13px">' + ago(p.at) + (p.den && adm() ? ' · 🚩 ' + p.den : '') + '</span></span></div>'
+      + (p.x ? '<p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">' + es(p.x) + '</p>' : '')
+      + (p.img ? '<img src="' + p.img + '" alt="Foto publicada por ' + es(p.nick) + '" style="width:100%;border-radius:12px;max-height:60vh;object-fit:cover">' : '')
+      + (p.u ? '<a href="' + es(p.u) + '" target="_blank" rel="noopener noreferrer" class="mur-lk">🔗 ' + es(dom(p.u) || p.u.slice(0, 50)) + '</a>' : '')
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mur-ch" data-murpa="' + es(p.k) + '" aria-pressed="' + pa.eu + '">👏 ' + (pa.n || '') + '</button>'
+      + (meu || adm() ? '<button type="button" class="mur-ch" data-murdel="' + es(p.k) + '">🗑 Apagar</button>' : '<button type="button" class="mur-ch" data-murden="' + es(p.k) + '">🚩 Denunciar</button>')
+      + (window.CONVITE || navigator.share ? '<button type="button" class="mur-ch" data-mursh="' + es(p.k) + '">📤</button>' : '') + '</div></article>';
+  }
+  function desenhaFeed() {
+    var o = document.getElementById('murfd'); if (!o) return;
+    var L = posts('f'), np = Math.max(1, Math.ceil(L.length / PP)); if (PG >= np) PG = np - 1;
+    var cx = o.querySelector('.mur-f'), y = cx ? cx.scrollTop : 0;
+    var h = '<div class="mur-top"><b style="font-size:19px">' + es(C.ic + ' ' + C.nome) + '</b><button type="button" class="mur-x" data-murfx="murfd">Fechar</button></div>'
+      + '<button type="button" class="mur-p" data-murnovo="f" style="min-height:48px">＋ Publicar no feed</button>'
+      + '<div id="murls" style="display:grid;gap:10px">' + (L.slice(PG * PP, PG * PP + PP).map(cartao).join('') || '<span class="mur-vz">Nada publicado ainda.</span>') + '</div>'
+      + (np > 1 ? '<div style="display:flex;justify-content:center;align-items:center;gap:10px"><button type="button" class="mur-ch" data-murpg="-1"' + (PG ? '' : ' disabled') + ' aria-label="Página anterior">‹</button><span style="font-size:14px">Página ' + (PG + 1) + ' de ' + np + '</span><button type="button" class="mur-ch" data-murpg="1"' + (PG < np - 1 ? '' : ' disabled') + ' aria-label="Próxima página">›</button></div><span style="text-align:center;color:#64748b;font-size:13px">Arraste para o lado ou use as setas</span>' : '');
+    if (!cx) { o.innerHTML = folha(h); cx = o.querySelector('.mur-f'); } else cx.innerHTML = h;
+    o.__pg = PG; cx.scrollTop = y;
+  }
+  function abreFeed() { PG = 0; ov('murfd', ''); desenhaFeed(); }
+
+  /* stories: tela cheia */
+  var SV = null;
+  function abreStory(u) {
+    var S = posts('s'), por = {}, ord = [];
+    S.forEach(function (p) { if (!por[p.au]) { por[p.au] = []; ord.push(p.au); } por[p.au].push(p); });
+    ord.forEach(function (k) { por[k].sort(function (a, b) { return a.at - b.at; }); });
+    SV = { ord: ord, por: por, a: Math.max(0, ord.indexOf(u)), i: 0 };
+    var vis = vistos(), L = por[ord[SV.a]] || []; for (var i = 0; i < L.length; i++) { if (!vis[L[i].k]) { SV.i = i; break; } }
+    ov('murst', '', 1); desenhaStory();
+  }
+  function desenhaStory() {
+    var o = document.getElementById('murst'); if (!o || !SV) return; clearTimeout(SV.t);
+    var L = SV.por[SV.ord[SV.a]]; if (!L) { o.remove(); return; } var p = L[SV.i];
+    var vis = vistos(); vis[p.k] = 1; try { localStorage.setItem('mur_vis', JSON.stringify(vis)); } catch (_) {}
+    var pa = palmas(p.k), meu = p.au === UID;
+    o.innerHTML = '<div style="position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto 1fr auto;background:' + (p.img ? '#000' : es(p.bg || cor())) + ';color:#fff">'
+      + '<div style="padding:10px 12px calc(6px);display:grid;gap:8px;z-index:2"><div style="display:flex;gap:4px">' + L.map(function (_, i) { return '<span style="flex:1;height:3px;border-radius:2px;background:' + (i <= SV.i ? '#fff' : 'rgba(255,255,255,.35)') + '"></span>'; }).join('') + '</div>'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">' + es(meu ? 'Você' : p.nick) + ' <span style="font-weight:400;opacity:.8">· ' + ago(p.at) + '</span></b><button type="button" class="mur-x" data-murfx="murst" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5)">Fechar</button></div></div>'
+      + '<div style="position:relative;display:grid;place-items:center;padding:14px;overflow:hidden">' + (p.img ? '<img src="' + p.img + '" alt="Story de ' + es(p.nick) + '" style="max-width:100%;max-height:70vh;border-radius:10px">' : '')
+      + (p.x ? '<p style="margin:' + (p.img ? '10px 0 0' : '0') + ';font:800 ' + (p.img ? '18px' : (p.x.length > 120 ? '20px' : '26px')) + '/1.35 system-ui;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.4)">' + es(p.x) + '</p>' : '')
+      + '<button type="button" data-mursv="-1" aria-label="Story anterior" style="position:absolute;left:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button><button type="button" data-mursv="1" aria-label="Próximo story" style="position:absolute;right:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button></div>'
+      + '<div style="padding:10px 12px calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:2">' + (p.u ? '<a href="' + es(p.u) + '" target="_blank" rel="noopener noreferrer" class="mur-ch" style="background:#fff;color:#111">🔗 ' + es(dom(p.u) || 'Abrir link') + '</a>' : '')
+      + '<button type="button" class="mur-ch" data-murpa="' + es(p.k) + '" aria-pressed="' + pa.eu + '" style="background:#fff;color:#111">👏 ' + (pa.n || '') + '</button>'
+      + (meu || adm() ? '<button type="button" class="mur-ch" data-murdel="' + es(p.k) + '" style="background:#fff;color:#111">🗑 Apagar</button>' : '<button type="button" class="mur-ch" data-murden="' + es(p.k) + '" style="background:#fff;color:#111">🚩</button>') + '</div></div>';
+    SV.t = setTimeout(function () { passa(1); }, p.img ? 7000 : Math.min(12000, 5000 + String(p.x || '').length * 40));
+  }
+  function passa(d) { if (!SV) return; var L = SV.por[SV.ord[SV.a]] || []; SV.i += d;
+    if (SV.i >= L.length) { SV.a++; SV.i = 0; } else if (SV.i < 0) { SV.a--; SV.i = 0; if (SV.a < 0) { SV.a = 0; } }
+    if (SV.a >= SV.ord.length) { clearTimeout(SV.t); var o = document.getElementById('murst'); if (o) o.remove(); SV = null; mostra(); return; }
+    desenhaStory(); }
+
+  /* ---------- publicar ---------- */
+  function form(pre) {
+    if (!lg()) { tst('Entre na sua conta pelo 👤 no topo para publicar.'); try { IA_AUTH.entrar && IA_AUTH.entrar('Entre para publicar em ' + C.nome + '.'); } catch (_) {} return; }
+    F = Object.assign({ tp: 'f', x: '', u: '', img: '', bg: cor() }, pre || {}); desenhaForm();
+  }
+  function desenhaForm() {
+    var ch = function (v, t) { return '<button type="button" class="mur-ch" data-murtp="' + v + '" aria-pressed="' + (F.tp === v) + '">' + t + '</button>'; };
+    var o = ov('murfm', folha('<div class="mur-top"><b style="font-size:19px">Publicar em ' + es(C.nome) + '</b><button type="button" class="mur-x" data-murfx="murfm">Fechar</button></div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + ch('s', '⏱️ Story (some em 24 h)') + ch('f', '📌 Feed (fica)') + '</div>'
+      + '<label style="display:grid;gap:4px;font-weight:700">O que você quer contar?<textarea id="murx" rows="4" maxlength="500" placeholder="Escreva aqui…" style="font:inherit;border-radius:12px;border:1px solid #cbd5e1;padding:10px">' + es(F.x) + '</textarea></label>'
+      + '<label style="display:grid;gap:4px;font-weight:700">Link (opcional)<input id="muru" type="url" inputmode="url" value="' + es(F.u) + '" placeholder="https://" style="min-height:44px;border-radius:12px;border:1px solid #cbd5e1;padding:0 10px;font:inherit"></label>'
+      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="mur-ch" data-murfoto="1">📷 ' + (F.img ? 'Trocar a foto' : 'Pôr uma foto (opcional)') + '</button>' + (F.img ? '<img src="' + F.img + '" alt="Foto escolhida" style="width:56px;height:56px;object-fit:cover;border-radius:10px"><button type="button" class="mur-ch" data-murfotox="1">Tirar foto</button>' : '') + '</div>'
+      + (F.tp === 's' && !F.img ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-weight:700">Cor do fundo</span>' + CORES.map(function (c) { return '<button type="button" data-murbg="' + c + '" aria-label="Cor ' + c + '" aria-pressed="' + (F.bg === c) + '" style="width:34px;height:34px;border-radius:50%;border:3px solid ' + (F.bg === c ? '#111' : '#fff') + ';background:' + c + ';box-shadow:0 0 0 1px #cbd5e1"></button>'; }).join('') + '</div>' : '')
+      + '<span style="color:#64748b;font-size:13px">Publicação aberta para todos no app. Respeito sempre: conteúdo ofensivo é denunciado e some.</span>'
+      + '<button type="button" class="mur-p" data-murok="1" style="min-height:50px;font-size:17px">Publicar</button>'));
+    o.addEventListener('input', function (e) { if (e.target.id === 'murx') F.x = e.target.value; if (e.target.id === 'muru') F.u = e.target.value; });
+  }
+  function reduz(f) { return new Promise(function (ok) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 900 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k); var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u); var q = .78, d = c.toDataURL('image/jpeg', q); while (d.length > 160000 && q > .35) { q -= .1; d = c.toDataURL('image/jpeg', q); } ok(d.length <= 200000 ? d : ''); }; im.onerror = function () { URL.revokeObjectURL(u); ok(''); }; im.src = u; }); }
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+  inp.addEventListener('change', async function () { var f = inp.files && inp.files[0]; inp.value = ''; if (!f || !F) return; tst('Preparando a foto…'); var d = await reduz(f); if (!d) return tst('Não consegui usar essa foto.'); F.img = d; desenhaForm(); });
+  async function publica() {
+    var x = String(F.x || '').trim().slice(0, 500), u = linkOk(F.u);
+    if (F.u && !u) return tst('O link precisa começar com https://');
+    if (!x && !u && !F.img) return tst('Escreva algo, ponha uma foto ou um link.');
+    if (!DB || !UID) { ON = 0; await liga(); if (!DB || !UID) return tst('Entre na sua conta para publicar.'); }
+    var now = Date.now(), p = { id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), tp: F.tp, at: now };
+    if (x) p.x = x; if (u) p.u = u; if (F.img) p.img = F.img; if (F.tp === 's') { p.exp = now + 864e5; if (!F.img) p.bg = F.bg; }
+    try {
+      var ref = DB.collection('mur').doc(UID), g = await ref.get(), o = (g.exists && g.data()) || {};
+      var L = (o.items || []).filter(function (i) { return i.tp === 'f' || (i.exp || 0) > now; }).concat([p]).slice(-24);
+      /* o documento tem limite de tamanho: fotos antigas saem primeiro, o texto fica */
+      var tam = function () { return JSON.stringify(L).length; }; for (var i = 0; i < L.length - 1 && tam() > 850000; i++) { if (L[i].img) { delete L[i].img; L[i].x = (L[i].x || '') + (L[i].x ? ' ' : '') + '(foto antiga removida)'; } }
+      o = { nick: nick(), items: L }; await ref.set(o); MU[UID] = o;
+    } catch (e) { return tst('Não consegui publicar agora. Confira a internet e tente de novo.'); }
+    var fm = document.getElementById('murfm'); if (fm) fm.remove(); tst(F.tp === 's' ? '⏱️ Story publicado! Some em 24 horas.' : '📌 Publicado no feed de ' + C.nome + '.'); F = null; mostra(); if (document.getElementById('murfd')) desenhaFeed();
+  }
+  async function meuDoc(col, mud) { if (!DB || !UID) { ON = 0; await liga(); } if (!DB || !UID) { tst('Entre na sua conta pelo 👤 no topo.'); return false; } try { var ref = DB.collection(col).doc(UID), g = await ref.get(), o = (g.exists && g.data()) || {}; o.items = mud(o.items || []).slice(-300); o.nick = nick(); await ref.set(o); return o; } catch (_) { tst('Não consegui agora. Tente de novo.'); return false; } }
+  async function aplaude(k) { var o = await meuDoc('murp', function (L) { return L.some(function (i) { return i.k === k; }) ? L.filter(function (i) { return i.k !== k; }) : L.concat([{ k: k, at: Date.now() }]); }); if (o) MP[UID] = o; mostra(); if (document.getElementById('murfd')) desenhaFeed(); if (document.getElementById('murst')) desenhaStory(); }
+  async function denuncia(k) { if (!confirm('Denunciar esta publicação como ofensiva ou falsa? Ela some para você na hora e, com mais denúncias, some para todos.')) return; var a = adm(); var o = await meuDoc('murd', function (L) { return L.filter(function (i) { return i.k !== k; }).concat([Object.assign({ k: k, at: Date.now() }, a ? { a: 1 } : {})]); }); if (o) { MD[UID] = o; tst('Obrigado. A publicação foi denunciada.'); } var s = document.getElementById('murst'); if (s) { s.remove(); SV = null; } mostra(); if (document.getElementById('murfd')) desenhaFeed(); }
+  async function apaga(k) { var pr = k.split('|'); if (pr[0] !== UID) { if (adm()) return denuncia(k); return; } if (!confirm('Apagar esta publicação?')) return; try { var ref = DB.collection('mur').doc(UID), g = await ref.get(), o = (g.exists && g.data()) || {}; o.items = (o.items || []).filter(function (i) { return i.id !== pr[1]; }); await ref.set(o); MU[UID] = o; tst('Apagada.'); } catch (_) { return tst('Não consegui apagar agora.'); } var s = document.getElementById('murst'); if (s) { s.remove(); SV = null; } mostra(); if (document.getElementById('murfd')) desenhaFeed(); }
+  async function compartilha(k) { var pr = k.split('|'), p = ((MU[pr[0]] || {}).items || []).filter(function (i) { return i.id === pr[1]; })[0]; if (!p) return; var tx = (MU[pr[0]].nick || 'Alguém') + ' em ' + C.nome + ': ' + (p.x || '') + (p.u ? '\n' + p.u : '') + '\nVeja no app: ' + location.origin + location.pathname; try { if (navigator.share) { await navigator.share({ text: tx }); return; } } catch (_) { return; } location.href = 'https://wa.me/?text=' + encodeURIComponent(tx); }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-murnovo],[data-murfeed],[data-murver],[data-murfx],[data-murtp],[data-murbg],[data-murfoto],[data-murfotox],[data-murok],[data-murpa],[data-murden],[data-murdel],[data-murpg],[data-mursv],[data-mursh]');
+    if (!b) return; e.preventDefault(); e.stopPropagation(); var d = b.dataset;
+    if (d.murnovo) return form({ tp: d.murnovo });
+    if (d.murfeed) return abreFeed();
+    if (d.murver) return abreStory(d.murver);
+    if (d.murfx) { var x = document.getElementById(d.murfx); if (x) x.remove(); if (d.murfx === 'murst' && SV) { clearTimeout(SV.t); SV = null; } mostra(); return; }
+    if (d.murtp) { F.tp = d.murtp; return desenhaForm(); }
+    if (d.murbg) { F.bg = d.murbg; return desenhaForm(); }
+    if (d.murfoto) { if (!inp.isConnected) document.body.appendChild(inp); inp.click(); return; }
+    if (d.murfotox) { F.img = ''; return desenhaForm(); }
+    if (d.murok) return publica();
+    if (d.murpa) return aplaude(d.murpa);
+    if (d.murden) return denuncia(d.murden);
+    if (d.murdel) return apaga(d.murdel);
+    if (d.mursh) return compartilha(d.mursh);
+    if (d.murpg) { PG = Math.max(0, PG + (+d.murpg)); desenhaFeed(); var c = document.querySelector('#murfd .mur-f'); if (c) c.scrollTop = 0; return; }
+    if (d.mursv) return passa(+d.mursv);
+  }, true);
+  /* arrastar para o lado: páginas do feed e stories */
+  var sx = null, sy = 0;
+  document.addEventListener('touchstart', function (e) { var g = e.target.closest && e.target.closest('#murfd,#murst'); if (!g || !e.touches[0]) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (sx == null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (document.getElementById('murst')) return passa(dx < 0 ? 1 : -1);
+    var b = document.querySelector('#murfd [data-murpg="' + (dx < 0 ? 1 : -1) + '"]'); if (b && !b.disabled) b.click(); }, { passive: true });
+
+  window.MURAL = { publicar: function (pre) { form(pre); }, abrir: abreFeed };
+  var css = document.createElement('style');
+  css.textContent = '.mur-bl{display:grid;gap:8px;background:var(--card,#fff);border-radius:18px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 22px rgba(0,0,0,.07);margin:0 0 12px}'
+    + '.mur-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.mur-h b{font-size:17px}'
+    + '.mur-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}.mur-row::-webkit-scrollbar{display:none}'
+    + '.mur-b{display:grid;justify-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;flex:none;width:68px;color:inherit;font:inherit}'
+    + '.mur-c{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 22px system-ui;border:2px solid #fff;flex:none}'
+    + '.mur-n{font-size:12.5px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.mur-l,.mur-ch,.mur-x{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#1f2937;font:700 14px system-ui;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-decoration:none}'
+    + '.mur-ch[aria-pressed=true]{background:' + cor() + ';color:#fff;border-color:' + cor() + '}.mur-ch:disabled{opacity:.4}'
+    + '.mur-p{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:' + cor() + ';color:#fff;font:800 14.5px system-ui;cursor:pointer}'
+    + '.mur-ult{text-align:left;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:8px 10px;font:14px/1.4 system-ui;color:#1f2937;cursor:pointer}'
+    + '.mur-vz{color:#64748b;font-size:14px}'
+    + '.mur-f{background:#fff;color:#1a1f2b;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:90vh;overflow:auto;font:16px/1.45 system-ui,sans-serif}'
+    + '.mur-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:#fff;padding:6px 0;z-index:1}'
+    + '.mur-card{display:grid;gap:8px;border:1px solid #E2E8F0;border-radius:16px;padding:12px}.mur-lk{color:' + cor() + ';font-weight:700;word-break:break-all}';
+  document.head.appendChild(css);
+  var mt = 0; new MutationObserver(function () { if (mt) return; mt = setTimeout(function () { mt = 0; mostra(); }, 300); }).observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(function () { if (!DB && lg()) ON = 0; liga(); mostra(); }, 4000); setTimeout(liga, 1200);
+})();

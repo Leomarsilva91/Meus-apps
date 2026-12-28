@@ -1362,11 +1362,12 @@ function mostra(){if(document.getElementById('agsh')||!document.querySelector('m
  o.style.cssText='position:fixed;inset:0;z-index:1500;background:rgba(15,18,30,.5);display:flex;align-items:flex-end;justify-content:center';
  o.innerHTML=`<div style="background:var(--card,#fff);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px;display:grid;gap:10px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:19px">📰 O que fazer com isto?</b><button type="button" class="btn" data-shx="1">Fechar</button></div>
  <div style="background:var(--soft,#eef);border-radius:14px;padding:10px 12px;display:grid;gap:4px">${R.t?`<b>${esc(R.t)}</b>`:''}${R.x?`<span class="small">${esc(R.x.slice(0,200))}</span>`:''}${R.u?`<span class="muted small">🔗 ${esc(dom(R.u)||R.u.slice(0,60))}</span>`:''}</div>
- <button type="button" class="btn acc" data-shd="1" style="min-height:52px">💬 Abrir um debate sobre isso</button><button type="button" class="btn" data-shp="1" style="min-height:52px">🙋 Perguntar a um gabinete</button>
+ <button type="button" class="btn acc" data-shd="1" style="min-height:52px">💬 Abrir um debate sobre isso</button><button type="button" class="btn" data-shp="1" style="min-height:52px">🙋 Perguntar a um gabinete</button><button type="button" class="btn" data-shm="1" style="min-height:52px">🗣️ Publicar na Roda (stories ou feed)</button>
  <span class="muted small">O link vai como fonte. Você ainda pode mudar o texto antes de publicar.</span></div>`;
  o.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===o)return fim();if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.shx)return fim();
   if(b.dataset.shd){if(!exigeLogin())return;o.remove();ir('novo');espera('#nt',el=>{poe(el,R.t||'');const f=document.getElementById('nf');if(f&&R.u)poe(f,R.u);const x=document.getElementById('nx');if(x&&R.x)poe(x,R.x);sessionStorage.removeItem('ag_share');el.focus();toast('Pronto: escolha a sala, diga o que você pensa e publique.')});return}
+  if(b.dataset.shm){o.remove();sessionStorage.removeItem('ag_share');if(window.MURAL)MURAL.publicar({tp:'f',x:((R.t||'')+(R.x?'\n'+R.x:'')).trim().slice(0,500),u:R.u||''});return}
   if(b.dataset.shp){if(!exigeLogin())return;o.remove();const tx=('Sobre esta reportagem: '+(R.t?'“'+R.t+'” ':'')+(R.u||'')).trim().slice(0,400)+'\n\n';S.pgg=Object.assign({},S.pgg||{},{x:tx});pqAbre('');sessionStorage.removeItem('ag_share');setTimeout(()=>{const t=document.querySelector('#pgqov textarea');if(t){if(!t.value)poe(t,tx);t.focus();t.setSelectionRange(t.value.length,t.value.length)}},250);toast('Escolha para quem vai e complete sua pergunta.');return}});
  document.body.appendChild(o)}
 espera('main',()=>setTimeout(mostra,600),15000);
@@ -2553,4 +2554,6 @@ details.fold:has(.abas[aria-label="Situação"]) [data-gbstok]{min-height:44px;f
 #mnsug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#mnsug button{border:1.5px solid var(--line,#e0dcee);background:var(--card,#fff);color:var(--pri,#3a3b9c);border-radius:999px;min-height:40px;padding:0 12px;font:700 14px var(--fb,system-ui);cursor:pointer}#mnsug small{color:var(--muted,#585f73);font-weight:600}
 .mnc{color:var(--pri,#3a3b9c);font-weight:800;background:color-mix(in srgb,var(--pri,#3a3b9c) 10%,transparent);border-radius:6px;padding:0 3px}#cvav .cvi{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
+<script>window.MURAL_CFG={soApelido:1,nome:'Na Roda',ic:'🗣️',cor:'#3A3B9C',ancora:function(){var c=document.querySelector('#app main button.compose');return c?{el:c,modo:'antes'}:null},nick:function(){try{return typeof apelido==='function'?apelido():''}catch(_){return ''}},adm:function(){try{return typeof ISADM!=='undefined'&&!!ISADM}catch(_){return false}}};</script>
+<script src="../mural.js?v=1" defer></script>
 </body></html>
