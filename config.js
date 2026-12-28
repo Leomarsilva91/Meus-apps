@@ -39,6 +39,14 @@ var FB_POR_APP = {
     storageBucket: "tasko-prumo91.firebasestorage.app",
     messagingSenderId: "649537855814",
     appId: "1:649537855814:web:05ef6abf5fc59770468547"
+  },
+  agora: {
+    apiKey: "AIzaSyAFoYoU4sMFBshEqlmJ8opHYXy4giqaF5I",
+    authDomain: "agora-prumo91.firebaseapp.com",
+    projectId: "agora-prumo91",
+    storageBucket: "agora-prumo91.firebasestorage.app",
+    messagingSenderId: "850340375780",
+    appId: "1:850340375780:web:48b36bb99188ea70fb90f1"
   }
 };
 window.FB_CFG_PRINCIPAL = FB_PRINCIPAL;
