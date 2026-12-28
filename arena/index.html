@@ -3,7 +3,7 @@
 <title>Arena & Arquibancada: esporte perto de você</title>
 <meta name="description" content="Arena & Arquibancada: agenda de eventos de todos os esportes perto de você, para assistir ou participar, caravanas para ir junto, escolinhas para crianças e avisos de venda de ingressos.">
 <script src="../config.js?v=5"></script><script>window.IA_SEM_CHIP=1;window.APP_NOME="arena"</script><script src="../claude-shim.js?v=38"></script><script src="../instalar.js?v=3" defer></script>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.svg?v=3"><link rel="apple-touch-icon" href="icon4-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=2"><link rel="icon" href="logo.svg?v=3"><link rel="apple-touch-icon" href="icon4-192.png">
 <meta name="theme-color" content="#F4F7F5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#F4F7F5;--card:#fff;--ink:#14231B;--muted:#5A6B62;--line:#DCE5DF;--pri:#0F7B4F;--pri-ink:#fff;--soft:#E3F2EA;--acc:#FFB020;--acc-ink:#2B1A00;--arq:#2563C9;--are:#D9480F;--bad:#B3261E}
@@ -428,7 +428,7 @@ EST.init({app:'ar',nome:'Arena & Arquibancada',cor:'#1b6e3a',url:'prumo91.com.br
 <script>window.VOZ_DICAS=["procurar futebol", "escolinha de natação", "abrir eventos"];</script>
 <script src="../voz.js?v=12"></script><script src="../wp.js?v=8"></script>
 <script>window.SEG_APP="arena"</script><script src="../seguranca.js?v=1" defer></script>
-<script src="../convite.js?v=12" defer></script>
+<script src="../convite.js?v=13" defer></script>
 <script src="../fotoaj.js?v=1" defer></script>
 <script>
 /* __arFb: o botao Enviar de "Teve dificuldade ou sentiu falta de algo?" agora salva de verdade */
@@ -2778,4 +2778,8 @@ var mt=0;new MutationObserver(function(){if(mt)return;mt=setTimeout(function(){m
 setInterval(function(){if(!DB&&lg()&&ON){ON=0}liga();mostra()},4000);setTimeout(liga,1500);
 })();
 </script>
+<script>window.RECEBER_OPCOES=[
+{t:'📅 Criar um evento com isto',f:function(R){var b=document.querySelector('[data-act="novo"]');if(b)b.click();RECEBER.espera('[data-novo="ev"]',function(x){x.click();RECEBER.espera('#nt',function(n){RECEBER.poe(n,(R.t||'').slice(0,80));if(R.u)RECEBER.poe(document.getElementById('nk'),R.u);if(R.x)RECEBER.poe(document.getElementById('nx'),R.x.slice(0,500));RECEBER.aviso('Confira o esporte, a data e o local, e salve.')})})}},
+{t:'📣 Avisar a galera que vou',f:function(R){var b=document.createElement('button');b.dataset.boranovo='evento';document.body.appendChild(b);b.click();b.remove();RECEBER.espera('#borax',function(n){RECEBER.poe(n,(R.t||'').slice(0,80))})}}];</script>
+<script src="../receber.js?v=1"></script>
 </body></html>
