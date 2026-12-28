@@ -1916,7 +1916,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Lista de quem vai em eventos de outras pessoas (compartilhada) + entrar rapidinho pelo convite */
-(function(){var DB=null,UID=null,PA={},ON=0;
+(function(){var DB=null,UID=null,PA={},ON=0,AV={};
 function lg(){try{return !!(window.IA_AUTH&&IA_AUTH.logado&&IA_AUTH.logado())}catch(_){return false}}
 function gnome(){try{return JSON.parse(localStorage.getItem('ar_gnome')||'""')||''}catch(_){return ''}}
 function nome(){try{return (lg()&&String((window.IA_AUTH&&IA_AUTH.nome&&IA_AUTH.nome())||'').trim().split(' ')[0])||String(gnome()).trim().split(' ')[0]||'Você'}catch(_){return 'Você'}}
@@ -1931,6 +1931,7 @@ async function liga(){if(ON)return;var cl=null;try{cl=window.claude}catch(_){}if
  try{DB=lg()?await cl.use('db'):null}catch(_){DB=null}
  var R=DB;if(!R){try{R=await cl.use('dbany')}catch(_){R=null}}if(!R)return;if(liga.ok&&!DB)return;liga.ok=1;
  try{R.collection('arpa').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});PA=o;re()},function(){})}catch(_){}
+ try{R.collection('araval').onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});AV=o;var f=document.getElementById('arpf');if(f&&f.__u&&!f.__ed)perfil(f.__u,f.__n,f.__e)},function(){})}catch(_){}
  pendente()}
 async function grava(id,on){var ref=DB.collection('arpa').doc(UID),o={};try{var g=await ref.get();o=(g.exists&&g.data())||{}}catch(_){}
  var it=(o.items||[]).filter(function(i){return i.ev!==id});if(on)it.push({ev:id,n:nome().slice(0,40),at:Date.now()});
@@ -1960,16 +1961,54 @@ function quem(e,pl,man){var R=[],vis={},eu=nome(),au=null;try{au=firebase.auth()
 window.AR_QUEMVAI=function(e,pl,man){var L=quem(e,pl,man);if(!L.length)return '<span class="sm">Ninguém ainda.</span>';
  var c=L.filter(function(x){return x.conta}).length;
  return '<span class="muted sm">✅ '+c+' com conta no app · 📨 '+(L.length-c)+' sem conta</span><div style="display:grid;gap:6px;margin-top:6px">'+L.map(function(x){
-  var acao=x.conta?(x.eu?'<span class="muted sm">você</span>':'<button type="button" class="btn ghost" style="min-height:38px;padding:4px 12px" data-pperf="'+esc2(x.uid)+'" data-pnm="'+esc2(x.nc)+'" data-pev="'+esc2(e.id)+'">👤 Ver perfil</button>')
+  var acao=x.conta?(x.eu?'<button type="button" class="btn ghost" style="min-height:38px;padding:4px 12px" data-pperf="'+esc2(x.uid||UID||'')+'" data-pnm="'+esc2(x.nc)+'" data-pev="'+esc2(e.id)+'">👤 Você</button>':'<button type="button" class="btn ghost" style="min-height:38px;padding:4px 12px" data-pperf="'+esc2(x.uid)+'" data-pnm="'+esc2(x.nc)+'" data-pev="'+esc2(e.id)+'">👤 Ver perfil</button>')
    :(x.eu?'<span class="muted sm">você</span>':'<button type="button" class="btn ghost" style="min-height:38px;padding:4px 12px" data-pconv="'+esc2(x.nc)+'" data-pev="'+esc2(e.id)+'">📨 Convidar</button>');
   var del=(e.meu&&x.man!=null&&!x.eu)?'<button type="button" data-pdel="'+esc2(e.id)+':'+x.man+'" aria-label="Tirar '+esc2(x.n)+' da lista" style="border:0;background:none;font-weight:800;cursor:pointer;color:var(--bad);font-size:18px">✕</button>':'';
   return '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card)"><span style="display:grid"><b>'+(x.conta?'✅ ':'')+esc2(x.nc)+'</b><span class="muted" style="font-size:12px">'+(x.conta?'Tem conta no app':'Sem conta no app')+'</span></span><span style="display:flex;align-items:center;gap:4px">'+acao+del+'</span></div>'}).join('')+'</div>'};
 window.AR_PANICK=function(u){return (PA[u]&&PA[u].nick)||''};
+/* ---- perfil com avaliações de quem jogou junto ---- */
+var AVPOS=[['pont','⏰ Pontual'],['resp','🤝 Respeitoso'],['equi','🧑‍🤝‍🧑 Joga em equipe'],['bom','⚽ Joga bem'],['gb','😄 Gente boa']],AVNEG=[['conf','😠 Arruma confusão'],['xing','🗣️ Xinga ou desrespeita'],['viol','⚠️ Jogo violento'],['falt','🚫 Falta sem avisar']];
+function avDe(u){var L=[];for(var r in AV){if(r===u)continue;var it=(AV[r].items||[]).filter(function(i){return i&&i.u===u&&i.s>=1});if(it.length){it.sort(function(a,b){return (a.at||0)-(b.at||0)});L.push(Object.assign({r:r},it[it.length-1]))}}return L}
+function hjI(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function juntos(u){if(!lg()||!UID||u===UID)return [];var L=[];try{L=AR_EVS()}catch(_){}var D0={};try{(window.AR_D?AR_D().ev:[]).forEach(function(e){if(e.meu)D0[e.id]=1})}catch(_){}
+ var meus={};((PA[UID]||{}).items||[]).forEach(function(i){meus[i.ev]=1});var hj=hjI(),R=[];
+ ((PA[u]||{}).items||[]).forEach(function(i){if(!(meus[i.ev]||D0[i.ev]))return;var x=L.filter(function(y){return y.id===i.ev})[0];var d=x?(x.data0||x.ini||x.data):'';if(x&&!(x.rec&&x.rec.f)&&d>hj)return;if(R.indexOf(i.ev)<0)R.push(i.ev)});return R}
+function avBox(u,nm){var L=avDe(u),n=L.length;if(!n)return '<div style="display:grid;gap:4px;background:#F6F8F6;border-radius:14px;padding:10px 12px"><b>⭐ Avaliações</b><span class="muted sm">Ainda ninguém avaliou. Quem joga junto pode avaliar depois da partida.</span></div>';
+ var m=L.reduce(function(a,x){return a+x.s},0)/n,C={};L.forEach(function(x){(x.tg||[]).forEach(function(t){C[t]=(C[t]||0)+1})});
+ var pos=AVPOS.filter(function(t){return C[t[0]]}).sort(function(a,b){return C[b[0]]-C[a[0]]}),neg=AVNEG.filter(function(t){return (C[t[0]]||0)>=2}).sort(function(a,b){return C[b[0]]-C[a[0]]});
+ var est='';for(var k=1;k<=5;k++)est+=k<=Math.round(m)?'★':'☆';
+ return '<div style="display:grid;gap:6px;background:#F6F8F6;border-radius:14px;padding:10px 12px"><b>⭐ Avaliações</b><span style="font-size:18px"><b style="color:#B45309;letter-spacing:1px">'+est+'</b> <b>'+m.toFixed(1).replace('.',',')+'</b> <span class="muted sm">· '+n+' avaliaç'+(n>1?'ões':'ão')+' de quem jogou junto</span></span>'
+  +(pos.length?'<span class="sm"><b>👍 O que mais falam:</b> '+pos.map(function(t){return t[1]+' ('+C[t[0]]+')'}).join(' · ')+'</span>':'')
+  +(neg.length?'<span class="sm" style="color:#9A3412"><b>⚠️ Atenção:</b> '+neg.map(function(t){return t[1]+' ('+C[t[0]]+')'}).join(' · ')+'</span>':'')
+  +(n<3?'<span class="muted sm">Poucas avaliações ainda: vale conhecer melhor.</span>':'')+'<span class="muted sm">Sem nomes de quem avaliou. Um ponto de atenção só aparece quando 2 pessoas ou mais marcam.</span></div>'}
+function avForm(u,nm,evs){var me=((AV[UID]||{}).items||[]).filter(function(i){return i.u===u}).sort(function(a,b){return (a.at||0)-(b.at||0)}).pop()||{},f=document.getElementById('arpf'),st=(f&&f.__av)||{s:me.s||0,tg:(me.tg||[]).slice()};if(f)f.__av=st;
+ var stars='';for(var k=1;k<=5;k++)stars+='<button type="button" data-avs="'+k+'" aria-label="'+k+' estrela'+(k>1?'s':'')+'" style="border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:'+(k<=st.s?'#F59E0B':'#CBD5E1')+'">★</button>';
+ var tg=function(t,neg){var on=st.tg.indexOf(t[0])>=0;return '<button type="button" class="chip" data-avt="'+t[0]+'" aria-pressed="'+on+'"'+(neg&&on?' style="background:#FEE2E2;border-color:#F87171"':'')+'>'+t[1]+'</button>'};
+ return '<details class="fold" style="border:1px solid var(--line,#ddd);border-radius:14px;padding:8px 12px"'+(f&&f.__ed?' open':'')+'><summary style="font-weight:800;cursor:pointer">'+(me.s?'✏️ Mudar minha avaliação de '+esc2(nm):'⭐ Avaliar '+esc2(nm))+'</summary><div style="display:grid;gap:8px;margin-top:8px"><span class="muted sm">Vocês jogaram juntos. Como foi?</span><div>'+stars+'</div>'
+  +'<b class="sm">Pontos positivos</b><div class="chips">'+AVPOS.map(function(t){return tg(t,0)}).join('')+'</div>'
+  +'<b class="sm">Algo que atrapalhou?</b><div class="chips">'+AVNEG.map(function(t){return tg(t,1)}).join('')+'</div>'
+  +'<button type="button" class="btn" data-avok="'+esc2(evs[0]||'')+'">Salvar avaliação</button><span class="muted sm">Seja justo: sua avaliação aparece sem o seu nome, mas ajuda todo mundo a jogar em paz.</span></div></details>'}
 function perfil(uid,nm,evId){var ev=[];var L=[];try{L=AR_EVS()}catch(_){}((PA[uid]||{}).items||[]).forEach(function(i){var x=L.filter(function(y){return y.id===i.ev})[0];if(x)ev.push(x)});
  var o=document.getElementById('arpf');if(!o){o=document.createElement('div');o.id='arpf';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';document.body.appendChild(o)}
- o.innerHTML='<div style="background:var(--card,#fff);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px;display:grid;gap:10px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">👤 '+esc2(nm)+'</b><button type="button" class="btn ghost" data-pfx="1">Fechar</button></div><span class="tag" style="justify-self:start">✅ Tem conta no Arena & Arquibancada</span>'
- +'<b>Eventos em que está na lista ('+ev.length+')</b>'+(ev.map(function(x){return '<button type="button" class="btn ghost" style="justify-content:flex-start;text-align:left" data-pfev="'+esc2(x.id)+'">'+esc2(x.t)+'</button>'}).join('')||'<span class="muted sm">Nenhum outro por enquanto.</span>')
- +(lg()?'<button type="button" class="btn" data-mdm="'+esc2(uid)+'" data-pfx="1">💬 Chamar no privado</button>':'<span class="muted sm">Entre com seu e-mail para conversar no privado.</span>')+'</div>'}
+ if(o.__u!==uid){o.__av=null;o.__ed=0}o.__u=uid;o.__n=nm;o.__e=evId;var eu=uid===UID;
+ var V=[];try{V=((window.AR_VITU?AR_VITU():{})[uid]||{}).items||[]}catch(_){}V=V.slice().sort(function(a,b){return (b.at||0)-(a.at||0)});
+ var nj=((PA[uid]||{}).items||[]).length,J=juntos(uid),sc=o.firstChild?o.firstChild.scrollTop:0;
+ o.innerHTML='<div style="background:var(--card,#fff);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px;display:grid;gap:10px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">👤 '+esc2(nm)+(eu?' (você)':'')+'</b><button type="button" class="btn ghost" data-pfx="1">Fechar</button></div><span class="tag" style="justify-self:start">✅ Tem conta no Arena & Arquibancada</span>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="background:#F6F8F6;border-radius:14px;padding:10px;text-align:center"><b style="font-size:20px">'+nj+'</b><br><span class="muted sm">evento'+(nj===1?'':'s')+' na lista (4 meses)</span></div><div style="background:#FFF7E6;border-radius:14px;padding:10px;text-align:center"><b style="font-size:20px">'+V.length+'</b><br><span class="muted sm">vitória'+(V.length===1?'':'s')+' publicada'+(V.length===1?'':'s')+'</span></div></div>'
+  +avBox(uid,nm)
+  +(J.length?avForm(uid,nm,J):(!eu&&lg()?'<span class="muted sm">⭐ Depois que vocês jogarem juntos (os dois na lista do mesmo evento), dá para avaliar.</span>':''))
+  +(V.length?'<details class="fold"><summary><b>🏆 Vitórias ('+V.length+')</b></summary><div style="display:grid;gap:4px">'+V.slice(0,10).map(function(x){return '<span class="sm">🏆 '+esc2(x.t)+'</span>'}).join('')+'</div></details>':'')
+  +'<details class="fold"><summary><b>Eventos em que está na lista ('+ev.length+')</b></summary><div style="display:grid;gap:6px">'+(ev.map(function(x){return '<button type="button" class="btn ghost" style="justify-content:flex-start;text-align:left" data-pfev="'+esc2(x.id)+'">'+esc2(x.t)+'</button>'}).join('')||'<span class="muted sm">Nenhum outro por enquanto.</span>')+'</div></details>'
+  +(eu?'':(lg()?'<button type="button" class="btn" data-mdm="'+esc2(uid)+'" data-pfx="1">💬 Chamar no privado</button>':'<span class="muted sm">Entre com seu e-mail para conversar no privado.</span>'))+'</div>';
+ if(sc)o.firstChild.scrollTop=sc}
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('#arpf [data-avs],#arpf [data-avt],#arpf [data-avok],#arpf summary');if(!b)return;var o=document.getElementById('arpf');if(!o)return;
+ if(b.tagName==='SUMMARY'){setTimeout(function(){var d=b.parentElement;if(d&&/Avaliar|avaliação/.test(b.textContent))o.__ed=d.open?1:0},0);return}
+ ev.preventDefault();ev.stopPropagation();var st=o.__av||{s:0,tg:[]};o.__av=st;o.__ed=1;
+ if(b.dataset.avs){st.s=+b.dataset.avs;return perfil(o.__u,o.__n,o.__e)}
+ if(b.dataset.avt){var t=b.dataset.avt,i=st.tg.indexOf(t);if(i>=0)st.tg.splice(i,1);else st.tg.push(t);return perfil(o.__u,o.__n,o.__e)}
+ if(b.dataset.avok!=null){if(!st.s)return toast('Escolha de 1 a 5 estrelas.');if(!DB||!UID)return toast('Entre na sua conta para avaliar.');
+  var J=juntos(o.__u);if(!J.length)return toast('Só dá para avaliar quem jogou junto com você.');
+  try{var ref=DB.collection('araval').doc(UID),g=await ref.get(),d=(g.exists&&g.data())||{};var it=(d.items||[]).filter(function(i){return i.u!==o.__u});it.push({u:o.__u,ev:J[0],s:st.s,tg:st.tg.slice(0,9),at:Date.now()});d={nick:nome().slice(0,40),items:it.slice(-400)};AV[UID]=d;await ref.set(d);o.__ed=0;o.__av=null;toast('Avaliação salva. Obrigado!');perfil(o.__u,o.__n,o.__e)}catch(_){toast('Não consegui salvar agora. Tente de novo.')}}},true);
 function convite(nm,evId){var L=[];try{L=AR_EVS()}catch(_){}var e=L.filter(function(x){return x.id===evId})[0];
  var u=location.origin+location.pathname;try{if(window.CONVITE&&CONVITE.link)u=CONVITE.link()}catch(_){}u+=(u.indexOf('?')<0?'?':'&')+(e?'ev='+encodeURIComponent(evId):'');
  var quem='';try{var c=localStorage.getItem('cv_nome');quem=c==='0'?'':(c||nome())}catch(_){quem=nome()}if(quem==='Você')quem='';
@@ -2355,7 +2394,7 @@ var DB=null,R=null,UID=null,ON=0,PC={},PCV={},DES={},DESP={},TRL=[],VIT={},VITP=
 async function liga(){if(ON)return;var cl=window.claude;if(!cl||!cl.use)return;ON=1;try{var u=await cl.use('user');if(u)UID=await u.id()}catch(_){}
  try{DB=logado()?await cl.use('db'):null}catch(_){DB=null}R=DB;if(!R){try{R=await cl.use('dbany')}catch(_){R=null}}if(!R){ON=0;return}
  var lis=function(col,fn){try{R.collection(col).onSnapshot(function(sn){var o={};sn.docs.forEach(function(d){o[d.id]=d.data()||{}});fn(o);re()},function(){})}catch(_){}};
- lis('arpc',function(o){PC=o});lis('arpcv',function(o){PCV=o});lis('ardes',function(o){DES=o});lis('ardesp',function(o){DESP=o});lis('arvit',function(o){VIT=o});lis('arvitp',function(o){VITP=o});
+ lis('arpc',function(o){PC=o});lis('arpcv',function(o){PCV=o});lis('ardes',function(o){DES=o});lis('ardesp',function(o){DESP=o});lis('arvit',function(o){VIT=o});window.AR_VITU=function(){return VIT};lis('arvitp',function(o){VITP=o});
  try{R.collection('trl').onSnapshot(function(sn){var L=[];sn.docs.forEach(function(d){var x=d.data()||{};(x.items||[]).forEach(function(r){if(r&&r.id&&r.pts&&r.pts.length>1)L.push(Object.assign({},r,{u:d.id,nick:x.nick||r.nick||''}))})});TRL=L;re()},function(){})}catch(_){}}
 setInterval(function(){if(!ON)liga();else if(!DB&&logado()){ON=0;liga()}},2500);liga();
 async function rdc(col){var d=await DB.collection(col).doc(UID).get();return d.exists?d.data()||{}:{}}
