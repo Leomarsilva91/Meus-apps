@@ -482,7 +482,22 @@ fkm=()=>MD().fuel?fpx()/(fuel.kml>0?fuel.kml:12):0,wearOf=()=>MD().wear,ckmF=()=
 xtra=()=>fuel.extra>0?fuel.extra:0,vh=()=>fuel.vh>0?fuel.vh:0,fare=()=>fuel.mode==='bus'?(fuel.fare>=0&&fuel.fare!==null&&fuel.fare!==undefined?fuel.fare:5):0,rf=()=>fuel.rf>=1&&fuel.rf<=3?fuel.rf:1.3;
 function mv(km,n){const m=MD(),f=km*fkm(),w=km*wearOf(),fa=fare()*(n+1),ex=n*xtra(),dmin=km*mpkOf(),smin=n*12,tvT=dmin/60*vh(),tvS=smin/60*vh();
   const vr=f+w+tvT,fx=fa+ex+tvS;return{km,n,f,w,fa,ex,dmin:Math.round(dmin),smin,tv:tvT+tvS,total:vr+fx,lo:vr*.88+fx,hi:vr*1.19+fx}}
-const save=()=>{try{localStorage.setItem('ab_lt',(typeof mem!=='undefined'&&mem.lt)||'')}catch(_){}if(AR&&!UID)return;LS.s('ab_list',list);LS.s('ab_ln',notes);LS.s('ab_home',home);LS.s('ab_fuel',fuel);LS.s('ab_mine',mine);LS.s('ab_ust',ust);LS.s('ab_real',real);LS.s('ab_want',W);LS.s('ab_pos',pos);LS.s('ab_rev',rev);LS.s('ab_off',own);LS.s('ab_disc',disc);LS.s('ab_rep',rep)};
+const save=()=>{try{localStorage.setItem('ab_lt',(typeof mem!=='undefined'&&mem.lt)||'')}catch(_){}if(AR&&!UID)return;LS.s('ab_list',list);LS.s('ab_ln',notes);LS.s('ab_home',home);LS.s('ab_fuel',fuel);LS.s('ab_mine',mine);LS.s('ab_ust',ust);LS.s('ab_real',real);LS.s('ab_want',W);LS.s('ab_pos',pos);LS.s('ab_rev',rev);LS.s('ab_off',own);LS.s('ab_disc',disc);LS.s('ab_rep',rep);try{abMeGrava()}catch(_){}};
+/* lista, notas, desejos e ajustes da pessoa: ficam no aparelho e também na conta dela (área só dela), para não se perderem ao limpar o celular ou trocar de aparelho */
+const ABK=['ab_list','ab_ln','ab_want','ab_home','ab_fuel','ab_pref','ab_grp','ab_clube','ab_lt','ab_nick','ab_rev','ab_disc'];let ABMS=0,ABMT=null;
+const abLog=()=>{try{return !!(window.IA_AUTH&&IA_AUTH.logado&&IA_AUTH.logado())}catch(_){return false}};
+const abVazio=v=>v==null||v===''||v===0||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
+async function abMeLe(){if(!DB||!UID||ABMS||!abLog())return;ABMS=1;
+ try{const sn=await DB.collection('data/users/'+UID).doc('abme').get(),c=(sn.exists&&(sn.data()||{}).k)||{};let mud=0;
+  ABK.forEach(k=>{if(c[k]==null)return;let loc=null,cv=null;try{loc=JSON.parse(localStorage.getItem(k))}catch(_){loc=localStorage.getItem(k)}try{cv=JSON.parse(c[k])}catch(_){cv=c[k]}
+   if(abVazio(loc)&&!abVazio(cv)){localStorage.setItem(k,c[k]);mud=1}
+   else if(loc&&cv&&typeof loc==='object'&&typeof cv==='object'&&!Array.isArray(loc)&&!Array.isArray(cv)){const m=Object.assign({},cv,loc);if(Object.keys(m).length>Object.keys(loc).length){localStorage.setItem(k,JSON.stringify(m));mud=1}}});
+  if(mud){try{list=LS.g('ab_list',{});notes=LS.g('ab_ln',{});W=LS.g('ab_want',[]);home=LS.g('ab_home',0);fuel=LS.g('ab_fuel',fuel);rev=LS.g('ab_rev',[]);disc=LS.g('ab_disc',{});if(typeof mem!=='undefined')mem.lt=localStorage.getItem('ab_lt')||''}catch(_){}try{toast('☁️ Sua lista e seus ajustes voltaram da sua conta.')}catch(_){}try{render()}catch(_){}}
+  abMeGrava()}catch(_){ABMS=0}}
+function abMeGrava(){if(!DB||!UID||!ABMS||!abLog())return;clearTimeout(ABMT);ABMT=setTimeout(()=>{const k={};ABK.forEach(x=>{const v=localStorage.getItem(x);if(v!=null&&v.length<250000)k[x]=v});DB.collection('data/users/'+UID).doc('abme').set({k,at:Date.now()}).catch(()=>{})},1500)}
+setInterval(()=>{if(!ABMS)abMeLe()},4000);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='lt')abMeGrava()},true);
+
 let FLYF=[],TAGF=null;
 const pick=(id,label,cam,multi)=>`<label class="chip pk">${label}<input type="file" id="${id}" accept="image/*${multi?',application/pdf':''}"${cam?' capture="environment"':''}${multi?' multiple':''} aria-label="${label}"></label>`+(cam?'':`<button type="button" class="chip" data-paste="${id}" aria-label="Colar imagem copiada (${label})">Colar imagem</button>`);
 /* colar imagem da área de transferência no mesmo campo de foto */
