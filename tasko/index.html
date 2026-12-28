@@ -406,6 +406,8 @@ function faStrip(email){try{const l=users(),x=l.find(y=>y.email===email);if(x&&(
 async function authCheck(u,pw){if(!u||!pw)return{ok:false};
   if(!(await FA.ready()))return{ok:await pwOk(u,pw)};
   try{await FA.signIn(u.email,pw);faStrip(u.email);faVerify();return{ok:true}}catch(e){const m=FA.msg(e);if(m&&!/operation-not-allowed/.test(String(e.code)))return{ok:false,err:m};
+    /* banco novo do Contratante&Trabalhador: a conta de login ainda não existe nele. Quem já tem cadastro no app entra com a senha de sempre e a conta é criada agora com essa senha. Se o e-mail já existir no banco novo, é senha errada mesmo. */
+    if(/invalid-credential|user-not-found|invalid-login/.test(String(e&&e.code||''))&&!u.susp){try{await FA.create(u.email,pw);faStrip(u.email);faVerify();return{ok:true}}catch(e3){const c3=String(e3&&e3.code||'');if(/weak-password/.test(c3))return{ok:false,err:'Sua senha antiga é curta para o sistema novo. Toque em "Esqueci minha senha" para criar uma nova.'};if(!/email-already-in-use/.test(c3)){const m3=FA.msg(e3);if(m3)return{ok:false,err:m3}}}}
     if((u.h||u.hk)&&await pwOk(u,pw)){try{await FA.create(u.email,pw);faStrip(u.email);return{ok:true}}catch(e2){const c=String(e2&&e2.code||'');if(/email-already-in-use/.test(c))return{ok:false};return{ok:false,err:FA.msg(e2)||'Não foi possível entrar agora. Tente de novo.'}}}
     return{ok:false,err:m}}}
 const S={v:'welcome',role:null,user:null};
