@@ -3,7 +3,7 @@
 <title>Arena & Arquibancada: esporte perto de você</title>
 <meta name="description" content="Arena & Arquibancada: agenda de eventos de todos os esportes perto de você, para assistir ou participar, caravanas para ir junto, escolinhas para crianças e avisos de venda de ingressos.">
 <script src="../config.js?v=5"></script><script>window.IA_SEM_CHIP=1;window.APP_NOME="arena"</script><script src="../claude-shim.js?v=38"></script><script src="../instalar.js?v=3" defer></script>
-<link rel="manifest" href="manifest.webmanifest?v=2"><link rel="icon" href="logo.svg?v=3"><link rel="apple-touch-icon" href="icon4-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" href="logo.svg?v=3"><link rel="apple-touch-icon" href="icon4-192.png">
 <meta name="theme-color" content="#F4F7F5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#F4F7F5;--card:#fff;--ink:#14231B;--muted:#5A6B62;--line:#DCE5DF;--pri:#0F7B4F;--pri-ink:#fff;--soft:#E3F2EA;--acc:#FFB020;--acc-ink:#2B1A00;--arq:#2563C9;--are:#D9480F;--bad:#B3261E}
@@ -2813,8 +2813,8 @@ setInterval(function(){if(!DB&&lg()&&ON){ON=0}liga();mostra()},4000);setTimeout(
 </script>
 <script>window.RECEBER_OPCOES=[
 {t:'📅 Criar um evento com isto',f:function(R){var b=document.querySelector('[data-act="novo"]');if(b)b.click();RECEBER.espera('[data-novo="ev"]',function(x){x.click();RECEBER.espera('#nt',function(n){RECEBER.poe(n,(R.t||'').slice(0,80));if(R.u)RECEBER.poe(document.getElementById('nk'),R.u);if(R.x)RECEBER.poe(document.getElementById('nx'),R.x.slice(0,500));RECEBER.aviso('Confira o esporte, a data e o local, e salve.')})})}},
-{t:'📣 Avisar a galera que vou',f:function(R){var b=document.createElement('button');b.dataset.boranovo='evento';document.body.appendChild(b);b.click();b.remove();RECEBER.espera('#borax',function(n){RECEBER.poe(n,(R.t||'').slice(0,80))})}},{t:'📣 Publicar em Resenha',f:function(R){if(window.MURAL)MURAL.publicar({tp:'f',x:((R.t||'')+(R.x?'\n'+R.x:'')).trim().slice(0,500),u:R.u||''})}}];</script>
-<script src="../receber.js?v=1"></script>
+{t:'📣 Avisar a galera que vou',f:function(R){var b=document.createElement('button');b.dataset.boranovo='evento';document.body.appendChild(b);b.click();b.remove();RECEBER.espera('#borax',function(n){RECEBER.poe(n,(R.t||'').slice(0,80))})}},{arq:1,t:'📣 Publicar em Resenha',f:function(R){if(window.MURAL)MURAL.publicar({tp:'f',x:((R.t||'')+(R.x?'\n'+R.x:'')).trim().slice(0,500),u:R.u||'',img:R.img||''})}}];</script>
+<script src="../receber.js?v=2"></script>
 <script>window.MURAL_CFG={nome:'Resenha',ic:'🏟️',cor:'#0F7B4F',ancora:function(){var c=document.querySelector('#app main .atalhos');return c?{el:c,modo:'antes'}:null},adm:function(){try{return !!(window.AR_SOUADM&&AR_SOUADM())}catch(_){return false}}};</script>
 <script src="../mural.js?v=3" defer></script>
 </body></html>

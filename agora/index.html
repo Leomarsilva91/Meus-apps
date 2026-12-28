@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Ágora"><meta property="og:title" content="Ágora: debates com respeito e todos os lados"><meta property="og:description" content="Dê a sua opinião nos debates do momento, fale direto com o gabinete de vereadores e deputados e participe de manifestações sem sair de casa. Gratuito."><meta property="og:image" content="https://prumo91.com.br/agora/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://prumo91.com.br/agora/"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image">
 
 <script src="../config.js?v=5"></script><script>window.IA_SEM_CHIP=1;window.IA_SO_EMAIL=1</script><script src="../claude-shim.js?v=38"></script><script src="../instalar.js?v=3" defer></script>
-<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#F4F2FB" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1320" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest?v=4"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#F4F2FB" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1320" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -1352,25 +1352,26 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ---- reportagem compartilhada de outro app (Instagram, navegador, WhatsApp…) ---- */
 (()=>{if(window.__agsh)return;window.__agsh=1;
 let R=null;try{const q=new URLSearchParams(location.search);if(q.has('compartilhar')||(q.has('url')&&q.has('title'))){const tx=String(q.get('text')||''),u0=String(q.get('url')||'')||(tx.match(/https?:\/\/\S+/)||[''])[0];let t=String(q.get('title')||'').trim(),x=tx.replace(u0,'').replace(/https?:\/\/\S+/g,'').trim();if(!t){t=x.split('\n')[0].slice(0,120);x=x.slice(t.length).trim()}
- R={u:u0.slice(0,500),t:t.slice(0,120),x:x.slice(0,600)};sessionStorage.setItem('ag_share',JSON.stringify(R));history.replaceState(history.state,'',location.pathname)}else R=JSON.parse(sessionStorage.getItem('ag_share')||'null')}catch(_){}
-if(!R||!(R.u||R.t||R.x))return;
+ R={u:u0.slice(0,500),t:t.slice(0,120),x:x.slice(0,600),arq:q.has('arq')?1:0};sessionStorage.setItem('ag_share',JSON.stringify(R));history.replaceState(history.state,'',location.pathname)}else R=JSON.parse(sessionStorage.getItem('ag_share')||'null')}catch(_){}
+if(!R||!(R.u||R.t||R.x||R.arq))return; const CK=location.pathname+'__rcfile';
 const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return ''}};
-const fim=()=>{sessionStorage.removeItem('ag_share');document.getElementById('agsh')?.remove()};
+const fim=()=>{sessionStorage.removeItem('ag_share');try{caches.open('rc-share').then(c=>c.delete(CK))}catch(_){};document.getElementById('agsh')?.remove()};
 const espera=(sel,fn,ms=4000)=>{const t0=Date.now();(function p(){const e=document.querySelector(sel);if(e)return fn(e);if(Date.now()-t0<ms)setTimeout(p,120)})()};
 const poe=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
 function mostra(){if(document.getElementById('agsh')||!document.querySelector('main'))return;const o=document.createElement('div');o.id='agsh';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Reportagem compartilhada');
  o.style.cssText='position:fixed;inset:0;z-index:1500;background:rgba(15,18,30,.5);display:flex;align-items:flex-end;justify-content:center';
  o.innerHTML=`<div style="background:var(--card,#fff);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px;display:grid;gap:10px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:19px">📰 O que fazer com isto?</b><button type="button" class="btn" data-shx="1">Fechar</button></div>
- <div style="background:var(--soft,#eef);border-radius:14px;padding:10px 12px;display:grid;gap:4px">${R.t?`<b>${esc(R.t)}</b>`:''}${R.x?`<span class="small">${esc(R.x.slice(0,200))}</span>`:''}${R.u?`<span class="muted small">🔗 ${esc(dom(R.u)||R.u.slice(0,60))}</span>`:''}</div>
- <button type="button" class="btn acc" data-shd="1" style="min-height:52px">💬 Abrir um debate sobre isso</button><button type="button" class="btn" data-shp="1" style="min-height:52px">🙋 Perguntar a um gabinete</button><button type="button" class="btn" data-shm="1" style="min-height:52px">🗣️ Publicar na Roda (stories ou feed)</button>
- <span class="muted small">O link vai como fonte. Você ainda pode mudar o texto antes de publicar.</span></div>`;
+ ${R.img?`<img src="${R.img}" alt="Foto compartilhada" style="max-width:100%;max-height:30vh;object-fit:contain;border-radius:14px;justify-self:center">`:''}<div ${R.t||R.x||R.u?'':'hidden'} style="background:var(--soft,#eef);border-radius:14px;padding:10px 12px;display:grid;gap:4px">${R.t?`<b>${esc(R.t)}</b>`:''}${R.x?`<span class="small">${esc(R.x.slice(0,200))}</span>`:''}${R.u?`<span class="muted small">🔗 ${esc(dom(R.u)||R.u.slice(0,60))}</span>`:''}</div>
+ ${(R.img&&!(R.t||R.x||R.u))?'':'<button type="button" class="btn acc" data-shd="1" style="min-height:52px">💬 Abrir um debate sobre isso</button><button type="button" class="btn" data-shp="1" style="min-height:52px">🙋 Perguntar a um gabinete</button>'}<button type="button" class="btn" data-shm="1" style="min-height:52px">🗣️ Publicar na Roda (stories ou feed)</button>
+ <span class="muted small">${R.img?'A foto vai junto na publicação. ':'O link vai como fonte. '}Você ainda pode mudar o texto antes de publicar.</span></div>`;
  o.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===o)return fim();if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.shx)return fim();
   if(b.dataset.shd){if(!exigeLogin())return;o.remove();ir('novo');espera('#nt',el=>{poe(el,R.t||'');const f=document.getElementById('nf');if(f&&R.u)poe(f,R.u);const x=document.getElementById('nx');if(x&&R.x)poe(x,R.x);sessionStorage.removeItem('ag_share');el.focus();toast('Pronto: escolha a sala, diga o que você pensa e publique.')});return}
-  if(b.dataset.shm){o.remove();sessionStorage.removeItem('ag_share');if(window.MURAL)MURAL.publicar({tp:'f',x:((R.t||'')+(R.x?'\n'+R.x:'')).trim().slice(0,500),u:R.u||''});return}
+  if(b.dataset.shm){o.remove();sessionStorage.removeItem('ag_share');if(window.MURAL)MURAL.publicar({tp:'f',x:((R.t||'')+(R.x?'\n'+R.x:'')).trim().slice(0,500),u:R.u||'',img:R.img||''});try{caches.open('rc-share').then(c=>c.delete(CK))}catch(_){};return}
   if(b.dataset.shp){if(!exigeLogin())return;o.remove();const tx=('Sobre esta reportagem: '+(R.t?'“'+R.t+'” ':'')+(R.u||'')).trim().slice(0,400)+'\n\n';S.pgg=Object.assign({},S.pgg||{},{x:tx});pqAbre('');sessionStorage.removeItem('ag_share');setTimeout(()=>{const t=document.querySelector('#pgqov textarea');if(t){if(!t.value)poe(t,tx);t.focus();t.setSelectionRange(t.value.length,t.value.length)}},250);toast('Escolha para quem vai e complete sua pergunta.');return}});
  document.body.appendChild(o)}
-espera('main',()=>setTimeout(mostra,600),15000);
+const reduzImg=bl=>new Promise(ok=>{const u=URL.createObjectURL(bl),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,1000/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>300000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);ok('')};im.src=u});
+ (async()=>{if(R.arq){try{const c=await caches.open('rc-share'),r=await c.match(CK);if(r){const bl=await r.blob();if(/^image\//.test(bl.type||r.headers.get('content-type')||''))R.img=await reduzImg(bl)}}catch(_){}}if(!(R.u||R.t||R.x||R.img))return fim();espera('main',()=>setTimeout(mostra,600),15000)})();
 })();
 window.__agPG=()=>pgPerfis();window.__agX={salas:()=>todasSalas(),tops:()=>topicos().filter(p=>!removido(p)),resp:id=>respostas(id),sala:id=>salaDe(id),all:()=>ALL};window.__agMN=()=>MNP().filter(mnVis);
 /* Meus › 🔔 Seguindo */
@@ -2556,4 +2557,5 @@ details.fold:has(.abas[aria-label="Situação"]) [data-gbstok]{min-height:44px;f
 </style>
 <script>window.MURAL_CFG={soApelido:1,nome:'Na Roda',ic:'🗣️',cor:'#3A3B9C',ancora:function(){var c=document.querySelector('#app main button.compose');return c?{el:c,modo:'antes'}:null},nick:function(){try{return typeof apelido==='function'?apelido():''}catch(_){return ''}},adm:function(){try{return typeof ISADM!=='undefined'&&!!ISADM}catch(_){return false}}};</script>
 <script src="../mural.js?v=3" defer></script>
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </body></html>
