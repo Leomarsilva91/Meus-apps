@@ -340,6 +340,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!/^cr_/.test(t.id
 
 /* ===== 🧑‍💼 Assessoria: entender edital, montar proposta ou projeto, contratos e convênios, prestação de contas ===== */
 const ASG=[
+ {k:'dados',i:'🏢',t:'Meus dados',d:'Preencha uma vez: servem de base para todos os documentos',sec:[]},
  {k:'md',i:'📄',t:'Modelos prontos',d:'Declarações, proposta, recurso, plano de trabalho, relatório e recibo: só preencher',sec:[]},
  {k:'le',i:'📖',t:'Entender um edital',d:'Licitação, fomento ou chamamento: o que pedem, prazos, documentos e pegadinhas',ph:'Cole aqui o texto do edital (ou o trecho que quer entender) ou envie o PDF abaixo.',ex:'O que você faz e o que quer saber? (opcional) Ex.: sou MEI de pintura e quero saber se posso participar.',
   sec:['O que é, em poucas palavras','Quem pode participar e quem não pode','Documentos para habilitação (lista para marcar)','Prazos e datas importantes','Como a proposta é julgada','Valores, garantias, contrapartida e pagamento','Riscos, exigências difíceis e pegadinhas','Perguntas para pedir esclarecimento ao órgão','Passo a passo para participar']},
@@ -359,7 +360,8 @@ Responda SOMENTE JSON: {"titulo":"título curto do caso","secoes":[{"t":"nome da
 O que a pessoa contou: """${ex||'(não informou)'}"""
 ${tx?'Documento:\n"""\n'+tx.slice(0,45000)+'\n"""':fora?'O documento vem nas imagens anexadas.':'(A pessoa não colou documento: oriente com base no que ela contou e diga o que precisa ser conferido no documento real.)'}`;
 /* ===== 📄 Modelos prontos: a pessoa preenche só os campos e o documento sai pronto ===== */
-const MDP=[['rs','Razão social ou nome completo'],['cnpj','CNPJ ou CPF'],['end','Endereço completo'],['cid','Cidade/UF'],['rep','Nome do representante legal'],['rcpf','CPF do representante'],['rcar','Cargo do representante (ex.: sócio, titular, presidente)'],['tel','Telefone'],['mail','E-mail']];
+const MDP=[['rs','Razão social ou nome completo'],['cnpj','CNPJ ou CPF'],['im','Inscrição municipal ou estadual (se tiver)'],['end','Endereço completo'],['cid','Cidade/UF'],['tel','Telefone'],['mail','E-mail'],['rep','Nome do representante legal'],['rcpf','CPF do representante'],['rcar','Cargo do representante (ex.: sócio, titular, presidente)'],['soc','Sócios (nome e CPF de cada um, um por linha)','area'],['adv','Advogado(a): nome e nº da OAB (se tiver)'],['banco','Dados bancários (banco, agência, conta, PIX)']];
+const MDPG=[['🏢 Empresa ou pessoa',['rs','cnpj','im','end','cid','tel','mail']],['✍️ Representante legal',['rep','rcpf','rcar']],['👥 Sócios e advogado',['soc','adv']],['🏦 Banco',['banco']]];
 const MDL=[
  {k:'mepp',t:'Declaração de ME ou EPP',g:'Licitação',f:[['org','Órgão (ex.: Prefeitura Municipal de ...)'],['ed','Nº do edital ou processo'],['tipo','Microempresa ou Empresa de Pequeno Porte']],
   tx:d=>`DECLARAÇÃO DE ENQUADRAMENTO COMO ${(d.tipo||'MICROEMPRESA OU EMPRESA DE PEQUENO PORTE').toUpperCase()}\n\nAo(À) ${d.org}\nRef.: ${d.ed}\n\n${d.rs}, inscrita no CNPJ sob o nº ${d.cnpj}, com sede em ${d.end}, por meio de seu representante legal, ${d.rep}, CPF nº ${d.rcpf}, DECLARA, sob as penas da lei, que se enquadra como ${d.tipo||'[microempresa ou empresa de pequeno porte]'}, nos termos do art. 3º da Lei Complementar nº 123/2006, e que não se encontra em nenhuma das situações de exclusão previstas no § 4º do mesmo artigo, estando apta a usufruir do tratamento diferenciado previsto na referida lei.`},
@@ -367,7 +369,7 @@ const MDL=[
   tx:d=>`DECLARAÇÃO\n\nAo(À) ${d.org}\nRef.: ${d.ed}\n\n${d.rs}, inscrita no CNPJ sob o nº ${d.cnpj}, por meio de seu representante legal, ${d.rep}, CPF nº ${d.rcpf}, DECLARA, para fins do disposto no inciso XXXIII do art. 7º da Constituição Federal, que não emprega menor de 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 (dezesseis) anos, salvo na condição de aprendiz, a partir de 14 (quatorze) anos.`},
  {k:'hab',t:'Declaração de habilitação e de inexistência de impedimento',g:'Licitação',f:[['org','Órgão'],['ed','Nº do edital ou processo']],
   tx:d=>`DECLARAÇÃO\n\nAo(À) ${d.org}\nRef.: ${d.ed}\n\n${d.rs}, inscrita no CNPJ sob o nº ${d.cnpj}, com sede em ${d.end}, por meio de seu representante legal, ${d.rep}, CPF nº ${d.rcpf}, DECLARA, sob as penas da lei, que:\n\na) cumpre plenamente os requisitos de habilitação exigidos no edital;\nb) inexistem fatos impeditivos para sua habilitação no presente processo, ciente da obrigatoriedade de declarar ocorrências posteriores;\nc) não foi declarada inidônea nem está impedida de licitar ou contratar com a Administração Pública;\nd) sua proposta econômica compreende a integralidade dos custos para atendimento dos direitos trabalhistas assegurados na Constituição Federal, nas leis trabalhistas, nas normas infralegais, nas convenções coletivas de trabalho e nos termos de ajustamento de conduta vigentes na data de entrega da proposta.`},
- {k:'prop',t:'Proposta comercial (carta proposta)',g:'Licitação',f:[['org','Órgão'],['ed','Nº do edital ou processo'],['obj','Objeto (o que será fornecido ou feito)'],['itens','Itens (um por linha: descrição - quantidade - valor unitário)','area'],['tot','Valor total da proposta (R$)'],['val','Validade da proposta (ex.: 60 dias)'],['prazo','Prazo de entrega ou execução'],['banco','Dados bancários (banco, agência, conta, PIX)']],
+ {k:'prop',t:'Proposta comercial (carta proposta)',g:'Licitação',f:[['org','Órgão'],['ed','Nº do edital ou processo'],['obj','Objeto (o que será fornecido ou feito)'],['itens','Itens (um por linha: descrição - quantidade - valor unitário)','area'],['tot','Valor total da proposta (R$)'],['val','Validade da proposta (ex.: 60 dias)'],['prazo','Prazo de entrega ou execução']],
   tx:d=>`PROPOSTA COMERCIAL\n\nAo(À) ${d.org}\nRef.: ${d.ed}\nObjeto: ${d.obj}\n\nProponente: ${d.rs}\nCNPJ: ${d.cnpj}\nEndereço: ${d.end}\nTelefone: ${d.tel} · E-mail: ${d.mail}\n\nApresentamos nossa proposta para o objeto acima, conforme as condições do edital:\n\nITENS\n${(d.itens||'').split('\n').filter(x=>x.trim()).map((x,i)=>(i+1)+'. '+x.trim()).join('\n')||'[COMPLETE os itens]'}\n\nVALOR TOTAL: R$ ${d.tot}\n\nValidade da proposta: ${d.val}\nPrazo de entrega/execução: ${d.prazo}\nDados bancários: ${d.banco}\n\nDeclaramos que nos preços acima estão incluídos todos os custos diretos e indiretos, tributos, encargos, fretes e demais despesas necessárias ao cumprimento do objeto, e que concordamos com todas as condições do edital.`},
  {k:'escl',t:'Pedido de esclarecimento ou impugnação',g:'Licitação',f:[['org','Órgão e agente de contratação ou pregoeiro'],['ed','Nº do edital ou processo'],['tp','Esclarecimento ou Impugnação'],['item','Item ou cláusula do edital'],['mot','O que você quer perguntar ou contestar e por quê','area']],
   tx:d=>`${(d.tp||'PEDIDO DE ESCLARECIMENTO').toUpperCase()}\n\nAo(À) ${d.org}\nRef.: ${d.ed}\n\n${d.rs}, inscrita no CNPJ sob o nº ${d.cnpj}, por meio de seu representante legal, ${d.rep}, vem, com fundamento no art. 164 da Lei nº 14.133/2021, apresentar ${(d.tp||'pedido de esclarecimento').toLowerCase()} referente ao item ${d.item} do edital, pelos motivos a seguir:\n\n${d.mot}\n\nDiante do exposto, requer ${/impug/i.test(d.tp||'')?'o acolhimento desta impugnação, com a correção do edital e a republicação, se for o caso, reabrindo-se o prazo para apresentação das propostas':'o esclarecimento do ponto acima, com divulgação da resposta a todos os interessados'}.\n\nObs.: o prazo para pedir esclarecimento ou impugnar o edital é de até 3 (três) dias úteis antes da data de abertura do certame.`},
@@ -390,21 +392,27 @@ function mdV(){const m=MDL.find(x=>x.k===S.mdk);
  h+=gs.map(g=>`<b class="m" style="margin-top:4px">${g}</b><div class="row" style="flex-wrap:wrap;gap:6px">${MDL.filter(x=>x.g===g).map(x=>`<button type="button" class="chip" data-mdk="${x.k}" aria-pressed="${S.mdk===x.k}">${esc(x.t)}</button>`).join('')}</div>`).join('')+'</div>';
  if(!m)return h;
  const fld=(id,lb,area,v)=>`<label class="m" style="display:grid;gap:3px">${esc(lb)}${area?`<textarea data-mdf="${id}" rows="4" style="width:100%">${esc(v||'')}</textarea>`:`<input data-mdf="${id}" value="${esc(v||'')}" style="min-height:44px">`}</label>`;
- const faltaP=MDP.some(([k])=>!MDPF[k]);
+ const faltaP=['rs','cnpj','end','cid','rep','rcpf'].some(k=>!MDPF[k]);
  h+=`<div class="card" style="gap:10px"><b>✍️ ${esc(m.t)}</b>
-  <details class="fold"${faltaP?' open':''}><summary><b>🏢 Seus dados (preenche uma vez)</b></summary><div style="display:grid;gap:8px">${MDP.map(([k,l])=>`<label class="m" style="display:grid;gap:3px">${esc(l)}<input data-mdp="${k}" value="${esc(MDPF[k]||'')}" style="min-height:44px"></label>`).join('')}</div></details>
-  ${m.f.map(([k,l,a])=>fld(k,l,a,(S.mdv[m.k]||{})[k])).join('')}
+  <div class="box" style="display:flex;gap:10px;align-items:center;${faltaP?'border-color:#d97706;background:#fffbeb':''}"><span style="font-size:22px">🏢</span><span style="flex:1;min-width:0" class="m">${MDPF.rs?`Usando seus dados: <b>${esc(MDPF.rs)}</b>${MDPF.cnpj?' · '+esc(MDPF.cnpj):''}`:'<b>Seus dados ainda não foram preenchidos.</b>'}${faltaP&&MDPF.rs?'<br>Faltam alguns dados.':''}</span><button type="button" class="chip" data-asg="dados" style="flex:none">${MDPF.rs?'✏️ Editar':'Preencher'}</button></div>
+  ${m.f.length?'<b style="margin-top:4px">📋 Campos só deste documento</b>':''}${m.f.map(([k,l,a])=>fld(k,l,a,(S.mdv[m.k]||{})[k])).join('')}
   <button type="button" class="btn" data-mdgo="1" style="min-height:50px">📄 Gerar o documento</button></div>`;
  if(S.mdout)h+=`<div class="card" style="gap:8px"><b>✅ Documento pronto</b><span class="m sm">Pode ajustar o texto aqui antes de copiar. Onde estiver [ ] falta preencher.</span><textarea id="mdout" rows="16" style="width:100%;font:14px/1.5 Georgia,serif">${esc(S.mdout)}</textarea>
   <div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip" data-mdcp="1">📋 Copiar</button>${navigator.share?'<button type="button" class="chip" data-mdsh="1">📤 Enviar</button>':''}<button type="button" class="chip" data-mdpr="1">🖨️ Imprimir ou salvar PDF</button></div>
   <span class="m sm">Se o edital trouxer um modelo próprio, use o do edital. Confira os dados antes de assinar.</span></div>`;
  return h}
-const mdLe=()=>{document.querySelectorAll('[data-mdp]').forEach(i=>{MDPF[i.dataset.mdp]=i.value.trim()});LS.s('ed_perfil',MDPF);const v=S.mdv[S.mdk]=S.mdv[S.mdk]||{};document.querySelectorAll('[data-mdf]').forEach(i=>{v[i.dataset.mdf]=i.value.trim()});const o=document.getElementById('mdout');if(o)S.mdout=o.value};
-function mdGera(){mdLe();const m=MDL.find(x=>x.k===S.mdk);if(!m)return;const v=Object.assign({},MDPF,S.mdv[m.k]||{}),d={};
+const mdLe=()=>{if(document.querySelector('[data-mdp]')){document.querySelectorAll('[data-mdp]').forEach(i=>{MDPF[i.dataset.mdp]=i.value.trim()});LS.s('ed_perfil',MDPF)}const v=S.mdv[S.mdk]=S.mdv[S.mdk]||{};document.querySelectorAll('[data-mdf]').forEach(i=>{v[i.dataset.mdf]=i.value.trim()});const o=document.getElementById('mdout');if(o)S.mdout=o.value};
+function dadosV(){return `<div class="card" style="gap:10px"><b style="font-size:17px">🏢 Meus dados</b><span class="m">Preencha uma vez. Esses dados entram sozinhos em todos os modelos de documento (declarações, proposta, recurso, plano de trabalho, recibo). Ficam guardados no celular e na sua conta.</span>
+ ${MDPG.map(([gt,ks])=>`<b style="margin-top:6px">${gt}</b>`+ks.map(k=>{const [,l,a]=MDP.find(x=>x[0]===k);return `<label class="m" style="display:grid;gap:3px">${esc(l)}${a?`<textarea data-mdp="${k}" rows="3" style="width:100%">${esc(MDPF[k]||'')}</textarea>`:`<input data-mdp="${k}" value="${esc(MDPF[k]||'')}" style="min-height:44px"${/cnpj|rcpf|tel/.test(k)?' inputmode="numeric"':''}>`}</label>`}).join('')).join('')}
+ <button type="button" class="btn" data-mdsv="1" style="min-height:50px">💾 Salvar meus dados</button>
+ ${Object.keys(MDPF).some(k=>MDPF[k])?'<button type="button" class="chip" data-mdclr="1" style="justify-self:start">🗑 Apagar meus dados</button>':''}</div>`}
+function mdGera(){mdLe();const m=MDL.find(x=>x.k===S.mdk);if(!m)return;const sp=S.mdv[m.k]||{},v=Object.assign({},MDPF);Object.keys(sp).forEach(k=>{if(sp[k])v[k]=sp[k]});const d={};
  MDP.concat(m.f).forEach(([k,l])=>{d[k]=v[k]||'['+l.split('(')[0].trim()+']'});
  const hoje=new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
  S.mdout=m.tx(d)+`\n\n${(MDPF.cid||'[Cidade/UF]').split('/')[0]}, ${hoje}.\n\n\n______________________________\n${d.rep}\n${d.rcar}\n${d.rs}`;draw();setTimeout(()=>{const o=document.getElementById('mdout');if(o)o.scrollIntoView({block:'center'})},50)}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mdk],[data-mdgo],[data-mdcp],[data-mdsh],[data-mdpr]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const D=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mdk],[data-mdgo],[data-mdcp],[data-mdsh],[data-mdpr],[data-mdsv],[data-mdclr]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const D=b.dataset;
+ if(D.mdsv){mdLe();toast('Seus dados foram salvos. Eles entram em todos os documentos.');S.asg=S.mdk?'md':null;return draw()}
+ if(D.mdclr){if(!confirm('Apagar seus dados guardados?'))return;MDPF={};LS.s('ed_perfil',MDPF);toast('Dados apagados.');return draw()}
  if(D.mdk){mdLe();S.mdk=S.mdk===D.mdk?null:D.mdk;S.mdout='';return draw()}
  if(D.mdgo)return mdGera();
  mdLe();const t=S.mdout||'';if(!t)return;
@@ -416,6 +424,7 @@ function asV(){const g=ASG.find(x=>x.k===S.asg),r=g&&S.asr[g.k];
  let h=`<div class="hd"><span class="lg">🧑‍💼</span><div><h1>Assessoria</h1><p>Ajuda para entender editais, montar propostas e projetos, contratos, convênios e prestação de contas</p></div></div>${cx}`;
  if(!g)h+=`<div class="box"><b>Como funciona</b><span class="m">1. Escolha o que você precisa. 2. Cole o texto ou envie o PDF do edital, contrato ou termo. 3. Conte o seu caso. 4. A IA faz uma análise completa, com listas para marcar e rascunhos prontos para ajustar.</span></div>`;
  else if(g.k==='md'){h+=mdV()}
+ else if(g.k==='dados'){h+=dadosV()}
  else{const d=S.asd[g.k]||{};
   h+=`<div class="card" style="gap:10px"><b style="font-size:17px">${g.i} ${g.t}</b>
    <label class="m" style="display:grid;gap:4px">Tipo<select id="as_tp" style="min-height:44px">${ASTIPO.map(t=>`<option${d.tp===t?' selected':''}>${t}</option>`).join('')}</select></label>
@@ -441,7 +450,7 @@ async function asFaz(){asGuarda();const g=ASG.find(x=>x.k===S.asg);if(!g)return;
 document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='as_arq'||!t.files||!t.files[0])return;asGuarda();const g=ASG.find(x=>x.k===S.asg);if(!g)return;const d=S.asd[g.k]=S.asd[g.k]||{};toast('Lendo o arquivo…');
  try{const r=await lerArquivo(t.files[0]);d.arq=t.files[0].name;d.arqTx=r.text||'';d.imgs=r.images||[];draw();toast(r.text?'Arquivo lido.':'Arquivo pronto (por imagem).')}catch(_){toast('Não consegui ler este arquivo. Tente um PDF com texto ou cole o texto.')}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-asg],[data-asgo],[data-ash],[data-ascp],[data-assh]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const D=b.dataset;
- if(D.asg){asGuarda();S.asg=S.asg===D.asg?null:D.asg;return draw()}
+ if(D.asg){asGuarda();try{mdLe()}catch(_){}S.asg=S.asg===D.asg?null:D.asg;return draw()}
  if(D.asgo)return asFaz();
  if(D.ash){const a=ASH[+D.ash];if(!a)return;S.asg=a.k;S.asr[a.k]=a;draw();setTimeout(()=>{const c=document.querySelector('.card b[style*="17px"]');},0);return}
  const g=ASG.find(x=>x.k===S.asg),r=g&&S.asr[g.k];if(!r)return;
@@ -471,7 +480,7 @@ try{const u=new URLSearchParams(location.search);if(u.get('q')){S.q=u.get('q').s
 if(/credito/.test(location.hash))S.tab='cred';else if(/fomento/.test(location.hash))S.tab='fom';
 draw();if(ALR.length)setTimeout(confereAlertas,1500);
 </script>
-<script src="../voz.js?v=13"></script>
+<script src="../voz.js?v=14"></script>
 <script src="../convite.js?v=13" defer></script>
 <script src="../fotoaj.js?v=1" defer></script>
 <script>
