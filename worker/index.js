@@ -409,6 +409,17 @@ async function mpStatus(req, o, env) {
 // Vídeos dos apps (Cloudflare R2, binding VIDEOS). Envio até 20 MB; quem envia recebe uma senha para apagar.
 const MAX_VID = 20 * 1024 * 1024;
 const LIMITE_VID_DIA = 20;                                    // envios por IP por dia
+const LIMITE_VID_TOTAL = 9 * 1024 * 1024 * 1024;              // teto do depósito: 9 GB (o grátis do R2 é 10 GB), nunca passa disso
+const LIMITE_VID_GERAL_DIA = 400;                             // envios de todos por dia
+/* quanto já está guardado: soma os tamanhos no depósito (recontado 1 vez por hora) */
+async function vidTotal(env) {
+  if (env.LIMITES) { const c = await env.LIMITES.get('vid_total'); if (c != null) return parseInt(c, 10) || 0; }
+  let t = 0, cur;
+  do { const l = await env.VIDEOS.list({ cursor: cur, limit: 1000 }); for (const ob of l.objects) t += ob.size || 0; cur = l.truncated ? l.cursor : null; } while (cur);
+  if (env.LIMITES) await env.LIMITES.put('vid_total', String(t), { expirationTtl: 3600 });
+  return t;
+}
+async function vidSoma(env, d) { if (!env.LIMITES) return; const c = await env.LIMITES.get('vid_total'); if (c == null) return; await env.LIMITES.put('vid_total', String(Math.max(0, (parseInt(c, 10) || 0) + d)), { expirationTtl: 3600 }); }
 async function vidUp(req, o, env) {
   if (!ORIGENS.includes(o)) return resp({ erro: 'origem' }, 403, o);
   if (!env.VIDEOS) return resp({ erro: 'sem_r2' }, 503, o);
@@ -417,7 +428,9 @@ async function vidUp(req, o, env) {
   const tam = parseInt(req.headers.get('Content-Length') || '0', 10);
   if (!(tam > 0) || tam > MAX_VID) return resp({ erro: 'tamanho' }, 413, o);
   const ip = req.headers.get('CF-Connecting-IP') || 'x';
+  if ((await vidTotal(env)) + tam > LIMITE_VID_TOTAL) return resp({ erro: 'cheio' }, 507, o);
   if (!(await contar(env, 'vid:' + ip, LIMITE_VID_DIA))) return resp({ erro: 'limite' }, 429, o);
+  if (!(await contar(env, 'vidgeral', LIMITE_VID_GERAL_DIA))) return resp({ erro: 'limite_geral' }, 429, o);
   const app = (new URL(req.url).searchParams.get('app') || 'app').replace(/[^a-z0-9-]/gi, '').slice(0, 20) || 'app';
   const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
   const ext = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/3gpp': '3gp', 'video/x-matroska': 'mkv', 'video/ogg': 'ogv' }[tipo];
@@ -425,6 +438,7 @@ async function vidUp(req, o, env) {
   const body = await req.arrayBuffer();
   if (body.byteLength > MAX_VID) return resp({ erro: 'tamanho' }, 413, o);
   await env.VIDEOS.put(key, body, { httpMetadata: { contentType: tipo }, customMetadata: { tk } });
+  await vidSoma(env, body.byteLength);
   const base = new URL(req.url).origin;
   return resp({ id: key + '~' + tk, url: base + '/vid/' + key }, 200, o);
 }
@@ -451,6 +465,7 @@ async function vidDel(req, o, env, key) {
   if (!obj) return resp({ erro: 'not_found' }, 404, o);
   if (!tk || (obj.customMetadata || {}).tk !== tk) return resp({ erro: 'senha' }, 403, o);
   await env.VIDEOS.delete(key);
+  await vidSoma(env, -(obj.size || 0));
   return resp({ ok: true }, 200, o);
 }
 
@@ -459,7 +474,7 @@ export default {
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(o) });
     const pth = new URL(req.url).pathname;
-    if (req.method === 'GET' && pth === '/vid/ok') return resp({ ok: !!env.VIDEOS }, 200, o);
+    if (req.method === 'GET' && pth === '/vid/ok') { let cheio = false; try { cheio = !!env.VIDEOS && (await vidTotal(env)) > LIMITE_VID_TOTAL - MAX_VID; } catch (_) {} return resp({ ok: !!env.VIDEOS, cheio }, 200, o); }
     if (req.method === 'PUT' && pth === '/vid/up') { try { return await vidUp(req, o, env); } catch (_) { return resp({ erro: 'r2' }, 502, o); } }
     if (pth.startsWith('/vid/') && /^[a-z0-9-]+\/\d{4}-\d{2}\/[0-9a-f]{24}\.[a-z0-9]{2,4}$/.test(pth.slice(5))) {
       const key = pth.slice(5);

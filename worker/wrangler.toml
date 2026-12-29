@@ -10,7 +10,8 @@ keep_vars = true
 binding = "LIMITES"
 id = "d051df9ef59f43718f2d81c3b0423ad1"
 
-# Vídeos dos apps (Tasko): crie um bucket R2 chamado "meus-apps-videos" e ligue com o nome VIDEOS.
+# Vídeos dos apps: depósito R2 "meus-apps-videos" (teto de 9 GB controlado no index.js).
+# Quando o depósito existir no Cloudflare, tirar o # das 3 linhas abaixo.
 # [[r2_buckets]]
 # binding = "VIDEOS"
 # bucket_name = "meus-apps-videos"
