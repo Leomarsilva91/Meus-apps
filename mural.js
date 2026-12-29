@@ -25,8 +25,12 @@
     R = DB; if (!R) { try { R = await cl.use('dbany'); } catch (_) { R = null; } }
     if (!R) { ON = 0; return; }
     var lis = function (c, f) { try { R.collection(c).onSnapshot(function (sn) { var o = {}; sn.docs.forEach(function (d) { o[d.id] = d.data() || {}; }); f(o); mostra(); if (document.getElementById('murfd')) desenhaFeed(); if (document.getElementById('murpvw')) desenhaPV(); if (document.getElementById('murss')) desenhaSS(); if (C.mudou) { clearTimeout(lis.t); lis.t = setTimeout(function () { try { C.mudou(); } catch (_) {} }, 400); } }, function () {}); } catch (_) {} };
-    lis('mur', function (o) { MU = o; }); lis('murp', function (o) { MP = o; }); lis('murd', function (o) { MD = o; });
+    lis('mur', function (o) { MU = o; acertaNick(); }); lis('murp', function (o) { MP = o; }); lis('murd', function (o) { MD = o; });
   }
+  /* se o nome da pessoa mudou (ou estava como "Alguém"), corrige nas publicações dela */
+  var NKT = 0;
+  function acertaNick() { try { if (!DB || !UID || NKT) return; var me = MU[UID], n = nick(); if (!me || !n || n === 'Alguém' || me.nick === n) return; NKT = 1; DB.collection('mur').doc(UID).set(Object.assign({}, me, { nick: n })).catch(function () {}).then(function () { setTimeout(function () { NKT = 0; }, 30000); }); } catch (_) {} }
+  setInterval(acertaNick, 15000);
   function denuncias(k) { var n = 0, eu = 0; Object.keys(MD).forEach(function (u) { (MD[u].items || []).forEach(function (i) { if (i.k === k) { n += i.a ? 3 : 1; if (u === UID) eu = 1; } }); }); return { n: n, eu: eu }; }
   function posts(tp) {
     var L = [], now = Date.now();
