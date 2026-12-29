@@ -15,8 +15,8 @@ button,input,select{font:inherit;color:inherit}
 .top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;pointer-events:none}
 .top button{pointer-events:auto;width:48px;height:48px;border-radius:16px;border:1px solid var(--line);background:#fffffff0;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:20px;cursor:pointer}
 .hd{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.hd .lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#DBEAFE;font-size:26px}.hd h1{margin:0;font-size:24px}.hd p{margin:0;color:var(--m);font-size:13.5px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:#F4F6F2f2;border-top:1px solid var(--line)}
-.tabs button{display:grid;justify-items:center;gap:2px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px 2px;cursor:pointer;font-size:12.5px;font-weight:700}.tabs button span{font-size:20px}.tabs button[aria-current="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:#F4F6F2f2;border-top:1px solid var(--line)}
+.tabs button{display:grid;justify-items:center;gap:2px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px 1px;cursor:pointer;font-size:10.5px;letter-spacing:-.2px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabs button span{font-size:20px}.tabs button[aria-current="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px;margin:10px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .m{color:var(--m);font-size:13.5px}.sm{font-size:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -34,6 +34,7 @@ details>summary{cursor:pointer;list-style:none;font-weight:800;min-height:40px;d
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:#1d2421;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;max-width:90vw;font-size:14px}
 ul.ck{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
 a{color:var(--pri)}
+.asg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.asb{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;align-items:center;text-align:left;min-height:72px;padding:10px;border:1px solid var(--line,#e2e8f0);border-radius:16px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}.asb .i{font-size:26px;grid-row:1/3;text-align:center}.asb b{font-size:14px;line-height:1.15}.asb small{font-size:11.5px;color:#64748b;line-height:1.2}.asb[aria-pressed="true"]{background:#1D4ED8;color:#fff;border-color:#1D4ED8}.asb[aria-pressed="true"] small{color:#fff;opacity:.9}
 </style>
 <script src="../config.js?v=9"></script>
 <script src="../claude-shim.js?v=39"></script>
@@ -337,8 +338,62 @@ function credV(){const p=S.cr=S.cr||LS.g('ed_cr',{t:'mei',f:'',para:'giro',mu:fa
   <p class="m sm">Linhas conferidas pela equipe em ${CRED_CONF}. Regras e juros mudam: confirme sempre na instituição. O Edital Fácil não empresta dinheiro nem cobra para indicar.</p>`}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!/^cr_/.test(t.id))return;const p=S.cr=S.cr||{};if(t.id==='cr_t')p.t=t.value;if(t.id==='cr_p')p.para=t.value;if(t.id==='cr_uf')p.uf=t.value;if(t.id==='cr_mu')p.mu=t.checked;if(t.id==='cr_f')p.f=t.value;LS.s('ed_cr',p);draw()});
 
-function draw(){const v={busca:buscaV,fav:favV,alr:alrV,fom:fomV,cred:credV}[S.tab]();$('#app').innerHTML=v;
-  $('#tabs').innerHTML=[['busca','🔎','Licitações'],['cred','💰','Crédito'],['fom','🧪','Fomento'],['fav','★','Acompanho'],['alr','🔔','Alertas']].map(t=>`<button type="button" data-tab="${t[0]}" aria-current="${S.tab===t[0]}"><span>${t[1]}</span>${t[2]}${t[0]==='fav'&&FAV.length?' ('+FAV.length+')':''}</button>`).join('')}
+/* ===== 🧑‍💼 Assessoria: entender edital, montar proposta ou projeto, contratos e convênios, prestação de contas ===== */
+const ASG=[
+ {k:'le',i:'📖',t:'Entender um edital',d:'Licitação, fomento ou chamamento: o que pedem, prazos, documentos e pegadinhas',ph:'Cole aqui o texto do edital (ou o trecho que quer entender) ou envie o PDF abaixo.',ex:'O que você faz e o que quer saber? (opcional) Ex.: sou MEI de pintura e quero saber se posso participar.',
+  sec:['O que é, em poucas palavras','Quem pode participar e quem não pode','Documentos para habilitação (lista para marcar)','Prazos e datas importantes','Como a proposta é julgada','Valores, garantias, contrapartida e pagamento','Riscos, exigências difíceis e pegadinhas','Perguntas para pedir esclarecimento ao órgão','Passo a passo para participar']},
+ {k:'pr',i:'📝',t:'Proposta ou projeto',d:'Monte a proposta comercial ou o projeto do jeito que o edital pede',ph:'Cole o edital ou o trecho com as regras da proposta (itens, modelo, critérios) ou envie o PDF.',ex:'Conte sobre você ou sua empresa e o que vai oferecer: experiência, equipe, preços que já tem, ideia do projeto.',
+  sec:['Resumo do que o edital pede na proposta','Rascunho da proposta ou do projeto (pronto para ajustar)','Planilha de itens, custos ou orçamento','Documentos que acompanham a proposta','Como deixar a proposta mais forte nos critérios','Conferência final antes de enviar']},
+ {k:'ct',i:'🤝',t:'Contrato ou convênio',d:'Entenda obrigações e prazos, ou estruture plano de trabalho, termo e aditivo',ph:'Cole o contrato, termo de fomento/colaboração, convênio ou minuta, ou envie o PDF. Se ainda vai montar, descreva o que será feito.',ex:'O que você precisa? Ex.: entender minhas obrigações; montar o plano de trabalho; pedir aditivo de prazo; reajuste.',
+  sec:['O que este instrumento é e quem é cada parte','Suas obrigações e as da outra parte','Prazos, entregas e cronograma','Pagamentos, desembolso e reajuste','Multas, penalidades e motivos de rescisão','Rascunho do que você pediu (plano de trabalho, aditivo, ofício etc.)','Cuidados e próximos passos']},
+ {k:'pc',i:'🧾',t:'Prestação de contas',d:'Organize gastos, relatório de execução e documentos sem dor de cabeça',ph:'Cole o plano de trabalho, o termo ou as regras de prestação de contas do edital, ou envie o PDF.',ex:'Liste os gastos feitos (um por linha: data, item, valor, nota fiscal) e o que já foi entregue.',
+  sec:['Prazos e como entregar a prestação de contas','Documentos exigidos (lista para marcar)','Conferência dos gastos com o plano (o que pode e o que não pode)','Rascunho do relatório de execução (o que foi feito)','Rascunho do relatório financeiro (receitas e despesas)','Erros comuns que levam a glosa ou devolução','Próximos passos']}];
+const ASTIPO=['Licitação (compra ou contratação pública)','Fomento, prêmio ou chamamento público','Convênio, termo de fomento ou colaboração','Contrato privado ou outro'];
+S.asg=null;S.asr=S.asr||{};S.asb=false;S.asd={};let ASH=LS.g('ed_ass',[]);
+const asPrompt=(g,tp,tx,ex,fora)=>`Você é um assessor experiente em licitações, editais de fomento, convênios, contratos e prestação de contas no Brasil (Lei 14.133/2021, MROSC Lei 13.019/2014, regras de fomento e controle). Ajude uma pessoa comum, MEI, pequena empresa, ONG ou pesquisador, em português simples e direto.
+Tarefa: ${g.t}. Tipo de documento: ${tp}.
+Faça uma análise COMPLETA, que resolva de vez a dúvida da pessoa, com listas práticas e rascunhos prontos para ajustar quando couber.
+Regras: use só o que está no documento e no que a pessoa contou; quando faltar dado, escreva [CONFIRA: o que falta] em vez de inventar datas, valores, nomes ou artigos. Cite o item ou cláusula do documento quando houver. Não prometa resultado. Se for licitação, lembre de conferir o edital completo no portal oficial.
+Responda SOMENTE JSON: {"titulo":"título curto do caso","secoes":[{"t":"nome da seção","x":"texto da seção, com quebras de linha e itens começando por • ou ☐"}]} usando exatamente estas seções, nesta ordem: ${JSON.stringify(g.sec)}.
+O que a pessoa contou: """${ex||'(não informou)'}"""
+${tx?'Documento:\n"""\n'+tx.slice(0,45000)+'\n"""':fora?'O documento vem nas imagens anexadas.':'(A pessoa não colou documento: oriente com base no que ela contou e diga o que precisa ser conferido no documento real.)'}`;
+function asV(){const g=ASG.find(x=>x.k===S.asg),r=g&&S.asr[g.k];
+ const cx=`<div class="asg">${ASG.map(x=>`<button type="button" class="asb" data-asg="${x.k}" aria-pressed="${S.asg===x.k}"><span class="i">${x.i}</span><b>${x.t}</b><small>${x.d}</small></button>`).join('')}</div>`;
+ let h=`<div class="hd"><span class="lg">🧑‍💼</span><div><h1>Assessoria</h1><p>Ajuda para entender editais, montar propostas e projetos, contratos, convênios e prestação de contas</p></div></div>${cx}`;
+ if(!g)h+=`<div class="box"><b>Como funciona</b><span class="m">1. Escolha o que você precisa. 2. Cole o texto ou envie o PDF do edital, contrato ou termo. 3. Conte o seu caso. 4. A IA faz uma análise completa, com listas para marcar e rascunhos prontos para ajustar.</span></div>`;
+ else{const d=S.asd[g.k]||{};
+  h+=`<div class="card" style="gap:10px"><b style="font-size:17px">${g.i} ${g.t}</b>
+   <label class="m" style="display:grid;gap:4px">Tipo<select id="as_tp" style="min-height:44px">${ASTIPO.map(t=>`<option${d.tp===t?' selected':''}>${t}</option>`).join('')}</select></label>
+   <textarea id="as_tx" rows="6" placeholder="${esc(g.ph)}" style="width:100%;min-height:120px">${esc(d.tx||'')}</textarea>
+   <label class="chip" style="cursor:pointer;justify-self:start;min-height:44px;display:inline-flex;align-items:center">📎 Enviar PDF ou foto do documento<input type="file" id="as_arq" accept="application/pdf,image/*" style="position:absolute;left:-9999px"></label>${d.arq?`<span class="m sm">✅ ${esc(d.arq)}</span>`:''}
+   <textarea id="as_ex" rows="3" placeholder="${esc(g.ex)}" style="width:100%">${esc(d.ex||'')}</textarea>
+   ${g.k==='pr'?'<span class="m sm">Para editais de <b>fomento</b> (dinheiro para projeto), a aba <b>🧪 Fomento</b> monta o projeto completo com orçamento e relatório.</span>':''}
+   <button type="button" class="btn" data-asgo="1" style="min-height:50px"${S.asb?' disabled':''}>${S.asb?'⏳ Analisando… pode levar até 1 minuto':'🤖 Fazer a análise completa'}</button></div>`;
+  if(r)h+=asRes(r);}
+ if(ASH.length)h+=`<details class="box"><summary><b>🗂️ Análises guardadas (${ASH.length})</b></summary>${ASH.map((a,i)=>`<button type="button" class="chip" data-ash="${i}" style="justify-content:flex-start;text-align:left;min-height:44px">${(ASG.find(x=>x.k===a.k)||{}).i||'📄'} ${esc(a.titulo||'Análise')} <span class="m sm">· ${new Date(a.at).toLocaleDateString('pt-BR')}</span></button>`).join('')}</details>`;
+ return h+`<p class="m sm">É uma orientação para ajudar você a entender e se organizar. Não substitui advogado, contador ou a leitura do documento oficial. Confira sempre prazos e valores no edital, contrato ou termo.</p>`}
+function asRes(r){return `<div class="card" style="gap:8px"><b style="font-size:17px">✅ ${esc(r.titulo||'Análise')}</b>${(r.secoes||[]).map((s,i)=>`<details class="fold"${i<2?' open':''}><summary><b>${esc(s.t||'')}</b></summary><div class="m" style="white-space:pre-wrap;line-height:1.5">${esc(s.x||'')}</div></details>`).join('')}<div class="row"><button type="button" class="chip" data-ascp="1">📋 Copiar tudo</button>${navigator.share?'<button type="button" class="chip" data-assh="1">📤 Compartilhar</button>':''}</div></div>`}
+const asTxt=r=>(r.titulo||'Análise')+'\n\n'+(r.secoes||[]).map(s=>'## '+(s.t||'')+'\n'+(s.x||'')).join('\n\n')+'\n\n(Feito no Edital Fácil. Confira sempre no documento oficial.)';
+const asGuarda=()=>{const g=ASG.find(x=>x.k===S.asg);if(!g)return;const d=S.asd[g.k]=S.asd[g.k]||{};const t=document.getElementById('as_tp'),a=document.getElementById('as_tx'),e=document.getElementById('as_ex');if(t)d.tp=t.value;if(a)d.tx=a.value;if(e)d.ex=e.value};
+async function asFaz(){asGuarda();const g=ASG.find(x=>x.k===S.asg);if(!g)return;const d=S.asd[g.k]||{};const tx=(d.tx||'').trim()+(d.arqTx?'\n'+d.arqTx:''),ex=(d.ex||'').trim();
+ if(tx.length<40&&ex.length<30&&!(d.imgs&&d.imgs.length)){toast('Cole o texto ou envie o PDF, e conte um pouco do seu caso.');return}
+ S.asb=true;draw();
+ try{const sp=await claude.use('sample');const im=d.imgs||[];const r=await sp.json(asPrompt(g,d.tp||ASTIPO[0],tx,ex,im.length),im.length?{images:im,modelTier:'default'}:{modelTier:'default'});
+  if(!r||!Array.isArray(r.secoes)||!r.secoes.length)throw new Error('vazio');
+  S.asr[g.k]=r;ASH.unshift({k:g.k,titulo:r.titulo,secoes:r.secoes,at:Date.now()});ASH=ASH.slice(0,12);LS.s('ed_ass',ASH);toast('Análise pronta e guardada.')}
+ catch(_){toast('Não consegui fazer a análise agora. Tente de novo ou envie o PDF com texto.')}
+ S.asb=false;draw()}
+document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='as_arq'||!t.files||!t.files[0])return;asGuarda();const g=ASG.find(x=>x.k===S.asg);if(!g)return;const d=S.asd[g.k]=S.asd[g.k]||{};toast('Lendo o arquivo…');
+ try{const r=await lerArquivo(t.files[0]);d.arq=t.files[0].name;d.arqTx=r.text||'';d.imgs=r.images||[];draw();toast(r.text?'Arquivo lido.':'Arquivo pronto (por imagem).')}catch(_){toast('Não consegui ler este arquivo. Tente um PDF com texto ou cole o texto.')}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-asg],[data-asgo],[data-ash],[data-ascp],[data-assh]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const D=b.dataset;
+ if(D.asg){asGuarda();S.asg=S.asg===D.asg?null:D.asg;return draw()}
+ if(D.asgo)return asFaz();
+ if(D.ash){const a=ASH[+D.ash];if(!a)return;S.asg=a.k;S.asr[a.k]=a;draw();setTimeout(()=>{const c=document.querySelector('.card b[style*="17px"]');},0);return}
+ const g=ASG.find(x=>x.k===S.asg),r=g&&S.asr[g.k];if(!r)return;
+ if(D.ascp){try{navigator.clipboard.writeText(asTxt(r));toast('Copiado.')}catch(_){toast('Não consegui copiar.')}return}
+ if(D.assh){navigator.share({title:r.titulo||'Análise',text:asTxt(r)}).catch(()=>{})}},true);
+function draw(){const v={busca:buscaV,fav:favV,alr:alrV,fom:fomV,cred:credV,aju:asV}[S.tab]();$('#app').innerHTML=v;
+  $('#tabs').innerHTML=[['busca','🔎','Licitações'],['cred','💰','Crédito'],['fom','🧪','Fomento'],['aju','🧑‍💼','Ajuda'],['fav','★','Acompanho'],['alr','🔔','Alertas']].map(t=>`<button type="button" data-tab="${t[0]}" aria-current="${S.tab===t[0]}"><span>${t[1]}</span>${t[2]}${t[0]==='fav'&&FAV.length?' ('+FAV.length+')':''}</button>`).join('')}
 const lerCampos=()=>{const q=$('#q'),u=$('#uf'),c=$('#cid');if(q){S.q=q.value.trim();LS.s('ed_q',S.q)}if(u){S.uf=u.value;LS.s('ed_uf',S.uf)}if(c){S.cid=c.value.trim();LS.s('ed_cid',S.cid)}};
 const ir=t=>{S.hist.push({tab:S.tab,y:scrollY});S.tab=t;draw();scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-tab]');if(!b)return;const D=b.dataset;
@@ -373,6 +428,7 @@ window.VOZ_DICAS=['licitação de limpeza no DF','licitação de pintura em Mina
 window.VOZ_ACAO=function(texto){const t=nz(texto).replace(/[.!?]+$/,'');let m;
   if(/credito|emprestimo|financiamento|pronampe|microcredito/.test(t)){ir('cred');return 'Abrindo Crédito.'}
   if(/fomento|edital de pesquisa|subvencao|finep|cnpq/.test(t)){ir('fom');return 'Abrindo Fomento.'}
+  if(/assessor|ajuda|prestac|presta[cç][aã]o de contas|conv[eê]nio|contrato|interpret/.test(t)){ir('aju');return 'Abrindo a assessoria.'}
   if(/acompanh|favorit|guardad|minhas licita/.test(t)){ir('fav');return 'Abrindo o que você acompanha.'}
   if(/alerta/.test(t)){ir('alr');return 'Abrindo Alertas.'}
   if((m=t.match(/^(?:procurar |buscar |quero |ver )?(?:licitac\w*|compras? publicas?|pregao|pregoes|edital|editais)\s*(?:de |para |sobre |com )?(.*)$/))||(m=t.match(/^(?:procurar|buscar)\s+(.+)$/))){let q=m[1]||'',uf='';
