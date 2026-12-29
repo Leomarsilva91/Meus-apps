@@ -1,6 +1,8 @@
 name = "meus-apps-ia"
 main = "index.js"
 compatibility_date = "2025-01-01"
+# mantém as variáveis criadas no painel (as chaves secretas também ficam)
+keep_vars = true
 
 # Opcional (limite por pessoa): crie um KV no painel e descomente as linhas abaixo,
 # trocando o id pelo que o Cloudflare mostrar.

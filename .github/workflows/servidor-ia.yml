@@ -1,0 +1,25 @@
+# Publica sozinho o servidor de IA (pasta worker) no Cloudflare sempre que ele muda.
+name: Publicar servidor de IA
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**']
+  workflow_dispatch:
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir se o servidor de vídeos (R2) está ligado pelo painel
+        run: |
+          ok=$(curl -s https://meus-apps-ia.prumo91.workers.dev/vid/ok || true)
+          echo "vid/ok: $ok"
+          if echo "$ok" | grep -q '"ok":true' && grep -q '^# \[\[r2_buckets\]\]' worker/wrangler.toml; then
+            echo "::error::O bucket de vídeos está ligado no painel mas não no wrangler.toml. Publicar agora o desligaria. Descomente o [[r2_buckets]] em worker/wrangler.toml."
+            exit 1
+          fi
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
