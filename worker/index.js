@@ -6,7 +6,9 @@ const MAX_SAIDA = 1500;                                       // teto de tokens 
 const MAX_TEXTO = 60000;                                      // teto de letras enviadas
 const MAX_IMAGENS = 3;
 const LIMITE_POR_PESSOA_DIA = 60;                             // pedidos por IP por dia (fase de teste)
-const LIMITE_GERAL_DIA = 3000;                                 // pedidos de todos por dia (fase de teste; suba quando lançar)
+const LIMITE_GERAL_DIA = 3000;
+const LIMITE_BUSCA_PESSOA_DIA = 8;                           // análises com busca na internet por IP por dia (custam mais)
+const MAX_SAIDA_BUSCA = 3000;                                 // pedidos de todos por dia (fase de teste; suba quando lançar)
 
 const cors = (o) => ({
   'Access-Control-Allow-Origin': ORIGENS.includes(o) ? o : ORIGENS[0],
@@ -517,19 +519,37 @@ export default {
       ...imgs.map((i) => ({ type: 'image', source: { type: 'base64', media_type: i.tipo, data: i.dados } })),
       { type: 'text', text: texto },
     ];
-    const max = Math.min(Math.max(parseInt(b.max, 10) || 800, 100), MAX_SAIDA);
-    let r;
-    try {
-      r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: MODELO, max_tokens: max, messages: [{ role: 'user', content }] }),
-      });
-    } catch (_) { ctx.waitUntil(registrar(env, { tipo: 'erro', app })); return resp({ erro: 'rede' }, 502, o); }
-    if (!r.ok) { ctx.waitUntil(registrar(env, { tipo: 'erro', app })); return resp({ erro: 'ia', status: r.status }, 502, o); }
-    const j = await r.json();
-    ctx.waitUntil(registrar(env, { tipo: 'uso', app, ent: (j.usage && j.usage.input_tokens) || 0, sai: (j.usage && j.usage.output_tokens) || 0 }));
-    const t = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
-    return resp({ texto: t }, 200, o);
+    /* busca: a IA pesquisa na internet (sites oficiais, telefones) e devolve os links que usou */
+    const busca = b.busca === true;
+    if (busca && !(await contar(env, 'busca:' + ip, LIMITE_BUSCA_PESSOA_DIA))) { ctx.waitUntil(registrar(env, { tipo: 'bloq', motivo: 'limite_busca', app, ip: ipx })); return resp({ erro: 'limite_busca' }, 429, o); }
+    const max = Math.min(Math.max(parseInt(b.max, 10) || 800, 100), busca ? MAX_SAIDA_BUSCA : MAX_SAIDA);
+    const corpo = { model: MODELO, max_tokens: max, messages: [{ role: 'user', content }] };
+    if (busca) corpo.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5, user_location: { type: 'approximate', country: 'BR', timezone: 'America/Sao_Paulo' } }];
+    let j = null, ent = 0, sai = 0, partes = [];
+    for (let volta = 0; volta < 3; volta++) {
+      let r;
+      try {
+        r = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+          body: JSON.stringify(corpo),
+        });
+      } catch (_) { ctx.waitUntil(registrar(env, { tipo: 'erro', app })); return resp({ erro: 'rede' }, 502, o); }
+      if (!r.ok) { ctx.waitUntil(registrar(env, { tipo: 'erro', app })); return resp({ erro: 'ia', status: r.status }, 502, o); }
+      j = await r.json();
+      ent += (j.usage && j.usage.input_tokens) || 0; sai += (j.usage && j.usage.output_tokens) || 0;
+      partes = partes.concat(j.content || []);
+      /* pesquisa longa: a API pede para continuar */
+      if (j.stop_reason !== 'pause_turn') break;
+      corpo.messages = [{ role: 'user', content }, { role: 'assistant', content: partes }];
+    }
+    ctx.waitUntil(registrar(env, { tipo: busca ? 'uso_busca' : 'uso', app, ent, sai }));
+    const t = partes.filter((c) => c.type === 'text').map((c) => c.text).join('');
+    if (!busca) return resp({ texto: t }, 200, o);
+    const vistos = new Set(), links = [];
+    for (const c of partes) for (const ci of (c.type === 'text' && c.citations) || []) {
+      if (ci.url && !vistos.has(ci.url) && /^https:\/\//.test(ci.url)) { vistos.add(ci.url); links.push({ url: ci.url, titulo: String(ci.title || ci.url).slice(0, 120) }); }
+    }
+    return resp({ texto: t, links: links.slice(0, 12) }, 200, o);
   },
 };
