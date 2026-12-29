@@ -18,6 +18,13 @@ jobs:
             echo "::error::O bucket de vídeos está ligado no painel mas não no wrangler.toml. Publicar agora o desligaria. Descomente o [[r2_buckets]] em worker/wrangler.toml."
             exit 1
           fi
+      - name: Ver o que está ligado no servidor agora (sem mostrar segredos)
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/meus-apps-ia/settings" | jq -c '[.result.bindings[]? | {type,name,namespace_id,bucket_name}]' || true
+          curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/storage/kv/namespaces" | jq -c '[.result[]? | {id,title}]' || true
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
