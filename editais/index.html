@@ -44,7 +44,7 @@ a{color:var(--pri)}
 <nav class="tabs" id="tabs" aria-label="Seções"></nav>
 <script>
 /* Edital Fácil (protótipo): licitações abertas do PNCP e caminhos para editais de fomento. */
-const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}try{if(/^ed_/.test(k)&&window.EDME)EDME()}catch(_){}}};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const nz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const brl=v=>v>0?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:v>=1000?0:2}):'valor não informado';
@@ -91,7 +91,8 @@ async function resumir(x){const k=idOf(x);S.ia[k]='…';draw();
   try{const sp=await claude.use('sample');const r=await sp.json(`Responda só JSON {"texto":"..."}. Explique em português simples, para um pequeno empresário ou MEI, esta contratação pública. Responda em até 120 palavras, em tópicos curtos: 1) O que o órgão quer comprar ou contratar; 2) Quem pode se interessar; 3) Prazo e valor; 4) Primeiro passo prático. Não invente o que não estiver escrito; quando faltar, diga "veja no edital".\n\nÓrgão: ${(x.orgaoEntidade||{}).razaosocial||''} (${(x.unidadeOrgao||{}).municipioNome||''}/${(x.unidadeOrgao||{}).ufSigla||''})\nModalidade: ${x.modalidadeNome||''}\nObjeto: ${x.objetoCompra||''}\nInformação complementar: ${x.informacaoComplementar||''}\nValor estimado: ${x.valorTotalEstimado||'não informado'}\nPropostas até: ${x.dataEncerramentoProposta||'não informado'}`,{modelTier:'default',cache:true});
     S.ia[k]=String((r&&r.texto)||'').trim()||'Não consegui resumir agora.';if(r&&r.texto){try{const pb=(S.lpub||[]).find(p=>idOf(p.x)===k);if(pb&&FADM&&FDB&&S.ia[k])FDB.collection('fom').doc(pb.id).set({resumo:String(S.ia[k]).slice(0,3000)},{merge:true})}catch(_){}}}catch(_){S.ia[k]='O resumo pela IA não está disponível agora. Abra o edital no PNCP.'}draw()}
 
-function cardV(x){const k=idOf(x),u=x.unidadeOrgao||{},o=x.orgaoEntidade||{},fav=FAV.some(f=>idOf(f)===k),op=S.aberto===k;
+const CARDX={};
+function cardV(x){const k=idOf(x);try{CARDX[k]=x}catch(_){}const u=x.unidadeOrgao||{},o=x.orgaoEntidade||{},fav=FAV.some(f=>idOf(f)===k),op=S.aberto===k;
   return `<div class="card${op?' open':''}"><div class="row" style="justify-content:space-between"><span class="tag">${esc(x.modalidadeNome||MOD[x.modalidadeId]||'Contratação')}</span>${prazoTag(x)}</div>
   <b class="o">${esc(x.objetoCompra||'Sem descrição')}</b>
   <span class="m">🏛️ ${esc(o.razaosocial||u.nomeUnidade||'Órgão')} · 📍 ${esc(u.municipioNome||'')}/${esc(u.ufSigla||'')}</span>
@@ -345,7 +346,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-tab
   if(D.go){lerCampos();return buscar()}
   if(D.mod){const m=+D.mod;S.mods=S.mods.includes(m)?S.mods.filter(x=>x!==m):[...S.mods,m];if(!S.mods.length)S.mods=[6];LS.s('ed_mods',S.mods);S.res=null;return draw()}
   if(D.open){S.aberto=S.aberto===D.open?null:D.open;return draw()}
-  if(D.fav){const all=(S.res||[]).concat(FAV),x=all.find(y=>idOf(y)===D.fav);if(FAV.some(f=>idOf(f)===D.fav))FAV=FAV.filter(f=>idOf(f)!==D.fav);else if(x){FAV.push(x);toast('Acompanhando. Veja na aba ★.')}LS.s('ed_fav',FAV);return draw()}
+  if(D.fav){const all=(S.res||[]).concat(FAV,(S.lpub||[]).map(p=>p&&p.x).filter(Boolean)),x=all.find(y=>idOf(y)===D.fav)||CARDX[D.fav];if(FAV.some(f=>idOf(f)===D.fav))FAV=FAV.filter(f=>idOf(f)!==D.fav);else if(x){FAV.push(x);toast('Acompanhando. Veja na aba ★.')}else{toast('Não consegui guardar esta agora. Tente de novo.')}LS.s('ed_fav',FAV);return draw()}
   if(D.ia){const x=(S.res||[]).concat(FAV).find(y=>idOf(y)===D.ia);if(x)resumir(x);return}
   if(D.salvar){lerCampos();if(ALR.some(a=>a.q===S.q&&a.uf===S.uf&&a.cid===S.cid))return toast('Esse alerta já existe.');ALR.push({q:S.q,uf:S.uf,cid:S.cid,mods:S.mods,seen:(S.res?filtra(S.res).map(idOf):[]),novos:null});LS.s('ed_alr',ALR);return toast('Alerta criado. Veja na aba 🔔.')}
   if(D.alr!=null){const a=ALR[+D.alr];S.q=a.q;S.uf=a.uf;S.cid=a.cid;S.mods=a.mods||MODDEF;ir('busca');buscar().then(()=>{a.seen=filtra(S.res||[]).map(idOf);a.novos=0;LS.s('ed_alr',ALR)});return}
@@ -493,6 +494,22 @@ function lab(){try{Object.keys(LAB).forEach(function(s){var e=$(s);if(e&&e.textC
 var q=null;function tick(){if(q)return;q=setTimeout(function(){q=null;poe();lab()},200)}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 setInterval(function(){poe();lab()},2000);tick();
+})();
+</script>
+<script>
+/* o que a pessoa acompanha, alertas e projetos: ficam no aparelho e também na conta dela, para não se perderem ao limpar o celular */
+(function(){var K=['ed_fav','ed_alr','ed_pj','ed_cr','ed_q','ed_uf','ed_cid','ed_mods'],DB=null,UID=null,OK=0,T=null;
+ function logado(){try{return !!(window.IA_AUTH&&IA_AUTH.logado&&IA_AUTH.logado())}catch(_){return false}}
+ function vazio(v){return v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)}
+ function grava(){if(!OK||!DB||!UID)return;clearTimeout(T);T=setTimeout(function(){var k={};K.forEach(function(x){var v=localStorage.getItem(x);if(v!=null&&v.length<300000)k[x]=v});DB.collection('data/users/'+UID).doc('edme').set({k:k,at:Date.now()}).catch(function(){})},1500)}
+ window.EDME=grava;
+ async function liga(){if(OK||!logado()||!window.claude||!claude.use)return;try{var u=await claude.use('user');UID=u?await u.id():null;DB=await claude.use('db')}catch(_){return}if(!DB||!UID)return;
+  try{var sn=await DB.collection('data/users/'+UID).doc('edme').get(),c=(sn.exists&&(sn.data()||{}).k)||{},mud=0;
+   K.forEach(function(k){if(c[k]==null)return;var loc=null,cv=null;try{loc=JSON.parse(localStorage.getItem(k))}catch(_){}try{cv=JSON.parse(c[k])}catch(_){}
+    if(vazio(loc)&&!vazio(cv)){localStorage.setItem(k,c[k]);mud=1}
+    else if(Array.isArray(loc)&&Array.isArray(cv)&&k==='ed_fav'){var ids={},m=loc.slice();loc.forEach(function(x){ids[JSON.stringify(x).slice(0,200)]=1});cv.forEach(function(x){var i=JSON.stringify(x).slice(0,200);if(!ids[i]){m.push(x);mud=1}});if(mud)localStorage.setItem(k,JSON.stringify(m))}});
+   OK=1;if(mud&&!sessionStorage.getItem('edme_rl')){sessionStorage.setItem('edme_rl','1');location.reload();return}grava()}catch(_){}}
+ setInterval(liga,4000);setTimeout(liga,1500);
 })();
 </script>
 </body>
