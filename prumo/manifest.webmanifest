@@ -35,7 +35,19 @@
           "name": "arq",
           "accept": [
             "image/*",
-            "application/pdf"
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/heic",
+            "image/heif",
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp",
+            ".heic",
+            ".heif",
+            ".pdf"
           ]
         }
       ]
