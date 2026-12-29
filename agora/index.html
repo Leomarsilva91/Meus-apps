@@ -2601,10 +2601,13 @@ details.fold:has(.abas[aria-label="Situação"]) [data-gbstok]{min-height:44px;f
    +(ia&&ia.s?'<div style="background:#EEF6F0;border-radius:14px;padding:10px 12px;display:grid;gap:4px"><b>💡 Que tal assim?</b><span style="white-space:pre-wrap">'+E2(ia.s)+'</span></div><button type="button" class="btn" data-tom="s" style="min-height:50px">✍️ Usar esta versão</button>':'')
    +'<button type="button" class="btn ghost" data-tom="a" style="min-height:48px">✏️ Vou ajustar eu mesmo</button><button type="button" class="chip" data-tom="p" style="justify-self:center;min-height:44px">Publicar assim mesmo</button><span class="muted small" style="text-align:center">Nada é apagado nem bloqueado: a escolha é sua.</span>');
   o.onclick=e=>{const b=e.target.closest('[data-tom]');if(!b)return;o.remove();const v=b.dataset.tom;if(v==='s')return res({ok:true,t:ia.s,n:0});if(v==='p')return res({ok:true,n:r.n||1});res({ok:false})}})};
- /* debates: confere antes de publicar tópico ou resposta */
- window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-resp],[data-act="publicar"]');if(!b)return;if(b.dataset.tomok){delete b.dataset.tomok;return}
-  const el=document.getElementById(b.matches('[data-resp]')?'rt':'nx'),tt=b.matches('[data-resp]')?null:document.getElementById('nt');if(!el)return;const txt=((tt&&tt.value)||'')+'\n'+el.value;if(!TOM_LOCAL(txt).n)return;
-  e.preventDefault();e.stopImmediatePropagation();TOM_CHECA(txt).then(r=>{if(!r.ok){el.focus();return}if(r.t){el.value=r.t;if(tt)tt.value=tt.value}window.__TOMN=r.n||0;b.dataset.tomok='1';b.click();setTimeout(()=>{window.__TOMN=0},1500)})},true);
+ /* aviso rápido: aparece, a pessoa lê e some sozinho; não bloqueia nem apaga nada */
+ window.TOM_AVISO=function(m){let a=document.getElementById('tomav');if(a)a.remove();a=document.createElement('div');a.id='tomav';a.setAttribute('role','status');a.setAttribute('aria-live','polite');
+  a.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:10060;width:min(92vw,480px);box-sizing:border-box;background:#1F2933;color:#fff;border-left:6px solid #E8590C;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:opacity .5s;opacity:1';
+  a.textContent='🌡️ Procure manter a calma. '+(m?'Seu texto pode soar como '+m+'. ':'')+'Fale da ideia, não da pessoa. 🤝';document.body.appendChild(a);setTimeout(()=>{a.style.opacity='0'},4200);setTimeout(()=>{a.remove()},4800)};
+ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-resp],[data-act="publicar"]');if(!b)return;
+  const el=document.getElementById(b.matches('[data-resp]')?'rt':'nx'),tt=b.matches('[data-resp]')?null:document.getElementById('nt');if(!el)return;const r=TOM_LOCAL(((tt&&tt.value)||'')+'\n'+el.value);if(!r.n)return;
+  window.__TOMN=r.n;TOM_AVISO(r.m);setTimeout(()=>{window.__TOMN=0},1500)},true);
  /* clima do debate: conta respostas tensas (marcadas ao publicar ou pela checagem simples) */
  window.TOM_CLIMA=function(R){const L=(R||[]).slice(-30);if(L.length<3)return '';let t=0,g=0;L.forEach(r=>{const n=r.tn||TOM_LOCAL(r.x).n;if(n)t++;if(n>=2)g++});const q=t/L.length;
   const c=g>=2||t>=5||q>.3?2:t>=2||q>.12?1:0,ic=['🟢','🟡','🔴'][c],nm=['Tranquila','Esquentando','Pegando fogo'][c];
@@ -2619,7 +2622,7 @@ details.fold:has(.abas[aria-label="Situação"]) [data-gbstok]{min-height:44px;f
  extra:function(p){try{var A=window.__AGR;if(!A)return '';var respostas=A.respostas,L=A.topicos().filter(function(t){return t.mur===p.k});if(!L.length)return '';var t=L[0],n=respostas(t.id).length;return '<button type="button" class="mur-ch" data-murvt="'+t.id+'" style="justify-self:start;font-weight:700">💬 Já tem debate sobre isso · '+n+' opini'+(n===1?'ão':'ões')+'</button>'}catch(_){return ''}},
  mudou:function(){try{var A=window.__AGR;if(A&&A.S.v==='home'&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))&&!document.getElementById('murfd')&&!document.getElementById('murfm')){var y=scrollY;A.render();scrollTo(0,y)}}catch(_){}},
  nome:'Na Roda',ic:'🗣️',naF:'na Roda',nomeS:'Burburinho',icS:'🔥',noS:'no Burburinho',cor:'#3A3B9C',ancora:function(){var c=document.querySelector('#app main button.compose');return c?{el:c,modo:'antes'}:null},nick:function(){try{return (window.__AGR&&__AGR.apelido&&__AGR.apelido())||(typeof apelido==='function'?apelido():'')}catch(_){return ''}},adm:function(){try{return typeof ISADM!=='undefined'&&!!ISADM}catch(_){return false}}};</script>
-<script src="../mural.js?v=17" defer></script>
+<script src="../mural.js?v=18" defer></script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <script>/* Ponte entre a Na Roda (feed das pessoas) e os debates: virar debate, ver o debate, abrir o post na Roda */
 document.addEventListener('click',async e=>{const A=window.__AGR;if(!A)return;const {topicos,ir,S,exigeLogin,render,toast,IMG}=A,DB=A.db(),UID=A.uid();const b=e.target.closest&&e.target.closest('[data-murvd],[data-murvt],[data-murvr]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
