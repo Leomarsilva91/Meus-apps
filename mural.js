@@ -100,7 +100,7 @@
     var cards = L.map(function (p) { var meu = p.au === UID;
       return '<button type="button" class="mur-fhc" data-murpv="' + es(p.k) + '" aria-label="Publicação de ' + es(meu ? 'você' : p.nick) + '">'
         + '<span style="display:flex;gap:6px;align-items:center;min-width:0"><span class="mur-c" style="width:26px;height:26px;font-size:12px;background:' + c + ';flex:none">' + es(String(p.nick).slice(0, 1).toUpperCase()) + '</span><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px">' + es(meu ? 'Você' : p.nick) + '</b><span style="color:#64748b;font-size:12px;flex:none">' + ago(p.at) + '</span></span>'
-        + (p.img ? '<img src="' + p.img + '" alt="" style="width:100%;height:118px;object-fit:cover;border-radius:10px">' : '')
+        + (p.img ? '<img src="' + p.img + '" alt="" style="width:100%;height:118px;object-fit:cover;border-radius:10px">' : (p.vid ? vidTag(p.vid) : ''))
         + (p.x ? '<span class="mur-fht" style="-webkit-line-clamp:' + (p.img ? 2 : 5) + '">' + es(p.x) + '</span>' : '') + '</button>'; }).join('');
     var h = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">' + es(C.ic) + ' ' + es(C.nome) + '</b><button type="button" class="mur-ch" data-murnovo="f" style="min-height:40px">＋ Publicar</button><button type="button" class="mur-ch" data-murfeed="1" style="min-height:40px;font-weight:700">Ver tudo ›</button></div>'
       + (C.nota ? '<div class="mur-nota" style="font-size:12.5px;color:#64748b;line-height:1.3">' + es(C.nota) + '</div>' : '')
@@ -139,7 +139,7 @@
     var pa = palmas(p.k), meu = p.au === UID;
     return '<article class="mur-card" id="mp-' + es(String(p.k).replace(/[^A-Za-z0-9_-]/g, '_')) + '"><div style="display:flex;gap:8px;align-items:center"><span class="mur-c" style="width:38px;height:38px;font-size:16px;background:' + cor() + '">' + es(String(p.nick).slice(0, 1).toUpperCase()) + '</span><span style="flex:1;min-width:0"><b>' + es(meu ? 'Você' : p.nick) + '</b><br><span style="color:#64748b;font-size:13px">' + ago(p.at) + (p.den && adm() ? ' · 🚩 ' + p.den : '') + '</span></span></div>'
       + (p.x ? '<p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">' + es(p.x) + '</p>' : '')
-      + (p.img ? '<img src="' + p.img + '" alt="Foto publicada por ' + es(p.nick) + '" style="width:100%;border-radius:12px;max-height:60vh;object-fit:cover">' : '')
+      + (p.img ? '<img src="' + p.img + '" alt="Foto publicada por ' + es(p.nick) + '" style="width:100%;border-radius:12px;max-height:60vh;object-fit:cover">' : '') + (p.vid ? vidTag(p.vid, 1) : '')
       + (p.u ? '<a href="' + es(p.u) + '" target="_blank" rel="noopener noreferrer" class="mur-lk">🔗 ' + es(dom(p.u) || p.u.slice(0, 50)) + '</a>' : '')
       + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mur-ch" data-murpa="' + es(p.k) + '" aria-pressed="' + pa.eu + '">👏 ' + (pa.n || '') + '</button>'+ '<button type="button" class="mur-ch" data-murcm="' + es(p.k) + '">💬 ' + (comentarios(p.k).length || 'Comentar') + '</button>'
       + (meu || adm() ? '<button type="button" class="mur-ch" data-murdel="' + es(p.k) + '">🗑 Apagar</button>' : '<button type="button" class="mur-ch" data-murden="' + es(p.k) + '">🚩 Denunciar</button>')
@@ -238,16 +238,16 @@
     var L = SV.por[SV.ord[SV.a]]; if (!L) { o.remove(); return; } var p = L[SV.i];
     var vis = vistos(); vis[p.k] = 1; try { localStorage.setItem('mur_vis', JSON.stringify(vis)); } catch (_) {}
     var pa = palmas(p.k), meu = p.au === UID;
-    o.innerHTML = '<div style="position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto 1fr auto;background:' + (p.img ? '#000' : es(p.bg || cor())) + ';color:#fff">'
+    o.innerHTML = '<div style="position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto 1fr auto;background:' + ((p.img || p.vid) ? '#000' : es(p.bg || cor())) + ';color:#fff">'
       + '<div style="padding:10px 12px calc(6px);display:grid;gap:8px;z-index:2"><div style="display:flex;gap:4px">' + L.map(function (_, i) { return '<span style="flex:1;height:3px;border-radius:2px;overflow:hidden;background:' + (i < SV.i ? '#fff' : 'rgba(255,255,255,.35)') + '">' + (i === SV.i ? '<i id="murpb" style="display:block;height:100%;width:0;background:#fff"></i>' : '') + '</span>'; }).join('') + '</div>'
       + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">' + es(meu ? 'Você' : p.nick) + ' <span style="font-weight:400;opacity:.8">· ' + ago(p.at) + '</span></b><button type="button" class="mur-x" data-murnovo="s" aria-label="Pôr ' + es(NOS()) + '" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5);min-width:48px">＋</button><button type="button" class="mur-x" id="murpp" data-murpp="1" aria-label="Pausar" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5);min-width:48px">⏸</button><button type="button" class="mur-x" data-murfx="murst" style="background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.5)">Fechar</button></div></div>'
-      + '<div id="murmid" style="position:relative;display:grid;place-items:safe center;align-content:safe center;padding:14px;overflow-x:hidden;overflow-y:auto;min-height:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><span id="murpz" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 12px;font:700 14px system-ui;z-index:3">⏸ Pausado</span>' + (p.img ? '<img src="' + p.img + '" alt="' + es(NS()) + ' de ' + es(p.nick) + '" style="max-width:100%;max-height:70vh;border-radius:10px">' : '')
+      + '<div id="murmid" style="position:relative;display:grid;place-items:safe center;align-content:safe center;padding:14px;overflow-x:hidden;overflow-y:auto;min-height:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><span id="murpz" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 12px;font:700 14px system-ui;z-index:3">⏸ Pausado</span>' + (p.vid && vidOk(p.vid) ? '<video src="' + es(vidOk(p.vid)) + '" autoplay playsinline controls style="width:100%;max-height:62vh;border-radius:12px;background:#000"></video>' : '') + (p.img ? '<img src="' + p.img + '" alt="' + es(NS()) + ' de ' + es(p.nick) + '" style="max-width:100%;max-height:70vh;border-radius:10px">' : '')
       + (p.x ? '<p style="margin:' + (p.img ? '10px 0 0' : '0') + ';font:800 ' + (p.img ? '18px' : (p.x.length > 120 ? '20px' : '26px')) + '/1.35 system-ui;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.4)">' + es(p.x) + '</p>' : '')
       + '<button type="button" data-mursv="-1" aria-label="Anterior" style="position:absolute;left:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button><button type="button" data-mursv="1" aria-label="Próximo" style="position:absolute;right:0;top:0;bottom:0;width:30%;background:transparent;border:0"></button></div>'
       + '<div style="padding:10px 12px calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:2">' + (p.u ? '<a href="' + es(p.u) + '" target="_blank" rel="noopener noreferrer" class="mur-ch" style="background:#fff;color:#111">🔗 ' + es(dom(p.u) || 'Abrir link') + '</a>' : '')
       + '<button type="button" class="mur-ch" data-murpa="' + es(p.k) + '" aria-pressed="' + pa.eu + '" style="background:#fff;color:#111">👏 ' + (pa.n || '') + '</button>'
       + (meu || adm() ? '<button type="button" class="mur-ch" data-murdel="' + es(p.k) + '" style="background:#fff;color:#111">🗑 Apagar</button>' : '<button type="button" class="mur-ch" data-murden="' + es(p.k) + '" style="background:#fff;color:#111">🚩</button>') + '</div></div>';
-    var n = String(p.x || '').length; SV.rest = SV.dur = p.img ? Math.min(18000, 7000 + n * 55) : Math.min(22000, 6000 + n * 70); SV.pz = false; SV.seg = false; corre();
+    var n = String(p.x || '').length; SV.rest = SV.dur = p.vid ? 32000 : p.img ? Math.min(18000, 7000 + n * 55) : Math.min(22000, 6000 + n * 70); SV.pz = false; SV.seg = false; corre();
   }
   /* tempo do story: pausa segurando o dedo ou no botão ⏸ */
   function corre() { if (!SV || SV.pz || SV.seg) return pinta(); clearTimeout(SV.t); SV.t0 = Date.now(); SV.t = setTimeout(function () { passa(1); }, SV.rest);
@@ -265,10 +265,21 @@
     if (SV.a >= SV.ord.length) { clearTimeout(SV.t); var o = document.getElementById('murst'); if (o) o.remove(); SV = null; mostra(); return; }
     desenhaStory(); }
 
+  /* ---------- vídeo: guardado no depósito do servidor; aqui só o endereço ---------- */
+  function vidOk(v) { v = String(v || ''); var b = String(window.IA_URL || '').replace(/\/$/, ''); return b && v.indexOf(b + '/vid/') === 0 && /^[\w:\/.~-]+$/.test(v) ? v : ''; }
+  function vidTag(v, grande) { v = vidOk(v); if (!v) return ''; return grande ? '<video src="' + es(v) + '" controls playsinline preload="metadata" style="width:100%;max-height:60vh;border-radius:12px;background:#000"></video>' : '<span style="position:relative;display:block"><video src="' + es(v) + '#t=0.5" muted playsinline preload="metadata" style="width:100%;height:118px;object-fit:cover;border-radius:10px;background:#000"></video><span style="position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)">▶</span></span>'; }
+  async function sobeVid(f) {
+    if (!f || !/^video\//.test(f.type || '')) return tst('Escolha um arquivo de vídeo.');
+    if (f.size > 20 * 1024 * 1024) return tst('Vídeo grande demais (máximo 20 MB, uns 30 segundos). Grave um mais curto.');
+    F.vidUp = 1; desenhaForm();
+    try { var a = await claude.use('assets'); var r = a && await a.upload(f); if (!r || !vidOk(r.url)) throw 0; F.vid = r.url; tst('Vídeo pronto. Ele aparece quando você publicar.'); }
+    catch (e) { tst(e && /cheio/.test(String(e.code || e.message || '')) ? 'O espaço de vídeos está cheio no momento. Publique com foto.' : 'Não consegui enviar o vídeo agora. Tente de novo.'); }
+    F.vidUp = 0; if (F) desenhaForm();
+  }
   /* ---------- publicar ---------- */
   function form(pre) {
     if (!lg()) { tst('Entre na sua conta pelo 👤 no topo para publicar.'); try { IA_AUTH.entrar && IA_AUTH.entrar('Entre para publicar em ' + C.nome + '.'); } catch (_) {} return; }
-    F = Object.assign({ tp: 'f', x: '', u: '', img: '', bg: cor() }, pre || {}); desenhaForm();
+    var vf = pre && pre.vidFile; F = Object.assign({ tp: 'f', x: '', u: '', img: '', vid: '', bg: cor() }, pre || {}); delete F.vidFile; desenhaForm(); if (vf) sobeVid(vf);
   }
   function desenhaForm() {
     var ch = function (v, t) { return '<button type="button" class="mur-ch" data-murtp="' + v + '" aria-pressed="' + (F.tp === v) + '">' + t + '</button>'; };
@@ -278,6 +289,7 @@
       + '<label style="display:grid;gap:4px;font-weight:700">O que você quer contar?<textarea id="murx" rows="4" maxlength="500" placeholder="Escreva aqui…" style="font:inherit;border-radius:12px;border:1px solid #cbd5e1;padding:10px">' + es(F.x) + '</textarea></label>'
       + '<label style="display:grid;gap:4px;font-weight:700">Link (opcional)<input id="muru" type="url" inputmode="url" value="' + es(F.u) + '" placeholder="https://" style="min-height:44px;border-radius:12px;border:1px solid #cbd5e1;padding:0 10px;font:inherit"></label>'
       + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="mur-ch" data-murfoto="1">📷 ' + (F.img ? 'Trocar a foto' : 'Pôr uma foto (opcional)') + '</button>' + (F.img ? '<img src="' + F.img + '" alt="Foto escolhida" style="width:56px;height:56px;object-fit:cover;border-radius:10px"><button type="button" class="mur-ch" data-murfotox="1">Tirar foto</button>' : '') + '</div>'
+      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + (F.vidUp ? '<span class="mur-ch" style="opacity:.8">⏳ Enviando o vídeo…</span>' : '<button type="button" class="mur-ch" data-murvid="1">🎬 ' + (F.vid ? 'Trocar o vídeo' : 'Pôr um vídeo curto (opcional)') + '</button>' + (F.vid ? '<span style="font-weight:700;color:#15803D">✓ Vídeo pronto</span><button type="button" class="mur-ch" data-murvidx="1">Tirar vídeo</button>' : '')) + '</div>'
       + (F.tp === 's' && !F.img ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-weight:700">Cor do fundo</span>' + CORES.map(function (c) { return '<button type="button" data-murbg="' + c + '" aria-label="Cor ' + c + '" aria-pressed="' + (F.bg === c) + '" style="width:34px;height:34px;border-radius:50%;border:3px solid ' + (F.bg === c ? '#111' : '#fff') + ';background:' + c + ';box-shadow:0 0 0 1px #cbd5e1"></button>'; }).join('') + '</div>' : '')
       + '<span style="color:#64748b;font-size:13px">Publicação aberta para todos no app. Respeito sempre: conteúdo ofensivo é denunciado e some.</span>'
       + '<button type="button" class="mur-p" data-murok="1" style="min-height:50px;font-size:17px">Publicar</button>'));
@@ -285,14 +297,17 @@
   }
   function reduz(f) { return new Promise(function (ok) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 900 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k); var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u); var q = .78, d = c.toDataURL('image/jpeg', q); while (d.length > 160000 && q > .35) { q -= .1; d = c.toDataURL('image/jpeg', q); } ok(d.length <= 200000 ? d : ''); }; im.onerror = function () { URL.revokeObjectURL(u); ok(''); }; im.src = u; }); }
   var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+  var inpv = document.createElement('input'); inpv.type = 'file'; inpv.accept = 'video/*'; inpv.style.display = 'none';
+  inpv.addEventListener('change', function () { var f = inpv.files && inpv.files[0]; inpv.value = ''; if (f && F) sobeVid(f); });
   inp.addEventListener('change', async function () { var f = inp.files && inp.files[0]; inp.value = ''; if (!f || !F) return; tst('Preparando a foto…'); var d = await reduz(f); if (!d) return tst('Não consegui usar essa foto.'); F.img = d; desenhaForm(); });
   async function publica() {
     var x = String(F.x || '').trim().slice(0, 500), u = linkOk(F.u);
     if (F.u && !u) return tst('O link precisa começar com https://');
-    if (!x && !u && !F.img) return tst('Escreva algo, ponha uma foto ou um link.');
+    if (F.vidUp) return tst('Espere o vídeo terminar de enviar.');
+    if (!x && !u && !F.img && !F.vid) return tst('Escreva algo, ponha uma foto, um vídeo ou um link.');
     if (!DB || !UID) { ON = 0; await liga(); if (!DB || !UID) return tst('Entre na sua conta para publicar.'); }
     var now = Date.now(), p = { id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), tp: F.tp, at: now };
-    if (x) p.x = x; if (u) p.u = u; if (F.img) p.img = F.img; if (F.tp === 's') { p.exp = now + 864e5; if (!F.img) p.bg = F.bg; }
+    if (x) p.x = x; if (u) p.u = u; if (F.img) p.img = F.img; if (vidOk(F.vid)) p.vid = F.vid; if (F.tp === 's') { p.exp = now + 864e5; if (!F.img && !p.vid) p.bg = F.bg; }
     try {
       var ref = DB.collection('mur').doc(UID), g = await ref.get(), o = (g.exists && g.data()) || {};
       var L = (o.items || []).filter(function (i) { return i.tp === 'f' || (i.exp || 0) > now; }).concat([p]).slice(-24);
@@ -309,7 +324,7 @@
   async function compartilha(k) { var pr = k.split('|'), p = ((MU[pr[0]] || {}).items || []).filter(function (i) { return i.id === pr[1]; })[0]; if (!p) return; var tx = (MU[pr[0]].nick || 'Alguém') + ' em ' + C.nome + ': ' + (p.x || '') + (p.u ? '\n' + p.u : '') + '\nVeja no app: ' + location.origin + location.pathname; try { if (navigator.share) { await navigator.share({ text: tx }); return; } } catch (_) { return; } location.href = 'https://wa.me/?text=' + encodeURIComponent(tx); }
 
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-murnovo],[data-murfeed],[data-murcm],[data-murcok],[data-murcdel],[data-murss],[data-murver],[data-murfx],[data-murtp],[data-murbg],[data-murfoto],[data-murfotox],[data-murok],[data-murpa],[data-murden],[data-murdel],[data-murpg],[data-mursv],[data-mursh],[data-murpp],[data-murpo],[data-murpv],[data-murpvn],[data-murmx]');
+    var b = e.target.closest && e.target.closest('[data-murnovo],[data-murfeed],[data-murcm],[data-murcok],[data-murcdel],[data-murss],[data-murver],[data-murfx],[data-murtp],[data-murbg],[data-murfoto],[data-murvid],[data-murvidx],[data-murfotox],[data-murok],[data-murpa],[data-murden],[data-murdel],[data-murpg],[data-mursv],[data-mursh],[data-murpp],[data-murpo],[data-murpv],[data-murpvn],[data-murmx]');
     if (!b) return; e.preventDefault(); e.stopPropagation(); var d = b.dataset;
     if ((d.murnovo || d.murfeed || d.murpo) && document.getElementById('murpvw')) { document.getElementById('murpvw').remove(); PV = null; }
     if (d.murnovo) { var st0 = document.getElementById('murst'); if (st0) { if (SV) clearTimeout(SV.t); SV = null; st0.remove(); } return form({ tp: d.murnovo }); }
@@ -321,6 +336,8 @@
     if (d.murbg) { F.bg = d.murbg; return desenhaForm(); }
     if (d.murfoto) { if (!inp.isConnected) document.body.appendChild(inp); inp.click(); return; }
     if (d.murfotox) { F.img = ''; return desenhaForm(); }
+    if (d.murvid) { if (!inpv.isConnected) document.body.appendChild(inpv); inpv.click(); return; }
+    if (d.murvidx) { F.vid = ''; return desenhaForm(); }
     if (d.murok) return publica();
     if (d.murcm) return abreCom(d.murcm);
     if (d.murcok) return comenta();

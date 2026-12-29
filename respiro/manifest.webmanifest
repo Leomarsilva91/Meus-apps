@@ -48,7 +48,16 @@
             ".png",
             ".webp",
             ".heic",
-            ".heif"
+            ".heif",
+            "video/*",
+            "video/mp4",
+            "video/quicktime",
+            "video/webm",
+            "video/3gpp",
+            ".mp4",
+            ".mov",
+            ".webm",
+            ".3gp"
           ]
         }
       ]
