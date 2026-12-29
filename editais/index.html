@@ -391,7 +391,7 @@ function mdV(){const m=MDL.find(x=>x.k===S.mdk);
  const gs=[...new Set(MDL.map(x=>x.g))];
  h+=gs.map(g=>`<b class="m" style="margin-top:4px">${g}</b><div class="row" style="flex-wrap:wrap;gap:6px">${MDL.filter(x=>x.g===g).map(x=>`<button type="button" class="chip" data-mdk="${x.k}" aria-pressed="${S.mdk===x.k}">${esc(x.t)}</button>`).join('')}</div>`).join('')+'</div>';
  if(!m)return h;
- const fld=(id,lb,area,v)=>`<label class="m" style="display:grid;gap:3px">${esc(lb)}${area?`<textarea data-mdf="${id}" rows="4" style="width:100%">${esc(v||'')}</textarea>`:`<input data-mdf="${id}" value="${esc(v||'')}" style="min-height:44px">`}</label>`;
+ const fld=(id,lb,area,v)=>`<label class="m" style="display:grid;gap:3px">${esc(lb)}${area?`<textarea data-mdf="${id}" rows="4" style="width:100%">${esc(v||'')}</textarea>`:(/cpf|cnpj|data|dd\/mm|valor|r\$|cep|telefone|n[ºo°] /i.test(id+' '+lb)?`<input data-mdf="${id}" value="${esc(v||'')}" style="min-height:44px">`:`<textarea data-mdf="${id}" rows="1" class="cresce">${esc(v||'')}</textarea>`)}</label>`;
  const faltaP=['rs','cnpj','end','cid','rep','rcpf'].some(k=>!MDPF[k]);
  h+=`<div class="card" style="gap:10px"><b>✍️ ${esc(m.t)}</b>
   <div class="box" style="display:flex;gap:10px;align-items:center;${faltaP?'border-color:#d97706;background:#fffbeb':''}"><span style="font-size:22px">🏢</span><span style="flex:1;min-width:0" class="m">${MDPF.rs?`Usando seus dados: <b>${esc(MDPF.rs)}</b>${MDPF.cnpj?' · '+esc(MDPF.cnpj):''}`:'<b>Seus dados ainda não foram preenchidos.</b>'}${faltaP&&MDPF.rs?'<br>Faltam alguns dados.':''}</span><button type="button" class="chip" data-asg="dados" style="flex:none">${MDPF.rs?'✏️ Editar':'Preencher'}</button></div>
@@ -402,8 +402,14 @@ function mdV(){const m=MDL.find(x=>x.k===S.mdk);
   <span class="m sm">Se o edital trouxer um modelo próprio, use o do edital. Confira os dados antes de assinar.</span></div>`;
  return h}
 const mdLe=()=>{if(document.querySelector('[data-mdp]')){document.querySelectorAll('[data-mdp]').forEach(i=>{MDPF[i.dataset.mdp]=i.value.trim()});LS.s('ed_perfil',MDPF)}const v=S.mdv[S.mdk]=S.mdv[S.mdk]||{};document.querySelectorAll('[data-mdf]').forEach(i=>{v[i.dataset.mdf]=i.value.trim()});const o=document.getElementById('mdout');if(o)S.mdout=o.value};
+/* campos de texto que crescem: o nome completo aparece inteiro, quebrando linha se precisar */
+(()=>{const st=document.createElement('style');st.textContent='textarea.cresce{width:100%;min-height:44px;resize:none;overflow:hidden;line-height:1.35;padding-top:11px;padding-bottom:11px}';document.head.appendChild(st);
+ const aj=t=>{t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+2)+'px'};
+ document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('cresce'))aj(e.target)});
+ new MutationObserver(()=>document.querySelectorAll('textarea.cresce').forEach(t=>{if(!t.dataset.aj){t.dataset.aj=1;requestAnimationFrame(()=>aj(t))}})).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('cresce'))e.preventDefault()});})();
 function dadosV(){return `<div class="card" style="gap:10px"><b style="font-size:17px">🏢 Meus dados</b><span class="m">Preencha uma vez. Esses dados entram sozinhos em todos os modelos de documento (declarações, proposta, recurso, plano de trabalho, recibo). Ficam guardados no celular e na sua conta.</span>
- ${MDPG.map(([gt,ks])=>`<b style="margin-top:6px">${gt}</b>`+ks.map(k=>{const [,l,a]=MDP.find(x=>x[0]===k);return `<label class="m" style="display:grid;gap:3px">${esc(l)}${a?`<textarea data-mdp="${k}" rows="3" style="width:100%">${esc(MDPF[k]||'')}</textarea>`:`<input data-mdp="${k}" value="${esc(MDPF[k]||'')}" style="min-height:44px"${/cnpj|rcpf|tel/.test(k)?' inputmode="numeric"':''}>`}</label>`}).join('')).join('')}
+ ${MDPG.map(([gt,ks])=>`<b style="margin-top:6px">${gt}</b>`+ks.map(k=>{const [,l,a]=MDP.find(x=>x[0]===k);return `<label class="m" style="display:grid;gap:3px">${esc(l)}${a?`<textarea data-mdp="${k}" rows="3" style="width:100%">${esc(MDPF[k]||'')}</textarea>`:(/cnpj|rcpf|tel|mail/.test(k)?`<input data-mdp="${k}" value="${esc(MDPF[k]||'')}" style="min-height:44px">`:`<textarea data-mdp="${k}" rows="1" class="cresce">${esc(MDPF[k]||'')}</textarea>`)}</label>`}).join('')).join('')}
  <button type="button" class="btn" data-mdsv="1" style="min-height:50px">💾 Salvar meus dados</button>
  ${Object.keys(MDPF).some(k=>MDPF[k])?'<button type="button" class="chip" data-mdclr="1" style="justify-self:start">🗑 Apagar meus dados</button>':''}</div>`}
 function mdGera(){mdLe();const m=MDL.find(x=>x.k===S.mdk);if(!m)return;const sp=S.mdv[m.k]||{},v=Object.assign({},MDPF);Object.keys(sp).forEach(k=>{if(sp[k])v[k]=sp[k]});const d={};
@@ -480,7 +486,7 @@ try{const u=new URLSearchParams(location.search);if(u.get('q')){S.q=u.get('q').s
 if(/credito/.test(location.hash))S.tab='cred';else if(/fomento/.test(location.hash))S.tab='fom';
 draw();if(ALR.length)setTimeout(confereAlertas,1500);
 </script>
-<script src="../voz.js?v=14"></script>
+<script src="../voz.js?v=14"></script><script src="../campos.js?v=1"></script>
 <script src="../convite.js?v=13" defer></script>
 <script src="../fotoaj.js?v=1" defer></script>
 <script>
