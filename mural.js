@@ -300,14 +300,15 @@
   var inpv = document.createElement('input'); inpv.type = 'file'; inpv.accept = 'video/*'; inpv.style.display = 'none';
   inpv.addEventListener('change', function () { var f = inpv.files && inpv.files[0]; inpv.value = ''; if (f && F) sobeVid(f); });
   inp.addEventListener('change', async function () { var f = inp.files && inp.files[0]; inp.value = ''; if (!f || !F) return; tst('Preparando a foto…'); var d = await reduz(f); if (!d) return tst('Não consegui usar essa foto.'); F.img = d; desenhaForm(); });
-  async function publica() {
+  async function publica() { var tc = null;
     var x = String(F.x || '').trim().slice(0, 500), u = linkOk(F.u);
     if (F.u && !u) return tst('O link precisa começar com https://');
     if (F.vidUp) return tst('Espere o vídeo terminar de enviar.');
     if (!x && !u && !F.img && !F.vid) return tst('Escreva algo, ponha uma foto, um vídeo ou um link.');
+    if (x && window.TOM_CHECA) { var tc = await window.TOM_CHECA(x); if (!tc.ok) { var tx = document.getElementById('murx'); if (tx) tx.focus(); return; } if (tc.t) { x = String(tc.t).slice(0, 500); F.x = x; } }
     if (!DB || !UID) { ON = 0; await liga(); if (!DB || !UID) return tst('Entre na sua conta para publicar.'); }
     var now = Date.now(), p = { id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), tp: F.tp, at: now };
-    if (x) p.x = x; if (u) p.u = u; if (F.img) p.img = F.img; if (vidOk(F.vid)) p.vid = F.vid; if (F.tp === 's') { p.exp = now + 864e5; if (!F.img && !p.vid) p.bg = F.bg; }
+    if (x) p.x = x; if (tc && tc.n) p.tn = tc.n; if (u) p.u = u; if (F.img) p.img = F.img; if (vidOk(F.vid)) p.vid = F.vid; if (F.tp === 's') { p.exp = now + 864e5; if (!F.img && !p.vid) p.bg = F.bg; }
     try {
       var ref = DB.collection('mur').doc(UID), g = await ref.get(), o = (g.exists && g.data()) || {};
       var L = (o.items || []).filter(function (i) { return i.tp === 'f' || (i.exp || 0) > now; }).concat([p]).slice(-24);
