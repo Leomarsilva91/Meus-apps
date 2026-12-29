@@ -421,6 +421,7 @@ async function authCheck(u,pw){if(!u||!pw)return{ok:false};
     if((u.h||u.hk)&&await pwOk(u,pw)){try{await FA.create(u.email,pw);faStrip(u.email);return{ok:true}}catch(e2){const c=String(e2&&e2.code||'');if(/email-already-in-use/.test(c))return{ok:false};return{ok:false,err:FA.msg(e2)||'Não foi possível entrar agora. Tente de novo.'}}}
     return{ok:false,err:m}}}
 const S={v:'welcome',role:null,user:null};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tkfgo]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();S.hdrP='foto';go('home');setTimeout(()=>{try{scrollTo(0,0)}catch(_){}},50)},true);
 document.addEventListener('click',e=>{if(!S.pfdd)return;const t=e.target;if(t.closest&&t.closest('[data-act="pfdd"]'))return;const sw=t.closest&&t.closest('[role=menu] [data-switch],[role=menu] [data-act]');S.pfdd=false;if(!sw)setTimeout(()=>render(),0)},true);
 /* ---- Entrar com o Google, sempre ligado a um CPF ou CNPJ já cadastrado ----
    1) Google com o mesmo e-mail do cadastro: entra direto.
@@ -854,7 +855,7 @@ ${compFlds(e)}
 <button class="btn" data-act="savecomp">Salvar</button><div id="cmsg" class="muted" role="status" aria-live="polite"></div></main>`},
 settings:()=>{const r=plRec(),pf=r.prefs||{},m=r.plan!=='free',pro=S.user.role==='pro';
 return `${head('Configurações','home')}<main>
-${meusDados()}${themeCard()}${hmCard()}${notifCard()}<div id="md-em"></div>${emCard()}<div id="md-pw"></div>${pwCard()}<div id="md-comp"></div>
+${meusDados()}<div class="card" style="display:flex;gap:10px;align-items:center"><span aria-hidden="true" style="font-size:24px">🎨</span><span style="flex:1"><b>Foto, cores e fundo do app</b><br><span class="muted" style="font-size:13px">Ficam no botão <b>Você</b>, lá em cima.</span></span><button class="chip" data-tkfgo="1">Abrir</button></div>${hmCard()}${notifCard()}<div id="md-em"></div>${emCard()}<div id="md-pw"></div>${pwCard()}<div id="md-comp"></div>
 ${S.user.emp?compCard():''}
 ${fbForm()}
 ${pro?`<div class="card"><b>Minha profissão</b><p class="muted" style="margin:6px 0 10px">Você pode oferecer qualquer tipo de serviço. Escreva como quer ser chamado e escolha a categoria mais próxima. Se nenhuma servir, use "Outros serviços".</p>
