@@ -5117,13 +5117,31 @@ const mapsUrl=(o,L,volta)=>{const ll=s=>s.lat.toFixed(6)+','+s.lng.toFixed(6);if
 const kmT=k=>(k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
 window.__itensV=st=>itensV(st);window.__pLer=(i,f)=>pLer(i,f);window.__P=()=>P;window.__okTira=(st,j)=>okTira(st,j);
 const LJN=new Map();
+/* ✅ Terminei neste mercado: guarda num histórico único (dia, mercado, o que comprou e os preços) e marca na Lista do dia a dia */
+const HCK='ab_hcomp';
+const hcLe=()=>{try{const a=JSON.parse(localStorage.getItem(HCK)||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}};
+function hcGrava(L){try{localStorage.setItem(HCK,JSON.stringify(L.slice(0,300)))}catch(_){}try{if(typeof DB!=='undefined'&&DB&&typeof UID!=='undefined'&&UID)DB.collection('hcomp').doc(UID).set({L:L.slice(0,300),t:Date.now()}).catch(()=>{})}catch(_){}}
+(function hcNuvem(){try{if(typeof DB==='undefined'||!DB||typeof UID==='undefined'||!UID)return setTimeout(hcNuvem,2500);DB.collection('hcomp').doc(UID).get().then(d=>{const n=(d.exists&&d.data().L)||[];if(!Array.isArray(n)||!n.length)return;const m=new Map(hcLe().map(x=>[x.id,x]));n.forEach(x=>{if(x&&x.id&&!m.has(x.id))m.set(x.id,x)});const L=[...m.values()].sort((a,b)=>(b.t||0)-(a.t||0));try{localStorage.setItem(HCK,JSON.stringify(L))}catch(_){}}).catch(()=>{})}catch(_){}})();
+function diaMarca(nome,on){try{const k=nz(nome);if(!k)return;const A=JSON.parse(localStorage.getItem('ab_dia')||'[]');if(!Array.isArray(A))return;let mud=0;A.forEach(x=>{if(!x)return;const t=nz(x.t||x.n||'');if(t&&(t===k||t.includes(k)||k.includes(t))){if(on&&!x.ok){x.ok=1;mud=1}else if(!on&&x.ok){delete x.ok;mud=1}}});if(mud)localStorage.setItem('ab_dia',JSON.stringify(A))}catch(_){}}
+function pFim(id){const st=P.st.find(x=>x.id===id);if(!st)return;const it=st.itens||[],ok=st.ok||{},lj=LJN.get(id)||st.q||'Mercado';const comp=it.map((n,j)=>({n,j})).filter(x=>ok[x.j]);
+  if(!comp.length)return toast('Marque primeiro o que você comprou neste lugar.');
+  const falta=it.length-comp.length;if(falta&&!confirm('Ainda faltam '+falta+' item(ns) aqui. Terminar mesmo assim? O que faltou volta para a sua lista do dia a dia.'))return;
+  const pr=st.pr||{},itens=comp.map(x=>{const v=pr[x.j];return v?{n:x.n,p:v.p,u:v.u||'',tot:v.tot||null,ln:v.n||''}:{n:x.n}}),tot=itens.reduce((s,x)=>s+(+x.tot||((x.u==='un'||!x.u)&&+x.p)||0),0);
+  const L=hcLe();L.unshift({id:'h'+Date.now().toString(36),t:Date.now(),loja:lj,itens,tot:Math.round(tot*100)/100});hcGrava(L);
+  comp.forEach(x=>diaMarca(x.n,true));
+  const resta=it.filter((_,j)=>!ok[j]);if(resta.length){st.itens=resta;st.ok={};st.pr={}}else P.st=P.st.filter(x=>x.id!==id);sv();
+  toast('✅ Compra no '+lj+' guardada no histórico'+(resta.length?'. O que faltou continua na parada.':'.'));const y=scrollY;render();scrollTo(0,y)}
+const dataBR=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+function hcHtml(){const L=hcLe();if(!L.length)return'';const pg=+(mem.hcPg||0),N=10,V=L.slice(pg*N,pg*N+N);
+  return dtl('hcomp','🧾 Histórico de compras ('+L.length+')',`<div style="display:grid;gap:8px">${V.map(h=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:4px"><div class="row sp" style="flex-wrap:nowrap;gap:8px"><b>${dataBR(h.t)} · ${esc(h.loja)}</b>${h.tot?`<b style="white-space:nowrap">${brl2(h.tot)}</b>`:''}</div>${(h.itens||[]).map(x=>`<span class="m">✅ ${esc(x.n)}${x.p?` — ${esc(prTxt({p:x.p,u:x.u,tot:x.tot,n:x.ln},x.n))}`:''}</span>`).join('')}<div class="row"><button type="button" class="chip" data-hcdel="${esc(h.id)}" style="min-height:34px;font-size:13px">🗑️ Apagar este dia</button></div></div>`).join('')}${L.length>N?`<div class="row sp"><button type="button" class="chip" data-hcpg="${pg-1}"${pg?'':' disabled'}>◀ Anteriores</button><span class="m">${pg+1} de ${Math.ceil(L.length/N)}</span><button type="button" class="chip" data-hcpg="${pg+1}"${(pg+1)*N<L.length?'':' disabled'}>Próximas ▶</button></div>`:''}</div>`,0)}
 function okTira(st,j){['ok','pr'].forEach(c=>{if(!st[c])return;const o={};Object.keys(st[c]).forEach(k=>{const n=+k;if(n<j)o[n]=st[c][k];else if(n>j)o[n-1]=st[c][k]});st[c]=o})}
 /* 🧾 foto da etiqueta ou do comprovante: a IA lê os preços, põe na lista deste lugar e pode mandar para as promoções */
 const brl2=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
 function prTxt(o,it){if(!o)return'';let t=brl2(o.p)+(o.u?'/'+o.u:'');if(o.tot&&Math.abs(o.tot-o.p)>0.01)t+=' · pago '+brl2(o.tot)+(o.q?' ('+o.q+')':'');if(o.n&&nz(o.n)!==nz(it||''))t+=' · '+o.n;return t}
 const PFB={};
 function prBox(st){const n=st.pr?Object.keys(st.pr).length:0,b=PFB[st.id]||{},lj=LJN.get(st.id)||st.q||'';
-  return `<div style="display:grid;gap:6px;margin:6px 0"><button type="button" class="btn ghost" data-pfoto="${st.id}" style="min-height:46px"${b.busy?' disabled':''}>${b.busy?'Lendo a foto…':'🧾 Foto da etiqueta ou do comprovante: pôr os preços'}</button>${b.err?`<span class="m" style="color:var(--bad,#b91c1c)">${esc(b.err)}</span>`:''}${b.msg?`<span class="m">${esc(b.msg)}</span>`:''}${n?`<button type="button" class="btn acc" data-ppub="${st.id}" style="min-height:46px"${b.pub?' disabled':''}>${b.pub?'Mandado ✓':'📤 Mandar estes preços para as promoções'+(lj?' de '+esc(lj):'')}</button>`:''}</div>`}
+  const fe=(st.itens||[]).some((_,j)=>st.ok&&st.ok[j]);
+  return `<div style="display:grid;gap:6px;margin:6px 0">${fe?`<button type="button" class="btn" data-pfim="${st.id}" style="min-height:48px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff">✅ Terminei neste mercado</button>`:''}<button type="button" class="btn ghost" data-pfoto="${st.id}" style="min-height:46px"${b.busy?' disabled':''}>${b.busy?'Lendo a foto…':'🧾 Foto da etiqueta ou do comprovante: pôr os preços'}</button>${b.err?`<span class="m" style="color:var(--bad,#b91c1c)">${esc(b.err)}</span>`:''}${b.msg?`<span class="m">${esc(b.msg)}</span>`:''}${n?`<button type="button" class="btn acc" data-ppub="${st.id}" style="min-height:46px"${b.pub?' disabled':''}>${b.pub?'Mandado ✓':'📤 Mandar estes preços para as promoções'+(lj?' de '+esc(lj):'')}</button>`:''}</div>`}
 let PFIN=null;
 function pFoto(id){if(!PFIN){PFIN=document.createElement('input');PFIN.type='file';PFIN.accept='image/*';PFIN.setAttribute('capture','environment');PFIN.hidden=true;document.body.appendChild(PFIN);PFIN.addEventListener('change',()=>{const f=PFIN.files&&PFIN.files[0];const sid=PFIN.dataset.st;PFIN.value='';if(f&&sid)pLer(sid,f)})}PFIN.dataset.st=id;PFIN.click()}
 async function pLer(id,f){const st=P.st.find(x=>x.id===id);if(!st)return;const y=scrollY,re=()=>{render();scrollTo(0,y)};const B=PFB[id]={busy:1};re();
@@ -5135,7 +5153,7 @@ async function pLer(id,f){const st=P.st.find(x=>x.id===id);if(!st)return;const y
     st.pr=st.pr||{};st.ok=st.ok||{};let nl=0,nv=0;const usados=new Set();
     r.itens.slice(0,40).forEach(o=>{const p=+o.p;if(!(p>0)||typeof o.n!=='string')return;const v={n:o.n.trim().slice(0,60),p:Math.round(p*100)/100,u:/^(kg|l|un)$/i.test(o.u||'')?(o.u.toLowerCase()==='l'?'L':o.u.toLowerCase()):'',tot:+o.tot>0?Math.round(+o.tot*100)/100:null,q:typeof o.q==='string'?o.q.slice(0,20):''};
       let i=Number.isInteger(+o.i)?+o.i:-1;if(i<0||i>=it.length||usados.has(i)){const k=nz(v.n);i=it.findIndex((x,j)=>!usados.has(j)&&(k.includes(nz(x))||nz(x).includes(k.split(' ')[0])))}
-      if(i>=0){usados.add(i);st.pr[i]=v;st.ok[i]=true;nl++}else{st.itens.push(v.n);const j=st.itens.length-1;st.pr[j]=v;st.ok[j]=true;usados.add(j);nv++}});
+      if(i>=0){usados.add(i);st.pr[i]=v;st.ok[i]=true;diaMarca(it[i],true);nl++}else{st.itens.push(v.n);const j=st.itens.length-1;st.pr[j]=v;st.ok[j]=true;usados.add(j);nv++}});
     sv();B.busy=0;B.msg='✓ Li '+(nl+nv)+' preço(s)'+(nl?': '+nl+' na sua lista':'')+(nv?(nl?' e ':': ')+nv+' produto(s) novo(s) acrescentado(s)':'')+'. Já marquei como comprados.';B.pub=0;re()
   }catch(e){B.busy=0;B.err='Não consegui ler a foto agora. Tente de novo.'+(e&&e.code?' ('+e.code+')':'');re()}}
 async function pPub(id){const st=P.st.find(x=>x.id===id);if(!st||!st.pr)return;const lj=(LJN.get(id)||st.q||'').trim(),B=PFB[id]=PFB[id]||{};if(!lj)return toast('Não sei o nome do mercado desta parada.');if(typeof UID==='undefined'||!UID||!DB)return toast('Entre pelo 👤 no topo para mandar os preços.');
@@ -5153,7 +5171,7 @@ window.paradasV=function(){const M=P.st.length?monta():null,o=hp(),nomeO=(home==
   ${dtl('parnome','✏️ Ou escreva o nome do lugar',`<div class="row" style="flex-wrap:nowrap;gap:6px"><input id="parq" placeholder="Ex.: Atacadão, armário planejado" style="flex:1;min-width:0"><button type="button" class="btn acc" data-padd="1" style="min-height:46px">Pôr</button></div>`,0)}
   <div class="row" role="group" aria-label="Como escolher as lojas" style="gap:6px"><span class="m" style="align-self:center">Escolher a loja:</span><button type="button" class="chip" data-pcrit="perto" aria-pressed="${P.crit!=='preco'}">📍 Mais perto</button><button type="button" class="chip" data-pcrit="preco" aria-pressed="${P.crit==='preco'}">💰 Melhor preço</button></div>
   <span class="m" style="font-size:12.5px">Saindo de <b>${esc(nomeO||'sua saída')}</b></span></div>`;
-  if(!P.st.length)return h+`<div class="box" data-nc="1"><span class="m">Escolha o tipo de lugar (mercado, posto, farmácia…). O app acha as lojas ${P.crit==='preco'?'com melhores preços':'mais perto'}, monta o caminho, e dentro de cada parada você anota o que comprar.</span></div>`;
+  if(!P.st.length)return h+hcHtml()+`<div class="box" data-nc="1"><span class="m">Escolha o tipo de lugar (mercado, posto, farmácia…). O app acha as lojas ${P.crit==='preco'?'com melhores preços':'mais perto'}, monta o caminho, e dentro de cada parada você anota o que comprar.</span></div>`;
   const pos2=new Map();M.ix.forEach((i,k)=>pos2.set(i,k));const ordem=M.R.ord.map(k=>M.ix[k]),sem=P.st.map((_,i)=>i).filter(i=>!pos2.has(i)),L=M.R.ord.map(k=>M.pick[k]);
   let c=o;const tempo=Math.round(M.R.km*(typeof mpkOf==='function'?mpkOf():2)+ordem.length*12),comb=typeof fkm==='function'?M.R.km*fkm():0;
   h+=`<div class="box" data-nc="1" style="border:2px solid var(--c-plan)"><div class="row sp"><b>🧭 Melhor caminho</b><b>${kmT(M.R.km)}</b></div><span class="m">${ordem.length} parada(s) · cerca de ${tempo} min com as paradas${comb>0?' · combustível ≈ '+brl(comb):''}</span>
@@ -5168,7 +5186,7 @@ window.paradasV=function(){const M=P.st.length?monta():null,o=hp(),nomeO=(home==
     ${C.length>1||st.sid?dtl('pc'+st.id,(st.sid?'✅ Você escolheu':'Escolher a loja')+' ('+C2(st,o).length+' opções)',C2(st,o).map(x=>`<div class="line" style="gap:8px"><span style="min-width:0"><b>${esc(x.n)}</b><br><span class="m">${kmT(dist(o,x))} da saída${ofOf(x).trim()?' · '+esc(ofOf(x).trim().slice(0,70)):''}</span></span>${st.sid===x.id?'<button class="chip" type="button" data-psel="'+st.id+'|">Deixar o app escolher</button>':`<button class="chip" type="button" data-psel="${st.id}|${esc(x.id)}">${x===s?'Está no caminho':'Escolher'}</button>`}</div>`).join(''),0):''}
     ${dtl('pq'+st.id,'Mais opções desta parada',`<div class="row"><button type="button" class="chip" data-store="${esc(s.id)}" data-tabgo="stores">Ver a loja e promoções</button><button type="button" class="chip" data-prm="${st.id}">Tirar esta parada</button></div>`,0)}</div>`});
   sem.forEach(i=>{const st=P.st[i],ti=tInfo(st.t);h+=`<div class="box" data-nc="1" style="gap:8px;border-color:var(--warn,#E0A100)"><b>${ti[1]} ${esc(st.q||ti[2])}</b><span class="m">Ainda não achei no app uma loja que faça isso perto da sua saída. Procure no mapa; se conhecer uma, indique na aba Lojas.</span><div class="row"><a class="chip" href="${mapsQ(st.q||ti[2])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">🗺️ Procurar no mapa</a><button type="button" class="chip" data-prm="${st.id}">Tirar</button></div>${itensV(st)}</div>`});
-  return h+`<div class="row"><button type="button" class="chip" data-pclr="1">Limpar todas as paradas</button></div><p class="m">As distâncias são aproximadas, pelas ruas. O Google Maps mostra o trânsito na hora.</p>`};
+  return h+hcHtml()+`<div class="row"><button type="button" class="chip" data-pclr="1">Limpar todas as paradas</button></div><p class="m">As distâncias são aproximadas, pelas ruas. O Google Maps mostra o trânsito na hora.</p>`};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='part'&&e.target.value){const t=tInfo(e.target.value),y=scrollY;try{sessionStorage.setItem('ab_pm','1')}catch(_){};addStop(t[2],t[0]);toast(t[1]+' '+t[2]+' posto. Abra a parada e anote o que comprar.');render();scrollTo(0,y)}},true);
 const addItens=(id,blur)=>{const st=P.st.find(x=>x.id===id),inp=document.querySelector('[data-pita="'+id+'"]');if(!st||!inp)return;const v=inp.value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);if(!v.length)return;st.itens=(st.itens||[]).concat(v).slice(0,60);sv();inp.value='';const y=scrollY;render();scrollTo(0,y);setTimeout(()=>{const n=document.querySelector('[data-pita="'+id+'"]');if(n){n.value='';if(!blur)n.focus({preventScroll:true})}},30);toast(v.length+(v.length>1?' itens postos':' item posto')+' na lista.')};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,y=scrollY,re=()=>{render();scrollTo(0,y)};
@@ -5176,6 +5194,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(D.padt){const t=tInfo(D.padt);addStop(t[2],t[0]);return re()}
   if(D.pcrit){P.crit=D.pcrit==='preco'?'preco':'perto';sv();toast(P.crit==='preco'?'💰 Agora escolho as lojas com melhores promoções para a sua lista.':'📍 Agora escolho as lojas mais perto.');return re()}
   if(D.piadd){e.stopPropagation();return addItens(D.piadd)}
+  if(D.pfim){e.stopPropagation();return pFim(D.pfim)}
+  if(D.hcpg!=null){mem.hcPg=Math.max(0,+D.hcpg);return re()}
+  if(D.hcdel){if(!confirm('Apagar este dia do histórico?'))return;hcGrava(hcLe().filter(x=>x.id!==D.hcdel));return re()}
   if(D.pfoto){e.stopPropagation();return pFoto(D.pfoto)}
   if(D.ppub){e.stopPropagation();return pPub(D.ppub)}
   if(D.pirm){const [id,j]=D.pirm.split('|'),st=P.st.find(x=>x.id===id);if(st){st.itens.splice(+j,1);okTira(st,+j);sv()}return re()}
@@ -5186,7 +5207,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(D.pclr){if(confirm('Limpar todas as paradas?')){P.st=[];sv()}return re()}
   if(D.tabgo&&D.store){mem.tab=D.tabgo}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;const y=scrollY,re=()=>{render();scrollTo(0,y)};
-  if(t.dataset&&t.dataset.pok){const [id,j]=t.dataset.pok.split('|'),st=P.st.find(x=>x.id===id);if(st){st.ok=st.ok||{};st.ok[j]=t.checked;sv()}return re()}
+  if(t.dataset&&t.dataset.pok){const [id,j]=t.dataset.pok.split('|'),st=P.st.find(x=>x.id===id);if(st){st.ok=st.ok||{};st.ok[j]=t.checked;sv();diaMarca((st.itens||[])[+j],t.checked)}return re()}
   if(false){const st=P.st.find(x=>x.id===t.dataset.psid);if(st){st.sid=t.value||'';sv()}return re()}
   if(t.id==='parv'){P.volta=t.checked;sv();return re()}
   if(t.dataset&&t.dataset.pita){addItens(t.dataset.pita,1)}});
