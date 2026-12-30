@@ -387,7 +387,12 @@
     if (document.getElementById('murst')) return passa(dx < 0 ? 1 : -1);
     var b = document.querySelector('#murfd [data-murpg="' + (dx < 0 ? 1 : -1) + '"]'); if (b && !b.disabled) b.click(); }, { passive: true });
 
-  window.MURAL = { publicar: function (pre) { form(pre); }, abrir: abreFeed, posts: function (tp) { return posts(tp || 'f'); }, cor: cor,
+  /* publica direto (usado para levar exemplos prontos da equipe para o mural); devolve true/false */
+  async function publicaPronto(o) { try { if (!DB || !UID) { ON = 0; await liga(); } if (!DB || !UID) return false; var now = Date.now(), p = Object.assign({ id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), tp: 'f', at: now }, o || {});
+      if (p.eq && !(C.equipe && adm())) delete p.eq; var ref = DB.collection('mur').doc(UID), g = await ref.get(), d = (g.exists && g.data()) || {};
+      if (p.sd && (d.items || []).some(function (i) { return i && i.sd === p.sd; })) return true;
+      var L = (d.items || []).filter(function (i) { return i.tp === 'f' || (i.exp || 0) > now; }).concat([p]).slice(-24); d = { nick: nick(), items: L }; await ref.set(d); MU[UID] = d; mostra(); return true; } catch (_) { return false; } }
+  window.MURAL = { publicarPronto: publicaPronto, reduz: reduz, pronto: function () { return !!(DB && UID); }, publicar: function (pre) { form(pre); }, abrir: abreFeed, posts: function (tp) { return posts(tp || 'f'); }, cor: cor,
     ver: function (k) { abrePV(k); } };
   var css = document.createElement('style');
   css.textContent = '.mur-pv{width:100%;max-width:560px;margin:0 auto;height:100%;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg,#f1f5f9);color:var(--ink,#0f172a)}.mur-pvt{display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px}.mur-pvc{overflow:auto;padding:6px 12px 12px;display:grid;align-content:start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.mur-pvc>.mur-card,.mur-pvc>div{font-size:16.5px;margin-top:auto;margin-bottom:auto}.mur-pvc img{max-height:62vh;object-fit:contain!important;background:#0001}.mur-pvb{display:flex;gap:8px;align-items:center;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}.mur-mxr{justify-self:start;font-size:12.5px;font-weight:700;color:#475569;background:#e2e8f0;border-radius:999px;padding:3px 10px}.mur-pvind{animation:murpvd .22s ease-out}.mur-pvine{animation:murpve .22s ease-out}@keyframes murpvd{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes murpve{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}'
