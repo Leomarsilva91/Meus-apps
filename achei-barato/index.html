@@ -6889,7 +6889,7 @@ function monta(){try{
   if(!W.hasAttribute('data-e3')){
     W.setAttribute('data-e3','1');
     const b=document.createElement('div');b.className='e3b';b.setAttribute('role','group');b.setAttribute('aria-label','Como enviar o preço');
-    b.innerHTML='<button type="button" data-e3="tfc">📷 Foto da etiqueta</button><button type="button" data-e3="tf">🖼️ Foto da galeria</button><button type="button" data-e3="ff">📄 Encarte ou PDF</button><button type="button" data-e3="nf">🧾 Nota ou cupom</button><button type="button" data-e3="qr">🍽️ QR do cardápio</button><button type="button" data-e3="mu">🛍️ Várias promoções</button><button type="button" class="e3w" data-e3="man">✍️ Digitar o preço, sem foto</button>';
+    b.innerHTML='<button type="button" data-e3="tfc" class="e3w">📷 Tirar foto ou escolher da galeria (o app descobre o que é)</button><button type="button" data-e3="tf">🖼️ Foto da galeria</button><button type="button" data-e3="ff">📄 Encarte ou PDF</button><button type="button" data-e3="nf">🧾 Nota ou cupom</button><button type="button" data-e3="qr">🍽️ QR do cardápio</button><button type="button" data-e3="mu">🛍️ Várias promoções</button><button type="button" class="e3w" data-e3="man">✍️ Digitar o preço, sem foto</button>';
     const lj=W.querySelector('.envloja');if(lj)lj.after(b);else W.appendChild(b)}
   document.querySelectorAll('#v [data-qrtag],#v [data-muon]').forEach(x=>{if(!x.closest('#envbox'))x.style.display='none'});
 }catch(_){}}
@@ -6946,6 +6946,7 @@ function lista(msg){
    '<button type="button" data-e3g="1" style="min-height:48px;border-radius:14px;border:0;background:#7C3AED;color:#fff;font:800 16px inherit">Guardar na loja</button><button type="button" data-e3x="1" style="min-height:44px;border-radius:14px;border:2px solid var(--line,#ccc);background:transparent;color:inherit;font:800 15px inherit">Fechar</button>')}
 function ler(){const o=document.getElementById('e3o');if(!o)return;o.querySelectorAll('[data-e3n]').forEach(i=>{const k=+i.getAttribute('data-e3n');if(CUP.itens[k])CUP.itens[k].n=i.value.trim()});
   o.querySelectorAll('[data-e3p]').forEach(i=>{const k=+i.getAttribute('data-e3p');if(CUP.itens[k])CUP.itens[k].p=pnum(i.value)})}
+window.cupomFotos=F=>cupom(F);
 window.cupomQR=async function(u){CUP={itens:[],loja:((document.getElementById('tl')||{}).value||'').trim(),u:''};
   const msg=t=>caixa('<b style="font-size:17px">🧾 Nota ou cupom</b><span class="m" role="status">'+ESC(t)+'</span><button type="button" data-e3x="1" style="min-height:44px;border-radius:14px;border:2px solid var(--line,#ccc);background:transparent;color:inherit;font:800 15px inherit">Fechar</button>');
   if(!/^https?:\/\/[^\s]+\.gov\.br\//i.test(u||''))return msg('Esse QR code não é de nota fiscal (o link precisa ser da SEFAZ, terminando em gov.br).');
@@ -7478,4 +7479,38 @@ window.__abParece=parece;
  document.addEventListener('focusout',e=>{if(e.target===cur)setTimeout(fecha,150)});addEventListener('scroll',()=>{if(box&&cur)mostra(cur)},{passive:true});
 })();
 </script>
+<script>
+/* 📷 Uma foto só: tirou a foto ou escolheu da galeria (ou PDF), o app descobre sozinho se é QR code de nota, cupom, etiqueta, encarte, cardápio ou lista */
+(function(){const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let ic=null,ig=null;const inp=(cam)=>{let i=cam?ic:ig;if(!i){i=document.createElement('input');i.type='file';i.hidden=true;if(cam){i.accept='image/*';i.setAttribute('capture','environment')}else{i.accept='image/*,application/pdf';i.multiple=true}document.body.appendChild(i);i.addEventListener('change',()=>{const F=[...(i.files||[])];i.value='';if(F.length)tudo(F)});if(cam)ic=i;else ig=i}return i};
+ const ov=(h)=>{let o=document.getElementById('ftov');if(!o){o=document.createElement('div');o.id='ftov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);display:flex;align-items:flex-end';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-ftx]'))fecha()})}o.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);width:100%;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px">'+h+'</div>';return o};
+ const fecha=()=>{const o=document.getElementById('ftov');if(o)o.remove()};
+ const topo='<div class="row sp" style="flex-wrap:nowrap"><b style="font-size:18px">📷 Foto ou arquivo</b><button type="button" class="btn ghost" data-ftx="1" style="width:auto;min-height:44px">Fechar</button></div>';
+ const msg=t=>ov(topo+'<span role="status" style="font-size:16px">'+E(t)+'</span>');
+ window.fotoAbre=function(){ov(topo+'<span class="m">Tire a foto ou escolha da galeria. O app descobre sozinho o que é: <b>QR code da nota</b>, <b>cupom</b>, <b>etiqueta de preço</b>, <b>encarte ou PDF</b>, <b>cardápio</b> ou <b>lista de compras</b>.</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn acc" data-ftc="1" style="min-height:64px;font-size:17px">📷 Tirar foto</button><button type="button" class="btn" data-ftg="1" style="min-height:64px;font-size:17px">🖼️ Galeria ou PDF</button></div><button type="button" class="btn ghost" data-ftm="1" style="min-height:46px">✍️ Digitar o preço, sem foto</button>');
+  const o=document.getElementById('ftov');o.querySelector('[data-ftc]').onclick=()=>{fecha();inp(1).click()};o.querySelector('[data-ftg]').onclick=()=>{fecha();inp(0).click()};o.querySelector('[data-ftm]').onclick=()=>{fecha();try{mem.tab='tag';render();setTimeout(()=>{const x=document.querySelector('[data-tgman]');if(x)x.click()},200)}catch(_){}}};
+ const lojaAtual=()=>{try{return String((document.getElementById('tl')||{}).value||mem.tgPlace||'').trim()}catch(_){return''}};
+ function pedeLoja(sug,cb){ov(topo+'<b>Onde foi?</b><span class="m">Diga o mercado ou a loja, para o preço ficar ligado a ela.</span><input id="ftlj" list="tls" autocomplete="off" placeholder="Ex.: Assaí Atacadista" value="'+E(sug||'')+'" style="min-height:48px"><button type="button" class="btn acc" data-ftok="1" style="min-height:50px">Continuar</button>');const i=document.getElementById('ftlj');setTimeout(()=>i.focus(),100);
+  document.querySelector('[data-ftok]').onclick=()=>{const v=i.value.trim();if(v.length<3){i.focus();return toast('Escreva o nome do lugar.')}try{mem.tgPlace=v;mem.flLoja=v}catch(_){}cb(v)}}
+ function encarte(F,lj){fecha();try{mem.tgPlace=lj;mem.flLoja=lj;mem.tab='tag';mem.envM='enc';render()}catch(_){}setTimeout(()=>{const ff=document.getElementById('ff'),tl=document.getElementById('tl'),fl=document.getElementById('fl');if(tl)tl.value=lj;if(fl)fl.value=lj;if(!ff)return toast('Abra Enviar preço e escolha o encarte.');try{const dt=new DataTransfer();F.forEach(f=>dt.items.add(f));ff.files=dt.files;ff.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){return toast('Escolha o encarte em Enviar preço.')}setTimeout(()=>{const r=document.querySelector('[data-fly]');if(r){r.scrollIntoView({block:'center'});r.click()}},900)},250)}
+ function etiqueta(f,lj){fecha();try{mem.tgPlace=lj;mem.tab='tag';mem.envM='tag';render()}catch(_){}setTimeout(()=>{const tl=document.getElementById('tl');if(tl)tl.value=lj;try{TAGF=f;readTag()}catch(_){toast('Não consegui ler a etiqueta agora.')}setTimeout(()=>{const W=document.getElementById('envbox');if(W)W.scrollIntoView({block:'start'})},300)},250)}
+ async function tudo(F){const f=F[0];
+  if(F.some(x=>/pdf/i.test(x.type)||/\.pdf$/i.test(x.name||''))){const lj=lojaAtual();return lj?encarte(F,lj):pedeLoja('',v=>encarte(F,v))}
+  msg('🔎 Procurando QR code…');let u='';try{u=await nfQR(f)}catch(_){}
+  if(u&&/^https?:\/\/[^\s]+\.gov\.br\//i.test(u)){fecha();toast('🧾 Achei o QR code da nota. Abrindo os produtos…');return window.cupomQR(u)}
+  if(u&&/^https?:\/\//i.test(u)){fecha();try{mem.qr={t:u.slice(0,500),sid:'tag'};mem.tab='tag';render()}catch(_){}return toast('📷 QR code lido.')}
+  msg('🤖 Vendo o que tem na foto…');let sample=null;try{sample=await claude.use('sample')}catch(_){}if(!sample)return msg(typeof IAOFF==='string'?IAOFF:'A leitura por IA não está disponível agora.');
+  let r=null;try{const blob=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.8)};im.onerror=no;im.src=URL.createObjectURL(f)});
+   r=await sample.json('Diga o que é esta foto. Responda só JSON: {"tipo":"etiqueta" (preço de um produto na prateleira ou etiqueta de balança), "cupom" (nota fiscal ou cupom de caixa com vários produtos comprados), "encarte" (panfleto, cartaz ou print com várias promoções), "cardapio" (cardápio de lanchonete ou restaurante), "lista" (lista de compras escrita ou impressa) ou "outro","loja":"nome do mercado ou loja se aparecer escrito na foto, senão null"}',{images:[blob],modelTier:'default',cache:false})}catch(_){}
+  const tp=r&&r.tipo,lj0=(r&&typeof r.loja==='string'&&r.loja.trim().length>2?r.loja.trim():'')||lojaAtual();
+  if(tp==='lista'){fecha();try{mem.tab='plan';render();scrollTo(0,0);listFromPhoto(f)}catch(_){}return}
+  if(tp==='cupom'){fecha();try{if(lj0){mem.tgPlace=lj0;const tl=document.getElementById('tl');if(tl)tl.value=lj0}}catch(_){}return window.cupomFotos(F)}
+  if(tp==='etiqueta')return lj0?etiqueta(f,lj0):pedeLoja('',v=>etiqueta(f,v));
+  if(tp==='encarte'||tp==='cardapio')return lj0?encarte(F,lj0):pedeLoja('',v=>encarte(F,v));
+  msg('Não consegui entender a foto. Tente de novo com boa luz, mostrando a etiqueta, o cupom ou o encarte inteiro.')}
+ window.fotoTudo=tudo;
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#fotob,[data-e3="tfc"],[data-e3="tf"],[data-e3="ff"],[data-e3="nf"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();window.fotoAbre()},true);
+})();
+</script>
+<style>[data-e3="tf"],[data-e3="ff"],[data-e3="nf"]{display:none!important}</style>
 </body></html>
