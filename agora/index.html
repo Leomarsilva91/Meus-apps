@@ -2221,7 +2221,7 @@ button[data-mx]{font-size:20px!important;font-weight:800;min-width:46px;padding:
 #rxs .rxs-e{display:flex!important;justify-content:space-between;overflow:hidden}
 #rxs .rxs-e button{flex:1 1 0;min-width:0}
 #rxs .rxs-l button[aria-pressed=true]{background:color-mix(in srgb,var(--pri,#3a3b9c) 16%,transparent);box-shadow:none}
-#rxs .rxs-env{width:44px;height:44px;border-radius:22px;border:0;background:var(--pri,#3a3b9c);color:#fff;font-size:19px;cursor:pointer;flex:none}
+#rxs body:has(#rxs) #vozf{z-index:9500!important}.rxs-mic{width:44px;height:44px;border-radius:22px;border:0;background:#0f766e;color:#fff;font-size:19px;cursor:pointer;flex:none;margin-right:8px}.rxs-mic.on{background:#c0392b}.rxs-env{width:44px;height:44px;border-radius:22px;border:0;background:var(--pri,#3a3b9c);color:#fff;font-size:19px;cursor:pointer;flex:none}
 #rxs .rxs-l button[aria-pressed=true]{border-color:var(--pri,#3a3b9c);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri,#3a3b9c) 30%,transparent)}
 #rxs .rxs-f{border:0;background:var(--soft,#eaedf4);color:inherit;border-radius:14px;min-height:44px;font:800 16px var(--fb,system-ui);cursor:pointer}
 button[data-rx^="u|"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -2230,6 +2230,7 @@ button[data-rx^="u|"]{-webkit-touch-callout:none;-webkit-user-select:none;user-s
 /* __agrx2: segure o dedo no 👍 Útil (ou toque em ⋯) e aparece a lista de reações e opções, como nas redes sociais. A tela fica mais limpa. Usa os botões que já existem, por trás. */
 (()=>{
 if(window.__agrx2)return;window.__agrx2=1;
+const tst=m=>{try{if(typeof window.toast==='function')return window.toast(m);const e=document.getElementById('toast');if(!e)return;e.textContent=m;e.hidden=false;clearTimeout(tst.h);tst.h=setTimeout(()=>{e.hidden=true},3200)}catch(_){}};
 const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tm=null,sx=0,sy=0,seg=0,bypass=false,ocupado=false,atual='';
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2268,7 +2269,7 @@ async function abre(id){
     const XU=cEl&&cEl.querySelector('button[data-rx^="u|"]'),XO=cEl&&cEl.querySelector('[data-ouvir]'),XD=cEl&&cEl.querySelector('.agc-dm');
     const EX=(XU?`<button type="button" data-xx="ex:u" aria-pressed="${XU.getAttribute('aria-pressed')==='true'}" aria-label="Útil" title="Útil">👍</button>`:'')+(XO?`<button type="button" data-xx="ex:o" aria-label="Ouvir" title="Ouvir">🔊</button>`:'')+(XD?`<button type="button" data-xx="ex:dm" aria-label="Conversar em particular" title="Conversar em particular">💬</button>`:'');
     window.__agrxEl=cEl;
-    const pode=!!(rb||rtop);const RP=`<div class="rxs-c">${pode?`<label class="sr" for="rxs-txt">Responder</label><textarea id="rxs-txt" rows="1" maxlength="2000" placeholder="${rtop?'Dar minha opinião…':'Responder…'}"></textarea>`:''}<div class="rxs-b"><div class="rxs-l">${EX}${L}</div>${pode?`<button type="button" class="rxs-env" data-xx="resp" aria-label="Enviar resposta">➤</button>`:''}</div></div>`;
+    const pode=!!(rb||rtop);const RP=`<div class="rxs-c">${pode?`<label class="sr" for="rxs-txt">Responder</label><textarea id="rxs-txt" rows="1" maxlength="2000" placeholder="${rtop?'Dar minha opinião…':'Responder…'}"></textarea>`:''}<div class="rxs-b"><div class="rxs-l">${EX}${L}</div>${pode?`<button type="button" class="rxs-mic" data-xx="mic" aria-label="Falar a resposta" title="Falar a resposta">🎤</button><button type="button" class="rxs-env" data-xx="resp" aria-label="Enviar resposta">➤</button>`:''}</div></div>`;
     atual=id;window.__agrxR=R.map(x=>x.a+'='+x.v);
     const o=document.createElement('div');o.id='rxs';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Reagir e mais opções');
     o.innerHTML=`<div class="rxs-p"><div class="rxs-h"><span>Reaja ou responda</span><button type="button" class="rxs-x" data-xx="fechar">Fechar</button></div><div class="rxs-e">${E}</div>${RP}</div>`;
@@ -2296,7 +2297,8 @@ document.addEventListener('click',e=>{try{
   if(x){e.preventDefault();e.stopImmediatePropagation();
     const k=x.getAttribute('data-xx');
     if(k==='fechar'){fechaTudo();return}
-    if(String(k).indexOf('ex:')===0){const c=window.__agrxEl,id0=atual;const sel=k==='ex:u'?'button[data-rx^="u|"]':k==='ex:o'?'[data-ouvir]':'.agc-dm';fechaTudo().then(()=>setTimeout(()=>{let t=c&&c.isConnected?c.querySelector(sel):null;if(!t){const ub=document.querySelector('button[data-rx="u|'+CSS.escape(id0)+'"]');if(k==='ex:u')t=ub;else{const cd=ub&&ub.closest('.resp,.card,article,li');t=cd&&cd.querySelector(sel)}}if(t){seg=0;t.click()}else toast('Não consegui agora. Tente de novo.')},120));return}
+    if(String(k).indexOf('ex:')===0){const c=window.__agrxEl,id0=atual;const sel=k==='ex:u'?'button[data-rx^="u|"]':k==='ex:o'?'[data-ouvir]':'.agc-dm';fechaTudo().then(()=>setTimeout(()=>{let t=c&&c.isConnected?c.querySelector(sel):null;if(!t){const ub=document.querySelector('button[data-rx="u|'+CSS.escape(id0)+'"]');if(k==='ex:u')t=ub;else{const cd=ub&&ub.closest('.resp,.card,article,li');t=cd&&cd.querySelector(sel)}}if(t){seg=0;t.click()}else tst('Não consegui agora. Tente de novo.')},120));return}
+    if(k==='mic'){const ta=document.getElementById('rxs-txt');if(!ta)return;ta.focus();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){tst('Este navegador não transcreve voz. Use o 🎤 do teclado do celular.');return}setTimeout(()=>{const v=document.getElementById('vozf');if(v){v.click();x.classList.add('on');setTimeout(()=>x.classList.remove('on'),9000)}else tst('Toque no 🎤 que aparece na caixa de texto.')},250);return}
     if(k==='resp'){const tx=((document.getElementById('rxs-txt')||{}).value||'').trim();const id0=atual;
       if(tx.length<2){const ta=document.getElementById('rxs-txt');if(ta){ta.focus();ta.placeholder='Escreva a resposta aqui…'}return}
       fechaTudo().then(()=>{const b=document.querySelector('[data-rto="'+CSS.escape(id0)+'"]')||(window.__agrxTop?document.querySelector('button[data-rtop]'):null);if(!b)return;b.click();
@@ -2305,9 +2307,9 @@ document.addEventListener('click',e=>{try{
     const R=pegaReais(atual),id=atual,i=+k;
     const quer=(window.__agrxR||[])[i]||'';
     const real=R.find(y=>(y.a+'='+y.v)===quer);
-    fecha();
+    fecha();const era=!!(real&&real.b.getAttribute('aria-pressed')==='true');
     if(real){real.b.click()}
-    if(real&&real.pick){setTimeout(()=>{const m=document.getElementById('mdl');if(m&&m.children.length){atual='';desliga(id);return}atual=id;abre(id)},200)}
+    if(real&&real.pick){setTimeout(()=>{atual='';desliga(id);const m=document.getElementById('mdl');if(!(m&&m.children.length)){const em=(((real.b.textContent||'').trim().match(/^\p{Extended_Pictographic}\uFE0F?/u))||[''])[0];tst(era?'Reação tirada.':(em?em+' ':'')+'Reação enviada.')}},200)}
     else setTimeout(()=>{atual='';desliga(id)},450);
     return}
 }catch(_){}},true);
