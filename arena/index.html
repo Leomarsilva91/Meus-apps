@@ -1467,6 +1467,8 @@ function conquistas(L,sq){var esp={},corr=0,mesMax=0,meses={};L.forEach(function
  var turma=0;try{turma=window.PEL_DONO?PEL_DONO():0}catch(_){}
  return [['🌱','Primeiro passo','Fez a primeira atividade',L.length>=1],['🔥','Pegou o ritmo','2 semanas seguidas',sq.melhor>=2],['💪','Um mês firme','4 semanas seguidas',sq.melhor>=4],['🏆','Constância de atleta','8 semanas seguidas',sq.melhor>=8],['🥇','Incansável','12 semanas seguidas',sq.melhor>=12],['⭐','Dez no mês','10 atividades no mesmo mês',mesMax>=10],['💯','Cem vezes','100 atividades',L.length>=100],['🏃','Primeira corrida','Registrou uma corrida',corr>=1],['🎯','Eclético','3 esportes diferentes',Object.keys(esp).length>=3],['📣','Puxador de turma','Organizou uma turma ou pelada',turma>=1]]}
 function css(){if(document.getElementById('me-css'))return;var s=document.createElement('style');s.id='me-css';s.textContent=
+ '.atalhos>.me-home{order:0!important;grid-column:1/-1!important;min-height:64px!important;background:linear-gradient(135deg,#E8590C,#F59F00)!important;border:0!important;color:#fff!important;box-shadow:0 4px 14px rgba(232,89,12,.35)}.atalhos>.me-home>b{color:#fff!important;font-size:16px!important}.atalhos>.me-home>small.mecta{display:block!important;color:#fff;font-weight:700;font-size:13px;opacity:.95}.me-home>small.mecta{display:none}'
+ +'#mesum{display:grid;gap:8px;margin:8px 0;padding:12px;border-radius:16px;background:#FFF4E6;border:2px solid #E8590C;color:#7a2e05}#mesum .r{display:flex;gap:8px;flex-wrap:wrap}#mesum button{font:inherit;cursor:pointer;min-height:42px;border-radius:21px;padding:0 14px;border:1.5px solid #E8590C;background:#fff;color:#B4400A;font-weight:700}#mesum button.p{background:#E8590C;color:#fff;border-color:#E8590C}'
  '.me-home{display:grid;gap:4px;text-align:left;cursor:pointer;border:2px solid #E8590C!important;background:color-mix(in srgb,#E8590C 7%,var(--card,#fff))!important}'
  +'#mev{position:fixed;inset:0;z-index:60;background:var(--bg,#F4F7F5);overflow:auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 90px)}#mev .hd{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg,#F4F7F5);padding:6px 0}'
  +'#mev .cx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}#mev .cx div{background:var(--card,#fff);border:1px solid var(--line,#e3e3e3);border-radius:14px;padding:10px 6px;text-align:center;display:grid;gap:2px}#mev .cx b{font-size:24px;line-height:1.1}#mev .cx span{font-size:12px;color:var(--muted,#666)}'
@@ -1476,7 +1478,19 @@ function css(){if(document.getElementById('me-css'))return;var s=document.create
 function card(){var L=todas(),sq=sequencia(L),r=resumo(L),mes=new Date().toLocaleDateString('pt-BR',{month:'long'});
  var t=L.length?'<b style="font-size:17px">🔥 Meu esporte'+(sq.n?': '+sq.n+' semana'+(sq.n>1?'s':'')+' seguida'+(sq.n>1?'s':''):'')+'</b><span class="muted sm">'+r.n+' atividade'+(r.n===1?'':'s')+' em '+mes+'.'+(sq.esta?' Esta semana já foi! 💪':' Falta a desta semana para manter a sequência.')+'</span>'
   :'<b style="font-size:17px">🔥 Meu esporte</b><span class="muted sm">Marque o que você jogou ou treinou e acompanhe sua sequência de semanas, conquistas e o resumo do mês. As peladas da sua turma entram sozinhas.</span>';
- return t}
+ return t+'<small class="mecta">➕ Toque para registrar o treino ou jogo de hoje</small>'}
+/* sumido do esporte: depois de 2 dias sem registrar, um recado carinhoso (uma vez por dia) */
+function sumDias(){var L=todas(),hj=hoje(),ult='';L.forEach(function(x){if(x.data&&x.data<=hj&&x.data>ult)ult=x.data});if(!ult)return 0;return Math.round((new Date(hj+'T12:00')-new Date(ult+'T12:00'))/864e5)}
+var SUMF=['Você está sumido do esporte há {n} dias! 😴 A galera está sentindo sua falta.','Faz {n} dias sem treino… 👀 Seu corpo e seus amigos estão com saudade!','{n} dias longe do esporte! Bora voltar hoje? Até uma caminhada conta. 💪','Ei, cadê você? {n} dias sem registrar nada. A sequência está esperando! 🔥'];
+function sumAviso(){try{var app=document.getElementById('app'),tt=document.getElementById('ttl'),el=document.getElementById('mesum');if(!app||!tt||tt.textContent.trim()!=='Arena & Arquibancada'){return}var m=app.querySelector('main'),g=m&&m.querySelector('.atalhos');if(!g)return;
+  var n=sumDias(),k='me_sum_'+hoje(),visto=0;try{visto=localStorage.getItem(k)==='1'}catch(_){}
+  if(n<2||visto){if(el)el.remove();return}
+  if(el&&el.parentNode===g.parentNode)return;if(el)el.remove();
+  el=document.createElement('div');el.id='mesum';el.setAttribute('role','status');var f=SUMF[new Date().getDate()%SUMF.length].replace('{n}',n);
+  el.innerHTML='<b style="font-size:15px">'+f+'</b><div class="r"><button type="button" class="p" data-meopen="1" data-mesumok="1">➕ Registrar hoje</button><button type="button" data-mesumx="1">✕ Agora não</button></div>';
+  var h=g.previousElementSibling&&g.previousElementSibling.classList.contains('atl-h')?g.previousElementSibling:g;h.before(el)}catch(_){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mesumx],[data-mesumok]');if(!b)return;try{localStorage.setItem('me_sum_'+hoje(),'1')}catch(_){}var el=document.getElementById('mesum');if(el)el.remove()},true);
+setInterval(sumAviso,1500);
 function casca(){try{var app=document.getElementById('app'),tt=document.getElementById('ttl');if(!app||!tt||tt.textContent.trim()!=='Arena & Arquibancada')return;var m=app.querySelector('main');if(!m)return;var b=m.querySelector('.me-home');if(b)return;var ref=m.querySelector('.pel-home');if(!ref)return;css();b=document.createElement('button');b.className='card me-home';b.setAttribute('data-meopen','1');b.innerHTML=card();ref.before(b)}catch(_){}}
 function atual(){var b=document.querySelector('.me-home');if(b)b.innerHTML=card();if(AB)desenha()}
 new MutationObserver(casca).observe(document.documentElement,{childList:true,subtree:true});
