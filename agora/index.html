@@ -304,7 +304,9 @@ function regH(){agLocAuto();const uf=lsg('ag_uf',''),cdN=lsg('ag_cid',''),cd=nor
  const L=topicos().filter(p=>p.lc&&p.lc.uf===uf).sort((a,b)=>((cd&&norm(b.lc.cd||'')===cd)-(cd&&norm(a.lc.cd||'')===cd))||b.at-a.at);
  return `<details class="fold" id="hmreg"${S.hmreg?' open':''}><summary>📍 ${esc(cdN?cdN+' · '+uf:uf)} <span class="muted small" style="font-weight:600">${L.length?L.length+(L.length===1?' debate':' debates'):'nenhum debate ainda'}</span></summary><div style="display:grid;gap:6px">${L.length?L.slice(0,8).map(p=>`<button type="button" class="chip" data-top="${esc(p.id)}" style="justify-content:flex-start;text-align:left;white-space:normal;line-height:1.25">${p.lc.cd?'🏙️ '+esc(p.lc.cd)+': ':'🗺️ '}${esc(p.t)}</button>`).join(''):'<span class="muted small">Ainda não há debates da sua região. Ao criar um tópico, escolha "Um estado" ou "Uma cidade" em 📍 É sobre.</span>'}<button class="chip" data-hmloc="x" style="justify-self:start;min-height:36px">📍 Mudar a região</button></div></details>`}
 function vHome(){titulo('Ágora Debates');
- const q=norm(S.q),achados=q?topicos().filter(p=>norm(p.t+' '+p.x+' '+(p.ap||'')).includes(q)):[];
+ const q=norm(S.q),qU=(typeof UFL!=='undefined'&&UFL.includes(String(S.q||'').trim().toUpperCase()))?String(S.q).trim().toUpperCase():'',
+  noLugar=p=>!!(p.lc&&((qU&&p.lc.uf===qU)||(q.length>=3&&p.lc.cd&&norm(p.lc.cd).includes(q)))),
+  achados=q?topicos().filter(p=>noLugar(p)||(!qU&&norm(p.t+' '+p.x+' '+(p.ap||'')).includes(q))||(qU&&new RegExp('(^|[^a-z])'+q+'([^a-z]|$)').test(norm(p.t+' '+p.x)))).sort((a,b)=>(noLugar(b)-noLugar(a))||b.at-a.at):[];
  const cont=s=>topicos(s.id).length;
  const PD=(()=>{const TL=topicos().slice().sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)));if(!TL.length)return [];
   /* rodízio justo: cada sala tem a sua vez (ordem alfabética); dentro da sala, um tópico de cada vez, do mais antigo ao mais novo.
@@ -317,8 +319,7 @@ function vHome(){titulo('Ágora Debates');
  <div class="card" style="gap:4px;border-left:6px solid var(--pri)"><b style="font-family:var(--fd)">Espaço aberto, regras claras</b><span class="muted" style="font-size:14px">Cada pessoa fala dentro da sua liberdade de expressão, a Justiça decide o que deve sair do ar e o Ágora cumpre as duas coisas. Não julgamos pessoas nem ideias: o júri só confere se as regras foram violadas. <a href="../termos.html" style="color:var(--pri);font-weight:600">Ver os Termos</a></span></div>
  <button class="compose" data-act="novo">${av(apelido()||'?','s',meuAvO())}<span>Qual assunto você quer debater?</span></button>
  <label class="sr" for="bq">Buscar tópicos</label><input id="bq" class="busca" type="text" placeholder="🔍 Buscar nos tópicos…" value="${esc(S.q)}" autocomplete="off">
- ${q?'':regH()}
- ${q?`<div class="card"><h3>${achados.length} resultado${achados.length===1?'':'s'}</h3>${achados.length?achados.map(p=>topLi(p,1)).join(''):'<span class="muted">Nada encontrado. Que tal abrir um tópico novo?</span>'}</div>`:''}
+ ${q?`<div class="card" id="agres"><h3>🔍 ${achados.length} resultado${achados.length===1?'':'s'} para “${esc(String(S.q).trim())}”</h3>${qU&&achados.length?`<span class="muted small">📍 Primeiro os debates marcados como de ${esc(qU)}.</span>`:''}${achados.length?achados.map(p=>topLi(p,1)).join(''):'<span class="muted">Nada encontrado. Que tal abrir um tópico novo?'+(qU?' Ao criar, escolha "Um estado" em 📍 É sobre.':'')+'</span>'}</div>`:''}
  ${PD.length?(()=>{const c=x=>{const ss=salaDe(x.sala),nr=respostas(x.id).length;return `<div class="card pdia" style="--c:${ss.c}${PD.length>1?';flex:0 0 86%;scroll-snap-align:start':''}"><span class="tag">🔥 ${PD.length>1?'Perguntas':'Pergunta'} do dia · ${esc(ss.e+' '+ss.n)}</span><h2>${esc(x.t)}</h2><div class="row"><button class="btn acc" data-top="${esc(x.id)}">Dar minha opinião</button><span class="muted small">${nr} resposta${nr===1?'':'s'}</span></div></div>`};return PD.length>1?`<div class="faixa" style="padding-bottom:6px">${PD.map(c).join('')}</div><span class="muted small" style="margin-top:-6px">${PD.length} perguntas hoje · arraste para o lado. Cada sala tem a sua vez, em rodízio.</span>`:c(PD[0])})():''}
  <div class="stories" aria-label="Salas" hidden></div>
  ${ordBar()}
@@ -1951,10 +1952,10 @@ let passa=false,ult=null;
 const ehBusca=t=>t&&t.id==='bq';
 window.addEventListener('input',e=>{if(!ehBusca(e.target)||passa)return;e.stopImmediatePropagation()},true);
 function envia(t){try{if(!t||!t.isConnected)return;if(Date.now()-(window.__agSugTap||0)<1500)return;if(ult===t.value)return;ult=t.value;passa=true;t.dispatchEvent(new Event('input',{bubbles:true}))}finally{passa=false}}
-window.addEventListener('keydown',e=>{if(!ehBusca(e.target)||e.key!=='Enter')return;e.preventDefault();e.stopImmediatePropagation();const t=e.target;envia(t);try{t.blur()}catch(_){}},true);
+window.addEventListener('keydown',e=>{if(!ehBusca(e.target)||e.key!=='Enter')return;e.preventDefault();e.stopImmediatePropagation();const t=e.target;envia(t);try{t.blur()}catch(_){};[500,950].forEach(ms=>setTimeout(()=>{const r=document.getElementById('agres');if(r)window.scrollTo({top:Math.max(0,r.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})},ms))},true);
 window.addEventListener('focusout',e=>{if(ehBusca(e.target))envia(e.target)},true);
 window.addEventListener('focusin',e=>{if(ehBusca(e.target))ult=e.target.value},true);
-function ajusta(){const t=document.getElementById('bq');if(t&&!t.dataset.agb){t.dataset.agb='1';t.setAttribute('enterkeyhint','search');t.setAttribute('inputmode','search');t.placeholder='🔍 Buscar nos tópicos… (toque em Ir)'}}
+function ajusta(){const t=document.getElementById('bq');if(t&&!t.dataset.agb){t.dataset.agb='1';t.setAttribute('enterkeyhint','search');t.setAttribute('inputmode','search');t.placeholder='🔍 Buscar assunto, estado ou cidade… (toque em Ir)'}}
 new MutationObserver(()=>{requestAnimationFrame(ajusta)}).observe(document.body,{childList:true,subtree:true});
 setTimeout(ajusta,600);
 })();
