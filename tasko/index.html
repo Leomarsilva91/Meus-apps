@@ -242,7 +242,7 @@ function syPush(k){if(!SY.db||!SYNCK[k])return;if(k==='ms_users'||k==='ms_reques
     const p=[...ps].sort().slice(0,20),sig=sySig(j,p);if(sent[id]===sig)continue;
     if(m.o&&m.o!==me&&!(m.p||[]).includes(me)&&!syAdm()){sent[id]=sig;continue}
     const o=m.o||me;
-    try{await SY.db.doc('sync_'+k+'/'+id).set({j,t:Date.now(),o,p,pub:syPub(k,x)});meta[id]={o,p};sent[id]=sig}catch(e){SY.err=String(e&&e.code||e&&e.message||'erro');try{console.warn('Contratante&Trabalhador nuvem',k,id,SY.err)}catch(_){}if(!SY.errShown&&/permission/i.test(SY.err)){SY.errShown=1;try{toast('Não consegui enviar uma informação para a nuvem ('+SY.err+'). Saia e entre de novo na conta.')}catch(_){}}}
+    try{await SY.db.doc('sync_'+k+'/'+id).set({j,t:Date.now(),o,p,pub:syPub(k,x)});meta[id]={o,p};sent[id]=sig}catch(e){SY.err=String(e&&e.code||e&&e.message||'erro');try{console.warn('Contratante&Trabalhador nuvem',k,id,SY.err)}catch(_){}const alheio=(m.o&&m.o!==me)||((k==='ms_users'||k==='ms_plans')&&String(id).toLowerCase()!==em);if(alheio&&/permission/i.test(SY.err)){sent[id]=sig;continue}if(!SY.errShown&&/permission/i.test(SY.err)){SY.errShown=1;try{toast('Não consegui enviar uma informação para a nuvem ('+SY.err+'). Saia e entre de novo na conta.')}catch(_){}}}
     }
   for(const id of Object.keys(sent)){if(ids[id])continue;delete sent[id];const m=meta[id]||{};if(m.o&&m.o!==me&&!syAdm())continue;try{await SY.db.doc('sync_'+k+'/'+id).delete()}catch(e){}}
 },350)})}
