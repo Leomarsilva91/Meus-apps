@@ -65,7 +65,7 @@ service cloud.firestore {
     }
     // Tasko: cada registro guarda o dono (o), quem participa (p) e se é público (pub).
     // Lê: público, quem participa ou o administrador. Muda: só quem participa, sem trocar o dono.
-    function emAdm() { return entrou() && (false || (request.auth.token.email in ['leomargoncalvesdasilva@gmail.com', 'leomargoncalves@mpf.mp.br'] && request.auth.token.email_verified == true)); }
+    function emAdm() { return entrou() && (false || (request.auth.token.email in ['leomargoncalves25@gmail.com', 'leomargoncalvesdasilva@gmail.com', 'leomargoncalves@mpf.mp.br'] && request.auth.token.email_verified == true)); }
     function tkPub(col) { return col in ['sync_ms_users', 'sync_ms_requests', 'sync_ms_posts', 'sync_ms_rates', 'sync_ms_plans', 'sync_ms_certs', 'sync_ms_cfg', 'sync_ms_calc', 'sync_ms_adq']; }
     function tkLivre(col, id) {
       return !(col in ['sync_ms_cfg', 'sync_ms_calc'])
