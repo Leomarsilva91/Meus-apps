@@ -2304,6 +2304,7 @@ document.addEventListener('click',e=>{try{
       fechaTudo().then(()=>{const b=document.querySelector('[data-rto="'+CSS.escape(id0)+'"]')||(window.__agrxTop?document.querySelector('button[data-rtop]'):null);if(!b)return;b.click();
         setTimeout(()=>{const t=document.getElementById('rt');if(!t)return;t.value=tx;t.dispatchEvent(new Event('input',{bubbles:true}));const sb=document.querySelector('button[data-resp]');if(sb)sb.click()},150)});
       return}
+    {const ta=document.getElementById('rxs-txt'),b0=x.closest('.rxs-e');if(ta&&b0&&ta.value.trim()){const em=((x.textContent||'').trim().match(/^\p{Extended_Pictographic}\uFE0F?/u)||[''])[0];if(em){const p0=ta.selectionStart==null?ta.value.length:ta.selectionStart;ta.value=ta.value.slice(0,p0)+em+ta.value.slice(p0);ta.focus();try{ta.setSelectionRange(p0+em.length,p0+em.length)}catch(_){}return}}}
     const R=pegaReais(atual),id=atual,i=+k;
     const quer=(window.__agrxR||[])[i]||'';
     const real=R.find(y=>(y.a+'='+y.v)===quer);
