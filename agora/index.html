@@ -388,7 +388,7 @@ function noH(r,R0,dep){const fh=R0.filter(x=>paiDe(x)===r.id).sort((a,b)=>a.at-b
 const RXE=[['b','💡','Bom ponto'],['h','🤔','Me fez pensar'],['l','❤️','Gostei'],['w','😮','Surpreso'],['r','😂','Engraçado']],RXK=RXE.map(x=>x[0]);
 let SV=lsg('ag_sv',[]);const salvo=id=>SV.includes(id);
 function acoes(p,rb){const mine=(p.ow||'')===uid()||M.agpo.some(x=>x.id===p.id),id=esc(p.id),mx=S.mx===p.id,pk=S.pk===p.id,meu=RXE.find(x=>meuRx(p.id,x[0])),f=rx(p.id,'f'),sv=salvo(p.id);
- const sum=RXE.map(x=>[x,rx(p.id,x[0])]).filter(a=>a[1]).map(a=>`<span title="${esc(a[0][2])}">${a[0][1]} ${a[1]}</span>`).join('')+(f?`<span>🔎 ${f} pede${f===1?'':'m'} fonte</span>`:'');
+ const sum=RXE.map(x=>[x,rx(p.id,x[0])]).filter(a=>a[1]).map(a=>`<span title="${esc(a[0][2])}">${a[0][1]} ${a[1]}</span>`).join('')+(rx(p.id,'n')?`<span title="Não concordo">👎 ${rx(p.id,'n')}</span>`:'')+(f?`<span>🔎 ${f} pede${f===1?'':'m'} fonte</span>`:'');
  return `${sum?`<div class="rxs" aria-label="Reações">${sum}</div>`:''}<div class="row">${rb?`<button class="chip" data-rto="${id}">↩️ Responder</button>`:''}<button class="chip" data-rx="u|${id}" aria-pressed="${meuRx(p.id,'u')}">👍 Útil ${rx(p.id,'u')||''}</button>${p.re&&!mine?`<button class="chip" data-rx="e|${id}" aria-pressed="${meuRx(p.id,'e')}" title="Mesmo discordando, reconheço que é um bom argumento">🤝 Entendi seu ponto ${rx(p.id,'e')||''}</button>`:(p.re&&rx(p.id,'e')?`<span class="chip" style="cursor:default">🤝 ${rx(p.id,'e')}</span>`:'')}<button class="chip" data-pk="${id}" aria-expanded="${pk}" aria-pressed="${!!meu}">${meu?meu[1]+' '+meu[2]:'😊 Reagir'} ${pk?'−':'+'}</button><button class="chip" data-mx="${id}" aria-expanded="${mx}">${mx?'− Menos':'+ Mais'}</button></div>${pk?`<div class="pick" role="group" aria-label="Escolha uma reação">${RXE.map(x=>`<button data-rx="${x[0]}|${id}" aria-pressed="${meuRx(p.id,x[0])}" aria-label="${esc(x[2])}"><span aria-hidden="true">${x[1]}</span><small>${esc(x[2])}</small></button>`).join('')}</div>`:''}${mx?`<div class="mx"><button class="chip" data-rx="n|${id}" aria-pressed="${meuRx(p.id,'n')}">👎 Não útil ${rx(p.id,'n')||''}</button><button class="chip" data-rx="f|${id}" aria-pressed="${meuRx(p.id,'f')}">🔎 Falta fonte</button><button class="chip" data-sv="${id}" aria-pressed="${sv}">${sv?'🔖 Salvo':'🔖 Salvar'}</button><button class="chip" data-share="${id}">📤 Compartilhar</button><button class="chip" data-copy="${id}">📋 Copiar texto</button>${mine?`<button class="chip" data-edit="${id}">✏️ Editar</button><button class="chip" data-apagar="${id}">🗑️ Apagar</button>`:`<button class="chip" data-den="${id}">🚩 Denunciar</button>`}</div>`:''}`}
 function vNovo(){titulo('Novo tópico');const sel=S.sala||SALAS[0].id;
  return `<main><div class="card"><h2>Novo tópico</h2>${barra()}
@@ -2259,20 +2259,21 @@ async function abre(id){
   try{
     fecha();await liga(id);
     const R=pegaReais(id);
-    const E=R.filter(x=>x.pick).map((x,i)=>{const t=(x.b.innerHTML||'');return `<button type="button" data-xx="${i}" aria-pressed="${x.b.getAttribute('aria-pressed')==='true'}" aria-label="${esc2(x.b.getAttribute('aria-label')||'')}">${t}</button>`}).join('');
-    const L=R.filter(x=>!x.pick).map(x=>{const i=R.indexOf(x);const h=String(x.b.innerHTML||'').trim();const m=h.match(/^(\S+)\s+([\s\S]*)$/);const lb=(m?m[2]:h).replace(/<[^>]*>/g,'').replace(/\s+\d+\s*$/,'').trim();return `<button type="button" data-xx="${i}" aria-pressed="${x.b.getAttribute('aria-pressed')==='true'}" aria-label="${esc2(lb)}" title="${esc2(lb)}">${m?m[1]:h}</button>`}).join('');
+    const ehN=x=>x.a==='data-rx'&&/^n\|/.test(x.v);
+    const E=R.filter(x=>x.pick||ehN(x)).map(x=>{const i=R.indexOf(x);const t=ehN(x)?'👎':(x.b.innerHTML||'');return `<button type="button" data-xx="${i}" aria-label="${esc2(ehN(x)?'Não concordo':(x.b.getAttribute('aria-label')||''))}">${t}</button>`}).join('');
+    const L=R.filter(x=>!x.pick&&!ehN(x)).map(x=>{const i=R.indexOf(x);const h=String(x.b.innerHTML||'').trim();const m=h.match(/^(\S+)\s+([\s\S]*)$/);const lb=(m?m[2]:h).replace(/<[^>]*>/g,'').replace(/\s+\d+\s*$/,'').trim();return `<button type="button" data-xx="${i}" aria-pressed="${x.b.getAttribute('aria-pressed')==='true'}" aria-label="${esc2(lb)}" title="${esc2(lb)}">${m?m[1]:h}</button>`}).join('');
     const rb=document.querySelector('[data-rto="'+CSS.escape(id)+'"]');
     const mxb=document.querySelector('button[data-mx="'+CSS.escape(id)+'"]');
     const rtop=!rb&&mxb&&!mxb.closest('.resp,.filha')&&document.querySelector('button[data-rtop]');
     window.__agrxTop=!!rtop;
     const cEl=(()=>{const b=document.querySelector('button[data-mx="'+CSS.escape(id)+'"]')||rb;return b&&b.closest?b.closest('.resp,.filha'):null})();
     const XU=cEl&&cEl.querySelector('button[data-rx^="u|"]'),XO=cEl&&cEl.querySelector('[data-ouvir]'),XD=cEl&&cEl.querySelector('.agc-dm');
-    const EX=(XU?`<button type="button" data-xx="ex:u" aria-pressed="${XU.getAttribute('aria-pressed')==='true'}" aria-label="Útil" title="Útil">👍</button>`:'')+(XO?`<button type="button" data-xx="ex:o" aria-label="Ouvir" title="Ouvir">🔊</button>`:'')+(XD?`<button type="button" data-xx="ex:dm" aria-label="Conversar em particular" title="Conversar em particular">💬</button>`:'');
+    const EU=XU?`<button type="button" data-xx="ex:u" aria-label="Útil" title="Útil">👍</button>`:'';const EX=(XO?`<button type="button" data-xx="ex:o" aria-label="Ouvir" title="Ouvir">🔊</button>`:'')+(XD?`<button type="button" data-xx="ex:dm" aria-label="Conversar em particular" title="Conversar em particular">💬</button>`:'');
     window.__agrxEl=cEl;
     const pode=!!(rb||rtop);const RP=`<div class="rxs-c">${pode?`<label class="sr" for="rxs-txt">Responder</label><textarea id="rxs-txt" rows="1" maxlength="2000" placeholder="${rtop?'Dar minha opinião…':'Responder…'}"></textarea>`:''}<div class="rxs-b"><div class="rxs-l">${EX}${L}</div>${pode?`<button type="button" class="rxs-mic" data-xx="mic" aria-label="Falar a resposta" title="Falar a resposta">🎤</button><button type="button" class="rxs-env" data-xx="resp" aria-label="Enviar resposta">➤</button>`:''}</div></div>`;
     atual=id;window.__agrxR=R.map(x=>x.a+'='+x.v);
     const o=document.createElement('div');o.id='rxs';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Reagir e mais opções');
-    o.innerHTML=`<div class="rxs-p"><div class="rxs-h"><span>Reaja ou responda</span><button type="button" class="rxs-x" data-xx="fechar">Fechar</button></div><div class="rxs-e">${E}</div>${RP}</div>`;
+    o.innerHTML=`<div class="rxs-p"><div class="rxs-h"><span>Reaja ou responda</span><button type="button" class="rxs-x" data-xx="fechar">Fechar</button></div><div class="rxs-e">${EU}${E}</div>${RP}</div>`;
     document.body.appendChild(o);
     try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
   }catch(_){}
@@ -2297,6 +2298,8 @@ document.addEventListener('click',e=>{try{
   if(x){e.preventDefault();e.stopImmediatePropagation();
     const k=x.getAttribute('data-xx');
     if(k==='fechar'){fechaTudo();return}
+    {const ta=document.getElementById('rxs-txt'),b0=x.closest('.rxs-e');if(ta&&b0&&ta.value.trim()){const em=((x.textContent||'').trim().match(/^\p{Extended_Pictographic}\uFE0F?/u)||[''])[0];if(em){const p0=ta.selectionStart==null?ta.value.length:ta.selectionStart;ta.value=ta.value.slice(0,p0)+em+ta.value.slice(p0);ta.focus();try{ta.setSelectionRange(p0+em.length,p0+em.length)}catch(_){}return}}}
+    if(k==='ex:u'){const c0=window.__agrxEl,u0=(c0&&c0.querySelector('button[data-rx^="u|"]'))||document.querySelector('button[data-rx="u|'+CSS.escape(atual)+'"]');if(u0&&u0.getAttribute('aria-pressed')==='true'){fechaTudo();tst('👍 Você já marcou como útil.');return}}
     if(String(k).indexOf('ex:')===0){const c=window.__agrxEl,id0=atual;const sel=k==='ex:u'?'button[data-rx^="u|"]':k==='ex:o'?'[data-ouvir]':'.agc-dm';fechaTudo().then(()=>setTimeout(()=>{let t=c&&c.isConnected?c.querySelector(sel):null;if(!t){const ub=document.querySelector('button[data-rx="u|'+CSS.escape(id0)+'"]');if(k==='ex:u')t=ub;else{const cd=ub&&ub.closest('.resp,.card,article,li');t=cd&&cd.querySelector(sel)}}if(t){seg=0;t.click()}else tst('Não consegui agora. Tente de novo.')},120));return}
     if(k==='mic'){const ta=document.getElementById('rxs-txt');if(!ta)return;ta.focus();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){tst('Este navegador não transcreve voz. Use o 🎤 do teclado do celular.');return}setTimeout(()=>{const v=document.getElementById('vozf');if(v){v.click();x.classList.add('on');setTimeout(()=>x.classList.remove('on'),9000)}else tst('Toque no 🎤 que aparece na caixa de texto.')},250);return}
     if(k==='resp'){const tx=((document.getElementById('rxs-txt')||{}).value||'').trim();const id0=atual;
@@ -2304,14 +2307,15 @@ document.addEventListener('click',e=>{try{
       fechaTudo().then(()=>{const b=document.querySelector('[data-rto="'+CSS.escape(id0)+'"]')||(window.__agrxTop?document.querySelector('button[data-rtop]'):null);if(!b)return;b.click();
         setTimeout(()=>{const t=document.getElementById('rt');if(!t)return;t.value=tx;t.dispatchEvent(new Event('input',{bubbles:true}));const sb=document.querySelector('button[data-resp]');if(sb)sb.click()},150)});
       return}
-    {const ta=document.getElementById('rxs-txt'),b0=x.closest('.rxs-e');if(ta&&b0&&ta.value.trim()){const em=((x.textContent||'').trim().match(/^\p{Extended_Pictographic}\uFE0F?/u)||[''])[0];if(em){const p0=ta.selectionStart==null?ta.value.length:ta.selectionStart;ta.value=ta.value.slice(0,p0)+em+ta.value.slice(p0);ta.focus();try{ta.setSelectionRange(p0+em.length,p0+em.length)}catch(_){}return}}}
     const R=pegaReais(atual),id=atual,i=+k;
     const quer=(window.__agrxR||[])[i]||'';
     const real=R.find(y=>(y.a+'='+y.v)===quer);
-    fecha();const era=!!(real&&real.b.getAttribute('aria-pressed')==='true');
+    const era=!!(real&&real.b.getAttribute('aria-pressed')==='true');
+    if(era){fechaTudo();tst('Você já reagiu assim nesta mensagem.');return}
+    fecha();
     if(real){real.b.click()}
-    if(real&&real.pick){setTimeout(()=>{atual='';desliga(id);const m=document.getElementById('mdl');if(!(m&&m.children.length)){const em=(((real.b.textContent||'').trim().match(/^\p{Extended_Pictographic}\uFE0F?/u))||[''])[0];tst(era?'Reação tirada.':(em?em+' ':'')+'Reação enviada.')}},200)}
-    else setTimeout(()=>{atual='';desliga(id)},450);
+    if(real&&real.pick){setTimeout(()=>{atual='';desliga(id);const m=document.getElementById('mdl');if(!(m&&m.children.length)){const em=(((real.b.textContent||'').trim().match(/^\p{Extended_Pictographic}\uFE0F?/u))||[''])[0];tst((em?em+' ':'')+'Reação enviada.')}},200)}
+    else{setTimeout(()=>{atual='';desliga(id)},450);if(real&&/^n\|/.test(real.v))tst('👎 Reação enviada.')}
     return}
 }catch(_){}},true);
 let q=0;
