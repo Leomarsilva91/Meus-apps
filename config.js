@@ -55,4 +55,5 @@ window.FB_CFG_PRINCIPAL = FB_PRINCIPAL;
   var app = (s.pop() || 'app').toLowerCase().replace(/[^a-z0-9-]/g, '');
   window.FIREBASE_APP = app;
   window.FIREBASE_CONFIG = FB_POR_APP[app] || FB_PRINCIPAL;
+  window.FB_PRINCIPAL_CFG = FB_PRINCIPAL; /* usado para ler as ofertas públicas do Achei Barato a partir de outros apps */
 })();
