@@ -1648,9 +1648,9 @@ ${m.pr?`<p class="muted" style="margin:6px 0 0;font-size:13px">Por ${esc(m.u||"u
 <div class="sum" style="font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:10px"><span>Total de material</span><span id="mt-${ctx}">${brl(a.matTotal)}</span></div></div>
 ${l.length?mShareHtml(a,ctx):''}
 ${l.length?`<div class="card"><b>Pesquisa de preços</b>
-<p class="muted" style="margin:4px 0 10px">Compare o material em lojas da região, grandes redes e online.</p>
-<a class="btn ghost" style="margin-bottom:8px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px" href="${esc(achUrl('',mCats(ctx)))}" target="_blank" rel="noopener">🏷️ Ver promoções ${achCat(mCats(ctx))==='construcao'?'de material de construção ':''}no Achei Barato</a>
-<button class="btn" data-act="mprice" data-ctx="${ctx}"${a.pbusy?' disabled':''}>${a.pbusy?'Pesquisando…':has?'Pesquisar de novo':'Pesquisar preços'}</button>
+<p class="muted" style="margin:4px 0 10px">Primeiro nas lojas que anunciam no nosso app; depois nas lojas perto de você e na estimativa da IA.</p>
+${lojasHtml(a,ctx,city,cat)}
+<button class="btn" data-act="mprice" data-ctx="${ctx}"${a.pbusy?' disabled':''}>${a.pbusy?'Pesquisando…':has?'🤖 Estimar de novo com IA':'🤖 Estimar preços com IA'}</button>
 ${has?`<p style="margin:12px 0 6px"><b>Usar os preços de:</b></p><div class="row">${STORES.map(([k,n])=>`<button class="chip" data-msrc="${ctx}:${k}" aria-pressed="${a.srcSel===k}">${n} · ${brl(tot(k))}</button>`).join('')}<button class="chip" data-msrc="${ctx}:min" aria-pressed="${a.srcSel==='min'}">Cada item na loja mais barata · total ${brl(tot('min'))}</button></div>
 ${(()=>{const one=STORES.map(([k,n])=>[n,tot(k)]).sort((x,y)=>x[1]-y[1])[0],eco=one[1]-tot('min'),best=m=>STORES.map(([k,n])=>[n,m.pr[k]]).sort((x,y)=>x[1]-y[1])[0];
   return `<p style="margin:10px 0 0">Comprando tudo num lugar só, o mais barato é <b>${esc(one[0])}</b> (${brl(one[1])}).${eco>0?` Dividindo a compra, cada item onde é mais barato, o total cai para <b>${brl(tot('min'))}</b> (${brl(eco)} a menos).`:''}</p>
@@ -1658,9 +1658,32 @@ ${(()=>{const one=STORES.map(([k,n])=>[n,tot(k)]).sort((x,y)=>x[1]-y[1])[0],eco=
   <div style="margin-top:6px">${l.map(m=>{const b=best(m);return `<div class="sum" style="gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0">${esc(m.n)}<br><span class="muted small">${esc(b[0])} · ${brl2(b[1])}/${esc(m.u||'un')}</span></span><b>${brl(Math.round(m.q*b[1]))}</b></div>`}).join('')}
   <div class="sum" style="font-weight:700;padding-top:8px"><span>Total de todos os itens</span><span>${brl(tot('min'))}</span></div></div></details>`})()}${a.ptip?`<p style="margin:10px 0 0">${esc(a.ptip)}</p>`:''}`:''}
 <div style="margin-top:12px;padding:12px;border-radius:12px;background:var(--line);font-size:14px" role="note"><b>Estimativas, não cotações.</b> Os valores ${a.psrc==='ia'?'foram estimados por IA':'são uma estimativa local'} a partir de preços típicos por tipo de loja. O app ainda não consulta o preço ao vivo nem o estoque das lojas. Use os links para conferir o preço real e o frete antes de comprar.</div>
-<div class="row" style="margin-top:10px;gap:8px"><a ${lnk} href="https://www.google.com/maps/search/${encodeURIComponent((MAPQ[cat]||'loja de material de construção')+(city?' perto de '+city:''))}">Ver lojas${city?' perto de '+esc(city):' próximas'}</a></div></div>`:''}`;
+</div>`:''}`;
 }
 
+
+/* ---- lojas que anunciam no nosso app (Achei Barato): busca os preços delas aqui mesmo ---- */
+const ACH_TIPO={'Elétrica':'construcao','Hidráulica':'construcao','Pintura':'construcao','Construção e reformas':'construcao','Limpeza':'mercado'};
+const nrmL=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const PALV=new Set(['de','do','da','dos','das','para','com','em','e','a','o','saco','kg','m','mm','m2','m3','un','unidade','metro','metros','litro','litros','lata','barra','rolo','pacote','caixa','fino','fina','grosso','grossa','tipo','cp','ii','iii']);
+const chaveL=n=>nrmL(n).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!PALV.has(w)&&!/^\d/.test(w)).slice(0,2);
+function lojasCid(ctx,city){const a=mAi(ctx);return String((a&&a.lojaCid)||city||lastCity()||(S.user&&S.user.city)||'').trim()}
+function lojasHtml(a,ctx,city,cat){const cid=lojasCid(ctx,city),L=a.lojaRes,cidB=cid.split(',').slice(-1)[0].trim()||cid,tp=ACH_TIPO[cat]||'construcao';
+  const res=!L||L.busy?'':L.err?`<p class="muted" style="margin:8px 0 0">${esc(L.err)}</p>`:`<div style="margin-top:8px">${L.itens.map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(x.n)}</b>${x.of.length?x.of.map(o=>`<div class="sum" style="gap:8px;margin-top:6px;align-items:center"><span style="flex:1;min-width:0;font-size:14px">${esc(o.loja)}${o.n?` · <span class="muted">${esc(o.n)}</span>`:''}${o.ate?` <span class="muted small">até ${esc(o.ate)}</span>`:''}</span><b style="white-space:nowrap">${brl2(o.p)}</b><button type="button" class="chip" style="min-height:34px;padding:0 10px;font-size:13px" data-mluse="${ctx}:${x.i}:${o.p}">Usar</button></div>`).join(''):'<p class="muted small" style="margin:4px 0 0">Nenhuma loja do app anuncia este item ainda.</p>'}</div>`).join('')}<p class="muted small" style="margin:8px 0 0">Preços das ofertas anunciadas no app. Confira a unidade (saco, m³, metro) antes de usar.</p></div>`;
+  return `<div style="display:grid;gap:8px;margin-bottom:10px;padding:10px;border:1px solid var(--line);border-radius:14px"><b>🏬 Lojas e preços</b>
+<button type="button" class="btn" data-act="mloja" data-ctx="${ctx}"${L&&L.busy?' disabled':''}>${L&&L.busy?'Procurando nas lojas do app…':'🔎 Buscar preços nas lojas do nosso app'}</button>${L&&!L.busy?res:''}
+<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:44px;padding:8px 12px" href="${esc(achUrl('',mCats(ctx)))}" target="_blank" rel="noopener">🏷️ Ver promoções ${achCat(mCats(ctx))==='construcao'?'de material de construção ':''}no Achei Barato</a>
+${cid?`<div class="row" style="gap:8px;flex-wrap:wrap"><a ${lnk} href="https://prumo91.com.br/achei-barato/?origem=tasko&onde=${encodeURIComponent(cidB)}&tipo=${tp}">🏬 Lojas em ${esc(cidB)} e região</a><a ${lnk} href="https://www.google.com/maps/search/${encodeURIComponent((MAPQ[cat]||'loja de material de construção')+' perto de '+cid)}">🗺️ No mapa</a><button type="button" class="chip" style="min-height:36px;font-size:13px" data-act="mlcid" data-ctx="${ctx}">📍 Trocar cidade</button></div>`:`<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:160px"><label class="muted small" for="mlcid-${ctx}" style="margin:0">Onde você está? (cidade)</label><input id="mlcid-${ctx}" type="text" maxlength="60" placeholder="Ex.: Brasília-DF" style="width:100%;min-height:42px"></div><button type="button" class="chip" data-act="mlcidok" data-ctx="${ctx}">Ver lojas</button></div>`}</div>`}
+async function mLojas(ctx){const a=mAi(ctx);if(!a)return;const l=(a.mats||[]).map((m,i)=>({m,i})).filter(x=>String(x.m.n||'').trim());if(!l.length)return;
+  a.lojaRes={busy:1};mRefresh(ctx);
+  try{await window.claude.use('db');if(!window.firebase||!firebase.firestore)throw new Error('nuvem');const fs=firebase.firestore(),pre='apps/achei-barato/',hoje=new Date().toISOString().slice(0,10);
+    const [o1,o2,st]=await Promise.all([fs.collection(pre+'offers').get(),fs.collection(pre+'pub').get(),fs.collection(pre+'stores').get().catch(()=>null)]);
+    const lojN={};if(st)st.docs.forEach(d=>{const x=d.data()||{};lojN[d.id]=x.n});
+    const ofs=[...o1.docs,...o2.docs].map(d=>d.data()||{}).filter(o=>o&&o.n&&Number(o.p)>0&&(!o.ate||String(o.ate)>=hoje)).map(o=>({n:String(o.n).slice(0,70),p:Number(o.p),loja:String((o.loja&&lojN[o.loja])||o.m||'Loja do app').slice(0,40),ate:o.ate?String(o.ate).slice(8,10)+'/'+String(o.ate).slice(5,7):'',k:nrmL(o.n)}));
+    const itens=l.map(({m,i})=>{const ks=chaveL(m.n);const of=ks.length?ofs.filter(o=>ks.every(k=>o.k.includes(k))).sort((x,y)=>x.p-y.p).slice(0,3):[];return{i,n:m.n,of}});
+    a.lojaRes={itens};if(!itens.some(x=>x.of.length))a.lojaRes={err:'Nenhuma loja que anuncia no app tem estes materiais agora. Veja as lojas perto de você logo abaixo.'}
+  }catch(e){a.lojaRes={err:'Não consegui buscar nas lojas do app agora. Confira a internet e tente de novo.'}}
+  mRefresh(ctx)}
 
 function listsHtml(q){
   const L=jget('ms_lists').filter(x=>x&&x.reqId===q.id&&Array.isArray(x.mats)&&x.mats.length);if(!L.length)return'';
@@ -3450,7 +3473,7 @@ async function changePw(){
 }
 document.addEventListener('submit',e=>{if(e.target.classList&&e.target.classList.contains('pf'))e.preventDefault()});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-ptr],[data-fga],[data-vis],[data-muse],[data-go],[data-rc],[data-role],[data-act],[data-pick],[data-open],[data-del],[data-switch],[data-addrole],[data-pay],[data-done],[data-unlock],[data-inb],[data-inbt],[data-worker],[data-proj],[data-sppick],[data-spdel],[data-say],[data-rate],[data-mrm],[data-mshare],[data-madd],[data-qmm],[data-msrc],[data-doc],[data-ovclose],[data-report],[data-refund],[data-plan],[data-rw],[data-pf],[data-hm],[data-th],[data-copy],[data-spd],[data-spp],[data-course],[data-claim],[data-cp],[data-xp],[data-give],[data-xg],[data-et],[data-rproj],[data-expto],[data-pmode],[data-chat],[data-quick]');if(!t)return;const D=t.dataset;
+  const t=e.target.closest('[data-mluse],[data-ptr],[data-fga],[data-vis],[data-muse],[data-go],[data-rc],[data-role],[data-act],[data-pick],[data-open],[data-del],[data-switch],[data-addrole],[data-pay],[data-done],[data-unlock],[data-inb],[data-inbt],[data-worker],[data-proj],[data-sppick],[data-spdel],[data-say],[data-rate],[data-mrm],[data-mshare],[data-madd],[data-qmm],[data-msrc],[data-doc],[data-ovclose],[data-report],[data-refund],[data-plan],[data-rw],[data-pf],[data-hm],[data-th],[data-copy],[data-spd],[data-spp],[data-course],[data-claim],[data-cp],[data-xp],[data-give],[data-xg],[data-et],[data-rproj],[data-expto],[data-pmode],[data-chat],[data-quick]');if(!t)return;const D=t.dataset;
   if(D.del){const id=+D.del;if(S.del!==id){S.del=id;t.textContent='Toque para confirmar a exclusão';return}S.del=null;return delPost(id)}
   if(D.worker){S.fw=D.worker;return go('feed')}
   if(D.unlock){S.payid=+D.unlock;S.reab=0;return go('unlock')}
@@ -3508,6 +3531,10 @@ document.addEventListener('click',e=>{
   if(D.mrm){const [c,i]=D.mrm.split(':');return mRemove(c,+i)}
   if(D.msrc){const [c,k]=D.msrc.split(':');return mUse(c,k)}
   if(D.act==='mprice')return mPrice(D.ctx);
+  if(D.act==='mloja')return mLojas(D.ctx);
+  if(D.act==='mlcid'){const a=mAi(D.ctx);if(a){a.lojaCid=' ';mRefresh(D.ctx);setTimeout(()=>{const e=$('#mlcid-'+D.ctx);if(e)e.focus()},50)}return}
+  if(D.act==='mlcidok'){const a=mAi(D.ctx),e=$('#mlcid-'+D.ctx),v=e?e.value.trim():'';if(v.length<2){toast('Escreva a cidade.');if(e)e.focus();return}if(a){a.lojaCid=v.slice(0,60);mRefresh(D.ctx)}return}
+  if(D.mluse){const [c,i,p]=D.mluse.split(':');mEdit(c,+i,'p',String(p).replace('.',','));mRefresh(c);toast('Preço da loja colocado no item.');return}
   if(D.doc)return openDoc(D.doc);
   if('ovclose' in D)return closeOv();
   if(D.report){const [k,i]=D.report.split(':');return openReport(k,+i)}
