@@ -4924,7 +4924,7 @@ EST.init({app:'tk',nome:'Contratante&Trabalhador',cor:'#2457d6',url:'prumo91.com
   var ref2=r;['em','em2','cred'].forEach(function(k){var x=A[k];if(x&&k==='em2'&&!x.box.parentNode&&!x.box.classList.contains('tkhid')){ref2.parentNode.insertBefore(x.box,ref2.nextSibling);ref2=x.box;return}if(x&&x.box.parentNode&&!x.box.classList.contains('tkhid')){if(ref2.nextElementSibling!==x.box)ref2.parentNode.insertBefore(x.box,ref2.nextSibling);ref2=x.box}})}
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tkm]');if(!b)return;e.preventDefault();var m=document.querySelector('#app main'),x=m&&el(m,b.dataset.tkm);if(b.dataset.tkm==='cred'){CR=!CR;setTimeout(arruma,10);return}if(b.dataset.tkm==='em2'){EM=!EM;setTimeout(arruma,10);return}if(x){x.box.classList.remove('tkhid');x.b.click()}setTimeout(arruma,60)},true);
  new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;arruma()},120)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(arruma,800)})();</script>
-<script src="../mural.js?v=23" defer></script>
+<script src="../mural.js?v=24" defer></script>
 <script>/* leva o exemplo de antes e depois (quintal com piscina) para o Antes & Depois, uma vez, publicado pela conta do administrador como Equipe; depois ele pode apagar como qualquer publicação */
 (function(){var n=0,t=setInterval(async function(){n++;if(n>60)return clearInterval(t);try{if(localStorage.getItem('tk_ex1'))return clearInterval(t);if(typeof isAdmin!=='function'||!isAdmin()||!window.MURAL||!MURAL.pronto||!MURAL.pronto())return;clearInterval(t);
  const b=await (await fetch('exemplo-antes-depois.jpg')).blob(),img=await MURAL.reduz(b);if(!img)return;
