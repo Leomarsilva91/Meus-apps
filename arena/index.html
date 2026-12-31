@@ -415,7 +415,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
  if(a==='limpar'){if(!confirm('Apagar tudo o que você cadastrou neste aparelho?'))return;D={ev:[],ca:[],es:[],times:[]};salvarD();$('#sh').innerHTML='';return render()}
 });
 addEventListener('ia-perfil',conta);setInterval(conta,1500);
-render();if(!S.cid)setTimeout(shCidade,400);
+window.AR_API={D:()=>D,salvar:()=>salvarD(),render:()=>render()};render();if(!S.cid)setTimeout(shCidade,400);
 })();
 </script><script src="../estat.js?v=2"></script>
 <script>try{(function(){const A=()=>{try{return itensAgenda()}catch(_){return []}},E=()=>{try{return (D.ev||[]).filter(e=>e.meu)}catch(_){return []}};
@@ -3111,6 +3111,34 @@ var q=null;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q
  }catch(_){}}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gevm],[data-gevr],[data-gevb]');if(!b)return;e.preventDefault();if(b.dataset.gevm){ABRE=!ABRE;return pinta()}pinta(b.dataset.gevb?3:2)},true);
  setInterval(()=>{poeNaCaixa();topo();const tt=document.getElementById('ttl');if(tt&&tt.textContent.trim()==='Arena & Arquibancada'&&!document.getElementById('gev')){ULT=null;pinta()}},1200);
+})();
+</script>
+<script>
+/* Eventos achados na busca: pôr na lista de eventos do app ou na minha agenda; e limpar os que já passaram */
+(function(){const A=()=>window.AR_API||{D:()=>({ev:[],ag:[]}),salvar(){},render(){}};const toast=m=>{try{if(typeof window.tst==='function')return window.tst(m)}catch(_){}let t=document.getElementById('gvtoast');if(!t){t=document.createElement('div');t.id='gvtoast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:14px;z-index:99999;font-weight:700;max-width:90vw;text-align:center';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>{t.style.display='none'},2600)};const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const nz=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const hj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ function iso(dm){const m=String(dm||'').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(!m)return'';const n=new Date();let y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):n.getFullYear();const mo=+m[2];if(!m[3]&&mo<n.getMonth()+1-1)y++;return y+'-'+String(mo).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
+ function espK(t){const z=nz(t);const M=[['futsal','futsal'],['futebol','futebol'],['corrida|maratona|meia','corrida'],['volei','volei'],['basquete|nba|nbb','basquete'],['beach','beach'],['tenis','tenis'],['natac','natacao'],['luta|ufc|boxe|mma|jiu|judo','lutas'],['cicl|bike|pedal','ciclismo'],['skate','skate'],['handebol','handebol'],['motor|f1|formula|rali|rally|stock|moto|kart|dakar','motor'],['rodeio|hipismo|equestre','equestre'],['esport|game','esports']];for(const [r,k] of M)if(new RegExp(r).test(z))return k;return'outro'}
+ const chave=x=>nz(x.n).replace(/[^a-z0-9]/g,'').slice(0,24)+'|'+iso(x.d);
+ const naLista=x=>{try{const k=chave(x);return (A().D().ev||[]).some(e=>e.gk===k)}catch(_){return false}};
+ const naAg=x=>{try{const k=chave(x);return (A().D().ag||[]).some(a=>a.gk===k)}catch(_){return false}};
+ function poeLista(x){if(naLista(x))return;const hr=String(x.h||'').match(/(\d{1,2})[h:](\d{2})?/);A().D().ev.push({id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),gk:chave(x),t:String(x.n).slice(0,90),esp:espK((x.esp||'')+' '+x.n),tipo:/inscri|particip/i.test(x.part||'')?'ambos':'arq',tor:1,data:iso(x.d),fim:'',hora:hr?String(hr[1]).padStart(2,'0')+':'+(hr[2]||'00'):'',local:String(x.l||'A definir').slice(0,90),preco:'A confirmar',link:'',org:'Achado pela busca do Arena',desc:[x.tv?'📺 '+x.tv:'',x.part?'🎟️ '+x.part:''].filter(Boolean).join('\n').slice(0,400)})}
+ function poeAg(x){if(naAg(x))return;const hr=String(x.h||'').match(/(\d{1,2})[h:](\d{2})?/);A().D().ag.push({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),gk:chave(x),t:String(x.n).slice(0,90),data:iso(x.d),hora:hr?String(hr[1]).padStart(2,'0')+':'+(hr[2]||'00'):'',local:String(x.l||'').slice(0,90),obs:x.tv?'📺 '+x.tv:'Evento esportivo'})}
+ const lerCache=()=>{try{for(let i=0;i<localStorage.length;i++){}const k=Object.keys(localStorage).filter(k=>/^ar_gev_/.test(k)&&k.endsWith(new Date().toISOString().slice(0,10)));const amb=localStorage.getItem('ar_amb')||'cid';const kk=k.find(x=>x.indexOf('ar_gev_'+amb+'_')===0)||k[0];return kk?JSON.parse(localStorage.getItem(kk)).ev||[]:[]}catch(_){return[]}};
+ function velhos(){try{const h=hj();return (A().D().ev||[]).filter(e=>e&&e.data&&(e.fim||e.data)<h&&!(e.rec&&e.rec.f))}catch(_){return[]}}
+ function enfeita(){const g=document.getElementById('gev');if(!g)return;const L=lerCache(),h=hj();
+  g.querySelectorAll(':scope>div[style*="border-radius:12px"]').forEach((card,i)=>{const t=(card.querySelector('b')||{}).textContent||'';const x=L.find(y=>t.indexOf(y.n)>=0);if(!x)return;if(iso(x.d)&&iso(x.d)<h){card.style.display='none';return}if(card.querySelector('.gevbt'))return;const r=document.createElement('div');r.className='gevbt';r.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+   r.innerHTML='<button type="button" class="chip" data-gvl="'+E(chave(x))+'" style="min-height:38px;font-size:13.5px"'+(naLista(x)?' disabled':'')+'>'+(naLista(x)?'✓ Na lista de eventos':'➕ Pôr na lista de eventos')+'</button><button type="button" class="chip" data-gva="'+E(chave(x))+'" style="min-height:38px;font-size:13.5px"'+(naAg(x)?' disabled':'')+'>'+(naAg(x)?'✓ Na minha agenda':'📅 Minha agenda')+'</button>';card.appendChild(r)});
+  let tb=g.querySelector('.gevtodos');const falta=L.filter(x=>!(iso(x.d)&&iso(x.d)<h)&&!naLista(x));if(!tb&&L.length){tb=document.createElement('button');tb.type='button';tb.className='btn gevtodos';tb.dataset.gvall='1';tb.style.cssText='min-height:44px';const at=g.querySelector('[data-gevr]');(at?at.parentElement:g).before(tb)}if(tb){tb.textContent=falta.length?'➕ Pôr todos na lista de eventos ('+falta.length+')':'✓ Todos já estão na lista de eventos';tb.disabled=!falta.length}
+  const V=velhos();let vb=g.querySelector('.gevvelhos');if(!V.length){if(vb)vb.remove();return}if(!vb){vb=document.createElement('details');vb.className='gevvelhos';vb.style.cssText='border:1px dashed #b45309;border-radius:12px;padding:6px 10px';g.appendChild(vb)}const op=vb.open;
+  vb.innerHTML='<summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700;color:#b45309">🧹 '+V.length+' evento(s) da sua lista já passaram</summary><div style="display:grid;gap:6px;margin-top:6px">'+V.map(e=>'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span class="sm">'+E((e.data||'').split('-').reverse().slice(0,2).join('/'))+' — '+E(e.t)+'</span><button type="button" class="chip" data-gvdel="'+E(e.id)+'" style="min-height:34px">🗑️</button></div>').join('')+'<button type="button" class="btn ghost" data-gvdelall="1" style="min-height:42px">🗑️ Apagar todos os que já passaram</button></div>';vb.open=op}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gvl],[data-gva],[data-gvall],[data-gvdel],[data-gvdelall]');if(!b)return;e.preventDefault();e.stopPropagation();const L=lerCache();
+  if(b.dataset.gvl||b.dataset.gva){const k=b.dataset.gvl||b.dataset.gva,x=L.find(y=>chave(y)===k);if(!x)return;if(b.dataset.gvl){poeLista(x);toast('➕ Evento posto na lista de eventos do app.')}else{poeAg(x);toast('📅 Posto na sua agenda.')}}
+  else if(b.dataset.gvall){const h=hj();let n=0;L.forEach(x=>{if(!(iso(x.d)&&iso(x.d)<h)&&!naLista(x)){poeLista(x);n++}});toast('➕ '+n+' evento(s) postos na lista de eventos.')}
+  else if(b.dataset.gvdel){A().D().ev=A().D().ev.filter(x=>x.id!==b.dataset.gvdel);toast('Evento apagado.')}
+  else if(b.dataset.gvdelall){const V=velhos();if(!confirm('Apagar '+V.length+' evento(s) que já passaram?'))return;const ids=new Set(V.map(x=>x.id));A().D().ev=A().D().ev.filter(x=>!ids.has(x.id));toast('🧹 Eventos antigos apagados.')}
+  document.querySelectorAll('#gev .gevbt').forEach(x=>x.remove());try{A().salvar()}catch(_){}const y=scrollY;try{A().render()}catch(_){}scrollTo(0,y);setTimeout(enfeita,50)},true);
+ setInterval(enfeita,900);
 })();
 </script>
 </body></html>
