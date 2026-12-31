@@ -152,7 +152,7 @@ service cloud.firestore {
     }
     match /apps/{app}/pcapc/{id} {
       function cap(c) { return get(/databases/$(database)/documents/apps/$(app)/pcap/$(c)).data; }
-      allow get: if entrou() && (resource.data.u == request.auth.uid || (request.auth.uid in cap(resource.data.cap).m && request.time.toMillis() >= cap(resource.data.cap).abre));
+      allow get: if entrou() && (resource == null || resource.data.u == request.auth.uid || (request.auth.uid in cap(resource.data.cap).m && request.time.toMillis() >= cap(resource.data.cap).abre));
       allow create, update: if entrou() && request.resource.data.u == request.auth.uid && id == request.resource.data.cap + '_' + request.auth.uid
         && request.auth.uid in cap(request.resource.data.cap).m && request.time.toMillis() < cap(request.resource.data.cap).abre;
       allow delete: if entrou() && resource.data.u == request.auth.uid;
