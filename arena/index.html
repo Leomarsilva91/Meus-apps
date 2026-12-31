@@ -3071,4 +3071,41 @@ function poe(){try{var b=document.getElementById('mk-brand');if(!b)return;var m=
 function pinta(){var bt=document.querySelector('#mk-brand .mkmais'),d=document.querySelector('details.mk-oq');if(!bt||!d)return;var t=d.open?'−':'+';if(bt.textContent!==t)bt.textContent=t;bt.setAttribute('aria-label',(d.open?'Fechar':'Ver')+' o que é o Arena & Arquibancada');bt.setAttribute('aria-expanded',d.open?'true':'false')}
 var q=null;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=null;poe()},120)}).observe(document.body,{childList:true,subtree:true});setInterval(poe,2000);poe()})();
 </script>
+<script>
+/* Âmbito: ver os esportes da cidade, do estado, do Brasil ou do mundo, e a agenda dos grandes eventos (busca na internet, guardada no dia) */
+(function(){const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const AMB=[['cid','📍','Minha cidade'],['uf','🗺️','Meu estado'],['br','🇧🇷','Brasil'],['mundo','🌍','Mundo']];
+ const amb=()=>{try{return localStorage.getItem('ar_amb')||'cid'}catch(_){return'cid'}};
+ const cid=()=>{try{return String(JSON.parse(localStorage.getItem('ar_cid')||'""')||'').trim()}catch(_){return''}};
+ const uf=()=>{const m=cid().match(/(?:-|,|\/|\s)\s*([A-Za-z]{2})\s*$/);return m?m[1].toUpperCase():''};
+ const rot=a=>a==='cid'?(cid()||'Minha cidade'):a==='uf'?(uf()?'Estado: '+uf():'Meu estado'):a==='br'?'Brasil':'Mundo';
+ const ic=a=>(AMB.find(x=>x[0]===a)||AMB[0])[1];
+ /* chips de âmbito dentro da caixa "Sua cidade" */
+ function poeNaCaixa(){const i=document.getElementById('cid');if(!i||document.getElementById('ambc'))return;const box=i.closest('label');if(!box)return;const d=document.createElement('div');d.id='ambc';d.style.cssText='display:grid;gap:6px;margin-top:4px';
+  d.innerHTML='<b style="font-size:15px">Quais esportes você quer ver?</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+AMB.map(a=>'<button type="button" class="chip" data-amb="'+a[0]+'" aria-pressed="'+(amb()===a[0])+'" style="min-height:46px;justify-content:center">'+a[1]+' '+a[2]+'</button>').join('')+'</div><span class="muted sm">Cidade e estado mostram o que acontece perto de você. Brasil e Mundo mostram os grandes eventos, como a São Silvestre, campeonatos e corridas famosas.</span>';box.after(d)}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-amb]');if(!b)return;e.preventDefault();try{localStorage.setItem('ar_amb',b.dataset.amb)}catch(_){}document.querySelectorAll('[data-amb]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pinta(1)},true);
+ /* botão do topo mostra o âmbito */
+ function topo(){document.querySelectorAll('button[data-act="cidade"]').forEach(b=>{if(b.closest('#sh,#gev'))return;const t=ic(amb())+' '+rot(amb());if(b.textContent!==t&&b.classList.contains('chip'))b.textContent=t})}
+ /* agenda dos grandes eventos */
+ const K=a=>'ar_gev_'+a+'_'+(a==='cid'?cid():a==='uf'?uf():'')+'_'+new Date().toISOString().slice(0,10);
+ let busy=0;
+ async function busca(a,force){if(busy)return;const k=K(a);if(!force){try{const c=JSON.parse(localStorage.getItem(k)||'null');if(c)return c}catch(_){}}busy=1;pinta();
+  try{const sm=await claude.use('sample');if(!sm){busy=0;return{err:'A busca não está disponível agora.'}}const hoje=new Date().toLocaleDateString('pt-BR');
+   const onde=a==='cid'?'na cidade de '+(cid()||'Brasília - DF')+' e arredores':a==='uf'?'no estado '+(uf()||'DF')+' (Brasil)':a==='br'?'no Brasil (eventos nacionais grandes)':'no mundo (eventos internacionais grandes)';
+   const r=await sm('Hoje é '+hoje+'. Procure na internet os eventos esportivos dos próximos 15 dias '+onde+': jogos importantes, corridas de rua, campeonatos, lutas, Fórmula 1, vôlei, basquete, tênis etc. Inclua só o que tiver data confirmada. Responda só JSON: {"ev":[{"d":"dd/mm","h":"hora ou vazio","n":"nome curto do evento","esp":"esporte","l":"cidade ou local","tv":"onde assistir (TV/streaming) ou vazio","part":"como participar ou comprar ingresso, se houver, senão vazio"}]} com no máximo 12 eventos, em ordem de data.',{modelTier:'default',cache:false,busca:true,max:2500,json:true});
+   let j=null;try{const t=String((r&&r.text)||r||'');j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(_){}
+   const o=j&&Array.isArray(j.ev)?{ev:j.ev.slice(0,12),links:(r&&r.links)||[],t:Date.now()}:{err:'Não achei eventos agora. Tente atualizar mais tarde.'};if(!o.err)try{localStorage.setItem(k,JSON.stringify(o))}catch(_){}busy=0;return o}
+  catch(e){busy=0;return{err:e&&e.code==='search_limit'?'Muitas buscas hoje. Tente amanhã.':'Não consegui buscar agora.'}}}
+ let ULT=null,ABRE=0;
+ async function pinta(force){try{const app=document.getElementById('app'),tt=document.getElementById('ttl');if(!app||!tt||tt.textContent.trim()!=='Arena & Arquibancada')return;const g=app.querySelector('main .atalhos');if(!g)return;let el=document.getElementById('gev');
+  if(!el){el=document.createElement('div');el.id='gev';el.className='card';el.style.cssText='display:grid;gap:8px;border:2px solid #145a8a';const h=g.previousElementSibling&&g.previousElementSibling.classList.contains('atl-h')?g.previousElementSibling:g;h.before(el)}
+  const a=amb();if(force===1){ULT=null}
+  if(!ULT||ULT.a!==a||force){let c=null;try{c=JSON.parse(localStorage.getItem(K(a))||'null')}catch(_){}if(c&&force!==2){ULT={a,o:c}}else if(force===2||force===3){el.innerHTML='<b>'+ic(a)+' Grandes eventos — '+E(rot(a))+'</b><span class="muted sm">🔎 Procurando os eventos dos próximos dias…</span>';const o=await busca(a,true);ULT={a,o}}else{el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:16px">'+ic(a)+' Grandes eventos — '+E(rot(a))+'</b><button type="button" class="chip" data-act="cidade" style="min-height:36px;font-size:13px">Mudar</button></div><button type="button" class="btn" data-gevb="1" style="min-height:48px">🔎 Ver os eventos dos próximos 15 dias</button><span class="muted sm">Jogos, corridas (como a São Silvestre), lutas, F1 e campeonatos, com onde assistir.</span>';ULT=null;return}}
+  const o=ULT.o,L=(o.ev||[]),V=ABRE?L:L.slice(0,3);
+  el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:16px">'+ic(a)+' Grandes eventos — '+E(rot(a))+'</b><button type="button" class="chip" data-act="cidade" style="min-height:36px;font-size:13px">Mudar</button></div>'+(o.err?'<span class="muted sm">'+E(o.err)+'</span>':L.length?V.map(x=>'<div style="display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:var(--soft,#eef4f1)"><b style="font-size:15px">📅 '+E(x.d)+(x.h?' · '+E(x.h):'')+' — '+E(x.n)+'</b><span class="muted sm">'+[x.esp,x.l].filter(Boolean).map(E).join(' · ')+'</span>'+(x.tv?'<span class="sm">📺 '+E(x.tv)+'</span>':'')+(x.part?'<span class="sm">🎟️ '+E(x.part)+'</span>':'')+'</div>').join('')+(L.length>3?'<button type="button" class="chip" data-gevm="1" style="justify-self:start">'+(ABRE?'− Mostrar menos':'+ Ver todos ('+L.length+')')+'</button>':''):'<span class="muted sm">Nenhum evento grande achado para os próximos dias.</span>')+'<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="chip" data-gevr="1" style="min-height:36px;font-size:13px">🔄 Atualizar</button><span class="muted sm" style="align-self:center">Busca na internet, confira no site oficial.</span></div>'
+ }catch(_){}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gevm],[data-gevr],[data-gevb]');if(!b)return;e.preventDefault();if(b.dataset.gevm){ABRE=!ABRE;return pinta()}pinta(b.dataset.gevb?3:2)},true);
+ setInterval(()=>{poeNaCaixa();topo();const tt=document.getElementById('ttl');if(tt&&tt.textContent.trim()==='Arena & Arquibancada'&&!document.getElementById('gev')){ULT=null;pinta()}},1200);
+})();
+</script>
 </body></html>
