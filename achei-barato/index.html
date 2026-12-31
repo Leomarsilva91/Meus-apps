@@ -5914,7 +5914,7 @@ function ajusta(){if(busy)return;busy=1;try{
  document.querySelectorAll('.hmr').forEach(b=>{if(/Achei uma promoção/.test(b.textContent))b.classList.add('ab-hide')});
  const g=document.getElementById('gst');
  if(g){g.classList.toggle('ab-hide',cur==='plan');g.classList.add('ab-mini');const bt=g.querySelector('.box>b');if(bt&&!bt.dataset.ab){bt.dataset.ab=1;bt.textContent='👤 Você é visitante. Para entrar, toque no boneco do topo.'}}
- const nb=document.getElementById('navbar');if(nb)nb.classList.toggle('ab-hide',['plan','mais','leilao'].includes(cur));
+ const nb=document.getElementById('navbar');if(nb){nb.classList.remove('ab-hide');document.documentElement.classList.toggle('abnomid',['plan','mais','leilao'].includes(cur))}
  const ad=document.getElementById('ia-admlink');if(ad){const lg=document.querySelector('details.legal');if(lg)ad.querySelectorAll('a').forEach(a=>{if(/^Termos de uso e privacidade/.test(a.textContent.trim()))a.classList.add('ab-hide')})}
 }catch(_){}busy=0}
 let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;ajusta()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
@@ -6914,7 +6914,7 @@ document.addEventListener('click',e=>{try{
 document.addEventListener('change',e=>{try{const i=e.target;if(!i||(i.id!=='ff'&&i.id!=='ffc'))return;setTimeout(()=>{monta();const r=document.querySelector('[data-fly]');if(r)r.scrollIntoView({block:'center',behavior:'smooth'})},400)}catch(_){}},false);
 
 /* Voltar visível também nas telas de dentro de "Mais" (Enviar preço, Comunidade...) */
-function nav(){try{const nb=document.getElementById('navbar');if(nb&&typeof mem!=='undefined')nb.classList.toggle('ab-hide',['plan','mais','leilao'].includes(mem.tab))}catch(_){}}
+function nav(){try{const nb=document.getElementById('navbar');if(nb&&typeof mem!=='undefined'){nb.classList.remove('ab-hide');document.documentElement.classList.toggle('abnomid',['plan','mais','leilao'].includes(mem.tab))}}catch(_){}}
 /* ao atualizar a página, volta para a mesma tela, e o Voltar leva à anterior */
 const OK=['promo','plan','stores','online','com','tag','merch','leilao','mais'],PRIM=['promo','plan','stores','online','leilao','mais'];
 let mexeu=false;document.addEventListener('click',()=>{mexeu=true},true);
@@ -7537,4 +7537,5 @@ window.__abParece=parece;
 </script>
 <style>#tabs{display:none!important}.hbl{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.hbl button{min-height:92px!important;padding:10px 8px!important;border-radius:16px!important;border-left-width:5px!important;gap:2px!important}.hbl button .i{font-size:24px!important}.hbl button b{font-size:14px!important;line-height:1.15}.hbl button span.s{font-size:11.5px!important;line-height:1.2}</style>
 <style>.hmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hmg .hmr{flex-direction:column;justify-content:center;gap:4px;padding:10px 6px;min-height:78px;text-align:center}.hmg .hmr .hrt{display:block}.hmg .hmr .hrt b{font-size:13.5px;line-height:1.15;display:block}.hmg .hmr .hrt>span,.hmg .hmr>span[aria-hidden]{display:none}.hmg .hmr svg{width:24px;height:24px}</style>
+<style>html.abnomid #navbar .nb-mid{display:none!important}</style>
 </body></html>
