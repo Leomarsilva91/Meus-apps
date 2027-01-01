@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Herax · Elétrica, Energia Solar e Projetos em Brasília</title>
+<meta name="description" content="Herax: instalação e manutenção elétrica, energia solar, redes elétricas e projetos elétricos e de iluminação em Brasília. Peça seu orçamento pelo WhatsApp.">
+<meta name="theme-color" content="#F7F8FB">
+<meta property="og:title" content="Herax · Elétrica, Energia Solar e Projetos">
+<meta property="og:description" content="Eletricistas, energia solar, redes elétricas e projetos em Brasília. Orçamento pelo WhatsApp.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3l25 14.5v29L32 61 7 46.5v-29z' fill='%230B1B34'/%3E%3Cpath d='M36 12L20 36h11l-3 16 16-24H33z' fill='%23FFC21A'/%3E%3C/svg%3E">
+<style>
+:root{--az:#0B1B34;--az2:#13294D;--am:#FFC21A;--am2:#FF9F0A;--fd:#F7F8FB;--tx:#0F172A;--mu:#5B6478;--ln:#E3E7EF;--ok:#16A34A;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--fd)}
+a{color:inherit}img{max-width:100%}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+/* topo flutuante */
+.top{position:fixed;top:0;left:0;right:0;z-index:50;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top))}
+.top .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(227,231,239,.9);border-radius:16px;padding:8px 10px 8px 12px;box-shadow:0 6px 20px rgba(11,27,52,.08)}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:900;font-size:22px;letter-spacing:.5px;color:var(--az)}
+.logo svg{width:34px;height:34px}
+.logo small{display:block;font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--mu);margin-top:-4px}
+.nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+.nav a{text-decoration:none;font-weight:700;font-size:15px;padding:9px 11px;border-radius:10px;color:var(--az)}
+.nav a:hover{background:#EEF1F6}
+.nav .wa{background:var(--ok);color:#fff}
+@media(max-width:820px){.nav a:not(.wa){display:none}}
+/* capa */
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,rgba(255,194,26,.35),transparent 60%),linear-gradient(160deg,var(--az) 0%,var(--az2) 70%,#1B3A6B 100%);color:#fff;padding:120px 0 70px;padding-top:calc(120px + env(safe-area-inset-top))}
+.hero:after{content:"";position:absolute;right:-60px;bottom:-60px;width:360px;height:360px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M36 4L14 38h15l-4 22 24-36H34z' fill='%23FFC21A' fill-opacity='.10'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}
+.tag{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:700}
+.hero h1{font-size:clamp(34px,6.2vw,60px);line-height:1.06;margin:16px 0 14px;letter-spacing:-.5px;max-width:780px}
+.hero h1 em{font-style:normal;color:var(--am)}
+.hero p.lead{font-size:clamp(17px,2.2vw,20px);color:#D8E1F0;max-width:620px;margin:0 0 24px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn.am{background:var(--am);color:var(--az)}
+.btn.am:hover{background:#FFD24D}
+.btn.gh{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn.vd{background:var(--ok);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chips span{font-size:14px;font-weight:700;color:#E6ECF6;background:rgba(255,255,255,.08);padding:7px 12px;border-radius:10px}
+/* seções */
+section{padding:64px 0}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--am2)}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.12;margin:6px 0 10px;color:var(--az);letter-spacing:-.3px}
+.sub{color:var(--mu);max-width:640px;margin:0 0 26px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:20px;display:grid;gap:8px;align-content:start;box-shadow:0 2px 10px rgba(11,27,52,.04)}
+.card .ic{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:#FFF6D9}
+.card h3{margin:2px 0 0;font-size:20px;color:var(--az)}
+.card p{margin:0;color:var(--mu);font-size:16px}
+.card details{border-top:1px solid var(--ln);padding-top:6px;margin-top:2px}
+summary{cursor:pointer;list-style:none;font-weight:800;color:var(--az);min-height:40px;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#EEF1F6;font-weight:900}
+details[open]>summary:before{content:"−"}
+.card ul{margin:6px 0 4px;padding-left:20px;color:var(--tx);font-size:15.5px}
+.card .pd{justify-self:start;margin-top:4px;font-weight:800;color:#0F7A3A;text-decoration:none;font-size:15.5px}
+/* solar */
+.solar{background:linear-gradient(180deg,#FFF9E6,#FFF);border-top:1px solid #FBEBB5;border-bottom:1px solid #FBEBB5}
+.two{display:grid;gap:24px;grid-template-columns:1.1fr 1fr;align-items:center}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.list li b{color:var(--az)}
+.sim{background:var(--az);color:#fff;border-radius:22px;padding:22px;display:grid;gap:12px;box-shadow:0 14px 40px rgba(11,27,52,.25)}
+.sim h3{margin:0;font-size:22px}
+.sim label{display:grid;gap:6px;font-weight:700;font-size:15px;color:#D8E1F0}
+.sim input,.sim select{min-height:50px;border-radius:12px;border:0;padding:0 14px;font:inherit;font-size:17px;color:var(--tx);background:#fff;width:100%}
+.sim small{color:#AFC0DA}
+/* passos */
+.steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.step{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:20px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:18px;width:34px;height:34px;border-radius:10px;background:var(--am);color:var(--az);font-weight:900;display:grid;place-items:center}
+.step h3{margin:10px 0 4px;color:var(--az);font-size:18px}
+.step p{margin:0;color:var(--mu);font-size:16px}
+/* segurança */
+.seg{background:var(--az);color:#fff}
+.seg h2{color:#fff}.seg .sub{color:#C9D5E8}
+.seg .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);box-shadow:none}
+.seg .card h3{color:#fff}.seg .card p{color:#C9D5E8}
+.seg .card .ic{background:rgba(255,194,26,.15)}
+/* orçamento */
+.orc{display:grid;gap:12px;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:22px;box-shadow:0 8px 30px rgba(11,27,52,.06)}
+.orc label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.orc input,.orc select,.orc textarea{min-height:50px;border-radius:12px;border:1px solid #CBD3E0;padding:10px 14px;font:inherit;font-size:17px;width:100%;background:#fff}
+.orc textarea{min-height:110px;resize:vertical}
+.row2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.faq{display:grid;gap:10px;max-width:820px}
+.faq details{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:6px 14px}
+.faq p{margin:0 0 12px;color:var(--mu)}
+.area{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.area span{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px}
+.area span.em{background:#FFF6D9;border-color:#FBE3A0}
+footer{background:#081427;color:#AFC0DA;padding:36px 0 110px;font-size:15px}
+footer .logo{color:#fff}
+footer a{color:#fff}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;background:var(--ok);color:#fff;text-decoration:none;font-weight:800;border-radius:99px;padding:0 18px 0 14px;min-height:56px;box-shadow:0 10px 26px rgba(22,163,74,.4)}
+.fab svg{width:26px;height:26px}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}.rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+ <a class="logo" href="#inicio" aria-label="Herax, início"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3l25 14.5v29L32 61 7 46.5v-29z" fill="#0B1B34"/><path d="M36 12L20 36h11l-3 16 16-24H33z" fill="#FFC21A"/></svg><span>HERAX<small>Elétrica · Solar · Projetos</small></span></a>
+ <nav class="nav" aria-label="Menu"><a href="#servicos">Serviços</a><a href="#solar">Energia solar</a><a href="#como">Como funciona</a><a href="#orcamento">Orçamento</a><a class="wa" data-wa="Olá, Herax! Vim pelo site e quero um orçamento." href="#">WhatsApp</a></nav>
+</div></header>
+
+<main id="inicio">
+<div class="hero"><div class="w">
+ <span class="tag">⚡ Brasília e entorno</span>
+ <h1>Elétrica bem feita, <em>energia solar</em> e projetos para sua casa ou empresa.</h1>
+ <p class="lead">Da tomada que não funciona até a usina solar no telhado: instalamos, consertamos, projetamos e deixamos tudo dentro das normas.</p>
+ <div class="btns"><a class="btn am" href="#orcamento">Pedir orçamento grátis</a><a class="btn gh" data-wa="Olá, Herax! Vim pelo site e quero falar com um eletricista." href="#">💬 Chamar no WhatsApp</a></div>
+ <div class="chips"><span>🏠 Residencial</span><span>🏢 Comercial</span><span>🏭 Condomínios e indústrias</span><span>☀️ Energia solar</span></div>
+</div></div>
+
+<section id="servicos"><div class="w">
+ <span class="eyebrow">O que fazemos</span>
+ <h2>Serviços</h2>
+ <p class="sub">Toque no “+” de cada serviço para ver os detalhes.</p>
+ <div class="grid">
+  <article class="card rv"><span class="ic">🔌</span><h3>Instalação e manutenção elétrica</h3><p>Casas, apartamentos, lojas e escritórios.</p>
+   <details><summary>Ver o que inclui</summary><ul><li>Tomadas, interruptores e iluminação</li><li>Quadro de distribuição e disjuntores</li><li>Chuveiro, ar-condicionado e forno elétrico</li><li>Troca de fiação antiga</li><li>Procura e conserto de curto-circuito</li></ul></details>
+   <a class="pd" data-wa="Olá, Herax! Quero um orçamento de instalação ou manutenção elétrica." href="#">Pedir este serviço ›</a></article>
+  <article class="card rv"><span class="ic">☀️</span><h3>Energia solar</h3><p>Sistema de placas solares para reduzir a conta de luz.</p>
+   <details><summary>Ver o que inclui</summary><ul><li>Estudo do consumo e do telhado</li><li>Projeto e pedido de ligação na distribuidora</li><li>Instalação das placas e do inversor</li><li>Manutenção e limpeza das placas</li></ul></details>
+   <a class="pd" href="#solar">Fazer uma simulação ›</a></article>
+  <article class="card rv"><span class="ic">🗼</span><h3>Redes elétricas</h3><p>Padrão de entrada, redes para condomínios, loteamentos e empresas.</p>
+   <details><summary>Ver o que inclui</summary><ul><li>Padrão de entrada e aumento de carga</li><li>Rede de baixa tensão e distribuição interna</li><li>Iluminação de áreas externas e estacionamentos</li><li>Aterramento e proteção contra surtos</li></ul></details>
+   <a class="pd" data-wa="Olá, Herax! Quero um orçamento de rede elétrica / padrão de entrada." href="#">Pedir este serviço ›</a></article>
+  <article class="card rv"><span class="ic">📐</span><h3>Projetos elétricos e de iluminação</h3><p>Projeto completo para obra, reforma ou regularização.</p>
+   <details><summary>Ver o que inclui</summary><ul><li>Projeto elétrico residencial e comercial</li><li>Projeto de iluminação (ambientes, fachadas e jardins)</li><li>Quadro de cargas e dimensionamento</li><li>Laudos e acompanhamento da obra</li></ul></details>
+   <a class="pd" data-wa="Olá, Herax! Quero um orçamento de projeto elétrico ou de iluminação." href="#">Pedir este serviço ›</a></article>
+ </div>
+</div></section>
+
+<section id="solar" class="solar"><div class="w two">
+ <div>
+  <span class="eyebrow">Energia solar</span>
+  <h2>Gere a sua própria energia</h2>
+  <p class="sub">A luz do sol vira energia para a sua casa ou empresa. O que sobra vira crédito na distribuidora para usar depois.</p>
+  <ul class="list">
+   <li>💡 <span><b>Conta de luz menor</b> todos os meses.</span></li>
+   <li>📄 <span><b>Cuidamos da papelada</b> e do pedido de ligação na distribuidora.</span></li>
+   <li>🛠️ <span><b>Instalação e manutenção</b> com a mesma equipe.</span></li>
+   <li>📈 <span><b>Dá para crescer depois:</b> é só acrescentar mais placas.</span></li>
+  </ul>
+ </div>
+ <form class="sim" id="sim" aria-label="Simulação de energia solar">
+  <h3>☀️ Simulação grátis</h3>
+  <small>Conte pra gente e mandamos um estudo pelo WhatsApp.</small>
+  <label>Quanto vem sua conta de luz por mês?<input id="s-conta" inputmode="numeric" placeholder="Ex.: 450" autocomplete="off"></label>
+  <label>Onde seria a instalação?<select id="s-tipo"><option>Casa</option><option>Empresa ou comércio</option><option>Condomínio</option><option>Chácara ou fazenda</option></select></label>
+  <label>Cidade ou bairro<input id="s-cid" placeholder="Ex.: Águas Claras" autocomplete="off"></label>
+  <button class="btn am" type="submit">📲 Receber minha simulação</button>
+ </form>
+</div></section>
+
+<section id="como"><div class="w">
+ <span class="eyebrow">Simples assim</span>
+ <h2>Como funciona</h2>
+ <p class="sub">Do primeiro contato até o serviço pronto.</p>
+ <div class="steps">
+  <div class="step rv"><h3>Você chama</h3><p>Pelo WhatsApp ou pelo formulário. Pode mandar fotos e áudio explicando.</p></div>
+  <div class="step rv"><h3>Avaliamos</h3><p>Entendemos o problema e, se precisar, vamos até o local para ver de perto.</p></div>
+  <div class="step rv"><h3>Orçamento claro</h3><p>Você recebe o valor e o prazo por escrito antes de começar.</p></div>
+  <div class="step rv"><h3>Serviço feito</h3><p>Executamos, testamos tudo e deixamos o local limpo.</p></div>
+ </div>
+</div></section>
+
+<section class="seg"><div class="w">
+ <span class="eyebrow">Por que a Herax</span>
+ <h2>Segurança em primeiro lugar</h2>
+ <p class="sub">Eletricidade não é lugar para improviso. Trabalhamos do jeito certo.</p>
+ <div class="grid">
+  <div class="card"><span class="ic">📏</span><h3>Dentro das normas</h3><p>Instalações seguindo as normas técnicas brasileiras de instalações elétricas.</p></div>
+  <div class="card"><span class="ic">🧾</span><h3>Tudo combinado por escrito</h3><p>Orçamento, prazo e o que será feito, sem surpresa no final.</p></div>
+  <div class="card"><span class="ic">⏱️</span><h3>Pontualidade</h3><p>Horário marcado e respeito ao seu tempo.</p></div>
+  <div class="card"><span class="ic">🧹</span><h3>Capricho</h3><p>Acabamento bem feito e local limpo depois do serviço.</p></div>
+ </div>
+</div></section>
+
+<section id="orcamento"><div class="w two">
+ <div>
+  <span class="eyebrow">Orçamento</span>
+  <h2>Peça seu orçamento</h2>
+  <p class="sub">Preencha e toque em enviar: a mensagem já vai pronta para o nosso WhatsApp.</p>
+  <b>Onde atendemos</b>
+  <div class="area"><span>Brasília (Plano Piloto)</span><span>Águas Claras</span><span>Taguatinga</span><span>Ceilândia</span><span>Samambaia</span><span>Guará</span><span>Sobradinho</span><span>Gama</span><span>Entorno do DF</span><span class="em">🚀 Em breve: outras cidades</span></div>
+ </div>
+ <form class="orc" id="orc" aria-label="Pedido de orçamento">
+  <div class="row2"><label>Seu nome<input id="o-nome" autocomplete="name" placeholder="Como podemos te chamar?"></label><label>Cidade ou bairro<input id="o-cid" placeholder="Ex.: Taguatinga"></label></div>
+  <label>Qual serviço?<select id="o-serv"><option>Instalação ou manutenção elétrica</option><option>Energia solar</option><option>Rede elétrica / padrão de entrada</option><option>Projeto elétrico</option><option>Projeto de iluminação</option><option>Outro</option></select></label>
+  <label>Conte o que precisa<textarea id="o-txt" maxlength="800" placeholder="Ex.: o disjuntor cai quando ligo o chuveiro"></textarea></label>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="o-urg" style="width:22px;min-height:22px"> É urgente</label>
+  <button class="btn vd" type="submit">💬 Enviar pelo WhatsApp</button>
+ </form>
+</div></section>
+
+<section style="padding-top:20px"><div class="w">
+ <span class="eyebrow">Dúvidas</span>
+ <h2>Perguntas frequentes</h2>
+ <div class="faq">
+  <details><summary>O orçamento é grátis?</summary><p>Sim. Pelo WhatsApp já conseguimos adiantar muita coisa. Quando é preciso ir até o local, combinamos antes com você.</p></details>
+  <details><summary>Vocês atendem fora de Brasília?</summary><p>Começamos por Brasília e entorno, e em breve vamos atender outras cidades. Chame no WhatsApp e pergunte pela sua região.</p></details>
+  <details><summary>Quanto tempo leva para instalar energia solar?</summary><p>Depende do tamanho do sistema e do prazo da distribuidora para aprovar a ligação. No orçamento informamos o prazo do seu caso.</p></details>
+  <details><summary>Fazem serviços pequenos?</summary><p>Sim. De uma tomada ou um chuveiro até a obra inteira.</p></details>
+  <details><summary>Quais formas de pagamento?</summary><p>Pix, cartão e transferência. Para obras maiores, combinamos o pagamento por etapas.</p></details>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="w" style="display:grid;gap:14px">
+ <a class="logo" href="#inicio"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:34px;height:34px"><path d="M32 3l25 14.5v29L32 61 7 46.5v-29z" fill="#13294D"/><path d="M36 12L20 36h11l-3 16 16-24H33z" fill="#FFC21A"/></svg><span>HERAX</span></a>
+ <span>Elétrica, energia solar, redes elétricas e projetos elétricos e de iluminação.</span>
+ <span>📍 Brasília e entorno · 📞 <a data-wa="Olá, Herax! Vim pelo site." href="#">(61) 98263-4464</a></span>
+ <span style="font-size:13px">© <span id="ano"></span> Herax. Todos os direitos reservados.</span>
+</div></footer>
+
+<a class="fab" data-wa="Olá, Herax! Vim pelo site e quero um orçamento." href="#" aria-label="Chamar a Herax no WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 2 6.8L3 29l6.8-2.2c1.9 1.1 4 1.6 6.2 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-2 0-3.9-.6-5.5-1.6l-.4-.2-4 1.3 1.3-3.9-.3-.4a10.4 10.4 0 0 1-1.7-5.7C5.4 9.8 10.2 5.1 16 5.1s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>WhatsApp</a>
+
+<script>
+(function(){
+ var NUM='5561982634464';
+ function wa(msg){return 'https://wa.me/'+NUM+'?text='+encodeURIComponent(msg)}
+ document.querySelectorAll('[data-wa]').forEach(function(a){a.href=wa(a.getAttribute('data-wa'));a.target='_blank';a.rel='noopener'});
+ document.getElementById('ano').textContent=new Date().getFullYear();
+ function v(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
+ document.getElementById('sim').addEventListener('submit',function(e){e.preventDefault();
+  var c=v('s-conta').replace(/[^\d,\.]/g,'');
+  var m='☀️ Olá, Herax! Quero uma simulação de energia solar.\n• Conta de luz: '+(c?'R$ '+c+' por mês':'não informei')+'\n• Local: '+v('s-tipo')+(v('s-cid')?'\n• Cidade/bairro: '+v('s-cid'):'');
+  window.open(wa(m),'_blank','noopener')});
+ document.getElementById('orc').addEventListener('submit',function(e){e.preventDefault();
+  if(!v('o-txt')&&!v('o-nome')){alert('Conte rapidinho o que você precisa.');return}
+  var m=(document.getElementById('o-urg').checked?'🚨 URGENTE\n':'')+'Olá, Herax! Quero um orçamento.\n• Nome: '+(v('o-nome')||'-')+'\n• Serviço: '+v('o-serv')+'\n• Cidade/bairro: '+(v('o-cid')||'-')+(v('o-txt')?'\n• O que preciso: '+v('o-txt'):'');
+  window.open(wa(m),'_blank','noopener')});
+ try{var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.12});document.querySelectorAll('.rv').forEach(function(el){io.observe(el)})}catch(_){document.querySelectorAll('.rv').forEach(function(el){el.classList.add('on')})}
+})();
+</script>
+</body>
+</html>
