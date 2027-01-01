@@ -751,7 +751,34 @@ EST.init({app:'lj',nome:'Leva Junto',cor:'#12343B',url:'prumo91.com.br/leva-junt
 ]})})();}catch(e){console.warn("est",e)}</script>
 <script>/* Voltar devolve o ponto da tela onde a pessoa estava */(function(){const K=()=>{try{return S.v}catch(_){return ''}},Y={};document.addEventListener('click',()=>{try{Y[K()]=window.scrollY||0}catch(_){}},true);const f=window.back;if(typeof f!=='function')return;window.back=function(){const r=f.apply(this,arguments);const go=()=>{const y=Y[K()];if(y&&Math.abs((window.scrollY||0)-y)>40)window.scrollTo(0,y)};setTimeout(go,30);setTimeout(go,220);return r}})();</script>
 <script src="../lixeira.js?v=1"></script>
-<script>window.VOZ_DICAS=["procurar frete para Goiânia", "abrir minhas entregas"];</script>
+<script>window.VOZ_DICAS=["Uberaba","de Patos de Minas para Brasília","frete para Goiânia","alugar betoneira em Patos","lojas em Uberlândia","abrir minhas entregas"];
+/* voz no Leva Junto: entende cidade sozinha, "de X para Y", "para Y", tipo (frete, máquina, loja, carona, enviar) e nome de máquina */
+window.VOZ_ACAO=function(t){try{
+ let s=String(t||'').trim().toLowerCase().replace(/[.!?,;]+$/,'').replace(/\s+/g,' ');if(!s)return false;
+ if(/^(abrir|abre|ir|vai|voltar|volta|minhas|meus|publicar|regras|in[ií]cio|configura)/.test(s))return false;
+ const n0=norm(s);let tipo=null,txt='';
+ if(/\b(loja|lojas|comprar)\b/.test(n0))tipo='loja';else if(/\b(carona|caronas|vou passar|passando por)\b/.test(n0))tipo='carona';else if(/\b(enviar|mandar|envio|pedido de envio)\b/.test(n0))tipo='envio';
+ else if(/\b(alugar|aluguel|maquina|maquinas|equipamento|equipamentos)\b/.test(n0))tipo='maquina';else if(/\bna cidade\b/.test(n0))tipo='livre';else if(/\b(viagem|viagens|entre cidades)\b/.test(n0))tipo='viagem';
+ const MQ=[].concat(...Object.values(MAQG)).map(m=>({m,k:norm(m.split('(')[0]).trim()})).filter(o=>o.k.length>3).sort((a,b)=>b.k.length-a.k.length),mq=MQ.find(o=>n0.includes(o.k));
+ let r=n0;if(mq){tipo='maquina';txt=mq.m.split('(')[0].trim();r=r.replace(mq.k,' ')}
+ r=r.replace(/^(eu\s+)?(quero|queria|preciso( de)?|procurar|procura|buscar|busca|achar|acha|pesquisar|pesquisa|ver|mostrar|mostra|tem|existe|algum|alguem)\s+/,'');
+ for(let i=0;i<4;i++)r=r.replace(/^(um|uma|uns|umas|o|a|os|as|de|do|da)?\s*(frete|fretes|entrega|entregas|caminhao|caminhoes|transporte|mudanca|viagem|viagens|entre cidades|carona|caronas|loja|lojas|envio|enviar|mandar|alugar|aluguel|maquina|maquinas|equipamento|equipamentos|algo|coisa|encomenda|na cidade|van|moto)\b\s*/,'').trim();
+ r=r.replace(/\s+/g,' ').trim();let de='',pa='',m;
+ const P='(?:para|pra|pro|ate|indo para|chegando em)';
+ if(m=r.match(new RegExp('^(?:de|do|da|saindo de|sai de)\\s+(.+?)\\s+'+P+'\\s+(.+)$')))[de,pa]=[m[1],m[2]];
+ else if(m=r.match(new RegExp('^(.+?)\\s+'+P+'\\s+(.+)$')))[de,pa]=[m[1],m[2]];
+ else if(m=r.match(new RegExp('^'+P+'\\s+(.+)$')))pa=m[1];
+ else if(m=r.match(/^(?:de|do|da|saindo de|sai de|em|no|na|perto de)\s+(.+)$/))de=m[1];
+ else if(r&&r.split(' ').length<=4)de=r;
+ else if(!r&&(tipo||txt)){}else return false;
+ if(pa&&!de&&/^(maquina|livre|loja)$/.test(tipo||'')){de=pa;pa=''}
+ const cid=x=>{x=String(x||'').replace(/^(de|do|da|em|no|na)\s+/,'').trim();if(!x)return '';const k=norm(x),c=CIDADES.find(y=>norm(y)===k)||CIDADES.find(y=>norm(y).startsWith(k));return c||x.replace(/\b\w/g,l=>l.toUpperCase())};
+ de=cid(de);pa=cid(pa);
+ S.q.de=de;S.q.para=pa;S.q.tipo=tipo||"todos";S.q.txt=txt;if(tipo==='loja')S.q.loja='';
+ try{buscaGeo()}catch(_){}if(S.v!=='lista')go('lista');else render();
+ const tn=tipo?TIPOS[tipo].ic+' '+TIPOS[tipo].n:'';
+ return 'Procurando'+(txt?' '+txt:tn?' '+tn:'')+(de&&pa?' de '+de+' para '+pa:de?' em '+de+' (saindo, chegando ou passando)':pa?' para '+pa:'')+'.';
+}catch(_){return false}};</script>
 <script src="../voz.js?v=15"></script><script src="../campos.js?v=1"></script><script src="../wp.js?v=8"></script>
 <script src="../convite.js?v=13" defer></script>
 <script src="../fotoaj.js?v=1" defer></script>
