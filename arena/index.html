@@ -2897,6 +2897,7 @@ var K='ar_acad',A=null,TK=null;
 function ler(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(_){return null}}
 function gr(){try{if(A)localStorage.setItem(K,JSON.stringify(A));else localStorage.removeItem(K)}catch(_){}}
 function seg(){if(!A)return 0;return (A.acc||0)+(A.pa?0:(Date.now()-A.t1)/1000)}
+function usado(x){return !!x&&(!x.pa||(x.acc||0)>=1||(x.ex||[]).length>0)}
 var CARD=[['Esteira','🏃'],['Bicicleta','🚴'],['Elíptico','⛰️'],['Escada','🪜'],['Remo','🚣'],['Corda','🪢']];
 var FORCA=[['Supino','💪'],['Agachamento','🦵'],['Leg press','🦵'],['Cadeira extensora','🦵'],['Mesa flexora','🦵'],['Puxada','💪'],['Remada','💪'],['Rosca bíceps','💪'],['Tríceps','💪'],['Desenvolvimento (ombro)','💪'],['Elevação lateral','💪'],['Stiff','🦵'],['Panturrilha','🦵'],['Abdominal','🔥'],['Prancha','🔥']];
 /* ===== Academia: aparelhos com desenho, separados por músculo ===== */
@@ -3014,7 +3015,7 @@ function tela(){if(!A)return;var o=document.getElementById('acv');if(!o){o=docum
  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-acfim="1" style="min-height:50px;background:#E8590C;color:#fff">■ Encerrar e salvar</button><button class="btn ghost" data-acdesc="1" style="min-height:50px">🗑️ Descartar</button></div>';
  o.scrollTop=y;clearInterval(TK);TK=setInterval(function(){var t=document.getElementById('actm');if(!t||!A){clearInterval(TK);return}t.textContent=tempo(seg())},1000)}
 function lerCampos(){if(!A)return;document.querySelectorAll('#acv [data-acf]').forEach(function(i){var p=i.dataset.acf.split(':'),e=A.ex[+p[0]];if(e)e[p[1]]=String(i.value).replace(/[^0-9.,]/g,'').slice(0,6)});gr()}
-function fecha(){lerCampos();var o=document.getElementById('acv');if(o)o.remove();clearInterval(TK);try{ME()&&ME().redesenha()}catch(_){}}
+function fecha(){lerCampos();if(A&&!usado(A)){A=null;gr()}var o=document.getElementById('acv');if(o)o.remove();clearInterval(TK);try{ME()&&ME().redesenha()}catch(_){}}
 async function salvar(){lerCampos();var s=seg(),r=resumo(A.ex),min=Math.round(s/60);if(min<1)min=Math.round(r.M);
  if(min<1){var v=prompt('Quanto tempo durou o treino? (em minutos)','');if(v===null)return;min=parseInt(v)||0;if(min<1)return toast('Diga quantos minutos durou o treino.')}
  if(!A.ex.length&&!confirm('Salvar o treino sem nenhum exercício anotado?'))return;
@@ -3065,7 +3066,7 @@ document.addEventListener('click',async function(e){var b=e.target.closest&&e.ta
 window.AR_STORY=porStory;
 /* No Meu esporte: botão do treino de academia e a lista de exercícios em cada treino salvo */
 function enfeitaAc(){var v=document.getElementById('mev');if(!v||!ME())return;var row=v.querySelector('.pc-acts');
- if(row&&!row.querySelector('[data-acnovo]')){var b=document.createElement('button');b.className='btn';b.setAttribute('data-acnovo','1');b.style.cssText='background:#3A3B9C;color:#fff;min-height:48px';b.textContent=ler()?'🔴 Treino de academia em andamento: abrir':'🏋️ Treino de academia (sem mapa)';row.insertBefore(b,row.firstChild)}
+ if(row&&!row.querySelector('[data-acnovo]')){var b=document.createElement('button');b.className='btn';b.setAttribute('data-acnovo','1');b.style.cssText='background:#3A3B9C;color:#fff;min-height:48px';var x0=ler();b.textContent=usado(x0)?(x0.pa?'⏸️ Treino de academia pausado: abrir':'🔴 Treino de academia contando: abrir'):'🏋️ Treino de academia (sem mapa)';row.insertBefore(b,row.firstChild)}
  var M=ME().man();v.querySelectorAll('.card.at [data-medel]').forEach(function(bt){var c1=bt.closest('.card.at'),id1=bt.getAttribute('data-medel');if(c1&&!c1.querySelector('[data-acst]')){var sb=document.createElement('button');sb.type='button';sb.className='chip';sb.setAttribute('data-acst',id1);sb.style.cssText='grid-column:1/-1;justify-self:start;min-height:44px';sb.textContent='📣 Mostrar para a galera (24 h)';c1.appendChild(sb)}});
  v.querySelectorAll('.card.at [data-medel]').forEach(function(bt){var id0=bt.getAttribute('data-medel'),i0=M.filter(function(x){return x.id===id0})[0],c0=bt.closest('.card.at');if(i0&&i0.ped&&i0.ped.n&&c0&&!c0.querySelector('.ac-ped')){var sp=document.createElement('span');sp.className='ac-ped sm';sp.style.cssText='grid-column:1/-1;font-weight:700';sp.textContent='🚴 ≈ '+Number(i0.ped.n).toLocaleString('pt-BR')+' pedaladas'+(i0.ped.up?' · 📈 '+Number(i0.ped.up).toLocaleString('pt-BR')+' m de subida':'');c0.appendChild(sp)}});
  v.querySelectorAll('.card.at [data-medel]').forEach(function(bt){var id=bt.getAttribute('data-medel'),it=M.filter(function(x){return x.id===id})[0],card=bt.closest('.card.at');if(!it||!it.ex||!it.ex.length||!card||card.querySelector('.ac-ex'))return;var r=resumo(it.ex),dt=document.createElement('details');dt.className='ac-ex';dt.style.cssText='grid-column:1/-1';
@@ -3076,7 +3077,8 @@ new MutationObserver(function(){if(document.getElementById('mev'))enfeitaAc()}).
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='gresp'&&t.value==='academia'){e.stopImmediatePropagation();var g=null;try{g=JSON.parse(localStorage.getItem('ar_grav')||'null')}catch(_){}if(g&&g.pts&&g.pts.length>1){t.value=g.esp||'corrida';return toast('Já tem um percurso sendo gravado. Encerre ele antes de começar o treino de academia.')}var ja=0,pa=1,t0=Date.now();if(g){ja=(g.acc||0)+(g.pa?0:(Date.now()-(g.t1||Date.now()))/1000);pa=g.pa?1:0;t0=g.t0||t0}try{window.AR_PARAGPS&&AR_PARAGPS()}catch(_){}try{localStorage.removeItem('ar_grav')}catch(_){}var o=document.getElementById('grv');if(o)o.remove();
  if(!ler()){A={t0:t0,t1:Date.now(),acc:ja,pa:pa,ex:[]};gr()}novo();toast(ja>=1?'🏋️ Trouxe o tempo que já estava contando ('+tempo(ja)+'). Agora é sem mapa: ponha os aparelhos.':'🏋️ Treino de academia: sem mapa. Ponha os aparelhos e comece o tempo.')}},true);
 window.AR_ACAD={abrir:novo};
-if(ler())setTimeout(function(){toast('🏋️ Seu treino de academia continua contando. Abra no Meu esporte.')},4000);
+(function(){var x=ler();if(!x)return;if(!usado(x)){try{localStorage.removeItem(K)}catch(_){}return}var k='ar_ac_av',u=0;try{u=+localStorage.getItem(k)||0}catch(_){}if(Date.now()-u<3*3600e3)return;try{localStorage.setItem(k,String(Date.now()))}catch(_){}
+ var sg=(x.acc||0)+(x.pa?0:(Date.now()-x.t1)/1000);setTimeout(function(){toast(x.pa?'🏋️ Você tem um treino de academia pausado'+(sg>=60?' ('+tempo(sg)+')':'')+'. Abra no Meu esporte para continuar ou encerrar.':'🏋️ Seu treino de academia está contando ('+tempo(sg)+'). Abra no Meu esporte.')},4000)})();
 })();
 </script>
 <script>/* Arena: o "O que é o Arena & Arquibancada" fica dentro da faixa da marca, recolhido num + */
