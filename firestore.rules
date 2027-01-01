@@ -186,7 +186,7 @@ service cloud.firestore {
     // lix = lixeira de 6 meses do que foi apagado (Marco Civil, art. 15): só a própria pessoa e o administrador leem.
     match /apps/{app}/{col}/{uid} {
       allow read: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn', 'arpcl', 'agpdf', 'arborap', 'pcap', 'pcapc', 'pcapf']) && (
-        !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct', 'ljchat', 'ljcad', 'lix', 'posse', 'arden', 'hcomp']) || request.auth.uid == uid || adm());
+        !(col in ['resg', 'interesse', 'contato', 'vis', 'mlj', 'sub', 'fb', 'adq', 'pts', 'cofs', 'ccs', 'ugr', 'cce', 'cpr', 'mscp', 'pofr', 'msct', 'ljchat', 'ljcad', 'lix', 'posse', 'arden', 'hcomp', 'arhis']) || request.auth.uid == uid || adm());
       allow write: if entrou() && !col.matches('sync_ms_.*') && !(col in ['agpd', 'agpdn', 'arpcl', 'agpdf', 'arborap', 'pcap', 'pcapc', 'pcapf']) && (
         (!(col in ['config', 'comx', 'pts', 'offers', 'pub', 'news', 'stores', 'ph', 'tips', 'ads', 'radok', 'dono', 'fom', 'vita', 'arsusp']) && request.auth.uid == uid) || adm());
     }
