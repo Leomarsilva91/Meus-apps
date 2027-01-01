@@ -1,0 +1,1 @@
+Coloque aqui as fotos dos servicos da Herax (jpg). Depois escreva o nome do arquivo na lista HX.fotos no eletrica/index.html.
