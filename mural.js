@@ -29,7 +29,10 @@
   }
   /* se o nome da pessoa mudou (ou estava como "Alguém"), corrige nas publicações dela */
   var NKT = 0;
-  function acertaNick() { try { if (!DB || !UID || NKT) return; var me = MU[UID], n = nick(); if (!me || !n || n === 'Alguém' || me.nick === n) return; NKT = 1; DB.collection('mur').doc(UID).set(Object.assign({}, me, { nick: n })).catch(function () {}).then(function () { setTimeout(function () { NKT = 0; }, 30000); }); } catch (_) {} }
+  /* id do autor no app (ex.: Contratante&Trabalhador liga a publicação ao perfil do profissional) */
+  function tid() { try { return String((C.tid && C.tid()) || ''); } catch (_) { return ''; } }
+  function comTid(o) { var t = tid(); if (t) o.tid = t; return o; }
+  function acertaNick() { try { if (!DB || !UID || NKT) return; var me = MU[UID], n = nick(), t = tid(); if (!me || !n || n === 'Alguém' || (me.nick === n && (!t || me.tid === t))) return; NKT = 1; DB.collection('mur').doc(UID).set(comTid(Object.assign({}, me, { nick: n }))).catch(function () {}).then(function () { setTimeout(function () { NKT = 0; }, 30000); }); } catch (_) {} }
   setInterval(acertaNick, 15000);
   function denuncias(k) { var n = 0, eu = 0; Object.keys(MD).forEach(function (u) { (MD[u].items || []).forEach(function (i) { if (i.k === k) { n += i.a ? 3 : 1; if (u === UID) eu = 1; } }); }); return { n: n, eu: eu }; }
   function posts(tp) {
@@ -37,7 +40,7 @@
     Object.keys(MU).forEach(function (u) { (MU[u].items || []).forEach(function (p) {
       if (!p || !p.id || p.tp !== tp) return; if (tp === 's' && (p.exp || 0) <= now) return;
       var k = u + '|' + p.id, d = denuncias(k); if ((d.n >= 3 || d.eu) && u !== UID && !adm()) return;
-      L.push(Object.assign({}, p, { au: u, nick: p.eq && C.equipe ? C.equipe : (MU[u].nick || 'Alguém'), k: k, den: d.n }));
+      L.push(Object.assign({}, p, { au: u, tid: MU[u].tid || '', nick: p.eq && C.equipe ? C.equipe : (MU[u].nick || 'Alguém'), k: k, den: d.n }));
     }); });
     return L.sort(function (a, b) { return b.at - a.at; });
   }
@@ -364,7 +367,7 @@
       var L0 = (o.items || []).filter(function (i) { return i.tp === 'f' || (i.exp || 0) > now; }), ix = F.edId ? L0.findIndex(function (i) { return i.id === F.edId; }) : -1; var L = ix >= 0 ? (L0[ix] = p, L0) : L0.concat([p]).slice(-24);
       /* o documento tem limite de tamanho: fotos antigas saem primeiro, o texto fica */
       var tam = function () { return JSON.stringify(L).length; }; for (var i = 0; i < L.length - 1 && tam() > 850000; i++) { if (L[i].imgs) delete L[i].imgs; if (L[i].img2) delete L[i].img2; if (L[i].img) { delete L[i].img; L[i].x = (L[i].x || '') + (L[i].x ? ' ' : '') + '(foto antiga removida)'; } }
-      o = { nick: nick(), items: L }; await ref.set(o); MU[UID] = o;
+      o = comTid({ nick: nick(), items: L }); await ref.set(o); MU[UID] = o;
     } catch (e) { return tst('Não consegui publicar agora. Confira a internet e tente de novo.'); }
     var fm = document.getElementById('murfm'); if (fm) fm.remove(); tst(F.edId ? '✏️ Publicação editada.' : F.tp === 's' ? ICS() + ' Publicado ' + NOS() + '! Some em 24 horas.' : C.ic + ' Publicado ' + NAF() + '.'); F = null; mostra(); if (document.getElementById('murfd')) desenhaFeed(); if (document.getElementById('murss')) desenhaSS();
   }
@@ -435,7 +438,7 @@
   async function publicaPronto(o) { try { if (!DB || !UID) { ON = 0; await liga(); } if (!DB || !UID) return false; var now = Date.now(), p = Object.assign({ id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 5), tp: 'f', at: now }, o || {});
       if (p.eq && !(C.equipe && adm())) delete p.eq; var ref = DB.collection('mur').doc(UID), g = await ref.get(), d = (g.exists && g.data()) || {};
       if (p.sd && (d.items || []).some(function (i) { return i && i.sd === p.sd; })) return true;
-      var L = (d.items || []).filter(function (i) { return i.tp === 'f' || (i.exp || 0) > now; }).concat([p]).slice(-24); d = { nick: nick(), items: L }; await ref.set(d); MU[UID] = d; mostra(); return true; } catch (_) { return false; } }
+      var L = (d.items || []).filter(function (i) { return i.tp === 'f' || (i.exp || 0) > now; }).concat([p]).slice(-24); d = comTid({ nick: nick(), items: L }); await ref.set(d); MU[UID] = d; mostra(); return true; } catch (_) { return false; } }
   window.MURAL = { publicarPronto: publicaPronto, reduz: reduz, pronto: function () { return !!(DB && UID); }, publicar: function (pre) { form(pre); }, abrir: abreFeed, posts: function (tp) { return posts(tp || 'f'); }, cor: cor,
     ver: function (k) { abrePV(k); } };
   var css = document.createElement('style');
