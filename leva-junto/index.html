@@ -25,7 +25,12 @@ p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
 .ib{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);display:inline-grid;place-items:center;font-size:19px;cursor:pointer;box-shadow:var(--shadow);flex:none}
 .ib:disabled{opacity:.4;cursor:default}
 .brand{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
-.brand img{width:30px;height:30px;border-radius:9px}
+.brand img{display:none}
+header.top .ib[data-act=back]{display:inline-flex;align-items:center;gap:6px}
+header.top .ib[data-act=back]::before{content:"";width:30px;height:19px;flex:none;background:url(voltar-caminhao.svg) center/contain no-repeat;animation:ljvolta 4s ease-in-out infinite}
+@keyframes ljvolta{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(-5px)}88%{transform:translateX(1px)}}
+header.top .ib[data-act=back]:active::before{transform:translateX(-7px);animation:none;transition:transform .15s}
+@media(prefers-reduced-motion:reduce){header.top .ib[data-act=back]::before{animation:none}}
 .brand b{font-family:var(--fd);font-size:18px;font-weight:800;white-space:nowrap}
 @media(max-width:430px){.brand b{font-size:15px}.brand img{width:26px;height:26px}.brand{gap:5px}}
 /* hero */
@@ -800,7 +805,7 @@ document.head.appendChild(st);
 (function(){
 if(window.__nv)return;window.__nv=1;
 var CSS="header.top .ib[data-act=back],header.top .ib[data-act=home]{font-size:14px!important;font-weight:800!important;padding:0 12px!important;width:auto!important;white-space:nowrap}@media(max-width:480px){.brand b{display:none}}";
-var LAB={"header.top .ib[data-act=back]": "← Voltar", "header.top .ib[data-act=home]": "⌂ Início"};
+var LAB={"header.top .ib[data-act=back]": "Voltar", "header.top .ib[data-act=home]": "⌂ Início"};
 function $(s){return document.querySelector(s)}
 function isRoot(){try{return !!(typeof S!=='undefined'&&!S.stack.length&&!S.sh)}catch(_){return true}}
 function goBack(){try{back()}catch(_){}}
@@ -882,7 +887,7 @@ function poe(){try{
  b.innerHTML='<div class="mkl">'+(C.img?'<img src="'+C.img+'" alt="">':C.emo)+'</div><div class="mkt"><div class="mkn">'+C.n+'<i>.</i></div><div class="mks">'+C.s+'</div></div>';
  m.insertBefore(b,ref?ref.nextSibling:m.firstChild);
 }catch(e){}}
-var LAB={"header.top .ib[data-act=back]": "← Voltar", "header.top .ib[data-act=home]": "⌂ Início"};
+var LAB={"header.top .ib[data-act=back]": "Voltar", "header.top .ib[data-act=home]": "⌂ Início"};
 function lab(){try{Object.keys(LAB).forEach(function(s){var e=$(s);if(e&&e.textContent.trim()!==LAB[s])e.textContent=LAB[s]})}catch(_){}}
 var q=null;function tick(){if(q)return;q=setTimeout(function(){q=null;poe();lab()},200)}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
