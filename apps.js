@@ -31,8 +31,8 @@
   function abre() {
     css(); var o = document.getElementById('appsv'); if (o) o.remove();
     o = document.createElement('div'); o.id = 'appsv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Outros serviços');
-    o.innerHTML = '<div class="bx"><div class="hd"><b>▦ Prumo · todos os serviços</b><button type="button" class="fx" data-appsx="1">Fechar</button></div>'
-      + '<p class="nt">Cada serviço tem o seu app. Com a mesma conta Prumo você entra em todos.</p>'
+    o.innerHTML = '<div class="bx"><div class="hd"><b>▦ Herax · todos os serviços</b><button type="button" class="fx" data-appsx="1">Fechar</button></div>'
+      + '<p class="nt">Cada serviço tem o seu app. Com a mesma conta Herax você entra em todos.</p>'
       + '<div class="gr">' + APPS.map(function (a) {
         return '<a href="/' + a[0] + '/"' + (a[0] === AQUI ? ' class="aq" aria-current="page"' : '') + '><i aria-hidden="true">' + a[1] + '</i><b>' + a[2] + '</b><small>' + (a[0] === AQUI ? 'Você está aqui' : a[3]) + '</small></a>';
       }).join('') + '</div></div>';
@@ -46,7 +46,7 @@
   /* nome geral em cima do nome do serviço, na faixa da marca */
   function marca() {
     var t = document.querySelector('#mk-brand .mkt'); if (!t || t.querySelector('.mkg')) return;
-    css(); var g = document.createElement('button'); g.type = 'button'; g.className = 'mkg'; g.setAttribute('aria-label', 'Prumo: ver todos os serviços'); g.innerHTML = '<span aria-hidden="true">▦</span> PRUMO';
+    css(); var g = document.createElement('button'); g.type = 'button'; g.className = 'mkg'; g.setAttribute('aria-label', 'Herax: ver todos os serviços'); g.innerHTML = '<span aria-hidden="true">▦</span> HERAX';
     g.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abre(); }, true);
     t.insertBefore(g, t.firstChild);
   }
@@ -63,7 +63,7 @@
   function poe() {
     if (document.querySelector('.apps-bt')) return true;
     var t = alvo(); if (!t || !t.parentNode) return false;
-    css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'apps-bt'; b.setAttribute('aria-label', 'Prumo: todos os serviços'); b.title = 'Prumo: todos os serviços'; b.textContent = '▦';
+    css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'apps-bt'; b.setAttribute('aria-label', 'Herax: todos os serviços'); b.title = 'Herax: todos os serviços'; b.textContent = '▦';
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abre(); }, true);
     t.parentNode.insertBefore(b, t); setTimeout(ajusta, 50); setTimeout(ajusta, 1500); return true;
   }
