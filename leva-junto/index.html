@@ -238,9 +238,11 @@ function cardH(it){
 }
 function busca(){
   const q=S.q;
-  return '<div class="srch"><div class="two"><label class="f">De onde<input data-ac="1" id="qde" value="'+esc(q.de)+'" placeholder="Qualquer cidade" autocomplete="off"></label><button class="swap" data-act="swap" aria-label="Trocar origem e destino">⇄</button><label class="f">Para onde<input data-ac="1" id="qpa" value="'+esc(q.para)+'" placeholder="Qualquer cidade" autocomplete="off"></label></div>'
-  +'<div class="chips">'+['todos'].concat(Object.keys(TIPOS)).map(k=>'<button class="chip" data-tp="'+k+'" aria-pressed="'+(q.tipo===k)+'">'+(k==='todos'?'Tudo':TIPOS[k].ic+' '+TIPOS[k].n)+'</button>').join('')+'</div>'
-  +(q.tipo==='loja'?'<label class="f">Procurar uma loja pelo nome (opcional)<input id="qloja" value="'+esc(q.loja||'')+'" placeholder="Ex.: Cauane" autocomplete="off"></label><p class="sm muted" style="margin-top:-4px">Use "De onde" para a cidade da loja, por exemplo Goiânia.</p>':'')+(q.txt?'<div class="chips"><button class="chip" data-act="limtxt" aria-pressed="true">Procurando: '+esc(q.txt)+' ✕</button></div>':'')+'<button class="btn bp full" data-act="buscar">Procurar</button><p class="sm muted" style="margin:0">Dica: preencha só um lado para ver tudo que sai ou chega numa cidade. Dá para digitar só o começo, ex.: Patos.</p></div>';
+  const ok=S.qok,tp=q.tipo&&q.tipo!=='todos'?TIPOS[q.tipo]:null,tem=q.de||q.para||q.txt||tp;
+  return '<div class="srch">'+(ok&&tem?'<div class="chips" style="align-items:center"><span class="sm muted">🔎 Procurando:</span>'+(q.de?'<button class="chip" data-act="limde" aria-pressed="true">De '+esc(q.de)+' ✕</button>':'')+(q.para?'<button class="chip" data-act="limpa" aria-pressed="true">Para '+esc(q.para)+' ✕</button>':'')+(q.txt?'<button class="chip" data-act="limtxt" aria-pressed="true">'+esc(q.txt)+' ✕</button>':'')+(tp?'<button class="chip" data-tp="todos" aria-pressed="true">'+tp.ic+' '+tp.n+' ✕</button>':'')+((q.de||q.para||q.txt)&&tp?'<button class="chip" data-act="limall">Limpar tudo</button>':'')+'</div>':'')
+  +'<div class="two"><label class="f">De onde<input data-ac="1" id="qde" value="'+(ok?'':esc(q.de))+'" placeholder="Qualquer cidade" autocomplete="off"></label><button class="swap" data-act="swap" aria-label="Trocar origem e destino">⇄</button><label class="f">Para onde<input data-ac="1" id="qpa" value="'+(ok?'':esc(q.para))+'" placeholder="Qualquer cidade" autocomplete="off"></label></div>'
+  +'<details class="tpdd" style="border:1px solid var(--ln,#e5ddd0);border-radius:14px;padding:4px 12px;background:#fff"'+(S.tpOpen?' open':'')+'><summary style="cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700"><span class="tpsg" style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#f1ece3">'+(S.tpOpen?'−':'+')+'</span>Filtrar por tipo <span class="sm muted" style="font-weight:600">'+(tp?'· '+tp.ic+' '+tp.n:'(sem filtro, mostra tudo)')+'</span></summary><div class="chips" style="padding:4px 0 8px">'+Object.keys(TIPOS).map(k=>'<button class="chip" data-tp="'+(q.tipo===k?'todos':k)+'" aria-pressed="'+(q.tipo===k)+'">'+TIPOS[k].ic+' '+TIPOS[k].n+(q.tipo===k?' ✕':'')+'</button>').join('')+'</div></details>'
+  +(q.tipo==='loja'?'<label class="f">Procurar uma loja pelo nome (opcional)<input id="qloja" value="'+esc(q.loja||'')+'" placeholder="Ex.: Cauane" autocomplete="off"></label><p class="sm muted" style="margin-top:-4px">Use "De onde" para a cidade da loja, por exemplo Goiânia.</p>':'')+(q.txt&&!ok?'<div class="chips"><button class="chip" data-act="limtxt" aria-pressed="true">Procurando: '+esc(q.txt)+' ✕</button></div>':'')+'<button class="btn bp full" data-act="buscar">Procurar</button><p class="sm muted" style="margin:0">Dica: preencha só um lado para ver tudo que sai ou chega numa cidade. Dá para digitar só o começo, ex.: Patos.</p></div>';
 }
 function vIni(){
   const res=itensMostrar(lista()).slice(0,6);
@@ -553,7 +555,7 @@ function render(){
   try{topUpd()}catch(e){}
   document.querySelectorAll('.srch .chips').forEach(c=>{const b=c.querySelector('[aria-pressed="true"]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-12});
 }
-function lerBusca(){const a=$('#qde'),b=$('#qpa'),c=$('#qloja');if(a)S.q.de=a.value.trim();if(b)S.q.para=b.value.trim();if(c)S.q.loja=c.value.trim()}
+function lerBusca(){const a=$('#qde'),b=$('#qpa'),c=$('#qloja'),va=a?a.value.trim():'',vb=b?b.value.trim():'';if(!S.qok||va||vb){if(a)S.q.de=va;if(b)S.q.para=vb}if(c)S.q.loja=c.value.trim()}
 function lerPub(){const p=S.pub;['de','para','cid1','data','veic','meio','esp','ent','pto','pto2','raio','raio2','hor','maq','mqd','op','ramo','atende','pag','oque','preco','obs','nome','wa'].forEach(k=>{const e=$('#f_'+k);if(e)p[k]=e.value.trim()})}
 /* filtro de segurança: termos proibidos */
 const PROIB=/\b(droga|drogas|maconha|cocaina|crack|skunk|haxixe|lsd|ecstasy|bala de festa|lanca perfume|loló|lolo|arma|armas|municao|municoes|pistola|revolver|fuzil|espingarda|polvora|explosivo|dinamite|celular roubado|roubado|furtado|contrabando|sem nota|nao pode abrir|nao abrir|nao abra|sigilo|sigiloso|discreto|discrição|discricao|dinheiro vivo|remedio controlado|anabolizante|cigarro paraguaio|animal silvestre)\b/;
@@ -594,7 +596,7 @@ document.addEventListener('click',e=>{
   if(d.trazer!=null){const l=(LJR.L||[])[+d.trazer];if(!l)return;S.pub={tipo:'envio',de:(S.q.de||'').trim(),para:lsg('lj_cid',''),oque:'Compra na loja '+l.n,pto:l.n+(l.end?', '+l.end:''),ploc:{lat:l.lat,lng:l.lng}};go('pub');return}
   if(d.vst){verSet(d.vu,d.vst);return}
   if(d.nav){S.sh=null;if(d.nav==='pub')S.pub=null;if(d.nav===S.v){render();return}go(d.nav);return}
-  if(d.tp){lerBusca();S.q.tipo=d.tp;render();return}
+  if(d.tp){lerBusca();S.q.tipo=d.tp;S.tpOpen=0;if(S.q.de||S.q.para)S.qok=1;render();return}
   if(d.ir){S.q.tipo=d.ir;lerBusca();go('lista');return}
   if(d.ver){const it=ALL.concat(EX,MEUS).find(x=>x.id===d.ver);if(it){S.sh=()=>sheetVer(it);render()}return}
   if(d.novo){S.pub={tipo:d.novo};render();scrollTo(0,0);return}
@@ -617,8 +619,11 @@ document.addEventListener('click',e=>{
   if(a==='home'){S.sh=null;S.stack=[];S.v='ini';scrollTo(0,0);render();return}
   if(a==='fechar'){S.sh=null;render();return}
   if(a==='limtxt'){lerBusca();S.q.txt='';render();return}
-  if(a==='swap'){lerBusca();const x=S.q.de;S.q.de=S.q.para;S.q.para=x;render();return}
-  if(a==='buscar'){lerBusca();buscaGeo();if(S.q.tipo==='loja')buscaLoja();if(S.v!=='lista')go('lista');else render();return}
+  if(a==='limde'){S.q.de='';render();return}
+  if(a==='limpa'){S.q.para='';render();return}
+  if(a==='limall'){S.q.de='';S.q.para='';S.q.txt='';S.q.tipo='todos';S.qok=0;render();return}
+  if(a==='swap'){lerBusca();S.qok=0;const x=S.q.de;S.q.de=S.q.para;S.q.para=x;render();return}
+  if(a==='buscar'){lerBusca();S.qok=1;buscaGeo();if(S.q.tipo==='loja')buscaLoja();if(S.v!=='lista')go('lista');else render();return}
   if(a==='vertudo'){lerBusca();go('lista');return}
   if(a==='publicar'){S.pub=null;go('pub');return}
   if(a==='pubenvio'){lerBusca();S.pub={tipo:'envio',de:S.q.de,para:S.q.para};go('pub');return}
@@ -774,7 +779,7 @@ window.VOZ_ACAO=function(t){try{
  if(pa&&!de&&/^(maquina|livre|loja)$/.test(tipo||'')){de=pa;pa=''}
  const cid=x=>{x=String(x||'').replace(/^(de|do|da|em|no|na)\s+/,'').trim();if(!x)return '';const k=norm(x),c=CIDADES.find(y=>norm(y)===k)||CIDADES.find(y=>norm(y).startsWith(k));return c||x.replace(/\b\w/g,l=>l.toUpperCase())};
  de=cid(de);pa=cid(pa);
- S.q.de=de;S.q.para=pa;S.q.tipo=tipo||"todos";S.q.txt=txt;if(tipo==='loja')S.q.loja='';
+ S.q.de=de;S.q.para=pa;S.q.tipo=tipo||"todos";S.q.txt=txt;S.qok=1;if(tipo==='loja')S.q.loja='';
  try{buscaGeo()}catch(_){}if(S.v!=='lista')go('lista');else render();
  const tn=tipo?TIPOS[tipo].ic+' '+TIPOS[tipo].n:'';
  return 'Procurando'+(txt?' '+txt:tn?' '+tn:'')+(de&&pa?' de '+de+' para '+pa:de?' em '+de+' (saindo, chegando ou passando)':pa?' para '+pa:'')+'.';
@@ -904,4 +909,5 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let q=0;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;poe()},250)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<script>document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('tpdd')){try{S.tpOpen=d.open?1:0}catch(_){}var g=d.querySelector('.tpsg');if(g)g.textContent=d.open?'−':'+'}},true);</script>
 </body></html>
