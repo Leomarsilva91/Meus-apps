@@ -51,7 +51,7 @@ details.card>summary::after{margin-left:auto;flex:none;width:28px;height:28px;bo
 <style>#f-goal .grid2>*{min-width:0}#f-goal input[type=date]{min-width:0;width:100%;box-sizing:border-box}</style>
 <style>/* nada pode passar da lateral da tela */html,body{max-width:100%}html{overflow-x:clip}body{overflow-x:clip}@supports not (overflow:clip){html,body{overflow-x:hidden}}.hero{contain:paint}.wrap{grid-template-columns:minmax(0,1fr);min-width:0;width:100%}.wrap>*,.card{min-width:0;max-width:100%}header.top{max-width:100%;min-width:0;box-sizing:border-box}.seg.fit.casa{display:grid}.seg.fit.casa button{min-width:0;padding:6px 1px}.sum3{grid-template-columns:repeat(3,minmax(0,1fr))}.sum3>div{min-width:0;padding:8px}.sum3 b{white-space:normal!important;overflow-wrap:break-word;font-size:min(16px,3.9vw)!important;line-height:1.15}.sum3 span{white-space:normal!important;overflow-wrap:break-word}.sum3>div{overflow:visible}.anl{background:color-mix(in srgb,var(--meta) 7%,transparent);border-radius:14px;padding:10px 12px;display:grid;gap:4px}.anl ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}</style>
 </head><body>
-<title>Prumo</title>
+<title>Prumo Contas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
@@ -383,7 +383,7 @@ body.kid #xapps{display:none!important}
 </style>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand"><img src="logo.svg?v=4" width="28" height="28" alt="" aria-hidden="true" style="border-radius:8px;flex:none;vertical-align:middle">Prumo</div><div class="who" id="who"></div></header>
+<header class="top"><div class="brand"><img src="logo.svg?v=4" width="28" height="28" alt="" aria-hidden="true" style="border-radius:8px;flex:none;vertical-align:middle">Prumo Contas</div><div class="who" id="who"></div></header>
 <main id="v" class="wrap" style="gap:14px"></main>
 </div>
 <div class="tabbar"><nav id="tabs" aria-label="Seções"></nav></div>
@@ -4567,7 +4567,7 @@ try{paint()}catch(_){}
 </script>
 <script src="../estat.js?v=2"></script>
 <script>try{(function(){const G=()=>(window.S||S),gs=()=>((G().orc||{}).gastos||[]),ap=()=>(G().goals||[]).flatMap(g=>g.aportes||[]),rv=()=>((G().mei||{}).rev||[]),ex=()=>((G().mei||{}).exp||[]);
-EST.init({app:'pr',nome:'Prumo',cor:'#1f7a5c',url:'prumo91.com.br/prumo',titulo:'No Prumo',series:[
+EST.init({app:'pr',nome:'Prumo Contas',cor:'#1f7a5c',url:'prumo91.com.br/prumo',titulo:'No Prumo',series:[
  {k:'gas',t:'Gastos da casa',ic:'🧾',fmt:'brl',sum:mk=>EST.soma(gs(),mk,x=>x.d,x=>x.v),sub:mk=>{const c={};gs().forEach(x=>{if(EST.mkOf(x.d)===mk){const k=x.cat||x.c||'outros';c[k]=(c[k]||0)+(+x.v||0)}});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return t?'Onde mais gastou: '+t[0]:''}},
  {k:'gua',t:'Guardado nas metas',ic:'🎯',fmt:'brl',sum:mk=>EST.soma(ap(),mk,x=>x.d,x=>x.v)},
  {k:'fat',t:'Faturamento do MEI',ic:'💼',fmt:'brl',sum:mk=>EST.soma(rv(),mk,x=>x.d,x=>x.v)},
@@ -4677,7 +4677,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const c=`<div class="card" style="gap:8px;border:2px solid #E0262B"><h3 style="margin:0">🔔 Novidades para você</h3>${nc?`<div class="row sp" style="gap:8px"><span>${nc} ${nc===1?'publicação nova':'publicações novas'} na Comunidade</span><button class="btn sm" data-go="comunidade">Ver</button></div>`:''}${nd?`<div class="row sp" style="gap:8px"><span>${nd} ${nd===1?'mensagem não lida':'mensagens não lidas'}</span><button class="btn sm" type="button" data-dml="1">Abrir conversas</button></div>`:''}<span class="muted small">O número vermelho no botão Mais some quando você vê essas novidades.</span></div>`;
   const mk='<h2>Mais</h2></div>';return h.includes(mk)?h.replace(mk,mk+c):c+h}catch(_){return h}}}
 </script>
-<script src="../voz.js?v=15"></script><script src="../apps.js?v=4" defer></script><script src="../campos.js?v=1"></script><script src="../wp.js?v=8"></script>
+<script src="../voz.js?v=15"></script><script src="../apps.js?v=5" defer></script><script src="../campos.js?v=1"></script><script src="../wp.js?v=8"></script>
 <script src="../convite.js?v=13" defer></script>
 <script src="../fotoaj.js?v=1" defer></script>
 <script>
@@ -8050,7 +8050,7 @@ window.__mk=1;
 /* tira o estilo da barra do Ágora que foi colado aqui sem querer */
 try{document.querySelectorAll('style').forEach(function(x){if(/^header\.top\{gap:6px!important/.test(x.textContent))x.remove()})}catch(_){}
 (function(){
-var C={"n": "Prumo", "s": "Seu dinheiro e suas dívidas em ordem, no seu ritmo.", "c1": "#312E81", "c2": "#5B21B6", "c3": "#0F766E", "glow": "rgba(245,197,66,.25)", "dot": "#F5C542", "img": "logo.svg"};
+var C={"n": "Prumo Contas", "s": "Seu dinheiro e suas dívidas em ordem, no seu ritmo.", "c1": "#312E81", "c2": "#5B21B6", "c3": "#0F766E", "glow": "rgba(245,197,66,.25)", "dot": "#F5C542", "img": "logo.svg"};
 function $(s){return document.querySelector(s)}
 function isRoot(){try{return typeof UI!=='undefined'&&(!UI.tab||UI.tab==='inicio')&&!document.querySelector('#ap-ov')}catch(_){return true}}
 var st=document.createElement('style');
@@ -8087,7 +8087,7 @@ window.__mk=1;
 /* tira o estilo da barra do Ágora que foi colado aqui sem querer */
 try{document.querySelectorAll('style').forEach(function(x){if(/^header\.top\{gap:6px!important/.test(x.textContent))x.remove()})}catch(_){}
 (function(){
-var C={"n": "Prumo", "s": "Seu dinheiro e suas dívidas em ordem, no seu ritmo.", "c1": "#312E81", "c2": "#5B21B6", "c3": "#0F766E", "glow": "rgba(245,197,66,.25)", "dot": "#F5C542", "img": "logo.svg"};
+var C={"n": "Prumo Contas", "s": "Seu dinheiro e suas dívidas em ordem, no seu ritmo.", "c1": "#312E81", "c2": "#5B21B6", "c3": "#0F766E", "glow": "rgba(245,197,66,.25)", "dot": "#F5C542", "img": "logo.svg"};
 function $(s){return document.querySelector(s)}
 function isRoot(){try{return typeof UI!=='undefined'&&(!UI.tab||UI.tab==='inicio')&&!document.querySelector('#ap-ov')}catch(_){return true}}
 var st=document.createElement('style');

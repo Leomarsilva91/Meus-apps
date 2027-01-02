@@ -5,10 +5,10 @@
     ['achei-barato', '🛒', 'Achei Barato', 'Promoções e lista de compras'],
     ['leva-junto', '🚚', 'Leva Junto', 'Fretes, entregas e máquinas'],
     ['tasko', '🔧', 'Contratante&Trabalhador', 'Contratar e oferecer serviços'],
-    ['prumo', '💰', 'Prumo', 'Dinheiro, MEI e dívidas'],
-    ['arena', '🏟️', 'Arena', 'Esporte, peladas e eventos'],
+    ['prumo', '💰', 'Prumo Contas', 'Dinheiro, MEI e dívidas'],
+    ['arena', '🏟️', 'Arena & Arquibancada', 'Esporte, peladas e eventos'],
     ['respiro', '🌳', 'Respiro', 'Passeios e natureza'],
-    ['editais', '📄', 'Editais', 'Licitações e fomento']
+    ['editais', '📄', 'Edital Fácil', 'Licitações e fomento']
   ];
   var seg = location.pathname.split('/').filter(Boolean), AQUI = (seg[0] || '').toLowerCase();
   if (AQUI === 'agora') return; /* o Ágora fica fora */
@@ -17,6 +17,7 @@
     var s = document.createElement('style'); s.id = 'apps-css';
     s.textContent = '.apps-bt{flex:none;display:inline-grid;place-items:center;width:42px;min-width:42px;height:42px;border-radius:12px;border:1px solid rgba(0,0,0,.08);background:#fff;color:#1f2937;font-size:20px;line-height:1;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.06)}'
       + '.apps-ap1{gap:4px!important;column-gap:4px!important}.apps-ap1 .apps-bt{width:34px;min-width:34px;height:38px;font-size:17px}.apps-ap1 button,.apps-ap1 a{padding-left:7px!important;padding-right:7px!important;margin-left:0!important;margin-right:0!important}.apps-ap1 *{gap:4px}.apps-ap2{padding-left:6px!important;padding-right:6px!important}.apps-ap2 button,.apps-ap2 a{font-size:.86em!important;width:auto!important;min-width:36px!important;flex-shrink:1!important}.apps-ap2 .apps-bt{width:34px!important}.apps-ap2 img{max-width:30px!important;max-height:30px!important}'
+      + '#mk-brand .mkg{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:800 11.5px/1 system-ui,sans-serif;letter-spacing:2px;color:#fff;opacity:.88;padding:3px 8px 3px 6px;margin:0 0 4px -2px;border-radius:99px;background:rgba(255,255,255,.16);position:relative;z-index:1}'
       + '#appsv{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}'
       + '#appsv .bx{background:#fff;color:#111827;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;display:grid;gap:10px;font-family:system-ui,-apple-system,sans-serif}'
       + '#appsv .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}#appsv .hd b{font-size:19px}'
@@ -30,8 +31,8 @@
   function abre() {
     css(); var o = document.getElementById('appsv'); if (o) o.remove();
     o = document.createElement('div'); o.id = 'appsv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Outros serviços');
-    o.innerHTML = '<div class="bx"><div class="hd"><b>▦ Serviços</b><button type="button" class="fx" data-appsx="1">Fechar</button></div>'
-      + '<p class="nt">Cada serviço é um app próprio. Com a mesma conta você entra em todos.</p>'
+    o.innerHTML = '<div class="bx"><div class="hd"><b>▦ Prumo · todos os serviços</b><button type="button" class="fx" data-appsx="1">Fechar</button></div>'
+      + '<p class="nt">Cada serviço tem o seu app. Com a mesma conta Prumo você entra em todos.</p>'
       + '<div class="gr">' + APPS.map(function (a) {
         return '<a href="/' + a[0] + '/"' + (a[0] === AQUI ? ' class="aq" aria-current="page"' : '') + '><i aria-hidden="true">' + a[1] + '</i><b>' + a[2] + '</b><small>' + (a[0] === AQUI ? 'Você está aqui' : a[3]) + '</small></a>';
       }).join('') + '</div></div>';
@@ -42,6 +43,13 @@
     });
   }
   window.APPS_ABRIR = abre;
+  /* nome geral em cima do nome do serviço, na faixa da marca */
+  function marca() {
+    var t = document.querySelector('#mk-brand .mkt'); if (!t || t.querySelector('.mkg')) return;
+    css(); var g = document.createElement('button'); g.type = 'button'; g.className = 'mkg'; g.setAttribute('aria-label', 'Prumo: ver todos os serviços'); g.innerHTML = '<span aria-hidden="true">▦</span> PRUMO';
+    g.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abre(); }, true);
+    t.insertBefore(g, t.firstChild);
+  }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.getElementById('appsv'); if (o) o.remove(); } });
   /* acha o lugar no topo: antes da engrenagem; se não tiver, antes do botão da conta */
   function alvo() {
@@ -55,7 +63,7 @@
   function poe() {
     if (document.querySelector('.apps-bt')) return true;
     var t = alvo(); if (!t || !t.parentNode) return false;
-    css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'apps-bt'; b.setAttribute('aria-label', 'Outros serviços'); b.title = 'Outros serviços'; b.textContent = '▦';
+    css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'apps-bt'; b.setAttribute('aria-label', 'Prumo: todos os serviços'); b.title = 'Prumo: todos os serviços'; b.textContent = '▦';
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abre(); }, true);
     t.parentNode.insertBefore(b, t); setTimeout(ajusta, 50); setTimeout(ajusta, 1500); return true;
   }
@@ -70,5 +78,5 @@
   addEventListener('resize', function () { clearTimeout(ajusta.t); ajusta.t = setTimeout(ajusta, 150); });
   var n = 0, iv = setInterval(function () { n++; if (poe() || n > 40) { if (n > 40) clearInterval(iv); } }, 500);
   /* se o topo for redesenhado, põe de novo */
-  new MutationObserver(function () { if (!document.querySelector('.apps-bt')) poe(); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function () { if (!document.querySelector('.apps-bt')) poe(); marca(); }).observe(document.documentElement, { childList: true, subtree: true });
 })();

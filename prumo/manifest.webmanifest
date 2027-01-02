@@ -1,6 +1,6 @@
 {
-  "name": "Prumo",
-  "short_name": "Prumo",
+  "name": "Prumo Contas",
+  "short_name": "Prumo Contas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
