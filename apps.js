@@ -1,4 +1,4 @@
-/* ▦ Serviços: menu para abrir os outros apps da mesma conta (cada app continua separado). Fica no topo, ao lado da engrenagem. */
+/* H Herax: menu para abrir os outros apps da mesma conta (cada app continua separado). Fica no topo, ao lado da engrenagem. */
 (function () {
   if (window.__appsmenu) return; window.__appsmenu = 1;
   var APPS = [
@@ -15,7 +15,7 @@
   function css() {
     if (document.getElementById('apps-css')) return;
     var s = document.createElement('style'); s.id = 'apps-css';
-    s.textContent = '.apps-bt{flex:none;display:inline-grid;place-items:center;width:42px;min-width:42px;height:42px;border-radius:12px;border:1px solid rgba(0,0,0,.08);background:#fff;color:#1f2937;font-size:20px;line-height:1;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.06)}'
+    s.textContent = '.apps-bt{flex:none;display:inline-grid;place-items:center;width:42px;min-width:42px;height:42px;border-radius:12px;border:1px solid rgba(0,0,0,.08);background:#fff;color:#1f2937;font-size:20px;line-height:1;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}.apps-bt img{width:30px;height:30px;border-radius:8px;display:block}.apps-ap1 .apps-bt img,.apps-ap2 .apps-bt img{width:26px!important;height:26px!important}'
       + '.apps-ap1{gap:4px!important;column-gap:4px!important}.apps-ap1 .apps-bt{width:34px;min-width:34px;height:38px;font-size:17px}.apps-ap1 button,.apps-ap1 a{padding-left:7px!important;padding-right:7px!important;margin-left:0!important;margin-right:0!important}.apps-ap1 *{gap:4px}.apps-ap2{padding-left:6px!important;padding-right:6px!important}.apps-ap2 button,.apps-ap2 a{font-size:.86em!important;width:auto!important;min-width:36px!important;flex-shrink:1!important}.apps-ap2 .apps-bt{width:34px!important}.apps-ap2 img{max-width:30px!important;max-height:30px!important}'
       + '#mk-brand .mkg{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:800 11.5px/1 system-ui,sans-serif;letter-spacing:2px;color:#fff;opacity:.88;padding:3px 8px 3px 6px;margin:0 0 4px -2px;border-radius:99px;background:rgba(255,255,255,.16);position:relative;z-index:1}'
       + '#appsv{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}'
@@ -44,11 +44,12 @@
     });
   }
   window.APPS_ABRIR = abre;
+  function inicio() { location.href = '/'; }
   /* nome geral em cima do nome do serviço, na faixa da marca */
   function marca() {
     var t = document.querySelector('#mk-brand .mkt'); if (!t || t.querySelector('.mkg')) return;
-    css(); var g = document.createElement('button'); g.type = 'button'; g.className = 'mkg'; g.setAttribute('aria-label', 'Herax: ver todos os serviços'); g.innerHTML = '<span aria-hidden="true">▦</span> HERAX';
-    g.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abre(); }, true);
+    css(); var g = document.createElement('button'); g.type = 'button'; g.className = 'mkg'; g.setAttribute('aria-label', 'Herax: ir para a tela inicial com todos os serviços'); g.innerHTML = '<img src="/herax-192.png" alt="" aria-hidden="true" style="width:15px;height:15px;border-radius:4px"> HERAX';
+    g.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); inicio(); }, true);
     t.insertBefore(g, t.firstChild);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.getElementById('appsv'); if (o) o.remove(); } });
@@ -64,8 +65,8 @@
   function poe() {
     if (document.querySelector('.apps-bt')) return true;
     var t = alvo(); if (!t || !t.parentNode) return false;
-    css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'apps-bt'; b.setAttribute('aria-label', 'Herax: todos os serviços'); b.title = 'Herax: todos os serviços'; b.textContent = '▦';
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abre(); }, true);
+    css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'apps-bt'; b.setAttribute('aria-label', 'Herax: tela inicial com todos os serviços'); b.title = 'Herax: todos os serviços'; b.innerHTML = '<img src="/herax-192.png" alt="">';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); inicio(); }, true);
     t.parentNode.insertBefore(b, t); setTimeout(ajusta, 50); setTimeout(ajusta, 1500); return true;
   }
   /* topo apertado (tela pequena ou letra grande no celular): aperta os botões para nada sair da tela */
