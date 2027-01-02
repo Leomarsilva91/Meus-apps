@@ -71,7 +71,8 @@ h2{margin:6px 2px -4px;font-size:18px}
   <a href="/respiro/" style="--c:#2e7d32"><i aria-hidden="true">🌳</i><b>Respiro</b><small>Parques, trilhas e passeios na natureza</small></a>
   <a href="/editais/" class="um" style="--c:#1d4ed8"><i aria-hidden="true">📄</i><b>Edital Fácil</b><small>Licitações e editais de fomento num lugar só</small></a>
  </nav>
- <p class="nota">Dentro de cada serviço, o botão ▦ no topo leva para os outros.<br><a href="/termos.html">Termos de uso e privacidade</a></p>
+ <p class="nota">Dentro de cada serviço, o botão <img src="/herax-192.png" alt="H" style="width:18px;height:18px;border-radius:5px;vertical-align:-3px"> no topo volta para esta tela.<br><a href="/termos.html" id="hxtermos">Termos de uso e privacidade</a></p>
+<script>/* se a conta já mostra o link dos termos, não repete */setInterval(function(){var m=document.getElementById('hxtermos');if(!m)return;var o=[].slice.call(document.querySelectorAll('a[href*="termos"]')).filter(function(a){return a!==m&&a.offsetParent!==null});m.style.display=o.length?'none':''},1000);</script>
 </main>
 <script>
 (function(){
