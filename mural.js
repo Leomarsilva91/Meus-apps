@@ -226,10 +226,10 @@
     out.push({ id: 'fim', fim: 1 });
     return out;
   }
-  function abrePV(k) {
+  function abrePV(k, op) {
     var M = []; try { M = (C.mistura && C.mistura()) || []; } catch (_) { M = []; }
     var dono = String(k || '').split('|')[0];
-    PV = { M: M.filter(Boolean), mine: dono === UID, cur: 'p:' + k, dir: 0 };
+    PV = { M: M.filter(Boolean), mine: dono === UID, cur: 'p:' + k, dir: 0, volta: (op && op.volta) || '' };
     ov('murpvw', '', 1); desenhaPV();
   }
   function mxCard(m, j) {
@@ -248,7 +248,7 @@
     var corpo = it.fim ? '<div class="mur-card" style="text-align:center;gap:12px;justify-items:center"><b style="font-size:20px">Você viu tudo 👏</b><span style="color:#475569">Que tal deixar a sua também?</span><button type="button" class="mur-p" data-murnovo="f" style="min-height:48px;padding:0 20px">＋ Publicar</button><button type="button" class="mur-l" data-murfeed="1" style="min-height:44px">Ver tudo ›</button></div>'
       : it.m ? mxCard(it.m, it.j) : cartao(it.p);
     o.innerHTML = '<div class="mur-pv">'
-      + '<div class="mur-pvt"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + es(C.ic + ' ' + C.nome) + '</b><span style="color:#64748b;font-size:13px;flex:none">' + (it.fim ? n + ' de ' + n : (i + 1) + ' de ' + n) + '</span><button type="button" class="mur-x" data-murfx="murpvw">Fechar</button></div>'
+      + '<div class="mur-pvt"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + es(C.ic + ' ' + C.nome) + '</b><span style="color:#64748b;font-size:13px;flex:none">' + (it.fim ? n + ' de ' + n : (i + 1) + ' de ' + n) + '</span><button type="button" class="mur-x" data-murfx="murpvw">' + es(PV.volta || 'Fechar') + '</button></div>'
       + '<div id="murpvc" class="mur-pvc' + (PV.dir ? ' mur-pvin' + (PV.dir > 0 ? 'd' : 'e') : '') + '">' + corpo + '</div>'
       + '<div class="mur-pvb"><button type="button" class="mur-ch" data-murpvn="-1"' + (i ? '' : ' disabled') + ' aria-label="Anterior" style="min-width:64px;min-height:46px;font-size:20px">‹</button><span style="flex:1;text-align:center;color:#64748b;font-size:13px">Deslize para o lado ou para cima</span><button type="button" class="mur-ch" data-murpvn="1"' + (i < n ? '' : ' disabled') + ' aria-label="Próxima" style="min-width:64px;min-height:46px;font-size:20px">›</button></div></div>';
     PV.dir = 0;
@@ -440,7 +440,7 @@
       if (p.sd && (d.items || []).some(function (i) { return i && i.sd === p.sd; })) return true;
       var L = (d.items || []).filter(function (i) { return i.tp === 'f' || (i.exp || 0) > now; }).concat([p]).slice(-24); d = comTid({ nick: nick(), items: L }); await ref.set(d); MU[UID] = d; mostra(); return true; } catch (_) { return false; } }
   window.MURAL = { publicarPronto: publicaPronto, reduz: reduz, pronto: function () { return !!(DB && UID); }, publicar: function (pre) { form(pre); }, abrir: abreFeed, posts: function (tp) { return posts(tp || 'f'); }, cor: cor,
-    ver: function (k) { abrePV(k); } };
+    ver: function (k, op) { abrePV(k, op); } };
   var css = document.createElement('style');
   css.textContent = '.mur-pv{width:100%;max-width:560px;margin:0 auto;height:100%;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg,#f1f5f9);color:var(--ink,#0f172a)}.mur-pvt{display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px}.mur-pvc{overflow:auto;padding:6px 12px 12px;display:grid;align-content:start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.mur-pvc>.mur-card,.mur-pvc>div{font-size:16.5px;margin-top:auto;margin-bottom:auto}.mur-pvc img{max-height:62vh;object-fit:contain!important;background:#0001}.mur-pvb{display:flex;gap:8px;align-items:center;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}.mur-mxr{justify-self:start;font-size:12.5px;font-weight:700;color:#475569;background:#e2e8f0;border-radius:999px;padding:3px 10px}.mur-pvind{animation:murpvd .22s ease-out}.mur-pvine{animation:murpve .22s ease-out}@keyframes murpvd{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes murpve{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}'
     + '#murfh{display:grid;gap:8px;margin:0 0 12px;padding:12px;border-radius:18px;background:var(--card,#fff);box-shadow:0 2px 10px rgba(0,0,0,.06);box-sizing:border-box;min-width:0}.mur-fhl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;-webkit-overflow-scrolling:touch}.mur-fhc{flex:0 0 72%;max-width:280px;scroll-snap-align:start;display:grid;gap:6px;align-content:start;text-align:left;padding:10px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;color:inherit;font:inherit;cursor:pointer;min-height:96px;box-sizing:border-box}.mur-fht{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.mur-bl{display:block;background:var(--card,#fff);border-radius:18px;padding:8px 10px 4px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.06);margin:0 0 12px}'
