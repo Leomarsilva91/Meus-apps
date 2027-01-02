@@ -5,7 +5,7 @@
     ['achei-barato', '🛒', 'Achei Barato', 'Promoções e lista de compras'],
     ['leva-junto', '🚚', 'Leva Junto', 'Fretes, entregas e máquinas'],
     ['tasko', '🔧', 'Contratante&Trabalhador', 'Contratar e oferecer serviços'],
-    ['prumo', '💰', 'Prumo Contas', 'Dinheiro, MEI e dívidas'],
+    ['prumo', '💰', 'Contas', 'Dinheiro, MEI e dívidas'],
     ['arena', '🏟️', 'Arena & Arquibancada', 'Esporte, peladas e eventos'],
     ['respiro', '🌳', 'Respiro', 'Passeios e natureza'],
     ['editais', '📄', 'Edital Fácil', 'Licitações e fomento']
@@ -32,6 +32,7 @@
     css(); var o = document.getElementById('appsv'); if (o) o.remove();
     o = document.createElement('div'); o.id = 'appsv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Outros serviços');
     o.innerHTML = '<div class="bx"><div class="hd"><b>▦ Herax · todos os serviços</b><button type="button" class="fx" data-appsx="1">Fechar</button></div>'
+      + '<a href="/" style="display:flex;align-items:center;gap:10px;min-height:0;padding:10px 12px;border-radius:14px;justify-items:start;text-align:left;background:#0b1b34;color:#fff;border:0"><img src="/herax-192.png" alt="" style="width:34px;height:34px;border-radius:9px"><span style="display:grid;gap:2px"><b style="font-size:15px;color:#fff">Tela inicial do Herax</b><small style="color:#cbd5e1">Todos os serviços e a sua conta</small></span></a>'
       + '<p class="nt">Cada serviço tem o seu app. Com a mesma conta Herax você entra em todos.</p>'
       + '<div class="gr">' + APPS.map(function (a) {
         return '<a href="/' + a[0] + '/"' + (a[0] === AQUI ? ' class="aq" aria-current="page"' : '') + '><i aria-hidden="true">' + a[1] + '</i><b>' + a[2] + '</b><small>' + (a[0] === AQUI ? 'Você está aqui' : a[3]) + '</small></a>';
