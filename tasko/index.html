@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><script src="../config.js?v=10"></script><script>window.IA_LOGIN_PROPRIO=1</script><script src="../claude-shim.js?v=41"></script><script src="../instalar.js?v=3" defer></script>
+<head><script src="../config.js?v=10"></script><script>window.IA_LOGIN_PROPRIO=1</script><script src="../claude-shim.js?v=42"></script><script src="../instalar.js?v=3" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contratante&amp;Trabalhador (Contratante e Trabalhador): contratar e oferecer serviços</title><meta name="description" content="Contratante e Trabalhador conecta quem precisa de um serviço (obra, reparos, limpeza, aulas e mais) com prestadores perto de você. Contratar pedreiro, eletricista, diarista ou oferecer seu serviço: peça orçamentos, compare e contrate."><link rel="canonical" href="https://prumo91.com.br/tasko/"><meta property="og:type" content="website"><meta property="og:title" content="Contratante&amp;Trabalhador: encontre quem faz o serviço que você precisa"><meta property="og:description" content="Contratante&amp;Trabalhador conecta quem precisa de um serviço (obra, reparos, limpeza, aulas e mais) com prestadores perto de você. Peça orçamentos, compare e contrate."><meta property="og:url" content="https://prumo91.com.br/tasko/"><meta property="og:image" content="https://prumo91.com.br/tasko/icon5-512.png"><meta property="og:locale" content="pt_BR"><meta name="theme-color" content="#FFF7EC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0C1426" media="(prefers-color-scheme: dark)">
@@ -429,6 +429,8 @@ document.addEventListener('click',e=>{if(!S.pfdd)return;const t=e.target;if(t.cl
    2) Google com outro e-mail: pede o CPF/CNPJ, acha o cadastro, pede a senha dele uma vez e liga o Google nessa mesma conta.
    3) Sem cadastro: o Google não cria conta sozinho; a pessoa cria a conta com CPF/CNPJ e depois pode entrar pelo Google. */
 const TKG={cred:null,ge:'',u:null};
+/* login em cadeia: se a pessoa acabou de entrar com o Google em outro serviço e já tem cadastro aqui, entra sozinha */
+async function tkgCadeia(){try{if(S.user||localStorage.getItem('ia_nochain_tasko')==='1'||!window.IA_GCH||!IA_GCH())return;if(!(await FA.ready()))return;const L=window.IA_GCH_CREDS?IA_GCH_CREDS():[];let ge='';for(const c of L){try{const r=await FA.au().signInWithCredential(c);ge=String((r&&r.user&&r.user.email)||'').toLowerCase();if(ge)break}catch(_){}}if(!ge)return;let u=null;for(let i=0;i<15&&!u;i++){u=tkgAcha(ge);if(!u)await new Promise(z=>setTimeout(z,300))}if(u&&!S.user){tkgEntra(u);setTimeout(()=>toast('🔑 Entrou com a mesma conta Google dos outros serviços.'),400)}else if(!S.user){FA.out()}}catch(_){}}
 const tkgAcha=ge=>{ge=String(ge||'').toLowerCase();return users().find(x=>x&&!x.susp&&(String(x.gml||'').toLowerCase()===ge||String(loginOf(x)||'').toLowerCase()===ge||String(x.email||'').toLowerCase()===ge))};
 function tkgBox(h){let o=document.getElementById('tkgbox');if(!o){o=document.createElement('div');o.id='tkgbox';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:9500;background:#0007;display:grid;place-items:center;padding:16px';document.body.appendChild(o)}
  o.innerHTML='<div class="card" style="width:min(440px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto">'+h+'<button class="btn ghost" type="button" data-tkgx="1">Fechar</button></div>';const i=o.querySelector('input');if(i)setTimeout(()=>i.focus(),50)}
@@ -437,7 +439,7 @@ async function tkgEntra(u){tkgFecha();poutSet(u.email,[]);enter(users().find(x=>
 async function tkgGoogle(){
  if(!(await FA.ready())){toast('Sem conexão com o servidor agora. Tente de novo em instantes.');return}
  let r;try{const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});r=await FA.au().signInWithPopup(pv)}catch(e){const c=String(e&&e.code||'');if(/popup-closed|cancelled-popup/.test(c))return;toast(/operation-not-allowed/.test(c)?'O login com Google ainda não foi ligado no Firebase.':/unauthorized-domain/.test(c)?'Este endereço ainda não está autorizado no Firebase.':'Não foi possível entrar com o Google agora.');return}
- const gu=r&&r.user,ge=String((gu&&gu.email)||'').toLowerCase();TKG.cred=r&&r.credential||null;TKG.ge=ge;
+ const gu=r&&r.user,ge=String((gu&&gu.email)||'').toLowerCase();TKG.cred=r&&r.credential||null;TKG.ge=ge;try{window.IA_GCH_SALVA&&IA_GCH_SALVA(r,gu);localStorage.removeItem('ia_nochain_tasko')}catch(_){}
  let u=null;for(let i=0;i<12&&!u;i++){u=tkgAcha(ge);if(!u)await new Promise(z=>setTimeout(z,300))}
  if(u)return tkgEntra(u);
  tkgBox(`<b style="font-size:18px">Ligar o Google ao seu cadastro</b><p class="muted" style="margin:0">Entrou como <b>${esc(ge)}</b>. Digite o <b>CPF</b> (pessoa) ou o <b>CNPJ</b> (empresa) do seu cadastro no Contratante&amp;Trabalhador.</p><input id="tkgdoc" inputmode="numeric" maxlength="18" placeholder="CPF ou CNPJ" style="min-height:46px"><p class="err" id="tkgerr" role="alert"></p><button class="btn" type="button" data-tkgdoc="1">Continuar</button>`)}
@@ -3348,7 +3350,7 @@ function showErrors(E){
   if(ks.length)$('#'+ks[0]).focus();
   return ks.length>0;
 }
-function enter(u,r){if(u&&u.off){const L=users(),x=L.find(y=>y.email===u.email);if(x&&x.off){if(Date.now()>x.off.ate){S.user={email:x.email};toast('O prazo de 30 dias passou: os dados desta conta foram apagados.');return delAccount()}x.roles=x.offRoles||x.roles||{};delete x.offRoles;delete x.off;saveUsers(L);u=x;r=null;setTimeout(()=>{try{toast('Bem-vindo de volta! Sua conta foi reativada com todos os dados.')}catch(_){}},500)}}S.entryUntil=0;S.entryN=0;S.user=view(u,r||pickRole(u));store.setItem('ms_session',u.email);go(needsC(u)?'accept':'home')}
+function enter(u,r){try{localStorage.removeItem('ia_nochain_tasko')}catch(_){}if(u&&u.off){const L=users(),x=L.find(y=>y.email===u.email);if(x&&x.off){if(Date.now()>x.off.ate){S.user={email:x.email};toast('O prazo de 30 dias passou: os dados desta conta foram apagados.');return delAccount()}x.roles=x.offRoles||x.roles||{};delete x.offRoles;delete x.off;saveUsers(L);u=x;r=null;setTimeout(()=>{try{toast('Bem-vindo de volta! Sua conta foi reativada com todos os dados.')}catch(_){}},500)}}S.entryUntil=0;S.entryN=0;S.user=view(u,r||pickRole(u));store.setItem('ms_session',u.email);go(needsC(u)?'accept':'home')}
 async function unlockProfile(){const r=S.unl,pw=($('#unlpw')||{}).value||'';if(!r)return;if(!pw){toast('Digite a senha.');return}const l=users(),u=S.user&&l.find(x=>x.email===S.user.email);if(!u||!(await authCheck(u,pw)).ok){toast('Senha incorreta.');return}poutSet(u.email,poutGet(u.email).filter(k=>k!==r));S.unl=null;u.last=r;saveUsers(l);S.user=view(u,r);S.hdrP='';S.req=newReq();S.aid++;S.q=newQ();S.qaid++;go('home')}
 function switchRole(r){const l=users(),u=l.find(x=>x.email===S.user.email);if(!u||!u.roles[r])return;if(poutGet(u.email).includes(r)){S.unl=r;S.hdrP='perfil';return go('home')}u.last=r;saveUsers(l);S.user=view(u,r);go('home')}
 function rolexFind(u,r,prof){const X=u.rolex||{},b=rBase(r);for(const k in X){const x=X[k];if(!x||Date.now()-x.at>2592000000||rBase(k)!==b||u.roles[k])continue;const d=x.dados&&typeof x.dados==='object'?x.dados:{};if(/E$/.test(b)){if(prof&&prof.cnpj&&d.cnpj===prof.cnpj)return k}else return k}return null}
@@ -3760,7 +3762,7 @@ document.addEventListener('click',e=>{
   if(D.act==='unlockno'){S.unl=null;return render()}
   if(D.act==='unlock')return unlockProfile();
   if(D.act==='logout'){const l0=users(),u0=S.user&&l0.find(x=>x.email===S.user.email);if(u0){const out=poutGet(u0.email),act=Object.keys(u0.roles).filter(k=>!out.includes(k));if(act.length>1&&act.includes(S.user.pk)){const old=S.user.pk,nx=act.find(k=>k!==old);poutSet(u0.email,[...out,old]);u0.last=nx;saveUsers(l0);S.user=view(u0,nx);S.hdrP='';S.unl=null;S.req=newReq();S.aid++;S.q=newQ();S.qaid++;toast('Você saiu do perfil '+ROLE[old]+'. Agora você está como '+ROLE[nx]+'.');return go('home')}poutSet(u0.email,[])}
-    store.removeItem('ms_session');FA.out();S.user=null;S.role=null;S.req=newReq();S.aid++;S.q=newQ();S.qaid++;return go('welcome')}
+    store.removeItem('ms_session');try{localStorage.setItem('ia_nochain_tasko','1');localStorage.removeItem('ia_gch')}catch(_){}FA.out();S.user=null;S.role=null;S.req=newReq();S.aid++;S.q=newQ();S.qaid++;return go('welcome')}
 });
 document.addEventListener('change',e=>{
   if(['cat','pcat','pcat2'].includes(e.target.id)){const b=$('#'+e.target.id+'ab');if(b)b.hidden=e.target.value!==OUT}
@@ -4095,7 +4097,7 @@ function admAct(D){
 (function init(){
   syInit();
 const em=store.getItem('ms_session'),u=em&&users().find(x=>x.email===em);
-  if(u&&!u.susp){S.user=view(u,pickRole(u));S.v=needsC(u)?'accept':'home'}
+  if(u&&!u.susp){S.user=view(u,pickRole(u));S.v=needsC(u)?'accept':'home'}else setTimeout(tkgCadeia,1800);
   cfgApply();try{csApply()}catch(_){}
   try{const gq=new URLSearchParams(location.search).get('go');if(gq==='agenda'&&S.user&&S.v==='home'){S.v='agenda';history.replaceState(null,'',location.pathname)}}catch(_){}
   try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go==='agenda'&&S.user)go('agenda')})}catch(_){}

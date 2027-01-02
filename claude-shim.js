@@ -131,8 +131,8 @@
       ls('s', 'ia_nome', a); ls('s', 'ia_email', m); ls('s', 'ia_conta', '1'); uid(); location.reload();
     };
   }
-  function sair() { if (PSEP) { ls('r', KPJ); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} return location.reload(); } ls('s', 'ia_conta', '0'); ls('r', 'ia_foto'); if (ls('g', 'ia_google') === '1') { ls('r', 'ia_google'); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} } location.reload(); }
-  function gOk(u) { if (!u) return; var nm = String(u.displayName || '').trim().split(/\s+/)[0] || String(u.email || '').split('@')[0].replace(/[^A-Za-zÀ-ÿ]/g, '') || ''; if (!ls('g', 'ia_nome') && nm) ls('s', 'ia_nome', nm.slice(0, 20)); if (u.email) ls('s', 'ia_email', u.email); ls('s', 'ia_conta', '1'); ls('s', 'ia_google', '1'); if (PSEP) ls('s', KPJ, '1'); }
+  function sair() { ls('r', 'ia_gch'); ls('s', 'ia_nochain_' + PROJ, '1'); if (PSEP) { ls('r', KPJ); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} return location.reload(); } ls('s', 'ia_conta', '0'); ls('r', 'ia_foto'); if (ls('g', 'ia_google') === '1') { ls('r', 'ia_google'); try { if (window.firebase && firebase.auth) return firebase.auth().signOut().then(function () { location.reload(); }, function () { location.reload(); }); } catch (_) {} } location.reload(); }
+  function gOk(u) { if (!u) return; ls('r', 'ia_nochain_' + PROJ); var nm = String(u.displayName || '').trim().split(/\s+/)[0] || String(u.email || '').split('@')[0].replace(/[^A-Za-zÀ-ÿ]/g, '') || ''; if (!ls('g', 'ia_nome') && nm) ls('s', 'ia_nome', nm.slice(0, 20)); if (u.email) ls('s', 'ia_email', u.email); ls('s', 'ia_conta', '1'); ls('s', 'ia_google', '1'); if (PSEP) ls('s', KPJ, '1'); }
   function google() {
     return fbIni().then(function () {
       if (!window.firebase || !firebase.auth) throw { code: 'sem-firebase' };
@@ -141,10 +141,43 @@
       if (google.redir) { ls('s', 'ia_gredir', '1'); return cu && cu.isAnonymous ? cu.linkWithRedirect(pv) : au.signInWithRedirect(pv); }
       var p = cu && cu.isAnonymous ? cu.linkWithPopup(pv).catch(troca) : au.signInWithPopup(pv);
       return p.catch(function (er) { var c = String(er && er.code || ''); if (/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)) { ls('s', 'ia_gredir', '1'); return cu && cu.isAnonymous ? cu.linkWithRedirect(pv) : au.signInWithRedirect(pv); } throw er; })
-        .then(function (r) { var u = (r && r.user) || au.currentUser; if (u && !u.isAnonymous) { gOk(u); location.reload(); } });
+        .then(function (r) { var u = (r && r.user) || au.currentUser; if (u && !u.isAnonymous) { guardaCh(r, u); gOk(u); location.reload(); } });
     });
   }
   window.IA_GOOGLE = google;
+  /* ---- login em cadeia: entrou com o Google num serviço, entra sozinho nos outros (cada serviço continua com o seu banco) ---- */
+  function guardaCh(r, u) { try { var c = r && r.credential; ls('r', 'ia_nochain_' + PROJ); if (!c || !u || !u.email || !(c.accessToken || c.idToken)) return; ls('s', 'ia_gch', JSON.stringify({ a: c.accessToken || '', i: c.idToken || '', e: String(u.email).toLowerCase(), t: Date.now() })); } catch (_) {} }
+  function chLe() { try { var o = JSON.parse(ls('g', 'ia_gch') || 'null'); if (o && Date.now() - o.t < 55 * 60000 && (o.a || o.i)) return o; } catch (_) {} return null; }
+  function chCreds(o) { var G = firebase.auth.GoogleAuthProvider, L = []; if (o.a) L.push(G.credential(null, o.a)); if (o.i) L.push(G.credential(o.i, o.a || null)); return L; }
+  window.IA_GCH_SALVA = guardaCh; window.IA_GCH = chLe; window.IA_GCH_CREDS = function () { var o = chLe(); return o && window.firebase && firebase.auth ? chCreds(o) : []; };
+  function faixa() {
+    if (document.getElementById('ia-fxch') || Date.now() - (+ls('g', 'ia_fx_' + PROJ) || 0) < 3 * 864e5) return;
+    var d = document.createElement('div'); d.id = 'ia-fxch'; d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:2147482500;max-width:520px;margin:0 auto;background:#0f172a;color:#fff;border-radius:16px;padding:12px 14px;display:grid;gap:8px;font:15px system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+    d.innerHTML = '<span>🔑 Você já entrou na sua conta nos outros serviços' + (ls('g', 'ia_email') ? ' (' + esc3(ls('g', 'ia_email')) + ')' : '') + '. Toque para entrar aqui também, com a mesma conta.</span><div style="display:flex;gap:8px"><button type="button" data-a="1" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:#0f172a;font:inherit;font-weight:800">Entrar aqui também</button><button type="button" data-a="0" style="min-height:44px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font:inherit;font-weight:700;padding:0 14px">Agora não</button></div>';
+    d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === '0') ls('s', 'ia_fx_' + PROJ, String(Date.now())); d.remove(); if (b.dataset.a === '1') entrar('Entre com a mesma conta que você usa nos outros serviços (Google ou e-mail e senha).'); });
+    document.body.appendChild(d);
+  }
+  async function cadeia() {
+    if (window.IA_LOGIN_PROPRIO) return; /* o Contratante&Trabalhador faz do jeito dele */
+    try {
+      await fbIni(); if (!window.firebase || !firebase.auth || ls('g', 'ia_nochain_' + PROJ) === '1') return;
+      var au = firebase.auth(), cu = au.currentUser; if (cu && !cu.isAnonymous) return;
+      var o = chLe();
+      if (o) {
+        var L = chCreds(o);
+        for (var i = 0; i < L.length; i++) {
+          try {
+            var r; cu = au.currentUser;
+            if (cu && cu.isAnonymous) { try { r = await cu.linkWithCredential(L[i]); } catch (er) { if (er && er.code === 'auth/credential-already-in-use') r = await au.signInWithCredential(er.credential || L[i]); else throw er; } }
+            else r = await au.signInWithCredential(L[i]);
+            var u = (r && r.user) || au.currentUser; if (u && !u.isAnonymous) { gOk(u); location.reload(); return; }
+          } catch (_) {}
+        }
+      }
+      if (ls('g', 'ia_google') === '1') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', faixa); else setTimeout(faixa, 1200); }
+    } catch (_) {}
+  }
   function chip() {
     if (window.IA_LOGIN_PROPRIO || window.IA_SEM_CHIP || document.getElementById('ia-chip')) return;
     var b = document.createElement('button'); b.id = 'ia-chip'; b.type = 'button';
@@ -321,7 +354,7 @@
     FBP = js(b + 'firebase-app-compat.js').then(function () { return Promise.all([js(b + 'firebase-auth-compat.js'), js(b + 'firebase-firestore-compat.js')]); }).then(function () {
       if (!firebase.apps.length) firebase.initializeApp(cfg);
       var au = firebase.auth();
-      if (ls('g', 'ia_gredir') === '1') { ls('r', 'ia_gredir'); au.getRedirectResult().then(function (r) { if (r && r.user && !r.user.isAnonymous) { gOk(r.user); location.reload(); } }).catch(function (er) { if (er && er.code === 'auth/credential-already-in-use' && er.credential) au.signInWithCredential(er.credential).then(function (r) { gOk(r.user); location.reload(); }); }); }
+      if (ls('g', 'ia_gredir') === '1') { ls('r', 'ia_gredir'); au.getRedirectResult().then(function (r) { if (r && r.user && !r.user.isAnonymous) { guardaCh(r, r.user); gOk(r.user); location.reload(); } }).catch(function (er) { if (er && er.code === 'auth/credential-already-in-use' && er.credential) au.signInWithCredential(er.credential).then(function (r) { gOk(r.user); location.reload(); }); }); }
       return (au.setPersistence ? au.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {}) : Promise.resolve()).then(function () { return new Promise(function (ok) { var first = true, off = au.onAuthStateChanged(function (u) { if (u) { off(); ok(u); return; } if (first) { first = false; au.signInAnonymously().catch(function () { off(); ok(null); }); } }); }); });
     }).then(function (u) {
       if (!u) { window.IA_SEM_NUVEM = true; return null; }
@@ -333,7 +366,7 @@
   }
   async function fbUid() { await fbIni(); return FBU; }
   async function fbDb() { if (!logado()) return null; return fbIni(); }
-  if (window.FIREBASE_CONFIG) fbIni(); else window.IA_SEM_NUVEM = true;
+  if (window.FIREBASE_CONFIG) { fbIni(); setTimeout(cadeia, 600); } else window.IA_SEM_NUVEM = true;
 
   /* ---- vídeos (Cloudflare R2 pelo worker). Só aparece se o R2 estiver ligado. ---- */
   var VB = String(URL_IA).replace(/\/$/, ''), vidOk = null;
