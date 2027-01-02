@@ -16,6 +16,7 @@
     if (document.getElementById('apps-css')) return;
     var s = document.createElement('style'); s.id = 'apps-css';
     s.textContent = '.apps-bt{flex:none;display:inline-grid;place-items:center;width:42px;min-width:42px;height:42px;border-radius:12px;border:1px solid rgba(0,0,0,.08);background:#fff;color:#1f2937;font-size:20px;line-height:1;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.06)}'
+      + '.apps-ap1{gap:4px!important;column-gap:4px!important}.apps-ap1 .apps-bt{width:34px;min-width:34px;height:38px;font-size:17px}.apps-ap1 button,.apps-ap1 a{padding-left:7px!important;padding-right:7px!important;margin-left:0!important;margin-right:0!important}.apps-ap1 *{gap:4px}.apps-ap2{padding-left:6px!important;padding-right:6px!important}.apps-ap2 button,.apps-ap2 a{font-size:.86em!important;width:auto!important;min-width:36px!important;flex-shrink:1!important}.apps-ap2 .apps-bt{width:34px!important}.apps-ap2 img{max-width:30px!important;max-height:30px!important}'
       + '#appsv{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}'
       + '#appsv .bx{background:#fff;color:#111827;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;display:grid;gap:10px;font-family:system-ui,-apple-system,sans-serif}'
       + '#appsv .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}#appsv .hd b{font-size:19px}'
@@ -56,8 +57,17 @@
     var t = alvo(); if (!t || !t.parentNode) return false;
     css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'apps-bt'; b.setAttribute('aria-label', 'Outros serviços'); b.title = 'Outros serviços'; b.textContent = '▦';
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abre(); }, true);
-    t.parentNode.insertBefore(b, t); return true;
+    t.parentNode.insertBefore(b, t); setTimeout(ajusta, 50); setTimeout(ajusta, 1500); return true;
   }
+  /* topo apertado (tela pequena ou letra grande no celular): aperta os botões para nada sair da tela */
+  function barra(b) { var x = b.parentNode; while (x && x !== document.body) { if (x.getBoundingClientRect().width >= innerWidth * 0.85) return x; x = x.parentNode; } return b.parentNode; }
+  function estoura(bar) { var W = document.documentElement.clientWidth || innerWidth; if (bar.scrollWidth > bar.clientWidth + 2) return true; return [].slice.call(bar.querySelectorAll('button,a')).some(function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && (r.right > W + 1 || r.left < -1); }); }
+  function ajusta() {
+    var b = document.querySelector('.apps-bt'); if (!b) return; var bar = barra(b);
+    bar.classList.remove('apps-ap1', 'apps-ap2'); if (!estoura(bar)) return;
+    bar.classList.add('apps-ap1'); if (estoura(bar)) bar.classList.add('apps-ap2');
+  }
+  addEventListener('resize', function () { clearTimeout(ajusta.t); ajusta.t = setTimeout(ajusta, 150); });
   var n = 0, iv = setInterval(function () { n++; if (poe() || n > 40) { if (n > 40) clearInterval(iv); } }, 500);
   /* se o topo for redesenhado, põe de novo */
   new MutationObserver(function () { if (!document.querySelector('.apps-bt')) poe(); }).observe(document.documentElement, { childList: true, subtree: true });
